@@ -1,0 +1,597 @@
+/* ========================================
+   CODERA TECH - AdminLTE 3.2.0 Custom Theme
+   ======================================== */
+
+/* CSS Custom Properties (Variables) */
+:root {
+  /* Light Mode Base Colors */
+  --background: hsl(0 0% 100%);
+  --card: hsl(0 0% 100%);
+  --popover: hsl(0 0% 100%);
+  --foreground: hsl(222.2 84% 4.9%);
+  --card-foreground: hsl(222.2 84% 4.9%);
+  --primary: hsl(213 100% 50%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(213 15% 96%);
+  --secondary-foreground: hsl(213 100% 20%);
+  --muted: hsl(213 15% 96%);
+  --muted-foreground: hsl(213 20% 45%);
+  --accent: hsl(213 100% 95%);
+  --accent-foreground: hsl(213 100% 20%);
+  --border: hsl(213 30% 90%);
+  --input: hsl(213 30% 90%);
+  --ring: hsl(213 100% 50%);
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(210 40% 98%);
+
+  /* Light Mode Sidebar */
+  --sidebar-background: hsl(0 0% 98%);
+  --sidebar-foreground: hsl(240 5.3% 26.1%);
+  --sidebar-primary: hsl(240 5.9% 10%);
+  --sidebar-primary-foreground: hsl(0 0% 98%);
+  --sidebar-accent: hsl(240 4.8% 95.9%);
+  --sidebar-border: hsl(220 13% 91%);
+
+  /* Additional Semantic Tokens (Recommended) */
+  --success: hsl(142.1 76.2% 36.3%);
+  --success-foreground: hsl(355.7 100% 97.3%);
+  --warning: hsl(32.8 95% 44%);
+  --warning-foreground: hsl(210 40% 98%);
+  --info: hsl(199.4 89.2% 48.4%);
+  --info-foreground: hsl(210 40% 98%);
+
+  /* Custom Tokens */
+  --hero-gradient: linear-gradient(135deg, var(--primary) 0%, hsl(213 100% 65%) 100%);
+  --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --card-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --tech-glow: 0 0 20px hsl(213 100% 50% / 0.3);
+
+  /* Component-specific tokens */
+  --navbar-background: var(--background);
+  --navbar-foreground: var(--foreground);
+  --content-background: var(--muted);
+  --table-stripe: hsl(213 15% 98%);
+  --table-hover: var(--accent);
+}
+
+/* Dark Mode */
+[data-theme="dark"], 
+.dark-mode {
+  /* Dark Mode Base Colors */
+  --background: hsl(222.2 84% 4.9%);
+  --card: hsl(222.2 84% 4.9%);
+  --popover: hsl(222.2 84% 4.9%);
+  --foreground: hsl(210 40% 98%);
+  --card-foreground: hsl(210 40% 98%);
+  --primary: hsl(213 100% 60%);
+  --primary-foreground: hsl(222.2 84% 4.9%);
+  --secondary: hsl(217.2 32.6% 17.5%);
+  --secondary-foreground: hsl(210 40% 98%);
+  --muted: hsl(217.2 32.6% 17.5%);
+  --muted-foreground: hsl(215 20.2% 65.1%);
+  --accent: hsl(217.2 32.6% 17.5%);
+  --accent-foreground: hsl(210 40% 98%);
+  --border: hsl(217.2 32.6% 17.5%);
+  --input: hsl(217.2 32.6% 17.5%);
+  --ring: hsl(213 100% 60%);
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(210 40% 98%);
+
+  /* Dark Mode Sidebar */
+  --sidebar-background: hsl(240 5.9% 10%);
+  --sidebar-foreground: hsl(240 4.8% 95.9%);
+  --sidebar-primary: hsl(224.3 76.3% 48%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(240 3.7% 15.9%);
+  --sidebar-border: hsl(240 3.7% 15.9%);
+
+  /* Dark Mode Additional Tokens */
+  --success: hsl(142.1 70.6% 45.3%);
+  --success-foreground: hsl(144.9 80.4% 10%);
+  --warning: hsl(32.8 95% 44%);
+  --warning-foreground: hsl(20.5 90.2% 9.2%);
+  --info: hsl(199.4 89.2% 48.4%);
+  --info-foreground: hsl(198.4 100% 4.9%);
+
+  /* Dark Mode Custom Tokens */
+  --hero-gradient: linear-gradient(135deg, var(--primary) 0%, hsl(213 100% 70%) 100%);
+  --card-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+  --card-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --tech-glow: 0 0 20px hsl(213 100% 60% / 0.5);
+
+  /* Dark Mode Component-specific tokens */
+  --navbar-background: var(--card);
+  --navbar-foreground: var(--foreground);
+  --content-background: var(--background);
+  --table-stripe: hsl(217.2 32.6% 20%);
+  --table-hover: var(--accent);
+}
+
+/* ========================================
+   ADMINLTE COMPONENT OVERRIDES
+   ======================================== */
+
+/* Body and Base */
+body {
+  background-color: var(--content-background) !important;
+  color: var(--foreground) !important;
+  font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+
+/* Content Wrapper */
+.content-wrapper {
+  background-color: var(--content-background) !important;
+  color: var(--foreground) !important;
+}
+
+.content-header {
+  background-color: transparent !important;
+}
+
+/* ========================================
+   SIDEBAR
+   ======================================== */
+
+.main-sidebar {
+  background-color: var(--sidebar-background) !important;
+  border-right: 1px solid var(--sidebar-border) !important;
+}
+
+.sidebar {
+  background-color: var(--sidebar-background) !important;
+}
+
+.brand-link {
+  background-color: var(--sidebar-background) !important;
+  color: var(--sidebar-primary) !important;
+  border-bottom: 1px solid var(--sidebar-border) !important;
+}
+
+.brand-link:hover {
+  background-color: var(--sidebar-accent) !important;
+}
+
+/* Sidebar Navigation */
+.nav-sidebar .nav-item > .nav-link {
+  color: var(--sidebar-foreground) !important;
+  border-radius: 6px !important;
+  margin: 2px 8px !important;
+}
+
+.nav-sidebar .nav-item > .nav-link:hover {
+  background-color: var(--sidebar-accent) !important;
+  color: var(--sidebar-primary) !important;
+}
+
+.nav-sidebar .nav-item > .nav-link.active {
+  background-color: var(--sidebar-primary) !important;
+  color: var(--sidebar-primary-foreground) !important;
+  box-shadow: var(--tech-glow);
+}
+
+.nav-sidebar .nav-treeview .nav-item > .nav-link {
+  color: var(--sidebar-foreground) !important;
+  padding-left: 2.5rem !important;
+}
+
+.nav-sidebar .nav-treeview .nav-item > .nav-link:hover {
+  background-color: var(--sidebar-accent) !important;
+}
+
+.nav-sidebar .nav-treeview .nav-item > .nav-link.active {
+  background-color: var(--sidebar-primary) !important;
+  color: var(--sidebar-primary-foreground) !important;
+}
+
+/* ========================================
+   NAVBAR
+   ======================================== */
+
+.main-header.navbar {
+  background-color: var(--navbar-background) !important;
+  border-bottom: 1px solid var(--border) !important;
+  box-shadow: var(--card-shadow) !important;
+}
+
+.navbar-nav .nav-link {
+  color: var(--navbar-foreground) !important;
+}
+
+.navbar-nav .nav-link:hover {
+  color: var(--primary) !important;
+}
+
+.navbar .dropdown-menu {
+  background-color: var(--popover) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--card-shadow-lg) !important;
+}
+
+.navbar .dropdown-item {
+  color: var(--foreground) !important;
+}
+
+.navbar .dropdown-item:hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+
+/* ========================================
+   CARDS
+   ======================================== */
+
+.card {
+  background-color: var(--card) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--card-shadow) !important;
+  border-radius: 8px !important;
+}
+
+.card-header {
+  background-color: var(--card) !important;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--card-foreground) !important;
+}
+
+.card-body {
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+}
+
+.card-footer {
+  background-color: var(--card) !important;
+  border-top: 1px solid var(--border) !important;
+  color: var(--muted-foreground) !important;
+}
+
+/* Card Variations */
+.card-primary .card-header {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+  border-color: var(--primary) !important;
+}
+
+.card-secondary .card-header {
+  background-color: var(--secondary) !important;
+  color: var(--secondary-foreground) !important;
+  border-color: var(--secondary) !important;
+}
+
+.card-success .card-header {
+  background-color: var(--success) !important;
+  color: var(--success-foreground) !important;
+  border-color: var(--success) !important;
+}
+
+.card-warning .card-header {
+  background-color: var(--warning) !important;
+  color: var(--warning-foreground) !important;
+  border-color: var(--warning) !important;
+}
+
+.card-danger .card-header {
+  background-color: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
+  border-color: var(--destructive) !important;
+}
+
+.card-info .card-header {
+  background-color: var(--info) !important;
+  color: var(--info-foreground) !important;
+  border-color: var(--info) !important;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+
+.btn {
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+  transition: all 0.2s ease-in-out !important;
+}
+
+.btn-primary {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.btn-primary:hover {
+  background-color: hsl(213 100% 45%) !important;
+  border-color: hsl(213 100% 45%) !important;
+  box-shadow: var(--tech-glow) !important;
+}
+
+.btn-secondary {
+  background-color: var(--secondary) !important;
+  border-color: var(--secondary) !important;
+  color: var(--secondary-foreground) !important;
+}
+
+.btn-secondary:hover {
+  background-color: hsl(213 15% 90%) !important;
+  border-color: hsl(213 15% 90%) !important;
+}
+
+.btn-success {
+  background-color: var(--success) !important;
+  border-color: var(--success) !important;
+  color: var(--success-foreground) !important;
+}
+
+.btn-warning {
+  background-color: var(--warning) !important;
+  border-color: var(--warning) !important;
+  color: var(--warning-foreground) !important;
+}
+
+.btn-danger {
+  background-color: var(--destructive) !important;
+  border-color: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
+}
+
+.btn-info {
+  background-color: var(--info) !important;
+  border-color: var(--info) !important;
+  color: var(--info-foreground) !important;
+}
+
+.btn-outline-primary {
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+/* ========================================
+   FORMS
+   ======================================== */
+
+.form-control {
+  background-color: var(--input) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--foreground) !important;
+  border-radius: 6px !important;
+}
+
+.form-control:focus {
+  border-color: var(--ring) !important;
+  box-shadow: 0 0 0 2px hsl(213 100% 50% / 0.2) !important;
+  background-color: var(--background) !important;
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground) !important;
+}
+
+.form-select {
+  background-color: var(--input) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--foreground) !important;
+}
+
+.form-select:focus {
+  border-color: var(--ring) !important;
+  box-shadow: 0 0 0 2px hsl(213 100% 50% / 0.2) !important;
+}
+
+/* ========================================
+   ALERTS
+   ======================================== */
+
+.alert {
+  border-radius: 8px !important;
+  border-width: 1px !important;
+}
+
+.alert-primary {
+  background-color: var(--accent) !important;
+  border-color: var(--primary) !important;
+  color: var(--accent-foreground) !important;
+}
+
+.alert-success {
+  background-color: hsl(142.1 76.2% 95%) !important;
+  border-color: var(--success) !important;
+  color: hsl(142.1 76.2% 20%) !important;
+}
+
+.alert-warning {
+  background-color: hsl(32.8 95% 95%) !important;
+  border-color: var(--warning) !important;
+  color: hsl(32.8 95% 20%) !important;
+}
+
+.alert-danger {
+  background-color: hsl(0 84.2% 95%) !important;
+  border-color: var(--destructive) !important;
+  color: hsl(0 84.2% 20%) !important;
+}
+
+.alert-info {
+  background-color: hsl(199.4 89.2% 95%) !important;
+  border-color: var(--info) !important;
+  color: hsl(199.4 89.2% 20%) !important;
+}
+
+/* ========================================
+   TABLES
+   ======================================== */
+
+.table {
+  color: var(--foreground) !important;
+}
+
+.table th {
+  border-color: var(--border) !important;
+  background-color: var(--muted) !important;
+  color: var(--muted-foreground) !important;
+  font-weight: 600 !important;
+}
+
+.table td {
+  border-color: var(--border) !important;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+  background-color: var(--table-stripe) !important;
+}
+
+.table-hover tbody tr:hover {
+  background-color: var(--table-hover) !important;
+}
+
+/* ========================================
+   MODALS
+   ======================================== */
+
+.modal-content {
+  background-color: var(--popover) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: var(--card-shadow-lg) !important;
+  border-radius: 8px !important;
+}
+
+.modal-header {
+  border-bottom: 1px solid var(--border) !important;
+  background-color: var(--popover) !important;
+  color: var(--foreground) !important;
+}
+
+.modal-body {
+  background-color: var(--popover) !important;
+  color: var(--foreground) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid var(--border) !important;
+  background-color: var(--popover) !important;
+}
+
+/* ========================================
+   BADGES
+   ======================================== */
+
+.badge-primary {
+  background-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.badge-secondary {
+  background-color: var(--secondary) !important;
+  color: var(--secondary-foreground) !important;
+}
+
+.badge-success {
+  background-color: var(--success) !important;
+  color: var(--success-foreground) !important;
+}
+
+.badge-warning {
+  background-color: var(--warning) !important;
+  color: var(--warning-foreground) !important;
+}
+
+.badge-danger {
+  background-color: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
+}
+
+.badge-info {
+  background-color: var(--info) !important;
+  color: var(--info-foreground) !important;
+}
+
+/* ========================================
+   PAGINATION
+   ======================================== */
+
+.page-link {
+  color: var(--primary) !important;
+  background-color: var(--background) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.page-link:hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}
+
+.page-item.active .page-link {
+  background-color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+
+/* ========================================
+   BREADCRUMBS
+   ======================================== */
+
+.breadcrumb {
+  background-color: transparent !important;
+  color: var(--muted-foreground) !important;
+}
+
+.breadcrumb-item a {
+  color: var(--primary) !important;
+  text-decoration: none !important;
+}
+
+.breadcrumb-item.active {
+  color: var(--foreground) !important;
+}
+
+/* ========================================
+   CUSTOM UTILITY CLASSES
+   ======================================== */
+
+.hero-gradient {
+  background: var(--hero-gradient) !important;
+  color: var(--primary-foreground) !important;
+}
+
+.tech-glow {
+  box-shadow: var(--tech-glow) !important;
+}
+
+.card-shadow {
+  box-shadow: var(--card-shadow) !important;
+}
+
+.card-shadow-lg {
+  box-shadow: var(--card-shadow-lg) !important;
+}
+
+/* ========================================
+   RESPONSIVE ADJUSTMENTS
+   ======================================== */
+
+@media (max-width: 768px) {
+  .main-sidebar {
+    box-shadow: var(--card-shadow-lg) !important;
+  }
+}
+
+/* ========================================
+   DARK MODE TOGGLE SUPPORT
+   ======================================== */
+
+.dark-mode-toggle {
+  background-color: var(--secondary) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--secondary-foreground) !important;
+  border-radius: 50px !important;
+  padding: 8px 12px !important;
+  transition: all 0.3s ease !important;
+}
+
+.dark-mode-toggle:hover {
+  background-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+}

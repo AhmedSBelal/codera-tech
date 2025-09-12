@@ -1,0 +1,24 @@
+/* RTL specific styles */
+.rtl {
+    direction: rtl;
+    text-align: right;
+}
+
+.rtl .main-sidebar {
+    right: 0;
+    left: auto;
+}
+
+.rtl .content-wrapper {
+    margin-right: 250px;
+    margin-left: 0;
+}
+
+.rtl .navbar-nav {
+    flex-direction: row-reverse;
+}
+
+/* Fix AdminLTE specific RTL issues */
+.rtl .sidebar-mini .main-sidebar .nav-link {
+    text-align: right;
+}
