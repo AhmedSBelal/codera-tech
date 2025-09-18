@@ -13,7 +13,7 @@
         <img src="{{ auth()->user()->avatar_url ?? asset('defaults/images/user-default.png') }}" class="img-circle elevation-2" alt="User Image">
       </div>
       <div class="info">
-        <a href="{{ route('profile.show') }}" class="d-block">{{ auth()->user()->name ?? '' }}</a>
+        <a href="{{ route('dashboard.profile.show') }}" class="d-block">{{ auth()->user()->name ?? '' }}</a>
       </div>
     </div>
 
@@ -34,7 +34,7 @@
       <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
         <li class="nav-item">
 
-          <a href="pages/widgets.html" class="nav-link">
+          <a href="{{ route('dashboard.users.index') }}" class="nav-link">
             <i class="nav-icon fas fa-th"></i>
             <p>Users</p>
           </a>

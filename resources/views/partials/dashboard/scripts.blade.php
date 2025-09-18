@@ -143,4 +143,4 @@ $(document).ajaxError(function(event, xhr, settings, error) {
 });
 </script>
 
-@stack('scripts')
+@stack('js')

@@ -389,7 +389,7 @@
 
       const formData = new FormData(this);
 
-      fetch('{{ route("profile.update") }}', {
+      fetch('{{ route("dashboard.profile.update") }}', {
         method: 'POST',
         body: formData,
         headers: {
@@ -416,7 +416,7 @@
 
       const formData = new FormData(this);
 
-      fetch('{{ route("profile.password.update") }}', {
+      fetch('{{ route("dashboard.profile.password.update") }}', {
         method: 'POST',
         body: formData,
         headers: {
@@ -444,7 +444,7 @@
       document.getElementById('qr-code-section').style.display = 'none';
       document.getElementById('confirm-2fa').style.display = 'none';
 
-      fetch('{{ route("two-factor.enable") }}', {
+      fetch('{{ route("dashboard.two-factor.enable") }}', {
         method: 'POST',
         headers: {
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -481,7 +481,7 @@
         return;
       }
 
-      fetch('{{ route("two-factor.confirm") }}', {
+      fetch('{{ route("dashboard.two-factor.confirm") }}', {
         method: 'POST',
         headers: {
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
@@ -521,7 +521,7 @@
         confirmButtonText: 'Yes, disable it!'
       }).then((result) => {
         if (result.isConfirmed) {
-          fetch('{{ route("two-factor.disable") }}', {
+          fetch('{{ route("dashboard.two-factor.disable") }}', {
             method: 'DELETE',
             headers: {
               'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -544,7 +544,7 @@
     }
 
     function showRecoveryCodes() {
-      fetch('{{ route("two-factor.recovery-codes") }}', {
+      fetch('{{ route("dashboard.two-factor.recovery-codes") }}', {
         method: 'GET',
         headers: {
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -575,7 +575,7 @@
         confirmButtonText: 'Yes, regenerate!'
       }).then((result) => {
         if (result.isConfirmed) {
-          fetch('{{ route("two-factor.recovery-codes") }}', {
+          fetch('{{ route("dashboard.two-factor.recovery-codes") }}', {
             method: 'POST',
             headers: {
               'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -654,7 +654,7 @@
         confirmButtonText: 'Yes, logout all!'
       }).then((result) => {
         if (result.isConfirmed) {
-          fetch('{{ route("profile.logout-other-devices") }}', {
+          fetch('{{ route("dashboard.profile.logout-other-devices") }}', {
             method: 'POST',
             headers: {
               'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
@@ -684,7 +684,7 @@
         return;
       }
 
-      fetch('{{ route("profile.delete") }}', {
+      fetch('{{ route("dashboard.profile.delete") }}', {
         method: 'DELETE',
         headers: {
           'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),

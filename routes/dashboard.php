@@ -18,10 +18,42 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 |
 */
 
-Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
-    // Add more dashboard routes here
-    Route::resource('users', UserController::class);
+Route::prefix('dashboard')->name('dashboard.')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('index');
+
+    // Route::resource('users', UserController::class)
+    //     ->middleware([
+    //         'index' => 'permission:view users',
+    //         'show' => 'permission:view users',
+    //         'create' => 'permission:create users',
+    //         'store' => 'permission:create users',
+    //         'edit' => 'permission:edit users',
+    //         'update' => 'permission:edit users',
+    //         'destroy' => 'permission:delete users'
+    //     ]);
+
+    Route::resource('users', UserController::class)
+    ->middleware([
+        'index' => 'role_or_permission:view users',
+        'show' => 'role_or_permission:view users',
+        'create' => 'role_or_permission:create users',
+        'store' => 'role_or_permission:create users',
+        'edit' => 'role_or_permission:edit users',
+        'update' => 'role_or_permission:edit users',
+        'destroy' => 'role_or_permission:delete users'
+    ]);
+        
+    Route::post('users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('users.toggle-status');
+
+    // Bulk operations routes
+    Route::post('users/bulk-delete', [UserController::class, 'bulkDelete'])
+        ->name('users.bulk-delete')
+        ->middleware('can:delete users');
+
+    Route::post('users/{user}/resend-verification', [UserController::class, 'resendVerification'])
+        ->name('users.resend-verification')
+        ->middleware('can:edit users');
+
 
     // Profile routes
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
@@ -29,7 +61,7 @@ Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function () 
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
     Route::delete('/profile', [ProfileController::class, 'deleteAccount'])->name('profile.delete');
     Route::post('/profile/logout-other-devices', [ProfileController::class, 'logoutOtherDevices'])->name('profile.logout-other-devices');
-    
+
     // Two-Factor Authentication routes
     Route::post('/profile/two-factor/enable', [ProfileController::class, 'enableTwoFactor'])->name('two-factor.enable');
     Route::post('/profile/two-factor/confirm', [ProfileController::class, 'confirmTwoFactor'])->name('two-factor.confirm');

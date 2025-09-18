@@ -66,7 +66,7 @@
 
         <!-- Menu Footer-->
         <li class="user-footer">
-          <a href="{{ route('profile.show') }}" class="btn btn-default btn-flat">Profile</a>
+          <a href="{{ route('dashboard.profile.show') }}" class="btn btn-default btn-flat">Profile</a>
           <a href="#" class="btn btn-default btn-flat float-right" data-toggle="modal" data-target="#logoutModal">
             Logout
           </a>

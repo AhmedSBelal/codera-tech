@@ -20,10 +20,13 @@
   <link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/dist/css/adminlte.min.css') }}">
   {{-- custom style --}}
   <link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/dist/css/theme.css') }}">
+  <!-- fivacon -->
+<link rel="icon" type="image/x-icon" href="{{ asset('defaults/images/codera-logo.jpeg') }}">
   @stack('css')
 </head>
 
 <body class="hold-transition login-page">
+  @include('sweetalert2::index')
 
   @yield('content')
 

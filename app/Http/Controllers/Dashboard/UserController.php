@@ -2,17 +2,67 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Http\Controllers\Controller;
+use App\Models\Role;
+use App\Models\User;
+use App\Models\Permission;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use App\Http\Requests\Dashboard\Users\UserRequest;
+use SweetAlert2\Laravel\Swal;
 
 class UserController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('dashboard.users.index');
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
+
+        $query = User::with(['creator', 'roles']);
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by status
+        if ($request->filled('status') && $request->status !== '') {
+            $status = $request->status == '1' ? true : false;
+            $query->where('is_active', $status);
+        }
+
+        // Filter by verification
+        if ($request->filled('verified') && $request->verified !== '') {
+            if ($request->verified == '1') {
+                $query->whereNotNull('email_verified_at');
+            } else {
+                $query->whereNull('email_verified_at');
+            }
+        }
+
+        // Filter by role
+        if ($request->filled('role')) {
+            $query->whereHas('roles', function ($q) use ($request) {
+                $q->where('name', $request->role);
+            });
+        }
+
+        $query->orderBy('created_at', 'desc');
+        $users = $query->paginate($perPage)->withQueryString();
+        $roles = Role::all();
+
+        return view('dashboard.users.index', compact('users', 'roles'));
     }
 
     /**
@@ -20,46 +70,691 @@ class UserController extends Controller
      */
     public function create()
     {
-        //
+        $roles = Role::all();
+        $permissions = Permission::all();
+        return view('dashboard.users.create', compact('roles', 'permissions'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(UserRequest $request)
     {
-        //
+        // dd($request->all());
+        try {
+            $data = $request->validated();
+
+            // Handle avatar upload
+            if ($request->hasFile('avatar')) {
+                $data['avatar'] = 'avatars/' . $this->uploadAvatar($request->file('avatar'));
+            }
+
+            // Always use default password for new users
+            $data['password'] = Hash::make('password');
+
+            // Set account status
+            $data['is_active'] = $request->boolean('is_active', false);
+            $data['email_verified_at'] = null; // Always require email verification
+            $data['created_by'] = auth()->id();
+
+            // Remove roles and permissions from user data
+            unset($data['roles'], $data['permissions']);
+
+            $user = User::create($data);
+
+            $rolesAssigned = 0;
+            $permissionsAssigned = 0;
+
+            // Assign roles if provided
+            if ($request->filled('roles') && is_array($request->roles)) {
+                $validRoles = Role::whereIn('name', $request->roles)->pluck('name')->toArray();
+                if (!empty($validRoles)) {
+                    $user->assignRole($validRoles);
+                    $rolesAssigned = count($validRoles);
+
+                    Log::info('Roles assigned to user', [
+                        'user_id' => $user->id,
+                        'user_name' => $user->name,
+                        'roles' => $validRoles,
+                        'assigned_by' => auth()->id()
+                    ]);
+                }
+            }
+
+            // Assign direct permissions if provided
+            if ($request->filled('permissions') && is_array($request->permissions)) {
+                $validPermissions = Permission::whereIn('name', $request->permissions)->pluck('name')->toArray();
+                if (!empty($validPermissions)) {
+                    $user->givePermissionTo($validPermissions);
+                    $permissionsAssigned = count($validPermissions);
+
+                    Log::info('Direct permissions assigned to user', [
+                        'user_id' => $user->id,
+                        'user_name' => $user->name,
+                        'permissions' => $validPermissions,
+                        'assigned_by' => auth()->id()
+                    ]);
+                }
+            }
+
+            // Send email verification
+            event(new Registered($user));
+
+            // Prepare detailed success message
+            $assignmentDetails = [];
+            if ($rolesAssigned > 0) {
+                $assignmentDetails[] = "{$rolesAssigned} role(s)";
+            }
+            if ($permissionsAssigned > 0) {
+                $assignmentDetails[] = "{$permissionsAssigned} direct permission(s)";
+            }
+
+            $assignmentText = !empty($assignmentDetails)
+                ? " with " . implode(' and ', $assignmentDetails)
+                : "";
+
+            Swal::success([
+                'title' => 'User Created Successfully!',
+                'text' => "User '{$user->name}' has been created{$assignmentText}. Default password: 'password'. Verification email sent to {$user->email}.",
+                'icon' => 'success',
+                'timer' => 6000,
+                'timerProgressBar' => true,
+            ]);
+
+            return redirect()->route('dashboard.users.index');
+
+        } catch (\Exception $e) {
+            Log::error('User creation failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'request_data' => $request->except(['password', 'password_confirmation']),
+                'created_by' => auth()->id()
+            ]);
+
+            Swal::error([
+                'title' => 'Creation Failed!',
+                'text' => 'An error occurred while creating the user. Please check the logs and try again.',
+                'icon' => 'error',
+                'timer' => 5000,
+                'timerProgressBar' => true,
+            ]);
+
+            return redirect()->back()->withInput();
+        }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(User $user)
     {
-        //
+        $user->load(['creator', 'updater', 'roles', 'permissions']);
+        return view('dashboard.users.show', compact('user'));
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(User $user)
     {
-        //
+        $roles = Role::all();
+        $permissions = Permission::all();
+        $userRoles = $user->roles->pluck('name')->toArray();
+        $userPermissions = $user->getDirectPermissions()->pluck('name')->toArray();
+
+        return view('dashboard.users.edit', compact('user', 'roles', 'permissions', 'userRoles', 'userPermissions'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UserRequest $request, User $user)
     {
-        //
+        try {
+            $data = $request->validated();
+            $avatarUpdated = false;
+
+            // Handle avatar removal first
+            if ($request->boolean('remove_avatar') && $user->avatar) {
+                // Delete current avatar file
+                if (Storage::disk('public')->exists($user->avatar)) {
+                    Storage::disk('public')->delete($user->avatar);
+                }
+                $data['avatar'] = null;
+                $avatarUpdated = true;
+
+                Log::info('User avatar removed', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_avatar' => $user->avatar,
+                    'updated_by' => auth()->id()
+                ]);
+            }
+
+            // Handle new avatar upload (only if not removing)
+            if ($request->hasFile('avatar') && !$request->boolean('remove_avatar')) {
+                // Delete old avatar if exists
+                if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+                    Storage::disk('public')->delete($user->avatar);
+                }
+
+                // Upload new avatar
+                $newAvatarPath = 'avatars/' . $this->uploadAvatar($request->file('avatar'));
+                $data['avatar'] = $newAvatarPath;
+                $avatarUpdated = true;
+
+                Log::info('User avatar updated', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_avatar' => $user->avatar,
+                    'new_avatar' => $newAvatarPath,
+                    'updated_by' => auth()->id()
+                ]);
+            }
+
+            // Handle password update
+            if ($request->filled('password')) {
+                $data['password'] = Hash::make($request->password);
+
+                Log::info('User password updated', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'updated_by' => auth()->id()
+                ]);
+            } else {
+                // Don't update password field if not provided
+                unset($data['password']);
+            }
+
+            // Remove validation-only fields that shouldn't be saved to database
+            unset($data['remove_avatar']);
+            unset($data['password_confirmation']);
+
+            $data['updated_by'] = auth()->id();
+            $user->update($data);
+
+            // Sync roles
+            $oldRoles = $user->roles->pluck('name')->toArray();
+            if ($request->has('roles')) {
+                $user->syncRoles($request->roles);
+
+                Log::info('User roles updated', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_roles' => $oldRoles,
+                    'new_roles' => $request->roles,
+                    'updated_by' => auth()->id()
+                ]);
+            } else {
+                // Remove all roles if none selected
+                $user->syncRoles([]);
+
+                Log::info('All user roles removed', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_roles' => $oldRoles,
+                    'updated_by' => auth()->id()
+                ]);
+            }
+
+            // Sync direct permissions
+            $oldPermissions = $user->getDirectPermissions()->pluck('name')->toArray();
+            if ($request->has('permissions')) {
+                $user->syncPermissions($request->permissions);
+
+                Log::info('User permissions updated', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_permissions' => $oldPermissions,
+                    'new_permissions' => $request->permissions,
+                    'updated_by' => auth()->id()
+                ]);
+            } else {
+                // Remove all direct permissions if none selected
+                $user->syncPermissions([]);
+
+                Log::info('All user direct permissions removed', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_permissions' => $oldPermissions,
+                    'updated_by' => auth()->id()
+                ]);
+            }
+
+            // Prepare success message
+            $rolesCount = $request->has('roles') ? count($request->roles) : 0;
+            $permissionsCount = $request->has('permissions') ? count($request->permissions) : 0;
+
+            $assignmentText = '';
+            if ($rolesCount > 0 && $permissionsCount > 0) {
+                $assignmentText = " with {$rolesCount} role(s) and {$permissionsCount} permission(s)";
+            } elseif ($rolesCount > 0) {
+                $assignmentText = " with {$rolesCount} role(s)";
+            } elseif ($permissionsCount > 0) {
+                $assignmentText = " with {$permissionsCount} permission(s)";
+            }
+
+            // Add avatar update to success message if changed
+            $avatarText = '';
+            if ($avatarUpdated) {
+                $avatarText = $request->boolean('remove_avatar') ? ' (avatar removed)' : ' (avatar updated)';
+            }
+
+            Swal::success([
+                'title' => 'User Updated Successfully!',
+                'text' => "User '{$user->name}' has been updated{$assignmentText}{$avatarText}.",
+                'icon' => 'success',
+                'timer' => 4000,
+                'timerProgressBar' => true,
+            ]);
+
+            return redirect()->route('dashboard.users.index');
+
+        } catch (\Exception $e) {
+            Swal::error([
+                'title' => 'Update Failed!',
+                'text' => 'An error occurred while updating the user. Please try again.',
+                'icon' => 'error',
+                'timer' => 4000,
+                'timerProgressBar' => true,
+            ]);
+
+            Log::error('Update user failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => $user->id,
+                'request_data' => $request->except(['password', 'password_confirmation']), // Don't log passwords
+                'updated_by' => auth()->id()
+            ]);
+
+            return redirect()->back()->withInput();
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(User $user)
     {
-        //
+        // Prevent users from deleting themselves
+        if ($user->id === auth()->id()) {
+            Swal::error([
+                'title' => 'Action Not Allowed!',
+                'text' => 'You cannot delete your own account.',
+                'icon' => 'error',
+                'confirmButtonText' => 'I Understand',
+                'confirmButtonColor' => '#3085d6',
+            ]);
+            return redirect()->back();
+        }
+
+        try {
+            $userName = $user->name;
+
+            // Log the attempt
+            \Log::info('User delete attempt', [
+                'user_id' => $user->id,
+                'user_name' => $userName,
+                'attempted_by' => auth()->id(),
+                'ip' => request()->ip()
+            ]);
+
+            // Check for users with important roles (same as bulk delete)
+            $protectedRoles = ['super-admin', 'admin']; // Adjust as needed
+            $hasProtectedRole = $user->roles()->whereIn('name', $protectedRoles)->exists();
+
+            if ($hasProtectedRole) {
+                $userRoles = $user->roles()->whereIn('name', $protectedRoles)->pluck('label')->toArray();
+
+                Swal::error([
+                    'title' => 'Cannot Delete Protected User',
+                    'text' => "User '{$userName}' has protected role(s) (" . implode(', ', $userRoles) . ") and cannot be deleted.",
+                    'icon' => 'error',
+                    'confirmButtonText' => 'I Understand',
+                    'confirmButtonColor' => '#dc3545',
+                ]);
+                return redirect()->back();
+            }
+
+            // Perform deletion in transaction (same as bulk delete)
+            \DB::transaction(function () use ($user) {
+                // Delete related data first if needed
+                // Example: Delete user sessions, tokens, etc.
+                \DB::table('sessions')->where('user_id', $user->id)->delete();
+
+                // Delete avatar if exists
+                if ($user->avatar && \Storage::disk('public')->exists($user->avatar)) {
+                    \Storage::disk('public')->delete($user->avatar);
+                }
+
+                // Delete the user (roles and permissions will be automatically detached)
+                $user->delete();
+            });
+
+            // Log successful deletion
+            \Log::info('User delete successful', [
+                'deleted_user' => [
+                    'id' => $user->id,
+                    'name' => $userName,
+                    'email' => $user->email
+                ],
+                'deleted_by' => auth()->id()
+            ]);
+
+            Swal::success([
+                'title' => 'User Deleted!',
+                'text' => "User '{$userName}' has been permanently deleted.",
+                'icon' => 'success',
+                'confirmButtonText' => 'OK',
+                'confirmButtonColor' => '#28a745',
+                'timer' => 3000,
+                'timerProgressBar' => true,
+            ]);
+
+        } catch (\Exception $e) {
+            // Log the error
+            \Log::error('User delete failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => $user->id ?? null,
+                'user_name' => $user->name ?? 'Unknown',
+                'attempted_by' => auth()->id()
+            ]);
+
+            Swal::error([
+                'title' => 'Deletion Failed!',
+                'text' => 'An unexpected error occurred while deleting the user. Please try again or contact support if the problem persists.',
+                'icon' => 'error',
+                'confirmButtonText' => 'Try Again',
+                'confirmButtonColor' => '#dc3545',
+                'footer' => config('app.debug') ? '<small>Error: ' . $e->getMessage() . '</small>' : '<small>Contact administrator if this problem persists.</small>'
+            ]);
+        }
+
+        return redirect()->route('dashboard.users.index');
+    }
+
+    /**
+     * Toggle user status (active/inactive)
+     */
+    public function toggleStatus(User $user)
+    {
+        // Prevent deactivating self
+        if ($user->id === auth()->id()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot deactivate your own account.',
+                'toast' => [
+                    'title' => 'Action Not Allowed!',
+                    'text' => 'You cannot deactivate your own account.',
+                    'icon' => 'warning'
+                ]
+            ], 422);
+        }
+
+        try {
+            $newStatus = !$user->is_active;
+            $user->update([
+                'is_active' => $newStatus,
+                'updated_by' => auth()->id()
+            ]);
+
+            $statusText = $newStatus ? 'activated' : 'deactivated';
+            $icon = $newStatus ? 'success' : 'info';
+
+            return response()->json([
+                'success' => true,
+                'message' => "User '{$user->name}' has been {$statusText} successfully.",
+                'is_active' => $newStatus,
+                'toast' => [
+                    'title' => ucfirst($statusText) . '!',
+                    'text' => "User '{$user->name}' is now {$statusText}.",
+                    'icon' => $icon
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while updating user status.',
+                'toast' => [
+                    'title' => 'Status Update Failed!',
+                    'text' => 'Please try again or contact administrator.',
+                    'icon' => 'error'
+                ]
+            ], 500);
+        }
+    }
+
+    /**
+     * Bulk delete users with comprehensive error handling
+     */
+    public function bulkDelete(Request $request)
+    {
+        // Validate the request
+        $request->validate([
+            'user_ids' => 'required|array|min:1',
+            'user_ids.*' => 'exists:users,id|integer'
+        ], [
+            'user_ids.required' => 'No users selected for deletion.',
+            'user_ids.array' => 'Invalid user selection format.',
+            'user_ids.min' => 'At least one user must be selected.',
+            'user_ids.*.exists' => 'One or more selected users do not exist.',
+            'user_ids.*.integer' => 'Invalid user ID format.'
+        ]);
+
+        try {
+            $userIds = $request->user_ids;
+            $currentUserId = auth()->id();
+
+            // Prevent deleting current user
+            $filteredIds = array_filter($userIds, function ($id) use ($currentUserId) {
+                return $id != $currentUserId;
+            });
+
+            if (count($filteredIds) !== count($userIds)) {
+                Swal::warning([
+                    'title' => 'Security Notice',
+                    'text' => 'Your own account was excluded from bulk deletion for security reasons.',
+                    'icon' => 'warning',
+                ]);
+            }
+
+            if (empty($filteredIds)) {
+                Swal::info([
+                    'title' => 'No Valid Users Selected',
+                    'text' => 'Please select valid users to delete (excluding yourself).',
+                    'icon' => 'info',
+                ]);
+                return redirect()->back();
+            }
+
+            // Get user details before deletion for logging
+            $usersToDelete = User::whereIn('id', $filteredIds)->get(['id', 'name', 'email']);
+            $userNames = $usersToDelete->pluck('name')->toArray();
+
+            // Check for users with important roles (optional)
+            $protectedRoles = ['super-admin', 'admin']; // Adjust as needed
+            $protectedUsers = User::whereIn('id', $filteredIds)
+                ->whereHas('roles', function ($q) use ($protectedRoles) {
+                    $q->whereIn('name', $protectedRoles);
+                })
+                ->get(['id', 'name']);
+
+            if ($protectedUsers->count() > 0) {
+                $protectedNames = $protectedUsers->pluck('name')->toArray();
+                Swal::error([
+                    'title' => 'Cannot Delete Protected Users',
+                    'text' => 'The following users have protected roles and cannot be deleted: ' . implode(', ', $protectedNames),
+                    'icon' => 'error',
+                ]);
+                return redirect()->back();
+            }
+
+            // Perform the deletion in a transaction
+            \DB::transaction(function () use ($filteredIds, $usersToDelete) {
+                // Delete related data first if needed
+                // Example: Delete user sessions, tokens, etc.
+                \DB::table('sessions')->whereIn('user_id', $filteredIds)->delete();
+
+                // Delete user avatars from storage
+                foreach ($usersToDelete as $user) {
+                    if ($user->avatar && \Storage::disk('public')->exists($user->avatar)) {
+                        \Storage::disk('public')->delete($user->avatar);
+                    }
+                }
+
+                // Finally delete the users (roles and permissions will be automatically detached)
+                User::whereIn('id', $filteredIds)->delete();
+            });
+
+            $deletedCount = count($filteredIds);
+            $displayNames = count($userNames) > 5
+                ? implode(', ', array_slice($userNames, 0, 5)) . ' and ' . (count($userNames) - 5) . ' more'
+                : implode(', ', $userNames);
+
+            Swal::success([
+                'title' => 'Bulk Deletion Completed!',
+                'text' => "{$deletedCount} user(s) deleted successfully: {$displayNames}",
+                'icon' => 'success',
+                'timer' => 5000,
+                'timerProgressBar' => true,
+            ]);
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            Swal::error([
+                'title' => 'Validation Error',
+                'text' => $e->getMessage(),
+                'icon' => 'error',
+            ]);
+
+            return redirect()->back();
+
+        } catch (\Exception $e) {
+            // Log the error
+            \Log::error('Bulk delete failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+                'user_ids' => $request->user_ids ?? [],
+                'user' => $currentUserId
+            ]);
+
+            Swal::error([
+                'title' => 'Bulk Deletion Failed!',
+                'text' => 'An unexpected error occurred during bulk deletion. Please try again or contact support if the problem persists.',
+                'icon' => 'error',
+                'footer' => config('app.debug') ? '<small>Error: ' . $e->getMessage() . '</small>' : ''
+            ]);
+        }
+
+        return redirect()->route('dashboard.users.index');
+    }
+
+    /**
+     * Alternative AJAX-friendly bulk delete method
+     */
+    public function bulkDeleteAjax(Request $request)
+    {
+        // Same validation as above
+        $request->validate([
+            'user_ids' => 'required|array|min:1',
+            'user_ids.*' => 'exists:users,id|integer'
+        ]);
+
+        try {
+            $userIds = $request->user_ids;
+            $currentUserId = auth()->id();
+
+            // Filter out current user
+            $filteredIds = array_filter($userIds, function ($id) use ($currentUserId) {
+                return $id != $currentUserId;
+            });
+
+            if (empty($filteredIds)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No valid users selected for deletion.'
+                ], 422);
+            }
+
+            // Get user details before deletion
+            $usersToDelete = User::whereIn('id', $filteredIds)->get(['id', 'name', 'email']);
+
+            // Perform deletion
+            \DB::transaction(function () use ($filteredIds, $usersToDelete) {
+                // Delete related data and avatars
+                foreach ($usersToDelete as $user) {
+                    if ($user->avatar && \Storage::disk('public')->exists($user->avatar)) {
+                        \Storage::disk('public')->delete($user->avatar);
+                    }
+                }
+                User::whereIn('id', $filteredIds)->delete();
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => count($filteredIds) . ' users deleted successfully.',
+                'deleted_count' => count($filteredIds),
+                'deleted_users' => $usersToDelete->pluck('name')->toArray()
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('AJAX bulk delete failed', [
+                'error' => $e->getMessage(),
+                'user_ids' => $request->user_ids ?? []
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred during bulk deletion.',
+                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
+            ], 500);
+        }
+    }
+
+    /**
+     * Resend verification email
+     */
+    public function resendVerification(User $user)
+    {
+        if ($user->hasVerifiedEmail()) {
+            Swal::info([
+                'title' => 'Already Verified',
+                'text' => 'This user\'s email is already verified.',
+                'icon' => 'info',
+            ]);
+            return redirect()->back();
+        }
+
+        try {
+            event(new Registered($user));
+
+            Swal::toastSuccess([
+                'title' => 'Verification Email Sent!',
+                'text' => "Verification email sent to {$user->email}",
+                'position' => 'top-end',
+                'timer' => 3000,
+            ]);
+
+        } catch (\Exception $e) {
+            Swal::toastError([
+                'title' => 'Email Send Failed!',
+                'text' => 'Could not send verification email. Please try again.',
+                'position' => 'top-end',
+                'timer' => 4000,
+            ]);
+        }
+
+        return redirect()->back();
+    }
+
+    /**
+     * Upload avatar file
+     */
+    private function uploadAvatar($file)
+    {
+        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $file->storeAs('avatars', $filename, 'public');
+        return $filename;
     }
 }
