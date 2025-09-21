@@ -7,6 +7,7 @@
 
 <head>
   @include('partials.dashboard.head')
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="hold-transition sidebar-mini layout-fixed {{ $isRtl ? 'rtl' : '' }}">

@@ -315,12 +315,13 @@
     overflow-y: auto;
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endpush
 
 @push('js')
 <script>
+    
 document.addEventListener('DOMContentLoaded', function() {
+    
     // Status toggle with improved error handling
     const statusToggles = document.querySelectorAll('.status-toggle');
     
@@ -572,5 +573,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
 </script>
 @endpush
