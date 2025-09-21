@@ -74,7 +74,6 @@ class ProfileController extends Controller
                 'success' => true,
                 'message' => 'Profile updated successfully'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -120,7 +119,6 @@ class ProfileController extends Controller
                 'success' => true,
                 'message' => 'Password updated successfully'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -132,25 +130,32 @@ class ProfileController extends Controller
     /**
      * Enable two-factor authentication
      */
-    public function enableTwoFactor(Request $request, EnableTwoFactorAuthentication $enable, TwoFactorAuthenticationProvider $provider)
+    public function enableTwoFactor(Request $request, TwoFactorAuthenticationProvider $provider)
     {
         try {
             $user = $request->user();
 
-            // Enable 2FA using Fortify's action
-            $enable($user);
+            // Generate secret but don't save to user yet
+            $secret = $provider->generateSecretKey();
 
-            // Get QR code and setup key
-            $qrCodeSvg = $user->twoFactorQrCodeSvg();
-            $setupKey = decrypt($user->two_factor_secret);
+            // Store in session temporarily (same as your approach)
+            session(['temp_2fa_secret' => $secret]);
+
+            // Manually create a temporary user instance for QR generation
+            $tempUser = clone $user;
+            $tempUser->forceFill([
+                'two_factor_secret' => encrypt($secret),
+            ]);
+
+            // Generate QR code using Fortify's method
+            $qrCodeSvg = $tempUser->twoFactorQrCodeSvg();
 
             return response()->json([
                 'success' => true,
                 'message' => '2FA setup initiated',
-                'qr_code' => $qrCodeSvg,
-                'setup_key' => $setupKey
+                'qr_code' => $qrCodeSvg, // This will be proper SVG
+                'setup_key' => $secret
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -178,32 +183,45 @@ class ProfileController extends Controller
         try {
             $user = $request->user();
 
+            // Get secret from session (your approach)
+            $tempSecret = session('temp_2fa_secret');
+
+            if (!$tempSecret) {
+                return response()->json([
+                    'success' => false,
+                    'message' => '2FA setup session expired. Please start over.'
+                ], 400);
+            }
+
             // Verify the code
-            if (!$provider->verify(decrypt($user->two_factor_secret), $request->code)) {
+            if (!$provider->verify($tempSecret, $request->code)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Invalid authentication code'
                 ], 422);
             }
 
-            // Mark 2FA as confirmed and regenerate recovery codes
+            // NOW save to database permanently
             $user->forceFill([
+                'two_factor_secret' => encrypt($tempSecret),
                 'two_factor_confirmed_at' => now(),
             ])->save();
 
-            // Generate new recovery codes
+            // Generate recovery codes
             $user->replaceRecoveryCodes(
                 collect(range(1, 8))->map(function () {
                     return \Illuminate\Support\Str::random(10) . '-' . \Illuminate\Support\Str::random(10);
                 })->toArray()
             );
 
+            // Clear session
+            session()->forget('temp_2fa_secret');
+
             return response()->json([
                 'success' => true,
                 'message' => 'Two-factor authentication confirmed successfully',
                 'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -211,6 +229,7 @@ class ProfileController extends Controller
             ], 500);
         }
     }
+
 
     /**
      * Disable two-factor authentication
@@ -224,7 +243,6 @@ class ProfileController extends Controller
                 'success' => true,
                 'message' => 'Two-factor authentication disabled successfully'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -252,7 +270,6 @@ class ProfileController extends Controller
                 'success' => true,
                 'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -288,7 +305,6 @@ class ProfileController extends Controller
                 'message' => 'Recovery codes regenerated successfully',
                 'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -322,7 +338,6 @@ class ProfileController extends Controller
                 'success' => true,
                 'message' => 'Logged out from ' . $sessions->count() . ' other devices successfully'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
@@ -375,7 +390,6 @@ class ProfileController extends Controller
                 'success' => true,
                 'message' => 'Account deleted successfully'
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
