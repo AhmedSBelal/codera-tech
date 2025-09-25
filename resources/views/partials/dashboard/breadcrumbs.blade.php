@@ -16,7 +16,7 @@
           @endif
         </h1>
         
-        {{-- Optional subtitle --}}
+        <!-- Optional subtitle -->
         @hasSection('page-subtitle')
           <small class="text-muted d-block mt-1">@yield('page-subtitle')</small>
         @elseif(isset($pageSubtitle))
@@ -26,18 +26,18 @@
       
       <div class="col-sm-6">
         <ol class="breadcrumb float-sm-{{ $isRtl ? 'left' : 'right' }}">
-          {{-- Home/Dashboard link --}}
+          <!-- Home/Dashboard link -->
           <li class="breadcrumb-item">
             <a href="{{ route('dashboard.index') }}">
               <i class="fas fa-home"></i> Dashboard
             </a>
           </li>
           
-          {{-- Custom breadcrumbs from section --}}
+          <!-- Custom breadcrumbs from section -->
           @hasSection('breadcrumbs')
             @yield('breadcrumbs')
           @else
-            {{-- Auto-generate breadcrumbs from route --}}
+            <!-- Auto-generate breadcrumbs from route -->
             @if(isset($breadcrumbs) && is_array($breadcrumbs))
               @foreach($breadcrumbs as $breadcrumb)
                 @if($loop->last)
@@ -53,7 +53,7 @@
                 @endif
               @endforeach
             @else
-              {{-- Fallback: Generate from current route --}}
+              <!-- Fallback: Generate from current route -->
               @php
                 $routeName = Route::currentRouteName();
                 $routeParts = explode('.', $routeName);
@@ -62,7 +62,7 @@
               
               @if(count($routeParts) > 1)
                 @foreach($routeParts as $index => $part)
-                  @if($index === 0) @continue @endif {{-- Skip 'dashboard' --}}
+                  @if($index === 0) @continue @endif <!-- Skip 'dashboard' -->
                   
                   @php
                     $currentBreadcrumb .= ($index > 1 ? '.' : '') . $part;
@@ -101,7 +101,7 @@
           @endif
         </ol>
         
-        {{-- Optional action buttons --}}
+        <!-- Optional action buttons -->
         @hasSection('page-actions')
           <div class="mt-2">
             @yield('page-actions')
@@ -114,7 +114,7 @@
       </div><!-- /.col -->
     </div><!-- /.row -->
     
-    {{-- Optional page description --}}
+    <!-- Optional page description -->
     @hasSection('page-description')
       <div class="row">
         <div class="col-12">

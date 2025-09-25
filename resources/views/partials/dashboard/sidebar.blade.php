@@ -32,19 +32,56 @@
     <!-- Sidebar Menu -->
     <nav class="mt-2">
       <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        
+        <!-- Users Menu Item -->
         <li class="nav-item">
-
-          <a href="{{ route('dashboard.users.index') }}" class="nav-link">
-            <i class="nav-icon fas fa-th"></i>
+          <a href="{{ route('dashboard.users.index') }}" class="nav-link {{ request()->routeIs('dashboard.users.*') ? 'active' : '' }}">
+            <i class="nav-icon fas fa-users"></i>
             <p>Users</p>
           </a>
         </li>
+
+        <!-- Email Management Dropdown -->
+        <li class="nav-item">
+          <a href="#" class="nav-link {{ request()->routeIs('dashboard.emails.*') || request()->routeIs('dashboard.email-templates.*') ? 'active' : '' }}">
+            <i class="nav-icon fas fa-envelope"></i>
+            <p>
+              Email Management
+              <i class="fas fa-angle-left right"></i>
+            </p>
+          </a>
+          <ul class="nav nav-treeview">
+            <li class="nav-item">
+              <a href="{{ route('dashboard.emails.index') }}" class="nav-link {{ request()->routeIs('dashboard.emails.index') ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>All Emails</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="{{ route('dashboard.emails.create') }}" class="nav-link {{ request()->routeIs('dashboard.emails.create') ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Compose Email</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="{{ route('dashboard.email-templates.index') }}" class="nav-link {{ request()->routeIs('dashboard.email-templates.index') ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Email Templates</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="{{ route('dashboard.email-templates.create') }}" class="nav-link {{ request()->routeIs('dashboard.email-templates.create') ? 'active' : '' }}">
+                <i class="far fa-circle nav-icon"></i>
+                <p>Create Template</p>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Add more menu items here as needed -->
+        
       </ul>
     </nav>
-    
 
   </div>
 </aside>
-
-
-

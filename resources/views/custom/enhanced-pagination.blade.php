@@ -144,69 +144,69 @@
 @endif
 
 <script>
-function changePerPage(perPage) {
-    const url = new URL(window.location);
-    url.searchParams.set('per_page', perPage);
-    url.searchParams.delete('page'); // Reset to first page when changing per_page
-    window.location.href = url.toString();
-}
-
-function jumpToPage() {
-    const pageNumber = document.getElementById('pageJump').value;
-    const maxPage = {{ $paginator->lastPage() }};
-    
-    if (pageNumber && pageNumber >= 1 && pageNumber <= maxPage) {
+    function changePerPage(perPage) {
         const url = new URL(window.location);
-        url.searchParams.set('page', pageNumber);
+        url.searchParams.set('per_page', perPage);
+        url.searchParams.delete('page'); // Reset to first page when changing per_page
         window.location.href = url.toString();
-    } else {
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'error',
-            title: `Please enter a valid page number (1-${maxPage})`,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true
-        });
     }
-}
 
-// Allow Enter key to jump to page
-document.addEventListener('DOMContentLoaded', function() {
-    const pageJumpInput = document.getElementById('pageJump');
-    if (pageJumpInput) {
-        pageJumpInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                jumpToPage();
-            }
-        });
+    function jumpToPage() {
+        const pageNumber = document.getElementById('pageJump').value;
+        const maxPage = {{ $paginator->lastPage() }};
+        
+        if (pageNumber && pageNumber >= 1 && pageNumber <= maxPage) {
+            const url = new URL(window.location);
+            url.searchParams.set('page', pageNumber);
+            window.location.href = url.toString();
+        } else {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: `Please enter a valid page number (1-${maxPage})`,
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        }
     }
-});
+
+    // Allow Enter key to jump to page
+    document.addEventListener('DOMContentLoaded', function() {
+        const pageJumpInput = document.getElementById('pageJump');
+        if (pageJumpInput) {
+            pageJumpInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    jumpToPage();
+                }
+            });
+        }
+    });
 </script>
 
 <style>
-.pagination .page-item.active .page-link {
-    background-color: #007bff;
-    border-color: #007bff;
-    color: white;
-}
+    .pagination .page-item.active .page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: white;
+    }
 
-.pagination .page-link {
-    border-radius: 4px;
-    margin: 0 2px;
-    transition: all 0.2s ease;
-}
+    .pagination .page-link {
+        border-radius: 4px;
+        margin: 0 2px;
+        transition: all 0.2s ease;
+    }
 
-.pagination .page-link:hover {
-    background-color: #f8f9fa;
-    border-color: #dee2e6;
-    transform: translateY(-1px);
-}
+    .pagination .page-link:hover {
+        background-color: #f8f9fa;
+        border-color: #dee2e6;
+        transform: translateY(-1px);
+    }
 
-.pagination .page-item.disabled .page-link {
-    background-color: transparent;
-    border-color: #dee2e6;
-    opacity: 0.5;
-}
+    .pagination .page-item.disabled .page-link {
+        background-color: transparent;
+        border-color: #dee2e6;
+        opacity: 0.5;
+    }
 </style>
