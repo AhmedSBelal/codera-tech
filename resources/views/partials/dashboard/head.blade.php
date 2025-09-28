@@ -1,77 +1,154 @@
 {{-- partials.dashboard.head --}}
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="csrf-token" content="{{ csrf_token() }}">
+{{-- <head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('page-title')</title>
 
-<!-- Google Font: Source Sans Pro -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
-<!-- Font Awesome -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/fontawesome-free/css/all.min.css') }}">
-<!-- Ionicons -->
-<link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
-<!-- Tempusdominus Bootstrap 4 -->
-<link rel="stylesheet"
-  href="{{ asset('AdminLTE-3.2.0/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css') }}">
-<!-- iCheck -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
-<!-- JQVMap -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/jqvmap/jqvmap.min.css') }}">
-<!-- Theme style -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/dist/css/adminlte.min.css') }}">
-{{-- custom style --}}
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/dist/css/theme.css') }}">
-<!-- overlayScrollbars -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/overlayScrollbars/css/OverlayScrollbars.min.css') }}">
-<!-- Daterange picker -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/daterangepicker/daterangepicker.css') }}">
-<!-- summernote -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/summernote/summernote-bs4.min.css') }}">
-<!-- fivacon -->
-<link rel="icon" type="image/x-icon" href="{{ asset('defaults/images/codera-logo.jpeg') }}">
-<!-- SweetAlert2 -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css') }}">
-<!-- Add Toastr CSS in your head section -->
-<link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/toastr/toastr.min.css') }}">
-<style>
-  /* Custom modal backdrop */
-  .modal-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    z-index: 1040;
-    display: none;
-  }
+  <!-- BEGIN PAGE LEVEL STYLES -->
+  <link href="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/jsvectormap.css?1759006247') }}" rel="stylesheet" />
+  <!-- END PAGE LEVEL STYLES -->
 
-  /* Ensure modal is above backdrop */
-  .modal {
-    z-index: 1050;
-  }
+  @if ($isRtl)
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="{{ asset('tabler/dist/dist/css/tabler.rtl.css?1759006247') }}" rel="stylesheet" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PLUGINS STYLES -->
+    <link href="{{ asset('tabler/dist/dist/css/tabler-flags.rtl.css?1759006247" rel="stylesheet') }}" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-socials.rtl.css?1759006247" rel="stylesheet') }}" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-payments.rtl.css?1759006247" rel="stylesheet') }}" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-vendors.rtl.css?1759006247" rel="stylesheet') }}" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-marketing.rtl.css?1759006247" rel="stylesheet') }}" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-themes.rtl.css?1759006247" rel="stylesheet') }}" />
+    <!-- END PLUGINS STYLES -->
+  @else
+    <!-- BEGIN GLOBAL MANDATORY STYLES -->
+    <link href="{{ asset('tabler/dist/dist/css/tabler.css?1759006247') }}" rel="stylesheet" />
+    <!-- END GLOBAL MANDATORY STYLES -->
+    <!-- BEGIN PLUGINS STYLES -->
+    <link href="{{ asset('tabler/dist/dist/css/tabler-flags.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-socials.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-payments.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-vendors.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-marketing.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-themes.css?1759006247') }}" rel="stylesheet" />
+    <!-- END PLUGINS STYLES -->
+  @endif
 
-  /* Ensure modal is hidden by default */
-  .modal.fade {
-    display: none;
-  }
+  <!-- BEGIN DEMO STYLES -->
+  <link href="{{ asset('tabler/dist/preview/css/demo.css?1759006247') }}" rel="stylesheet" />
+  <!-- END DEMO STYLES -->
+  <!-- BEGIN CUSTOM FONT -->
+  <style>
+    @import url("https://rsms.me/inter/inter.css");
+  </style>
+  <!-- END CUSTOM FONT -->
+  @stack('css')
+</head> --}}
 
-  /* Show modal when .show is added */
-  .modal.show {
-    display: block;
-  }
-</style>
-<style>
-  /* Preloader Styling */
-  .preloader {
-    background-color: var(--background) !important;
-    color: var(--foreground) !important;
-  }
+{{-- partials.dashboard.head --}}
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  
+  <title>@yield('page-title', config('app.name', 'Dashboard'))</title>
+  <meta name="description" content="@yield('page-description', 'Dashboard Application')">
 
-  /* لو عايز تأثير خاص للصورة نفسها */
-  .preloader img {
-    border-radius: 50%; /* لو حابب تخليها دايرة */
-    box-shadow: var(--tech-glow); /* يديها جلو بنفس التوكين بتاعك */
-  }                                                                 
-</style>
-@stack('css')
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="{{ asset('defaults/images/codera-logo.jpeg') }}">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet" />
+
+  <!-- BEGIN PAGE LEVEL STYLES -->
+  @stack('page-styles')
+  <!-- END PAGE LEVEL STYLES -->
+
+  @if ($isRtl)
+    <!-- RTL STYLES -->
+    <link href="{{ asset('tabler/dist/dist/css/tabler.rtl.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-flags.rtl.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-socials.rtl.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-payments.rtl.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-vendors.rtl.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-marketing.rtl.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-themes.rtl.css?1759006247') }}" rel="stylesheet" />
+  @else
+    <!-- LTR STYLES -->
+    <link href="{{ asset('tabler/dist/dist/css/tabler.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-flags.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-socials.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-payments.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-vendors.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-marketing.css?1759006247') }}" rel="stylesheet" />
+    <link href="{{ asset('tabler/dist/dist/css/tabler-themes.css?1759006247') }}" rel="stylesheet" />
+  @endif
+
+  <!-- Vector Map CSS -->
+  <link href="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/jsvectormap.css?1759006247') }}" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  <style>
+    :root {
+      --tblr-font-sans-serif: "Inter", -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
+    }
+    
+    body {
+      font-feature-settings: "cv03", "cv04", "cv11";
+    }
+    
+    /* Custom improvements */
+    .page-wrapper {
+      min-height: calc(100vh - 3.5rem);
+    }
+    
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 6px;
+      background: var(--tblr-primary);
+      color: white;
+      padding: 8px;
+      text-decoration: none;
+      border-radius: 0 0 4px 4px;
+      z-index: 1000;
+      transition: top 0.3s;
+    }
+    
+    .skip-link:focus {
+      top: 0;
+    }
+
+    /* Loading states */
+    .btn.loading {
+      pointer-events: none;
+    }
+    
+    /* Custom alert styles */
+    .alert {
+      border-left: 4px solid;
+    }
+    
+    .alert-success {
+      border-left-color: var(--tblr-success);
+    }
+    
+    .alert-danger {
+      border-left-color: var(--tblr-danger);
+    }
+    
+    .alert-warning {
+      border-left-color: var(--tblr-warning);
+    }
+    
+    .alert-info {
+      border-left-color: var(--tblr-info);
+    }
+  </style>
+
+  @stack('css')
+</head>

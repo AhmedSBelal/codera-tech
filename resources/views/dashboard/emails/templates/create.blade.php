@@ -1257,7 +1257,7 @@
                 };
                 
                 $.ajax({
-                    url: '{{ route("dashboard.email-templates.send-test") }}',
+                    url: '{{ route("dashboard.email-templates.api.send-test") }}',
                     method: 'POST',
                     data: formData,
                     dataType: 'json',

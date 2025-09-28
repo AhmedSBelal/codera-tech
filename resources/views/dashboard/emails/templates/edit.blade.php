@@ -1357,7 +1357,7 @@
             };
             
             // Use dedicated test email route
-            const testUrl = '{{ route("dashboard.email-templates.send-test") }}';
+            const testUrl = '{{ route("dashboard.email-templates.api.send-test") }}';
             
             $.ajax({
                 url: testUrl,

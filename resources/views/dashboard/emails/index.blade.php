@@ -279,7 +279,7 @@
 
     // Load email statistics
     function loadEmailStats() {
-        $.get('{{ route("dashboard.emails.stats") }}')
+        $.get('{{ route("dashboard.emails.api.stats") }}')
             .done(function(response) {
                 if (response.success) {
                     $('#total-emails').text(response.stats.total_sent);
@@ -311,7 +311,7 @@
             </tr>
         `);
 
-        $.get('{{ route("dashboard.emails.recent") }}?' + formData + '&page=' + page)
+        $.get('{{ route("dashboard.emails.api.recent") }}?' + formData + '&page=' + page)
             .done(function(response) {
                 if (response.success) {
                     renderEmailsTable(response.emails);
@@ -397,7 +397,7 @@
         $('#email-details-content').html('<div class="text-center"><div class="spinner-border" role="status"></div></div>');
         $('#email-details-modal').modal('show');
         
-        $.get(`{{ route('dashboard.emails.details', ':id') }}`.replace(':id', emailId))
+        $.get(`{{ route('dashboard.emails.api.details', ':id') }}`.replace(':id', emailId))
             .done(function(response) {
                 if (response.success) {
                     renderEmailDetails(response.email);
@@ -484,7 +484,7 @@
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                    url: `{{ route('dashboard.emails.cancel', ':id') }}`.replace(':id', emailId),
+                    url: `{{ route('dashboard.emails.api.cancel', ':id') }}`.replace(':id', emailId),
                     method: 'DELETE',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -521,7 +521,7 @@
         }).then((result) => {
             if (result.isConfirmed) {
                 $.ajax({
-                    url: `{{ route('dashboard.emails.resend', ':id') }}`.replace(':id', emailId),
+                    url: `{{ route('dashboard.emails.api.resend', ':id') }}`.replace(':id', emailId),
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')

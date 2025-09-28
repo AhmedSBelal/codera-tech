@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +14,7 @@ use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
 use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 
 class ProfileController extends Controller
@@ -36,7 +38,7 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'phone' => ['nullable', 'string', 'max:20'],
-            'language' => ['required', 'string', 'in:en,ar'],
+            // 'language' => ['required', 'string', 'in:en,ar'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048']
         ]);
 
@@ -65,19 +67,20 @@ class ProfileController extends Controller
                 'name' => $request->name,
                 'email' => $request->email,
                 'phone' => $request->phone,
-                'language' => $request->language,
+                // 'language' => $request->language,
                 'updated_by' => $user->id,
                 'avatar' => $user->avatar
             ]);
 
+
             return response()->json([
                 'success' => true,
-                'message' => 'Profile updated successfully'
+                'message' => __('dashboard.profile.controller.profile_updated_success')
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update profile: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.profile_update_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
@@ -105,7 +108,7 @@ class ProfileController extends Controller
         if (!Hash::check($request->current_password, $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Current password is incorrect'
+                'message' => __('dashboard.profile.controller.current_password_incorrect')
             ], 422);
         }
 
@@ -117,12 +120,12 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Password updated successfully'
+                'message' => __('dashboard.profile.controller.password_updated_success')
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update password: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.password_update_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
@@ -152,14 +155,14 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => '2FA setup initiated',
+                'message' => __('dashboard.profile.controller.two_factor_setup_initiated'),
                 'qr_code' => $qrCodeSvg, // This will be proper SVG
                 'setup_key' => $secret
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to enable two-factor authentication: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.two_factor_enable_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
@@ -189,15 +192,15 @@ class ProfileController extends Controller
             if (!$tempSecret) {
                 return response()->json([
                     'success' => false,
-                    'message' => '2FA setup session expired. Please start over.'
+                    'message' => __('dashboard.profile.controller.two_factor_session_expired')
                 ], 400);
             }
 
             // Verify the code
-            if (!$provider->verify($tempSecret, $request->code)) {
+            if (!$provider->verify($tempSecret, $request->code, 1)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Invalid authentication code'
+                    'message' => __('dashboard.profile.controller.invalid_auth_code')
                 ], 422);
             }
 
@@ -219,17 +222,16 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Two-factor authentication confirmed successfully',
+                'message' => __('dashboard.profile.controller.two_factor_confirmed_success'),
                 'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to confirm two-factor authentication: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.two_factor_confirm_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
-
 
     /**
      * Disable two-factor authentication
@@ -241,12 +243,12 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Two-factor authentication disabled successfully'
+                'message' => __('dashboard.profile.controller.two_factor_disabled_success')
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to disable two-factor authentication: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.two_factor_disable_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
@@ -262,7 +264,7 @@ class ProfileController extends Controller
             if (!$user->two_factor_recovery_codes) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'No recovery codes found'
+                    'message' => __('dashboard.profile.controller.no_recovery_codes_found')
                 ], 404);
             }
 
@@ -273,7 +275,7 @@ class ProfileController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to retrieve recovery codes: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.recovery_codes_retrieval_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
@@ -289,7 +291,7 @@ class ProfileController extends Controller
             if (!$user->two_factor_secret) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Two-factor authentication is not enabled'
+                    'message' => __('dashboard.profile.controller.two_factor_not_enabled')
                 ], 400);
             }
 
@@ -302,13 +304,13 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Recovery codes regenerated successfully',
+                'message' => __('dashboard.profile.controller.recovery_codes_regenerated_success'),
                 'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to regenerate recovery codes: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.recovery_codes_regenerate_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
@@ -336,12 +338,12 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Logged out from ' . $sessions->count() . ' other devices successfully'
+                'message' => __('dashboard.profile.controller.logout_other_devices_success', ['count' => $sessions->count()])
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to logout from other devices: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.logout_other_devices_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }
@@ -368,7 +370,7 @@ class ProfileController extends Controller
         if (!Hash::check($request->password, $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Password is incorrect'
+                'message' => __('dashboard.profile.controller.password_incorrect')
             ], 422);
         }
 
@@ -388,12 +390,12 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Account deleted successfully'
+                'message' => __('dashboard.profile.controller.account_deleted_success')
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete account: ' . $e->getMessage()
+                'message' => __('dashboard.profile.controller.account_delete_failed', ['error' => $e->getMessage()])
             ], 500);
         }
     }

@@ -476,7 +476,7 @@
                 event.target.disabled = true;
 
                 $.ajax({
-                    url: '{{ route("dashboard.email-templates.duplicate", ":id") }}'.replace(':id', templateId),
+                    url: '{{ route("dashboard.email-templates.api.duplicate", ":id") }}'.replace(':id', templateId),
                     method: 'POST',
                     success: function(response) {
                         if (response.success) {

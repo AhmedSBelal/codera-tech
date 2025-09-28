@@ -1,906 +1,1036 @@
+{{-- dashboard.profile.index --}}
 @extends('layouts.app')
 
-@section('page-title', 'Profile')
+@section('page-title', __('dashboard.profile.index.page_title'))
+@section('page-pretitle', __('dashboard.profile.index.page_pretitle'))
+@section('page-header', true)
+
+@push('css')
+  <style>
+    .avatar-upload {
+        position: relative;
+        display: inline-block;
+    }
+
+    .avatar-upload .avatar-upload-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .avatar-upload:hover .avatar-upload-overlay {
+        opacity: 1;
+    }
+
+    .qr-code-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+        background: #f8f9fa;
+        border-radius: 0.5rem;
+        margin: 1rem 0;
+    }
+
+    .recovery-codes {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.5rem;
+        padding: 1rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.875rem;
+    }
+
+    .recovery-code {
+        display: block;
+        padding: 0.25rem 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .recovery-code:last-child {
+        border-bottom: none;
+    }
+  </style>
+@endpush
 
 @section('content')
-  <div class="content">
-    <div class="container-fluid">
-      <!-- Profile Header -->
-      <div class="row">
-        <div class="col-12">
-          <div class="card card-primary card-outline">
-            <div class="card-body box-profile">
-              <div class="text-center">
-                <img class="profile-user-img img-fluid img-circle"
-                  src="{{ auth()->user()->avatar ? Storage::url(auth()->user()->avatar) : asset('defaults/images/user-default.png') }}"
-                  alt="User profile picture" style="width: 100px; height: 100px;">
-              </div>
-              <h3 class="profile-username text-center">{{ auth()->user()->name }}</h3>
-              <p class="text-muted text-center">{{ auth()->user()->email }}</p>
-
-              <div class="row text-center">
-                <div class="col-4">
-                  <div class="description-block">
-                    <span class="description-text">Status</span>
-                    <h5 class="description-header">
-                      <span class="badge {{ auth()->user()->is_active ? 'badge-success' : 'badge-danger' }}">
-                        {{ auth()->user()->is_active ? 'Active' : 'Inactive' }}
-                      </span>
-                    </h5>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="description-block">
-                    <span class="description-text">Language</span>
-                    <h5 class="description-header">{{ strtoupper(auth()->user()->language) }}</h5>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="description-block">
-                    <span class="description-text">Member Since</span>
-                    <h5 class="description-header">{{ auth()->user()->created_at->format('M Y') }}</h5>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Profile Tabs -->
-      <div class="row">
-        <div class="col-12">
+  <div class="row">
+      <div class="col-md-3">
+          <!-- Profile Navigation -->
           <div class="card">
-            <div class="card-header p-2">
-              <ul class="nav nav-pills">
-                <li class="nav-item"><a class="nav-link active" href="#profile" data-toggle="tab">Profile</a></li>
-                <li class="nav-item"><a class="nav-link" href="#security" data-toggle="tab">Security</a></li>
-                <li class="nav-item"><a class="nav-link" href="#settings" data-toggle="tab">Settings</a></li>
-              </ul>
-            </div>
-            <div class="card-body">
-              <div class="tab-content">
-                <!-- Profile Tab -->
-                <div class="active tab-pane" id="profile">
-                  <form id="profile-form" enctype="multipart/form-data">
-                    @csrf
-                    @method('PUT')
-                    <div class="row">
-                      <div class="col-md-6">
-                        <div class="form-group">
-                          <label for="name">Full Name</label>
-                          <input type="text" class="form-control" id="name" name="name" value="{{ auth()->user()->name }}"
-                            required>
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="form-group">
-                          <label for="email">Email</label>
-                          <input type="email" class="form-control" id="email" name="email"
-                            value="{{ auth()->user()->email }}" required>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="row">
-                      <div class="col-md-6">
-                        <div class="form-group">
-                          <label for="phone">Phone Number</label>
-                          <input type="text" class="form-control" id="phone" name="phone"
-                            value="{{ auth()->user()->phone }}">
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="form-group">
-                          <label for="language">Language</label>
-                          <select class="form-control" id="language" name="language">
-                            <option value="en" {{ auth()->user()->language === 'en' ? 'selected' : '' }}>English</option>
-                            <option value="ar" {{ auth()->user()->language === 'ar' ? 'selected' : '' }}>Arabic</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="form-group">
-                      <label for="avatar">Profile Picture</label>
-                      <div class="input-group">
-                        <div class="custom-file">
-                          <input type="file" class="custom-file-input" id="avatar" name="avatar" accept="image/*">
-                          <label class="custom-file-label" for="avatar">Choose file</label>
-                        </div>
-                      </div>
-                    </div>
-                    <button type="submit" class="btn btn-primary">
-                      <i class="fas fa-save"></i> Update Profile
-                    </button>
-                  </form>
-                </div>
-
-                <!-- Security Tab -->
-                <div class="tab-pane" id="security">
-                  <!-- Change Password -->
-                  <div class="card">
-                    <div class="card-header">
-                      <h3 class="card-title">Change Password</h3>
-                    </div>
-                    <div class="card-body">
-                      <form id="password-form">
-                        @csrf
-                        @method('PUT')
-                        <div class="form-group">
-                          <label for="current_password">Current Password</label>
-                          <input type="password" class="form-control" id="current_password" name="current_password"
-                            required>
-                        </div>
-                        <div class="form-group">
-                          <label for="password">New Password</label>
-                          <input type="password" class="form-control" id="password" name="password" required>
-                        </div>
-                        <div class="form-group">
-                          <label for="password_confirmation">Confirm New Password</label>
-                          <input type="password" class="form-control" id="password_confirmation"
-                            name="password_confirmation" required>
-                        </div>
-                        <button type="submit" class="btn btn-warning">
-                          <i class="fas fa-key"></i> Change Password
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-
-                  <!-- Two Factor Authentication -->
-                  <div class="card">
-                    <div class="card-header">
-                      <h3 class="card-title">Two-Factor Authentication</h3>
-                    </div>
-                    <div class="card-body">
-                      @if(auth()->user()->two_factor_secret)
-                        <div class="alert alert-success">
-                          <i class="fas fa-shield-alt"></i> Two-factor authentication is enabled for your account.
-                        </div>
-
-                        <!-- Show Recovery Codes if available -->
-                        @if(session('status') == 'two-factor-authentication-enabled')
-                          <div class="alert alert-info">
-                            <h5><i class="fas fa-key"></i> Recovery Codes</h5>
-                            <p><strong>Store these recovery codes in a secure password manager. They can be used to recover
-                                access to your account if your two factor authentication device is lost.</strong></p>
-                            <div class="row">
-                              @foreach (json_decode(decrypt(auth()->user()->two_factor_recovery_codes), true) as $code)
-                                <div class="col-md-6">
-                                  <code class="bg-light p-2 d-block mb-2">{{ $code }}</code>
-                                </div>
-                              @endforeach
-                            </div>
+              <div class="card-body">
+                  <div class="d-flex flex-column align-items-center text-center p-3">
+                      <div class="avatar-upload">
+                          @if(auth()->user()->avatar)
+                              <img src="{{ Storage::url(auth()->user()->avatar) }}" alt="{{ auth()->user()->name }}" class="avatar avatar-xl mb-3">
+                          @else
+                              <span class="avatar avatar-xl mb-3">{{ substr(auth()->user()->name, 0, 2) }}</span>
+                          @endif
+                          <div class="avatar-upload-overlay" onclick="document.getElementById('avatar-input').click()">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="icon text-white" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                  <circle cx="12" cy="12" r="3"/>
+                                  <path d="M12 1a4 4 0 0 1 4 4l1.086 .5a1 1 0 0 0 .748 0l2.166 -1.5a1 1 0 0 1 1.5 .866v12.268a1 1 0 0 1 -1.5 .866l-2.166 -1.5a1 1 0 0 0 -.748 0l-1.086 .5a4 4 0 0 1 -8 0l-1.086 -.5a1 1 0 0 0 -.748 0l-2.166 1.5a1 1 0 0 1 -1.5 -.866v-12.268a1 1 0 0 1 1.5 -.866l2.166 1.5a1 1 0 0 0 .748 0l1.086 -.5a4 4 0 0 1 4 -4z"/>
+                              </svg>
                           </div>
-                        @endif
-
-                        <div class="row">
-                          <div class="col-md-6">
-                            <button type="button" class="btn btn-info" onclick="showRecoveryCodes()">
-                              <i class="fas fa-eye"></i> Show Recovery Codes
-                            </button>
-                          </div>
-                          <div class="col-md-6">
-                            <button type="button" class="btn btn-warning" onclick="regenerateRecoveryCodes()">
-                              <i class="fas fa-sync"></i> Regenerate Recovery Codes
-                            </button>
-                          </div>
-                        </div>
-                        <hr>
-                        <button type="button" class="btn btn-danger" onclick="disableTwoFactor()">
-                          <i class="fas fa-times"></i> Disable Two-Factor Authentication
-                        </button>
-                      @else
-                        <div class="alert alert-info">
-                          <i class="fas fa-info-circle"></i> Two-factor authentication is not enabled. Enable it for
-                          enhanced security.
-                        </div>
-                        <button type="button" class="btn btn-success" onclick="enableTwoFactor()">
-                          <i class="fas fa-shield-alt"></i> Enable Two-Factor Authentication
-                        </button>
+                          <input type="file" id="avatar-input" accept="image/*" style="display: none">
+                      </div>
+                      <h5 class="mb-1">{{ auth()->user()->name }}</h5>
+                      <p class="text-secondary mb-3">{{ auth()->user()->email }}</p>
+                      @if(auth()->user()->roles->count() > 0)
+                          <span class="badge bg-primary">{{ auth()->user()->roles->first()->name }}</span>
                       @endif
-
-                      <!-- Two Factor Setup Modal -->
-                      <div class="modal fade" id="twoFactorModal" tabindex="-1" aria-labelledby="twoFactorModalLabel"
-                        aria-hidden="true">
-                        <div class="modal-dialog modal-lg">
-                          <div class="modal-content">
-                            <div class="modal-header">
-                              <h5 class="modal-title" id="twoFactorModalLabel">Setup Two-Factor Authentication</h5>
-                              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                              </button>
-                            </div>
-                            <div class="modal-body">
-                              <div id="qr-code-section" style="display: none;">
-                                <div class="text-center mb-4">
-                                  <p><strong>1. Scan this QR code with your authenticator app:</strong></p>
-                                  <div id="qr-code-container" class="text-center mb-3"></div>
-                                  <p class="text-muted">Or manually enter this code: <code id="setup-key"></code></p>
-                                </div>
-
-                                <div class="form-group">
-                                  <label for="two_factor_code"><strong>2. Enter the 6-digit code from your authenticator
-                                      app:</strong></label>
-                                  <input type="text" class="form-control" id="two_factor_code" name="code" maxlength="6"
-                                    placeholder="123456">
-                                </div>
-
-                                <div class="alert alert-warning">
-                                  <h6><i class="fas fa-exclamation-triangle"></i> Important:</h6>
-                                  <p class="mb-0">Make sure to save your recovery codes after enabling 2FA. You'll need
-                                    them if you lose access to your authenticator app.</p>
-                                </div>
-                              </div>
-
-                              <div id="loading-2fa" class="text-center">
-                                <i class="fas fa-spinner fa-spin fa-2x"></i>
-                                <p>Setting up two-factor authentication...</p>
-                              </div>
-                            </div>
-                            <div class="modal-footer">
-                              <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                              <button type="button" class="btn btn-success" id="confirm-2fa" onclick="confirmTwoFactor()"
-                                style="display: none;">
-                                <i class="fas fa-check"></i> Enable 2FA
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- Recovery Codes Modal -->
-                      <div class="modal fade" id="recoveryCodesModal" tabindex="-1"
-                        aria-labelledby="recoveryCodesModalLabel" aria-hidden="true">
-                        <div class="modal-dialog">
-                          <div class="modal-content">
-                            <div class="modal-header">
-                              <h5 class="modal-title" id="recoveryCodesModalLabel">Recovery Codes</h5>
-                              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                              </button>
-                            </div>
-                            <div class="modal-body">
-                              <div class="alert alert-warning">
-                                <strong>Store these recovery codes in a secure password manager.</strong> They can be used
-                                to recover access to your account if your two factor authentication device is lost.
-                              </div>
-                              <div id="recovery-codes-container">
-                                <!-- Recovery codes will be loaded here -->
-                              </div>
-                            </div>
-                            <div class="modal-footer">
-                              <button type="button" class="btn btn-primary" onclick="downloadRecoveryCodes()">
-                                <i class="fas fa-download"></i> Download
-                              </button>
-                              <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
                   </div>
-                </div>
-
-                <!-- Settings Tab -->
-                <div class="tab-pane" id="settings">
-                  <!-- Account Actions -->
-                  <div class="card">
-                    <div class="card-header">
-                      <h3 class="card-title">Account Actions</h3>
-                    </div>
-                    <div class="card-body">
-                      <div class="row">
-                        <div class="col-md-6">
-                          <div class="info-box bg-info">
-                            <span class="info-box-icon"><i class="fas fa-sign-out-alt"></i></span>
-                            <div class="info-box-content">
-                              <span class="info-box-text">Logout</span>
-                              <span class="info-box-number">Current Session</span>
-                              <div class="progress">
-                                <div class="progress-bar" style="width: 100%"></div>
-                              </div>
-                              <span class="progress-description">
-                                <button class="btn btn-sm btn-outline-light" onclick="logout()">
-                                  <i class="fas fa-sign-out-alt"></i> Logout
-                                </button>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <div class="col-md-6">
-                          <div class="info-box bg-warning">
-                            <span class="info-box-icon"><i class="fas fa-users-cog"></i></span>
-                            <div class="info-box-content">
-                              <span class="info-box-text">All Sessions</span>
-                              <span class="info-box-number">Logout Everywhere</span>
-                              <div class="progress">
-                                <div class="progress-bar" style="width: 100%"></div>
-                              </div>
-                              <span class="progress-description">
-                                <button class="btn btn-sm btn-outline-light" onclick="logoutOtherDevices()">
-                                  <i class="fas fa-users-slash"></i> Logout All
-                                </button>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <!-- Danger Zone -->
-                      <div class="card card-danger">
-                        <div class="card-header">
-                          <h3 class="card-title">Danger Zone</h3>
-                        </div>
-                        <div class="card-body">
-                          <p class="text-muted">
-                            Once you delete your account, all of its resources and data will be permanently deleted.
-                            Before deleting your account, please download any data or information that you wish to retain.
-                          </p>
-                          <button type="button" class="btn btn-danger" data-toggle="modal"
-                            data-target="#deleteAccountModal">
-                            <i class="fas fa-trash-alt"></i> Delete Account
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                  
+                  <div class="list-group list-group-transparent">
+                      <a href="#profile-info" class="list-group-item list-group-item-action active" data-bs-toggle="tab">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                              <circle cx="12" cy="7" r="4"/>
+                              <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>
+                          </svg>
+                          {{ __('dashboard.profile.index.profile_information') }}
+                      </a>
+                      <a href="#security" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="3" y="11" width="18" height="10" rx="2" ry="2"/>
+                              <circle cx="12" cy="16" r="1"/>
+                              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                          </svg>
+                          {{ __('dashboard.profile.index.security') }}
+                      </a>
+                      <a href="#two-factor" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>
+                              <circle cx="12" cy="16" r="1"/>
+                              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                          </svg>
+                          {{ __('dashboard.profile.index.two_factor_authentication') }}
+                          @if(auth()->user()->two_factor_secret)
+                              <span class="badge bg-green ms-auto">{{ __('dashboard.profile.index.enabled') }}</span>
+                          @endif
+                      </a>
+                      <a href="#sessions" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                              <rect x="4" y="4" width="16" height="16" rx="2"/>
+                              <rect x="9" y="9" width="6" height="6"/>
+                              <line x1="9" y1="1" x2="9" y2="4"/>
+                              <line x1="15" y1="1" x2="15" y2="4"/>
+                              <line x1="9" y1="20" x2="9" y2="23"/>
+                              <line x1="15" y1="20" x2="15" y2="23"/>
+                              <line x1="20" y1="9" x2="23" y2="9"/>
+                              <line x1="20" y1="14" x2="23" y2="14"/>
+                              <line x1="1" y1="9" x2="4" y2="9"/>
+                              <line x1="1" y1="14" x2="4" y2="14"/>
+                          </svg>
+                          {{ __('dashboard.profile.index.active_sessions') }}
+                      </a>
+                      <a href="#danger-zone" class="list-group-item list-group-item-action text-danger" data-bs-toggle="tab">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z"/>
+                              <path d="M12 9v4"/>
+                              <path d="M12 17h.01"/>
+                          </svg>
+                          {{ __('dashboard.profile.index.danger_zone') }}
+                      </a>
                   </div>
-                </div>
               </div>
-            </div>
           </div>
-        </div>
       </div>
-    </div>
+      
+      <div class="col-md-9">
+          <div class="tab-content">
+              <!-- Profile Information Tab -->
+              <div class="tab-pane fade show active" id="profile-info">
+                  <div class="card">
+                      <div class="card-header">
+                          <h3 class="card-title">{{ __('dashboard.profile.index.profile_information') }}</h3>
+                          <div class="card-actions">
+                              <button type="button" class="btn btn-primary" onclick="updateProfile()">
+                                  {{ __('dashboard.profile.index.update_profile') }}
+                              </button>
+                          </div>
+                      </div>
+                      <div class="card-body">
+                          <form id="profile-form">
+                              @csrf
+                              @method('PUT')
+                              <div class="row">
+                                  <div class="col-md-6">
+                                      <div class="mb-3">
+                                          <label class="form-label">{{ __('dashboard.profile.index.full_name') }}</label>
+                                          <input type="text" class="form-control" name="name" value="{{ auth()->user()->name }}" required>
+                                      </div>
+                                  </div>
+                                  <div class="col-md-6">
+                                      <div class="mb-3">
+                                          <label class="form-label">{{ __('dashboard.profile.index.email_address') }}</label>
+                                          <input type="email" class="form-control" name="email" value="{{ auth()->user()->email }}" required>
+                                      </div>
+                                  </div>
+                              </div>
+                              <div class="row">
+                                  <div class="col-md-6">
+                                      <div class="mb-3">
+                                          <label class="form-label">{{ __('dashboard.profile.index.phone_number') }}</label>
+                                          <input type="text" class="form-control" name="phone" value="{{ auth()->user()->phone }}">
+                                      </div>
+                                  </div>
+                                  {{-- <div class="col-md-6">
+                                      <div class="mb-3">
+                                          <label class="form-label">{{ __('dashboard.profile.index.language') }}</label>
+                                          <select class="form-select" name="language">
+                                              <option value="en" {{ (auth()->user()->language ?? 'en') === 'en' ? 'selected' : '' }}>{{ __('dashboard.profile.index.english') }}</option>
+                                              <option value="ar" {{ (auth()->user()->language ?? 'en') === 'ar' ? 'selected' : '' }}>{{ __('dashboard.profile.index.arabic') }}</option>
+                                          </select>
+                                      </div>
+                                  </div> --}}
+                              </div>
+                              <div class="mb-3">
+                                  <label class="form-label">{{ __('dashboard.profile.index.member_since') }}</label>
+                                  <input type="text" class="form-control" value="{{ auth()->user()->created_at->format('F j, Y') }}" disabled>
+                              </div>
+                          </form>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Security Tab -->
+              <div class="tab-pane fade" id="security">
+                  <div class="card">
+                      <div class="card-header">
+                          <h3 class="card-title">{{ __('dashboard.profile.index.change_password') }}</h3>
+                      </div>
+                      <div class="card-body">
+                          <form id="password-form">
+                              @csrf
+                              @method('PUT')
+                              <div class="mb-3">
+                                  <label class="form-label">{{ __('dashboard.profile.index.current_password') }}</label>
+                                  <input type="password" class="form-control" name="current_password" required>
+                              </div>
+                              <div class="mb-3">
+                                  <label class="form-label">{{ __('dashboard.profile.index.new_password') }}</label>
+                                  <input type="password" class="form-control" name="password" required>
+                              </div>
+                              <div class="mb-3">
+                                  <label class="form-label">{{ __('dashboard.profile.index.confirm_new_password') }}</label>
+                                  <input type="password" class="form-control" name="password_confirmation" required>
+                              </div>
+                              <button type="button" class="btn btn-primary" onclick="updatePassword()">
+                                  {{ __('dashboard.profile.index.update_password') }}
+                              </button>
+                          </form>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Two-Factor Authentication Tab -->
+              <div class="tab-pane fade" id="two-factor">
+                  <div class="card">
+                      <div class="card-header">
+                          <h3 class="card-title">{{ __('dashboard.profile.index.two_factor_authentication') }}</h3>
+                      </div>
+                      <div class="card-body">
+                          @if(auth()->user()->two_factor_secret)
+                              <!-- 2FA is enabled -->
+                              <div class="alert alert-success">
+                                  <div class="d-flex">
+                                      <div>
+                                          <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                              <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                              <path d="M5 12l5 5l10 -10"/>
+                                          </svg>
+                                      </div>
+                                      <div>
+                                          <h4>{{ __('dashboard.profile.index.two_factor_enabled') }}</h4>
+                                          <div class="text-secondary">{{ __('dashboard.profile.index.two_factor_enabled_message') }}</div>
+                                      </div>
+                                  </div>
+                              </div>
+                              
+                              <div class="row">
+                                  <div class="col-md-6">
+                                      <button type="button" class="btn btn-outline-primary w-100 mb-2" onclick="showRecoveryCodes()">
+                                          <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                              <line x1="16" y1="2" x2="16" y2="6"/>
+                                              <line x1="8" y1="2" x2="8" y2="6"/>
+                                              <line x1="3" y1="10" x2="21" y2="10"/>
+                                          </svg>
+                                          {{ __('dashboard.profile.index.show_recovery_codes') }}
+                                      </button>
+                                  </div>
+                                  <div class="col-md-6">
+                                      <button type="button" class="btn btn-outline-warning w-100 mb-2" onclick="regenerateRecoveryCodes()">
+                                          <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                              <path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5"/>
+                                          </svg>
+                                          {{ __('dashboard.profile.index.regenerate_recovery_codes') }}
+                                      </button>
+                                  </div>
+                              </div>
+                              
+                              <hr>
+                              
+                              <button type="button" class="btn btn-danger" onclick="disableTwoFactor()">
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                      <path d="M3 3l18 18"/>
+                                      <path d="M13 13a3 3 0 1 0 -4 -4"/>
+                                      <path d="M6.45 6.45l-.4 .55l5.95 5.95v.05a2 2 0 0 0 2.5 1.5l.5 -.5"/>
+                                      <path d="M10 10l-2 2"/>
+                                      <path d="M14 14l2 -2"/>
+                                  </svg>
+                                  {{ __('dashboard.profile.index.disable_two_factor') }}
+                              </button>
+                          @else
+                              <!-- 2FA is not enabled -->
+                              <div class="alert alert-info">
+                                  <div class="d-flex">
+                                      <div>
+                                          <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                              <circle cx="12" cy="12" r="9"/>
+                                              <path d="M12 8l0 4l4 0"/>
+                                          </svg>
+                                      </div>
+                                      <div>
+                                          <h4>{{ __('dashboard.profile.index.two_factor_not_enabled') }}</h4>
+                                          <div class="text-secondary">{{ __('dashboard.profile.index.two_factor_not_enabled_message') }}</div>
+                                      </div>
+                                  </div>
+                              </div>
+                              
+                              <button type="button" class="btn btn-primary" onclick="enableTwoFactor()">
+                                  <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                      <rect x="5" y="11" width="14" height="10" rx="2" ry="2"/>
+                                      <circle cx="12" cy="16" r="1"/>
+                                      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                                  </svg>
+                                  {{ __('dashboard.profile.index.enable_two_factor') }}
+                              </button>
+                          @endif
+                          
+                          <!-- Recovery Codes Display -->
+                          <div id="recovery-codes-section" style="display: none;" class="mt-4">
+                              <h5>{{ __('dashboard.profile.index.recovery_codes') }}</h5>
+                              <div class="alert alert-warning">
+                                  <strong>{{ __('dashboard.profile.index.recovery_codes_warning') }}</strong>
+                              </div>
+                              <div class="recovery-codes" id="recovery-codes-list"></div>
+                              <div class="mt-3">
+                                  <button type="button" class="btn btn-outline-primary" onclick="downloadRecoveryCodes()">
+                                      <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/>
+                                          <polyline points="7,11 12,16 17,11"/>
+                                          <line x1="12" y1="4" x2="12" y2="16"/>
+                                      </svg>
+                                      {{ __('dashboard.profile.index.download_recovery_codes') }}
+                                  </button>
+                                  <button type="button" class="btn btn-outline-secondary" onclick="copyRecoveryCodes()">
+                                      <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                          <path d="M5 15H4a2 2 0 0 1 -2 -2V4a2 2 0 0 1 2 -2h9a2 2 0 0 1 2 2v1"/>
+                                      </svg>
+                                      {{ __('dashboard.profile.index.copy_recovery_codes') }}
+                                  </button>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Active Sessions Tab -->
+              <div class="tab-pane fade" id="sessions">
+                  <div class="card">
+                      <div class="card-header">
+                          <h3 class="card-title">{{ __('dashboard.profile.index.active_sessions') }}</h3>
+                          <div class="card-actions">
+                              <button type="button" class="btn btn-warning" onclick="logoutOtherDevices()">
+                                  {{ __('dashboard.profile.index.logout_other_devices') }}
+                              </button>
+                          </div>
+                      </div>
+                      <div class="card-body">
+                          <div class="alert alert-info">
+                              <div class="d-flex">
+                                  <div>
+                                      <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                          <circle cx="12" cy="12" r="9"/>
+                                          <path d="M12 8l0 4l4 0"/>
+                                      </svg>
+                                  </div>
+                                  <div>
+                                      {{ __('dashboard.profile.index.sessions_info') }}
+                                  </div>
+                              </div>
+                          </div>
+                          
+                          <div class="divide-y">
+                              <div class="row align-items-center py-3">
+                                  <div class="col-auto">
+                                      <svg xmlns="http://www.w3.org/2000/svg" class="icon text-green" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                          <rect x="4" y="4" width="16" height="16" rx="2"/>
+                                          <rect x="9" y="9" width="6" height="6"/>
+                                          <line x1="9" y1="1" x2="9" y2="4"/>
+                                          <line x1="15" y1="1" x2="15" y2="4"/>
+                                          <line x1="9" y1="20" x2="9" y2="23"/>
+                                          <line x1="15" y1="20" x2="15" y2="23"/>
+                                          <line x1="20" y1="9" x2="23" y2="9"/>
+                                          <line x1="20" y1="14" x2="23" y2="14"/>
+                                          <line x1="1" y1="9" x2="4" y2="9"/>
+                                          <line x1="1" y1="14" x2="4" y2="14"/>
+                                      </svg>
+                                  </div>
+                                  <div class="col">
+                                      <div class="text-truncate">
+                                          <strong>{{ __('dashboard.profile.index.this_device') }}</strong>
+                                          <span class="badge bg-green ms-2">{{ __('dashboard.profile.index.current') }}</span>
+                                      </div>
+                                      <div class="text-secondary">{{ request()->userAgent() }}</div>
+                                  </div>
+                                  <div class="col-auto">
+                                      <div class="text-secondary">{{ __('dashboard.profile.index.active_now') }}</div>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Danger Zone Tab -->
+              <div class="tab-pane fade" id="danger-zone">
+                  <div class="card border-danger">
+                      <div class="card-header bg-danger text-white">
+                          <h3 class="card-title">{{ __('dashboard.profile.index.danger_zone') }}</h3>
+                      </div>
+                      <div class="card-body">
+                          <div class="alert alert-danger">
+                              <div class="d-flex">
+                                  <div>
+                                      <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                          <path d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z"/>
+                                          <path d="M12 9v4"/>
+                                          <path d="M12 17h.01"/>
+                                      </svg>
+                                  </div>
+                                  <div>
+                                      <h4>{{ __('dashboard.profile.index.delete_account') }}</h4>
+                                      <div class="text-secondary">
+                                          {{ __('dashboard.profile.index.delete_account_warning') }}
+                                      </div>
+                                  </div>
+                              </div>
+                          </div>
+                          
+                          <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete-account-modal">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M4 7l16 0"/>
+                                  <path d="M10 11l0 6"/>
+                                  <path d="M14 11l0 6"/>
+                                  <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                  <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                              </svg>
+                              {{ __('dashboard.profile.index.delete_account') }}
+                          </button>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </div>
+
+  <!-- Modals -->
+  <!-- Two-Factor Setup Modal -->
+  <div class="modal modal-blur fade" id="two-factor-modal" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog modal-lg" role="document">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title">{{ __('dashboard.profile.index.setup_two_factor') }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('dashboard.profile.index.close') }}"></button>
+              </div>
+              <div class="modal-body">
+                  <div id="two-factor-setup-step1">
+                      <h6>{{ __('dashboard.profile.index.step_1_scan_qr') }}</h6>
+                      <p>{{ __('dashboard.profile.index.scan_qr_message') }}</p>
+                      <div id="qr-code-container" class="qr-code-container"></div>
+                      <p class="text-secondary">{{ __('dashboard.profile.index.setup_key_message') }}</p>
+                      <div class="input-group">
+                          <input type="text" id="setup-key" class="form-control" readonly>
+                          <button class="btn btn-outline-secondary" type="button" onclick="copySetupKey()">{{ __('dashboard.profile.index.copy_setup_key') }}</button>
+                      </div>
+                  </div>
+                  
+                  <div id="two-factor-setup-step2" style="display: none;">
+                      <h6>{{ __('dashboard.profile.index.step_2_verify') }}</h6>
+                      <p>{{ __('dashboard.profile.index.verify_setup_message') }}</p>
+                      <form id="confirm-two-factor-form">
+                          @csrf
+                          <div class="mb-3">
+                              <input type="text" class="form-control text-center" name="code" placeholder="000000" maxlength="6" required>
+                          </div>
+                          <button type="button" class="btn btn-primary" onclick="confirmTwoFactor()">
+                              {{ __('dashboard.profile.index.confirm_setup') }}
+                          </button>
+                      </form>
+                  </div>
+                  
+                  <div id="two-factor-success" style="display: none;">
+                      <div class="alert alert-success">
+                          <h5>{{ __('dashboard.profile.index.two_factor_success') }}</h5>
+                          <p>{{ __('dashboard.profile.index.recovery_codes') }}</p>
+                          <div class="recovery-codes" id="initial-recovery-codes"></div>
+                          <div class="mt-3">
+                              <button type="button" class="btn btn-outline-primary" onclick="downloadInitialRecoveryCodes()">
+                                  {{ __('dashboard.profile.index.download_recovery_codes') }}
+                              </button>
+                              <button type="button" class="btn btn-outline-secondary" onclick="copyInitialRecoveryCodes()">
+                                  {{ __('dashboard.profile.index.copy_recovery_codes') }}
+                              </button>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('dashboard.profile.index.close') }}</button>
+              </div>
+          </div>
+      </div>
   </div>
 
   <!-- Delete Account Modal -->
-  <div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header bg-danger">
-          <h5 class="modal-title text-white" id="deleteAccountModalLabel">Delete Account</h5>
-          <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </div>
-        <div class="modal-body">
-          <p><strong>Are you sure you want to delete your account?</strong></p>
-          <p class="text-muted">This action cannot be undone. All your data will be permanently deleted.</p>
-          <div class="form-group">
-            <label for="delete_password">Enter your password to confirm:</label>
-            <input type="password" class="form-control" id="delete_password" name="delete_password" required>
+  <div class="modal modal-blur fade" id="delete-account-modal" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog modal-sm" role="document">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title">{{ __('dashboard.profile.index.delete_account') }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('dashboard.profile.index.close') }}"></button>
+              </div>
+              <div class="modal-body">
+                  <p>{{ __('dashboard.profile.index.delete_account_warning') }}</p>
+                  <form id="delete-account-form">
+                      @csrf
+                      @method('DELETE')
+                      <div class="mb-3">
+                          <label class="form-label">{{ __('dashboard.profile.index.confirm_password') }}</label>
+                          <input type="password" class="form-control" name="password" required>
+                      </div>
+                  </form>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('dashboard.profile.index.cancel') }}</button>
+                  <button type="button" class="btn btn-danger" onclick="deleteAccount()">
+                      {{ __('dashboard.profile.index.yes_delete_account') }}
+                  </button>
+              </div>
           </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-danger" onclick="deleteAccount()">
-            <i class="fas fa-trash-alt"></i> Delete My Account
-          </button>
-        </div>
       </div>
-    </div>
   </div>
-
-  <!-- Hidden logout form -->
-  <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
-    @csrf
-  </form>
 @endsection
 
-@push('js')
+@push('scripts')
+  <script>
+    // CSRF Token
+    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let recoveryCodesData = [];
 
-    <script>
-    // Helper function to show modal
-    function showModal(modalId) {
-        const modal = document.getElementById(modalId);
-        modal.classList.add('show');
-        modal.style.display = 'block';
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('modal-open');
+    // Profile Functions
+    function updateProfile() {
+        const form = document.getElementById('profile-form');
+        const formData = new FormData(form);
         
-        // Add backdrop
-        const backdrop = document.createElement('div');
-        backdrop.classList.add('modal-backdrop', 'fade', 'show');
-        backdrop.id = modalId + '-backdrop';
-        document.body.appendChild(backdrop);
+        // Add avatar if selected
+        const avatarInput = document.getElementById('avatar-input');
+        if (avatarInput.files.length > 0) {
+            formData.append('avatar', avatarInput.files[0]);
+        }
         
-        // Close modal when clicking backdrop
-        backdrop.addEventListener('click', () => hideModal(modalId));
-        
-        // Close modal when clicking X button
-        const closeButtons = modal.querySelectorAll('[data-dismiss="modal"], .close');
-        closeButtons.forEach(btn => {
-            btn.addEventListener('click', () => hideModal(modalId));
+        fetch('{{ route("dashboard.profile.update") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'X-HTTP-Method-Override': 'PUT'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '{{ __('dashboard.profile.index.success') }}',
+                    text: data.message,
+                    timer: 3000,
+                    showConfirmButton: false
+                }).then(() => {
+                    location.reload();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.profile.index.error') }}',
+                    text: data.message
+                });
+            }
+        })
+        .catch(error => {
+            Swal.fire({
+                icon: 'error',
+                title: '{{ __('dashboard.profile.index.error') }}',
+                text: '{{ __('dashboard.profile.index.something_went_wrong') }}'
+            });
         });
     }
 
-    // Helper function to hide modal
-    function hideModal(modalId) {
-        const modal = document.getElementById(modalId);
-        const backdrop = document.getElementById(modalId + '-backdrop');
+    function updatePassword() {
+        const form = document.getElementById('password-form');
+        const formData = new FormData(form);
         
-        modal.classList.remove('show');
-        modal.style.display = 'none';
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('modal-open');
+        fetch('{{ route("dashboard.profile.password.update") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'X-HTTP-Method-Override': 'PUT'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '{{ __('dashboard.profile.index.success') }}',
+                    text: data.message,
+                    timer: 3000,
+                    showConfirmButton: false
+                });
+                form.reset();
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.profile.index.error') }}',
+                    text: data.message
+                });
+            }
+        })
+        .catch(error => {
+            Swal.fire({
+                icon: 'error',
+                title: '{{ __('dashboard.profile.index.error') }}',
+                text: '{{ __('dashboard.profile.index.something_went_wrong') }}'
+            });
+        });
+    }
+
+    // Two-Factor Authentication Functions
+    function enableTwoFactor() {
+        fetch('{{ route("dashboard.profile.two-factor.enable") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('qr-code-container').innerHTML = data.qr_code;
+                document.getElementById('setup-key').value = data.setup_key;
+                document.getElementById('two-factor-setup-step1').style.display = 'block';
+                document.getElementById('two-factor-setup-step2').style.display = 'block';
+                
+                // Try different approaches to show the modal
+                const modalElement = document.getElementById('two-factor-modal');
+                
+                // Method 1: Try using bootstrap if available
+                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    const modal = new bootstrap.Modal(modalElement);
+                    modal.show();
+                }
+                // Method 2: Try using jQuery if available
+                else if (typeof $ !== 'undefined' && $.fn.modal) {
+                    $('#two-factor-modal').modal('show');
+                }
+                // Method 3: Manual show using CSS classes (fallback)
+                else {
+                    modalElement.style.display = 'block';
+                    modalElement.classList.add('show');
+                    modalElement.setAttribute('aria-modal', 'true');
+                    modalElement.setAttribute('role', 'dialog');
+                    modalElement.removeAttribute('aria-hidden');
+                    
+                    // Add backdrop
+                    const backdrop = document.createElement('div');
+                    backdrop.className = 'modal-backdrop fade show';
+                    backdrop.id = 'two-factor-modal-backdrop';
+                    document.body.appendChild(backdrop);
+                    document.body.classList.add('modal-open');
+                    
+                    // Close modal when clicking outside or on close button
+                    const closeButtons = modalElement.querySelectorAll('[data-bs-dismiss="modal"]');
+                    closeButtons.forEach(btn => {
+                        btn.addEventListener('click', () => closeTwoFactorModal());
+                    });
+                    
+                    backdrop.addEventListener('click', () => closeTwoFactorModal());
+                }
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.profile.index.error') }}',
+                    text: data.message
+                });
+            }
+        });
+    }
+
+    // Helper function to close modal manually
+    function closeTwoFactorModal() {
+        const modalElement = document.getElementById('two-factor-modal');
+        const backdrop = document.getElementById('two-factor-modal-backdrop');
+        
+        modalElement.style.display = 'none';
+        modalElement.classList.remove('show');
+        modalElement.setAttribute('aria-hidden', 'true');
+        modalElement.removeAttribute('aria-modal');
+        modalElement.removeAttribute('role');
         
         if (backdrop) {
             backdrop.remove();
         }
-    }
-
-    // Profile Form Submission
-    document.getElementById('profile-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        const formData = new FormData(this);
-
-        fetch('{{ route("dashboard.profile.update") }}', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Success!', 'Profile updated successfully.', 'success')
-                        .then(() => location.reload());
-                } else {
-                    alert('Profile updated successfully.');
-                    location.reload();
-                }
-            } else {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', data.message || 'Something went wrong.', 'error');
-                } else {
-                    alert('Error: ' + (data.message || 'Something went wrong.'));
-                }
-            }
-        })
-        .catch(error => {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Network error occurred.', 'error');
-            } else {
-                alert('Network error occurred.');
-            }
-        });
-    });
-
-    // Password Form Submission
-    document.getElementById('password-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        const formData = new FormData(this);
-
-        fetch('{{ route("dashboard.profile.password.update") }}', {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Success!', 'Password changed successfully.', 'success');
-                } else {
-                    alert('Password changed successfully.');
-                }
-                document.getElementById('password-form').reset();
-            } else {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', data.message || 'Something went wrong.', 'error');
-                } else {
-                    alert('Error: ' + (data.message || 'Something went wrong.'));
-                }
-            }
-        })
-        .catch(error => {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Network error occurred.', 'error');
-            } else {
-                alert('Network error occurred.');
-            }
-        });
-    });
-
-    // Two Factor Authentication Functions
-    function enableTwoFactor() {
-        showModal('twoFactorModal');
-        document.getElementById('loading-2fa').style.display = 'block';
-        document.getElementById('qr-code-section').style.display = 'none';
-        document.getElementById('confirm-2fa').style.display = 'none';
-
-        fetch('{{ route("dashboard.two-factor.enable") }}', {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Content-Type': 'application/json'
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                // Show QR code and setup key
-                document.getElementById('qr-code-container').innerHTML = data.qr_code;
-                document.getElementById('setup-key').textContent = data.setup_key;
-
-                // Hide loading, show setup section
-                document.getElementById('loading-2fa').style.display = 'none';
-                document.getElementById('qr-code-section').style.display = 'block';
-                document.getElementById('confirm-2fa').style.display = 'inline-block';
-            } else {
-                hideModal('twoFactorModal');
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', data.message || 'Something went wrong.', 'error');
-                } else {
-                    alert('Error: ' + (data.message || 'Something went wrong.'));
-                }
-            }
-        })
-        .catch(error => {
-            hideModal('twoFactorModal');
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Network error occurred.', 'error');
-            } else {
-                alert('Network error occurred.');
-            }
-        });
+        document.body.classList.remove('modal-open');
     }
 
     function confirmTwoFactor() {
-        const code = document.getElementById('two_factor_code').value;
-
-        if (!code || code.length !== 6) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Please enter a valid 6-digit code.', 'error');
-            } else {
-                alert('Please enter a valid 6-digit code.');
-            }
-            return;
-        }
-
-        fetch('{{ route("dashboard.two-factor.confirm") }}', {
+        const form = document.getElementById('confirm-two-factor-form');
+        const formData = new FormData(form);
+        
+        fetch('{{ route("dashboard.profile.two-factor.confirm") }}', {
             method: 'POST',
             headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Content-Type': 'application/json'
+                'X-CSRF-TOKEN': csrfToken
             },
-            body: JSON.stringify({ code: code })
+            body: formData
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                hideModal('twoFactorModal');
-
-                // Show recovery codes
-                if (data.recovery_codes) {
-                    showNewRecoveryCodes(data.recovery_codes);
-                }
-
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Success!', 'Two-factor authentication enabled successfully!', 'success')
-                        .then(() => location.reload());
-                } else {
-                    alert('Two-factor authentication enabled successfully!');
+                document.getElementById('two-factor-setup-step1').style.display = 'none';
+                document.getElementById('two-factor-setup-step2').style.display = 'none';
+                document.getElementById('two-factor-success').style.display = 'block';
+                
+                // Display recovery codes
+                const recoveryCodesHtml = data.recovery_codes.map(code => 
+                    `<span class="recovery-code">${code}</span>`
+                ).join('');
+                document.getElementById('initial-recovery-codes').innerHTML = recoveryCodesHtml;
+                recoveryCodesData = data.recovery_codes;
+                
+                setTimeout(() => {
                     location.reload();
-                }
+                }, 5000);
             } else {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', data.message || 'Invalid code. Please try again.', 'error');
-                } else {
-                    alert('Error: ' + (data.message || 'Invalid code. Please try again.'));
-                }
-            }
-        })
-        .catch(error => {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Network error occurred.', 'error');
-            } else {
-                alert('Network error occurred.');
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.profile.index.error') }}',
+                    text: data.message
+                });
             }
         });
     }
 
     function disableTwoFactor() {
-        const confirmAction = () => {
-            fetch('{{ route("dashboard.two-factor.disable") }}', {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire('Disabled!', 'Two-factor authentication has been disabled.', 'success')
-                            .then(() => location.reload());
-                    } else {
-                        alert('Two-factor authentication has been disabled.');
-                        location.reload();
+        Swal.fire({
+            title: '{{ __('dashboard.profile.index.are_you_sure') }}',
+            text: '{{ __('dashboard.profile.index.disable_two_factor_confirm') }}',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '{{ __('dashboard.profile.index.yes_disable_it') }}',
+            cancelButtonText: '{{ __('dashboard.profile.index.cancel') }}'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('{{ route("dashboard.profile.two-factor.disable") }}', {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Content-Type': 'application/json'
                     }
-                } else {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire('Error!', data.message || 'Something went wrong.', 'error');
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '{{ __('dashboard.profile.index.success') }}',
+                            text: data.message,
+                            timer: 3000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload();
+                        });
                     } else {
-                        alert('Error: ' + (data.message || 'Something went wrong.'));
+                        Swal.fire({
+                            icon: 'error',
+                            title: '{{ __('dashboard.profile.index.error') }}',
+                            text: data.message
+                        });
                     }
-                }
-            })
-            .catch(error => {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', 'Network error occurred.', 'error');
-                } else {
-                    alert('Network error occurred.');
-                }
-            });
-        };
-
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Are you sure?',
-                text: "This will disable two-factor authentication on your account.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: 'Yes, disable it!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    confirmAction();
-                }
-            });
-        } else {
-            if (confirm("Are you sure you want to disable two-factor authentication on your account?")) {
-                confirmAction();
+                });
             }
-        }
+        });
     }
 
     function showRecoveryCodes() {
-        fetch('{{ route("dashboard.two-factor.recovery-codes") }}', {
+        fetch('{{ route("dashboard.profile.two-factor.recovery-codes") }}', {
             method: 'GET',
             headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                'X-CSRF-TOKEN': csrfToken
             }
         })
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                displayRecoveryCodes(data.recovery_codes);
-                showModal('recoveryCodesModal');
+                const recoveryCodesHtml = data.recovery_codes.map(code => 
+                    `<span class="recovery-code">${code}</span>`
+                ).join('');
+                document.getElementById('recovery-codes-list').innerHTML = recoveryCodesHtml;
+                document.getElementById('recovery-codes-section').style.display = 'block';
+                recoveryCodesData = data.recovery_codes;
             } else {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', data.message || 'Failed to fetch recovery codes.', 'error');
-                } else {
-                    alert('Error: ' + (data.message || 'Failed to fetch recovery codes.'));
-                }
-            }
-        })
-        .catch(error => {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Network error occurred.', 'error');
-            } else {
-                alert('Network error occurred.');
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.profile.index.error') }}',
+                    text: data.message
+                });
             }
         });
     }
 
     function regenerateRecoveryCodes() {
-        const confirmAction = () => {
-            fetch('{{ route("dashboard.two-factor.recovery-codes") }}', {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    displayRecoveryCodes(data.recovery_codes);
-                    showModal('recoveryCodesModal');
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire('Success!', 'New recovery codes generated.', 'success');
-                    } else {
-                        alert('New recovery codes generated.');
+        Swal.fire({
+            title: '{{ __('dashboard.profile.index.are_you_sure') }}',
+            text: '{{ __('dashboard.profile.index.regenerate_codes_confirm') }}',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '{{ __('dashboard.profile.index.yes_regenerate') }}',
+            cancelButtonText: '{{ __('dashboard.profile.index.cancel') }}'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('{{ route("dashboard.profile.two-factor.recovery-codes.regenerate") }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Content-Type': 'application/json'
                     }
-                } else {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire('Error!', data.message || 'Failed to regenerate codes.', 'error');
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const recoveryCodesHtml = data.recovery_codes.map(code => 
+                            `<span class="recovery-code">${code}</span>`
+                        ).join('');
+                        document.getElementById('recovery-codes-list').innerHTML = recoveryCodesHtml;
+                        document.getElementById('recovery-codes-section').style.display = 'block';
+                        recoveryCodesData = data.recovery_codes;
+                        
+                        Swal.fire({
+                            icon: 'success',
+                            title: '{{ __('dashboard.profile.index.success') }}',
+                            text: data.message
+                        });
                     } else {
-                        alert('Error: ' + (data.message || 'Failed to regenerate codes.'));
+                        Swal.fire({
+                            icon: 'error',
+                            title: '{{ __('dashboard.profile.index.error') }}',
+                            text: data.message
+                        });
                     }
-                }
-            })
-            .catch(error => {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', 'Network error occurred.', 'error');
-                } else {
-                    alert('Network error occurred.');
-                }
-            });
-        };
-
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Regenerate Recovery Codes?',
-                text: "This will invalidate your current recovery codes and generate new ones.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, regenerate!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    confirmAction();
-                }
-            });
-        } else {
-            if (confirm("Regenerate Recovery Codes? This will invalidate your current recovery codes and generate new ones.")) {
-                confirmAction();
+                });
             }
-        }
-    }
-
-    function displayRecoveryCodes(codes) {
-        const container = document.getElementById('recovery-codes-container');
-        let html = '<div class="row">';
-
-        codes.forEach(code => {
-            html += `<div class="col-md-6 mb-2">
-                    <code class="bg-light p-2 d-block">${code}</code>
-                </div>`;
         });
-
-        html += '</div>';
-        container.innerHTML = html;
     }
 
-    function showNewRecoveryCodes(codes) {
-        displayRecoveryCodes(codes);
-        showModal('recoveryCodesModal');
+    // Helper Functions
+    function copySetupKey() {
+        const setupKey = document.getElementById('setup-key');
+        setupKey.select();
+        document.execCommand('copy');
+        
+        Swal.fire({
+            icon: 'success',
+            title: '{{ __('dashboard.profile.index.copied') }}',
+            text: '{{ __('dashboard.profile.index.setup_key_copied') }}',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }
+
+    function copyRecoveryCodes() {
+        const codes = recoveryCodesData.join('\n');
+        navigator.clipboard.writeText(codes).then(() => {
+            Swal.fire({
+                icon: 'success',
+                title: '{{ __('dashboard.profile.index.copied') }}',
+                text: '{{ __('dashboard.profile.index.recovery_codes_copied') }}',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        });
+    }
+
+    function copyInitialRecoveryCodes() {
+        const codes = recoveryCodesData.join('\n');
+        navigator.clipboard.writeText(codes).then(() => {
+            Swal.fire({
+                icon: 'success',
+                title: '{{ __('dashboard.profile.index.copied') }}',
+                text: '{{ __('dashboard.profile.index.recovery_codes_copied') }}',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        });
     }
 
     function downloadRecoveryCodes() {
-        const codes = Array.from(document.querySelectorAll('#recovery-codes-container code'))
-            .map(code => code.textContent);
-
-        const content = `Two-Factor Authentication Recovery Codes\n` +
-            `Generated on: ${new Date().toLocaleString()}\n\n` +
-            `These recovery codes can be used to access your account if you lose access to your two-factor authentication device.\n\n` +
-            codes.map(code => `• ${code}`).join('\n') +
-            `\n\nStore these codes in a secure location. Each code can only be used once.`;
-
-        const blob = new Blob([content], { type: 'text/plain' });
+        const codes = recoveryCodesData.join('\n');
+        const blob = new Blob([codes], { type: 'text/plain' });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = 'recovery-codes.txt';
-        document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
     }
 
-    // Logout Functions
-    function logout() {
-        document.getElementById('logout-form').submit();
+    function downloadInitialRecoveryCodes() {
+        downloadRecoveryCodes();
     }
 
     function logoutOtherDevices() {
-        const confirmAction = () => {
-            fetch('{{ route("dashboard.profile.logout-other-devices") }}', {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire('Success!', 'Logged out from all other devices.', 'success');
-                    } else {
-                        alert('Logged out from all other devices.');
+        Swal.fire({
+            title: '{{ __('dashboard.profile.index.are_you_sure') }}',
+            text: '{{ __('dashboard.profile.index.logout_other_devices_confirm') }}',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '{{ __('dashboard.profile.index.yes_logout_other_devices') }}',
+            cancelButtonText: '{{ __('dashboard.profile.index.cancel') }}'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('{{ route("dashboard.profile.logout-other-devices") }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Content-Type': 'application/json'
                     }
-                } else {
-                    if (typeof Swal !== 'undefined') {
-                        Swal.fire('Error!', data.message || 'Something went wrong.', 'error');
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '{{ __('dashboard.profile.index.success') }}',
+                            text: data.message
+                        });
                     } else {
-                        alert('Error: ' + (data.message || 'Something went wrong.'));
+                        Swal.fire({
+                            icon: 'error',
+                            title: '{{ __('dashboard.profile.index.error') }}',
+                            text: data.message
+                        });
                     }
-                }
-            })
-            .catch(error => {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', 'Network error occurred.', 'error');
-                } else {
-                    alert('Network error occurred.');
-                }
-            });
-        };
-
-        if (typeof Swal !== 'undefined') {
-            Swal.fire({
-                title: 'Logout from all devices?',
-                text: "This will logout from all other devices except this one.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText: 'Yes, logout all!'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    confirmAction();
-                }
-            });
-        } else {
-            if (confirm("Logout from all devices? This will logout from all other devices except this one.")) {
-                confirmAction();
-            }
-        }
-    }
-
-    // Delete Account Function
-    function deleteAccount() {
-        const password = document.getElementById('delete_password').value;
-
-        if (!password) {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Please enter your password.', 'error');
-            } else {
-                alert('Please enter your password.');
-            }
-            return;
-        }
-
-        fetch('{{ route("dashboard.profile.delete") }}', {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ password: password })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Account Deleted!', 'Your account has been permanently deleted.', 'success')
-                        .then(() => window.location.href = '/');
-                } else {
-                    alert('Account Deleted! Your account has been permanently deleted.');
-                    window.location.href = '/';
-                }
-            } else {
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire('Error!', data.message || 'Something went wrong.', 'error');
-                } else {
-                    alert('Error: ' + (data.message || 'Something went wrong.'));
-                }
-            }
-        })
-        .catch(error => {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire('Error!', 'Network error occurred.', 'error');
-            } else {
-                alert('Network error occurred.');
+                });
             }
         });
     }
 
-    // File input label update
-    document.querySelector('.custom-file-input').addEventListener('change', function (e) {
-        const fileName = e.target.files[0] ? e.target.files[0].name : 'Choose file';
-        const nextSibling = e.target.nextElementSibling;
-        nextSibling.innerText = fileName;
-    });
-    </script>
+    function deleteAccount() {
+        const form = document.getElementById('delete-account-form');
+        const formData = new FormData(form);
+        
+        fetch('{{ route("dashboard.profile.delete") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'X-HTTP-Method-Override': 'DELETE'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: '{{ __('dashboard.profile.index.account_deleted') }}',
+                    text: data.message,
+                    timer: 3000,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = '/';
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.profile.index.error') }}',
+                    text: data.message
+                });
+            }
+        });
+    }
 
+    // Avatar upload preview
+    document.getElementById('avatar-input').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const avatarImg = document.querySelector('.avatar-upload img, .avatar-upload .avatar');
+                if (avatarImg.tagName === 'IMG') {
+                    avatarImg.src = e.target.result;
+                } else {
+                    const newImg = document.createElement('img');
+                    newImg.src = e.target.result;
+                    newImg.className = 'avatar avatar-xl mb-3';
+                    newImg.alt = '{{ auth()->user()->name }}';
+                    avatarImg.parentNode.replaceChild(newImg, avatarImg);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Tab handling
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle tab switching
+        const tabLinks = document.querySelectorAll('[data-bs-toggle="tab"]');
+        tabLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all tabs and content
+                tabLinks.forEach(tab => tab.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(pane => {
+                    pane.classList.remove('show', 'active');
+                });
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Show corresponding content
+                const targetId = this.getAttribute('href').substring(1);
+                const targetPane = document.getElementById(targetId);
+                if (targetPane) {
+                    targetPane.classList.add('show', 'active');
+                }
+            });
+        });
+    });
+  </script>
 @endpush

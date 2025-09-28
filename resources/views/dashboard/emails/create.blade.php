@@ -14,7 +14,7 @@
 @section('content')
   <section class="content">
     <div class="container-fluid">
-      <form id="email-form" method="POST" action="{{ route('dashboard.emails.send') }}" enctype="multipart/form-data">
+      <form id="email-form" method="POST" action="{{ route('dashboard.emails.api.send') }}" enctype="multipart/form-data">
         @csrf
         
         <div class="row">
@@ -491,7 +491,7 @@
 
     // Load users from API
     function loadUsers() {
-        $.get('{{ route("dashboard.emails.users.list") }}')
+        $.get('{{ route("dashboard.emails.api.users.list") }}')
             .done(function(response) {
                 if (response.success) {
                     populateUserSelects(response.users);
@@ -705,7 +705,7 @@
         }
         
         $.ajax({
-            url: '{{ route("dashboard.emails.send") }}',
+            url: '{{ route("dashboard.emails.api.send") }}',
             method: 'POST',
             data: formData,
             processData: false,
@@ -765,7 +765,7 @@
         }
         
         $.ajax({
-            url: '{{ route("dashboard.emails.send") }}',
+            url: '{{ route("dashboard.emails.api.send") }}',
             method: 'POST',
             data: formData,
             processData: false,

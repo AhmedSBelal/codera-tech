@@ -829,7 +829,7 @@
                 button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Sending...');
 
                 $.ajax({
-                    url: '{{ route("dashboard.email-templates.send-test", $template->id) }}',
+                    url: '{{ route("dashboard.email-templates.api.send-test", $template->id) }}',
                     method: 'POST',
                     data: {
                         test_email: $('#test_email').val(),
