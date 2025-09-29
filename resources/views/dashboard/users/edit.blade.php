@@ -1,688 +1,993 @@
+{{-- dashboard.users.edit --}}
+
 @extends('layouts.app')
 
-@section('page-title', 'Edit User: ' . $user->name)
-@section('page-subtitle', 'Update user information, roles and permissions')
+@section('page-title', __('dashboard.users.edit.page_title'))
+@section('page-pretitle', __('dashboard.users.edit.page_pretitle'))
 
-@section('breadcrumbs')
-  <li class="breadcrumb-item">
-    <a href="{{ route('dashboard.users.index') }}">
-      <i class="fas fa-users"></i> Users
-    </a>
-  </li>
-  <li class="breadcrumb-item">
-    <a href="{{ route('dashboard.users.show', $user) }}">{{ $user->name }}</a>
-  </li>
-  <li class="breadcrumb-item active">Edit</li>
+@section('page-header')
+    <!-- This ensures the section has content -->
 @endsection
 
 @section('page-actions')
-  <div class="btn-group" role="group">
-    <a href="{{ route('dashboard.users.show', $user) }}" class="btn btn-info btn-sm">
-      <i class="fas fa-eye"></i> View Profile
-    </a>
-    <a href="{{ route('dashboard.users.index') }}" class="btn btn-secondary btn-sm">
-      <i class="fas fa-list"></i> All Users
-    </a>
-  </div>
+    <div class="btn-list">
+        <a href="{{ route('dashboard.users.show', $user) }}" class="btn btn-outline-info">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
+            </svg>
+            {{ __('dashboard.users.edit.view_user') }}
+        </a>
+        <a href="{{ route('dashboard.users.index') }}" class="btn btn-outline-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M5 12l14 0"/>
+                <path d="M5 12l6 6"/>
+                <path d="M5 12l6 -6"/>
+            </svg>
+            {{ __('dashboard.users.edit.back_to_users') }}
+        </a>
+    </div>
 @endsection
 
-@section('content')
+@push('css')
+    <style>
+        /* Base Form Sections */
+        .form-section {
+            background: var(--tblr-card-bg, #fff);
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            margin-bottom: 1.5rem;
+        }
+        
+        [data-bs-theme="dark"] .form-section {
+            background: #1e293b;
+            border-color: #334155;
+        }
+        
+        .form-section-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            background: var(--tblr-bg-surface-secondary);
+            border-radius: var(--tblr-border-radius) var(--tblr-border-radius) 0 0;
+        }
+        
+        [data-bs-theme="dark"] .form-section-header {
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom-color: #334155;
+        }
+        
+        .form-section-body {
+            padding: 1.5rem;
+        }
+        
+        /* Form Controls Dark Mode */
+        [data-bs-theme="dark"] .form-control {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        
+        [data-bs-theme="dark"] .form-control:focus {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: var(--tblr-primary);
+            color: #e2e8f0;
+        }
+        
+        [data-bs-theme="dark"] .form-control::placeholder {
+            color: #64748b;
+        }
+        
+        [data-bs-theme="dark"] .form-label {
+            color: #e2e8f0;
+        }
+        
+        [data-bs-theme="dark"] .form-hint {
+            color: #94a3b8;
+        }
+        
+        /* Avatar */
+        .avatar-upload {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid var(--tblr-border-color);
+            object-fit: cover;
+            background: var(--tblr-bg-surface-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--tblr-muted);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        [data-bs-theme="dark"] .avatar-preview {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #334155;
+        }
+        
+        .avatar-preview:hover {
+            border-color: var(--tblr-primary);
+            background: var(--tblr-primary-lt);
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+        
+        .avatar-remove {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--tblr-danger);
+            color: white;
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+        }
+        
+        .avatar-remove:hover {
+            background: var(--tblr-danger-darken-10);
+        }
+        
+        .avatar-upload input[type="file"] {
+            display: none;
+        }
+        
+        /* Permissions Grid */
+        .permission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            background: var(--tblr-bg-surface-secondary);
+        }
+        
+        [data-bs-theme="dark"] .permission-grid {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: #334155;
+        }
+        
+        /* Role Cards */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .role-card {
+            border: 2px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            padding: 1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            background: var(--tblr-card-bg);
+        }
+        
+        [data-bs-theme="dark"] .role-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: #334155;
+        }
+        
+        .role-card:hover {
+            border-color: var(--tblr-primary);
+            background: var(--tblr-primary-lt);
+        }
+        
+        .role-card.selected {
+            border-color: var(--tblr-primary);
+            background: var(--tblr-primary-lt);
+        }
+        
+        .role-card input[type="checkbox"] {
+            display: none;
+        }
+        
+        /* Password Strength */
+        .password-strength {
+            margin-top: 0.5rem;
+        }
+        
+        .strength-indicator {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--tblr-border-color);
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        
+        .strength-bar {
+            height: 100%;
+            transition: all 0.3s;
+            border-radius: inherit;
+        }
+        
+        /* Required Field */
+        .required-field::after {
+            content: " *";
+            color: var(--tblr-danger);
+            font-weight: bold;
+        }
+        
+        /* User Info Badge */
+        .user-info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--tblr-bg-surface-secondary);
+            border-radius: var(--tblr-border-radius);
+            border: 1px solid var(--tblr-border-color);
+            margin-bottom: 1rem;
+        }
+        
+        [data-bs-theme="dark"] .user-info-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #334155;
+        }
+        
+        /* Danger Zone */
+        .danger-zone {
+            border: 1px solid var(--tblr-danger);
+            border-radius: var(--tblr-border-radius);
+            background: var(--tblr-danger-lt);
+        }
+        
+        .danger-zone .form-section-header {
+            background: var(--tblr-danger);
+            color: white;
+            border-bottom-color: var(--tblr-danger);
+        }
 
-<div class="container-fluid">
-    <!-- Single form wrapping everything -->
-    <form action="{{ route('dashboard.users.update', $user) }}" method="POST" enctype="multipart/form-data">
+        .current-avatar {
+            position: relative;
+            display: inline-block;
+        }
+        
+        /* Dark Mode Text Colors */
+        [data-bs-theme="dark"] .fw-bold,
+        [data-bs-theme="dark"] .font-weight-medium {
+            color: #e2e8f0;
+        }
+        
+        [data-bs-theme="dark"] .text-muted {
+            color: #94a3b8 !important;
+        }
+        
+        [data-bs-theme="dark"] .alert-info {
+            background-color: rgba(23, 162, 184, 0.15);
+            border-color: rgba(23, 162, 184, 0.3);
+            color: #e2e8f0;
+        }
+        
+        [data-bs-theme="dark"] .list-group-item {
+            background-color: transparent;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+    </style>
+@endpush
+
+@section('content')
+    <form action="{{ route('dashboard.users.update', $user) }}" method="POST" enctype="multipart/form-data" id="editUserForm">
         @csrf
         @method('PUT')
+        
+        <!-- User Info Header -->
+        <div class="user-info-badge">
+            <span class="avatar avatar-md" 
+                style="background-image: url('{{ $user->avatar ? asset('storage/' . $user->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random' }}')">
+            </span>
+            <div>
+                <strong>{{ $user->name }}</strong>
+                <div class="text-muted small">{{ $user->email }}</div>
+            </div>
+            <div class="ms-auto">
+                <span class="badge bg-{{ $user->is_active ? 'success' : 'secondary' }}-lt">
+                    {{ $user->is_active ? __('dashboard.users.edit.active') : __('dashboard.users.edit.inactive') }}
+                </span>
+                @if($user->email_verified_at)
+                    <span class="badge bg-info-lt">{{ __('dashboard.users.edit.verified') }}</span>
+                @else
+                    <span class="badge bg-warning-lt">{{ __('dashboard.users.edit.unverified') }}</span>
+                @endif
+            </div>
+        </div>
+
         <div class="row">
-            <div class="col-md-8">
-                <div class="card card-warning">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            <i class="fas fa-user-edit"></i> User Information
+            <div class="col-lg-8">
+                <!-- Basic Information Section -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3 class="form-section-title mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/>
+                                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.basic_information') }}
                         </h3>
                     </div>
-                    <div class="card-body">
-                        <!-- Basic Information -->
+                    <div class="form-section-body">
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="name">Full Name <span class="text-danger">*</span></label>
+                                <div class="mb-3">
+                                    <label for="name" class="form-label required-field">{{ __('dashboard.users.edit.full_name') }}</label>
                                     <input type="text" 
-                                           class="form-control @error('name') is-invalid @enderror" 
-                                           id="name" 
-                                           name="name" 
-                                           value="{{ old('name', $user->name) }}" 
-                                           required
-                                           placeholder="Enter user's full name">
+                                        class="form-control @error('name') is-invalid @enderror" 
+                                        id="name" 
+                                        name="name" 
+                                        value="{{ old('name', $user->name) }}" 
+                                        placeholder="{{ __('dashboard.users.edit.enter_full_name') }}"
+                                        required>
                                     @error('name')
-                                        <span class="invalid-feedback">{{ $message }}</span>
+                                        <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
+                            
                             <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="email">Email Address <span class="text-danger">*</span></label>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label required-field">{{ __('dashboard.users.edit.email_address') }}</label>
                                     <input type="email" 
-                                           class="form-control @error('email') is-invalid @enderror" 
-                                           id="email" 
-                                           name="email" 
-                                           value="{{ old('email', $user->email) }}" 
-                                           required
-                                           placeholder="user@example.com">
+                                        class="form-control @error('email') is-invalid @enderror" 
+                                        id="email" 
+                                        name="email" 
+                                        value="{{ old('email', $user->email) }}" 
+                                        placeholder="{{ __('dashboard.users.edit.enter_email_address') }}"
+                                        required>
                                     @error('email')
-                                        <span class="invalid-feedback">{{ $message }}</span>
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="phone" class="form-label">{{ __('dashboard.users.edit.phone_number') }}</label>
+                                    <input type="tel" 
+                                        class="form-control @error('phone') is-invalid @enderror" 
+                                        id="phone" 
+                                        name="phone" 
+                                        value="{{ old('phone', $user->phone) }}" 
+                                        placeholder="{{ __('dashboard.users.edit.enter_phone_number') }}">
+                                    @error('phone')
+                                        <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
                         </div>
-
+                        
+                        <!-- Avatar Upload/Management -->
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('dashboard.users.edit.profile_avatar') }}</label>
+                            <div class="d-flex align-items-start gap-3">
+                                <!-- Current Avatar Display -->
+                                @if($user->avatar)
+                                    <div class="current-avatar">
+                                        <img src="{{ asset('storage/' . $user->avatar) }}" 
+                                            class="avatar avatar-xl" 
+                                            id="current-avatar"
+                                            alt="{{ $user->name }}">
+                                        <button type="button" 
+                                                class="avatar-remove" 
+                                                id="remove-avatar-btn"
+                                                title="{{ __('dashboard.users.edit.remove_avatar') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="12" height="12" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                <path d="M18 6l-12 12"/>
+                                                <path d="M6 6l12 12"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                @else
+                                    <div class="avatar avatar-xl" style="background-image: url('https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=random')"></div>
+                                @endif
+                                
+                                <!-- Upload New Avatar -->
+                                <div class="flex-grow-1">
+                                    <div class="avatar-upload">
+                                        <div class="avatar-preview" onclick="document.getElementById('avatar').click()" id="new-avatar-preview" style="display: none;">
+                                            <img id="avatar-img" style="display: none;">
+                                            <span id="avatar-placeholder">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M12 5l0 14"/>
+                                                    <path d="M5 12l14 0"/>
+                                                </svg>
+                                            </span>
+                                        </div>
+                                        <input type="file" 
+                                                class="@error('avatar') is-invalid @enderror" 
+                                                id="avatar" 
+                                                name="avatar" 
+                                                accept="image/jpeg,image/png,image/jpg,image/gif">
+                                    </div>
+                                    
+                                    <div class="mt-2">
+                                        <button type="button" 
+                                                class="btn btn-outline-primary btn-sm" 
+                                                onclick="document.getElementById('avatar').click()">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"/>
+                                                <path d="M9 15l3 -3l3 3"/>
+                                                <path d="M12 12l0 9"/>
+                                            </svg>
+                                            {{ __('dashboard.users.edit.upload_new_avatar') }}
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Hidden field for avatar removal -->
+                                    <input type="hidden" id="remove_avatar" name="remove_avatar" value="0">
+                                    
+                                    <small class="form-hint">{{ __('dashboard.users.edit.avatar_help_text') }}</small>
+                                    @error('avatar')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Account Status -->
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" 
+                                type="checkbox" 
+                                id="is_active" 
+                                name="is_active" 
+                                value="1" 
+                                {{ old('is_active', $user->is_active) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="is_active">
+                                {{ __('dashboard.users.edit.account_active') }}
+                            </label>
+                            <small class="form-hint d-block">{{ __('dashboard.users.edit.account_active_help') }}</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Password Section -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3 class="form-section-title mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"/>
+                                <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/>
+                                <path d="M8 11v-4a4 4 0 1 1 8 0v4"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.change_password') }}
+                        </h3>
+                    </div>
+                    <div class="form-section-body">
+                        <div class="alert alert-info">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/>
+                                <path d="M12 9h.01"/>
+                                <path d="M11 12h1v4h1"/>
+                            </svg>
+                            <div>
+                                <h4>{{ __('dashboard.users.edit.password_update_title') }}</h4>
+                                <p class="mb-0">{{ __('dashboard.users.edit.password_update_message') }}</p>
+                            </div>
+                        </div>
+                        
                         <div class="row">
                             <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="phone">Phone Number</label>
-                                    <input type="text" 
-                                           class="form-control @error('phone') is-invalid @enderror" 
-                                           id="phone" 
-                                           name="phone" 
-                                           value="{{ old('phone', $user->phone) }}"
-                                           placeholder="+1234567890">
-                                    @error('phone')
-                                        <span class="invalid-feedback">{{ $message }}</span>
+                                <div class="mb-3">
+                                    <label for="password" class="form-label">{{ __('dashboard.users.edit.new_password') }}</label>
+                                    <input type="password" 
+                                        class="form-control @error('password') is-invalid @enderror" 
+                                        id="password" 
+                                        name="password" 
+                                        placeholder="{{ __('dashboard.users.edit.enter_new_password') }}">
+                                    @error('password')
+                                        <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
+                                    <div class="password-strength" id="passwordStrength" style="display: none;">
+                                        <div class="strength-indicator">
+                                            <div class="strength-bar" id="strengthBar"></div>
+                                        </div>
+                                        <small class="text-muted" id="strengthText"></small>
+                                    </div>
                                 </div>
                             </div>
+                            
                             <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="language">Preferred Language <span class="text-danger">*</span></label>
-                                    <select class="form-control @error('language') is-invalid @enderror" 
-                                            id="language" 
-                                            name="language" 
-                                            required>
-                                        <option value="">Select Language</option>
-                                        <option value="en" {{ old('language', $user->language) == 'en' ? 'selected' : '' }}>
-                                            English
-                                        </option>
-                                        <option value="ar" {{ old('language', $user->language) == 'ar' ? 'selected' : '' }}>
-                                            Arabic
-                                        </option>
-                                    </select>
-                                    @error('language')
-                                        <span class="invalid-feedback">{{ $message }}</span>
+                                <div class="mb-3">
+                                    <label for="password_confirmation" class="form-label">{{ __('dashboard.users.edit.confirm_new_password') }}</label>
+                                    <input type="password" 
+                                        class="form-control @error('password_confirmation') is-invalid @enderror" 
+                                        id="password_confirmation" 
+                                        name="password_confirmation" 
+                                        placeholder="{{ __('dashboard.users.edit.confirm_the_new_password') }}">
+                                    @error('password_confirmation')
+                                        <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Avatar Upload -->
-                        <div class="form-group">
-                            <label for="avatar">Profile Avatar</label>
-                            
-                            <!-- Current Avatar Display -->
-                            @if($user->avatar)
-                                <div class="mb-2">
-                                    <label class="form-label small text-muted">Current Avatar:</label>
-                                    <div class="d-flex align-items-center">
-                                        <img src="{{ asset('storage/' . $user->avatar) }}" 
-                                             alt="{{ $user->name }}" 
-                                             class="img-thumbnail me-2" 
-                                             style="width: 60px; height: 60px; object-fit: cover;">
-                                        <div class="ms-2">
-                                            <small class="text-muted d-block">Uploaded: {{ $user->created_at->format('M d, Y') }}</small>
-                                            <button type="button" class="btn btn-outline-danger btn-xs" id="removeCurrentAvatar">
-                                                <i class="fas fa-trash-alt"></i> Remove Current
-                                            </button>
-                                            <input type="hidden" name="remove_avatar" id="removeAvatarFlag" value="0">
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-                            
-                            <div class="input-group">
-                                <div class="custom-file">
-                                    <input type="file" 
-                                           class="custom-file-input @error('avatar') is-invalid @enderror" 
-                                           id="avatar" 
-                                           name="avatar"
-                                           accept="image/jpeg,image/png,image/jpg,image/gif">
-                                    <label class="custom-file-label" for="avatar">
-                                        {{ $user->avatar ? 'Choose new file (optional)' : 'Choose file' }}
-                                    </label>
-                                </div>
-                                <div class="input-group-append">
-                                    <button type="button" class="btn btn-outline-secondary" id="clearAvatar">
-                                        <i class="fas fa-times"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            @error('avatar')
-                                <span class="text-danger small">{{ $message }}</span>
-                            @enderror
-                            <small class="form-text text-muted">
-                                <i class="fas fa-info-circle"></i> Max size: 2MB. Formats: JPEG, PNG, JPG, GIF
-                            </small>
-                            
-                            <!-- Avatar Preview -->
-                            <div id="avatarPreview" class="mt-2" style="display: none;">
-                                <label class="form-label small text-muted">New Avatar Preview:</label>
-                                <div>
-                                    <img id="previewImage" src="" alt="Avatar Preview" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Password Update Section -->
-                        <div class="card border-info mb-3">
-                            <div class="card-header bg-info text-white">
-                                <h6 class="mb-0">
-                                    <i class="fas fa-key"></i> Password Update
-                                    <small class="float-right">(Leave blank to keep current password)</small>
-                                </h6>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="password">New Password</label>
-                                            <input type="password" 
-                                                   class="form-control @error('password') is-invalid @enderror" 
-                                                   id="password" 
-                                                   name="password"
-                                                   placeholder="Enter new password">
-                                            @error('password')
-                                                <span class="invalid-feedback">{{ $message }}</span>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="password_confirmation">Confirm New Password</label>
-                                            <input type="password" 
-                                                   class="form-control" 
-                                                   id="password_confirmation" 
-                                                   name="password_confirmation"
-                                                   placeholder="Confirm new password">
-                                        </div>
-                                    </div>
-                                </div>
-                                <small class="text-muted">
-                                    <i class="fas fa-info-circle"></i> Password must be at least 8 characters long
-                                </small>
-                            </div>
-                        </div>
-
-                        <!-- Account Status -->
-                        <div class="form-group">
-                            <div class="custom-control custom-switch">
-                                <input class="custom-control-input" 
-                                       type="checkbox" 
-                                       id="is_active" 
-                                       name="is_active" 
-                                       value="1" 
-                                       {{ old('is_active', $user->is_active) ? 'checked' : '' }}>
-                                <label for="is_active" class="custom-control-label">
-                                    <strong>Account Active</strong>
-                                    <br><small class="text-muted">
-                                        Current Status: 
-                                        @if($user->is_active)
-                                            <span class="badge badge-success">Active</span>
-                                        @else
-                                            <span class="badge badge-warning">Inactive</span>
-                                        @endif
-                                        
-                                        @if($user->email_verified_at)
-                                            <span class="badge badge-success ml-1">Email Verified</span>
-                                        @else
-                                            <span class="badge badge-danger ml-1">Email Not Verified</span>
-                                        @endif
-                                    </small>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- User Information Alert -->
-                        <div class="alert alert-warning">
-                            <h6><i class="fas fa-user-clock"></i> Account Information</h6>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <small>
-                                        <strong>Created:</strong> {{ $user->created_at->format('M d, Y \a\t H:i') }}
-                                        @if($user->creator)
-                                            <br><strong>By:</strong> {{ $user->creator->name }}
-                                        @endif
-                                    </small>
-                                </div>
-                                <div class="col-md-6">
-                                    @if($user->updated_at && $user->updated_at != $user->created_at)
-                                        <small>
-                                            <strong>Last Updated:</strong> {{ $user->updated_at->format('M d, Y \a\t H:i') }}
-                                            @if($user->updater)
-                                                <br><strong>By:</strong> {{ $user->updater->name }}
-                                            @endif
-                                        </small>
-                                    @endif
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- Roles and Permissions Card -->
-            <div class="col-md-4">
-                <div class="card card-secondary">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            <i class="fas fa-user-shield"></i> Roles & Permissions 
-                            <small class="text-muted">({{ $userRoles ? count($userRoles) : 0 }} roles, {{ $userPermissions ? count($userPermissions) : 0 }} permissions)</small>
+            
+            <div class="col-lg-4">
+                <!-- User Status Info -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3 class="form-section-title mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/>
+                                <path d="M12 9h.01"/>
+                                <path d="M11 12h1v4h1"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.account_information') }}
                         </h3>
                     </div>
-                    <div class="card-body">
-                        <!-- Current Assignments Info -->
-                        @if(count($userRoles) > 0 || count($userPermissions) > 0)
-                            <div class="alert alert-info alert-sm mb-3">
-                                <small>
-                                    <i class="fas fa-info-circle"></i> 
-                                    <strong>Current:</strong> 
-                                    {{ count($userRoles) }} role(s), {{ count($userPermissions) }} direct permission(s)
-                                </small>
+                    <div class="form-section-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-start px-0">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold">{{ __('dashboard.users.edit.created') }}</div>
+                                    <small class="text-muted">{{ $user->created_at->format('M j, Y \a\t g:i A') }}</small>
+                                </div>
+                            </div>
+                            
+                            <div class="list-group-item d-flex justify-content-between align-items-start px-0">
+                                <div class="ms-2 me-auto">
+                                    <div class="fw-bold">{{ __('dashboard.users.edit.last_updated') }}</div>
+                                    <small class="text-muted">{{ $user->updated_at->format('M j, Y \a\t g:i A') }}</small>
+                                </div>
+                            </div>
+                            
+                            @if($user->email_verified_at)
+                                <div class="list-group-item d-flex justify-content-between align-items-start px-0">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">{{ __('dashboard.users.edit.email_verified') }}</div>
+                                        <small class="text-muted">{{ $user->email_verified_at->format('M j, Y \a\t g:i A') }}</small>
+                                    </div>
+                                    <span class="badge bg-success-lt">{{ __('dashboard.users.edit.verified') }}</span>
+                                </div>
+                            @else
+                                <div class="list-group-item d-flex justify-content-between align-items-start px-0">
+                                    <div class="ms-2 me-auto">
+                                        <div class="fw-bold">{{ __('dashboard.users.edit.email_verification') }}</div>
+                                        <small class="text-muted">{{ __('dashboard.users.edit.not_verified_yet') }}</small>
+                                    </div>
+                                    <span class="badge bg-warning-lt">{{ __('dashboard.users.edit.pending') }}</span>
+                                </div>
+                            @endif
+                        </div>
+                        
+                        @if(!$user->hasVerifiedEmail())
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-outline-primary btn-sm w-100" onclick="resendVerification({{ $user->id }})">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/>
+                                        <path d="M17 12h-4l2 -2"/>
+                                        <path d="M13 14l2 -2"/>
+                                    </svg>
+                                    {{ __('dashboard.users.edit.resend_verification_email') }}
+                                </button>
                             </div>
                         @endif
-
-                        <!-- Roles Section -->
-                        <div class="form-group">
-                            <label>
-                                <i class="fas fa-users-cog"></i> Assign Roles 
-                                <span class="badge badge-primary" id="roleCount">{{ count($userRoles) }}</span>
-                            </label>
-                            <small class="form-text text-muted mb-2">
-                                Roles provide predefined sets of permissions
-                            </small>
-                            
-                            <!-- Role Search -->
-                            <div class="input-group input-group-sm mb-2">
-                                <input type="text" class="form-control" id="roleSearch" placeholder="Search roles...">
-                                <div class="input-group-append">
-                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
-                                </div>
+                    </div>
+                </div>
+                
+                <!-- Roles Section -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3 class="form-section-title mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M10 13a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                <path d="M8 21v-1a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v1"/>
+                                <path d="M15 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                <path d="M17 10h2a2 2 0 0 1 2 2v1"/>
+                                <path d="M5 5a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                <path d="M3 13v-1a2 2 0 0 1 2 -2h2"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.user_roles') }}
+                        </h3>
+                    </div>
+                    <div class="form-section-body">
+                        @if($roles->count() > 0)
+                            <div class="role-grid">
+                                @foreach($roles as $role)
+                                    <label class="role-card {{ in_array($role->name, old('roles', $userRoles)) ? 'selected' : '' }}" for="role_{{ $role->name }}">
+                                        <input type="checkbox" 
+                                                id="role_{{ $role->name }}" 
+                                                name="roles[]" 
+                                                value="{{ $role->name }}"
+                                                {{ in_array($role->name, old('roles', $userRoles)) ? 'checked' : '' }}>
+                                        <div class="d-flex align-items-center">
+                                            <span class="avatar avatar-sm bg-{{ $role->name === 'super-admin' ? 'danger' : ($role->name === 'admin' ? 'warning' : 'primary') }}-lt me-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z"/>
+                                                </svg>
+                                            </span>
+                                            <div>
+                                                <div class="font-weight-medium">{{ $role->label ?? ucfirst($role->name) }}</div>
+                                                <div class="text-muted small">{{ Str::limit($role->description ?? __('dashboard.users.edit.no_description'), 50) }}</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                @endforeach
                             </div>
-                            
-                            @if($roles->count() > 0)
-                                <div class="roles-container" style="max-height: 200px; overflow-y: auto;">
-                                    @foreach($roles as $role)
-                                        <div class="custom-control custom-checkbox mb-2 role-item">
-                                            <input class="custom-control-input role-checkbox" 
-                                                   type="checkbox" 
-                                                   id="role_{{ $role->id }}" 
-                                                   name="roles[]" 
-                                                   value="{{ $role->name }}"
-                                                   {{ (in_array($role->name, old('roles', $userRoles))) ? 'checked' : '' }}
-                                                   data-role-id="{{ $role->id }}">
-                                            <label for="role_{{ $role->id }}" class="custom-control-label">
-                                                <span class="badge badge-info mr-1">{{ $role->label ?? $role->name }}</span>
-                                                @if($role->description)
-                                                    <small class="text-muted d-block">{{ $role->description }}</small>
+                        @else
+                            <div class="empty">
+                                <div class="empty-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M12 6l4 6l5 -4l-2 10h-14l-2 -10l5 4z"/>
+                                    </svg>
+                                </div>
+                                <p class="empty-title">{{ __('dashboard.users.edit.no_roles_available') }}</p>
+                                <p class="empty-subtitle text-muted">{{ __('dashboard.users.edit.no_roles_message') }}</p>
+                            </div>
+                        @endif
+                        @error('roles')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                
+                <!-- Direct Permissions Section -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3 class="form-section-title mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M5 12l5 5l10 -10"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.direct_permissions') }}
+                        </h3>
+                    </div>
+                    <div class="form-section-body">
+                        @if($permissions->count() > 0)
+                            <div class="mb-2">
+                                <small class="text-muted">{{ __('dashboard.users.edit.additional_permissions_help') }}</small>
+                            </div>
+                            <div class="permission-grid">
+                                @foreach($permissions as $permission)
+                                    <label class="form-check">
+                                        <input class="form-check-input" 
+                                                type="checkbox" 
+                                                name="permissions[]" 
+                                                value="{{ $permission->name }}"
+                                                {{ in_array($permission->name, old('permissions', $userPermissions)) ? 'checked' : '' }}>
+                                        <span class="form-check-label">
+                                            <span class="form-check-description">
+                                                <strong>{{ $permission->label ?? ucfirst(str_replace('.', ' ', $permission->name)) }}</strong>
+                                                @if($permission->description)
+                                                    <br><small class="text-muted">{{ $permission->description }}</small>
                                                 @endif
-                                            </label>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @else
-                                <div class="text-center text-muted py-3">
-                                    <i class="fas fa-users-slash fa-2x mb-2"></i>
-                                    <p>No roles available</p>
-                                </div>
-                            @endif
-                            @error('roles')
-                                <span class="text-danger small">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <hr>
-
-                        <!-- Permissions Section -->
-                        <div class="form-group">
-                            <label>
-                                <i class="fas fa-key"></i> Direct Permissions
-                                <span class="badge badge-secondary" id="permissionCount">{{ count($userPermissions) }}</span>
-                            </label>
-                            <small class="text-muted d-block mb-2">
-                                Additional permissions beyond role permissions
-                            </small>
-                            
-                            <!-- Permission Search -->
-                            <div class="input-group input-group-sm mb-2">
-                                <input type="text" class="form-control" id="permissionSearch" placeholder="Search permissions...">
-                                <div class="input-group-append">
-                                    <span class="input-group-text"><i class="fas fa-search"></i></span>
-                                </div>
+                                            </span>
+                                        </span>
+                                    </label>
+                                @endforeach
                             </div>
-                            
-                            @if($permissions->count() > 0)
-                                <div class="permissions-container" style="max-height: 300px; overflow-y: auto;">
-                                    @php
-                                        $groupedPermissions = $permissions->groupBy(function($permission) {
-                                            $parts = explode(' ', $permission->name);
-                                            return count($parts) > 1 ? $parts[1] : 'general';
-                                        });
-                                    @endphp
-                                    
-                                    @foreach($groupedPermissions as $group => $groupPermissions)
-                                        <div class="permission-group mb-3">
-                                            <h6 class="text-primary font-weight-bold text-capitalize">
-                                                <i class="fas fa-folder-open"></i> {{ str_replace(['_', '-'], ' ', $group) }}
-                                                <small class="text-muted">({{ $groupPermissions->count() }})</small>
-                                            </h6>
-                                            
-                                            @foreach($groupPermissions as $permission)
-                                                <div class="custom-control custom-checkbox ml-3 mb-1 permission-item">
-                                                    <input class="custom-control-input permission-checkbox" 
-                                                           type="checkbox" 
-                                                           id="permission_{{ $permission->id }}" 
-                                                           name="permissions[]" 
-                                                           value="{{ $permission->name }}"
-                                                           {{ (in_array($permission->name, old('permissions', $userPermissions))) ? 'checked' : '' }}>
-                                                    <label for="permission_{{ $permission->id }}" class="custom-control-label small">
-                                                        {{ $permission->label ?? ucfirst(str_replace(['_', '-'], ' ', $permission->name)) }}
-                                                    </label>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    @endforeach
+                        @else
+                            <div class="empty">
+                                <div class="empty-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M5 12l5 5l10 -10"/>
+                                    </svg>
                                 </div>
-                            @else
-                                <div class="text-center text-muted py-3">
-                                    <i class="fas fa-key-slash fa-2x mb-2"></i>
-                                    <p>No permissions available</p>
-                                </div>
-                            @endif
-                            @error('permissions')
-                                <span class="text-danger small">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <!-- Quick Actions -->
-                        <div class="mt-3">
-                            <div class="btn-group btn-group-sm d-flex" role="group">
-                                <button type="button" class="btn btn-outline-primary flex-fill" id="selectAllRoles">
-                                    <i class="fas fa-check-double"></i> All Roles
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary flex-fill" id="clearAllRoles">
-                                    <i class="fas fa-times"></i> Clear
-                                </button>
+                                <p class="empty-title">{{ __('dashboard.users.edit.no_permissions_available') }}</p>
+                                <p class="empty-subtitle text-muted">{{ __('dashboard.users.edit.no_permissions_message') }}</p>
                             </div>
-                            <div class="btn-group btn-group-sm d-flex mt-2" role="group">
-                                <button type="button" class="btn btn-outline-primary flex-fill" id="selectAllPermissions">
-                                    <i class="fas fa-check-double"></i> All Permissions
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary flex-fill" id="clearAllPermissions">
-                                    <i class="fas fa-times"></i> Clear
-                                </button>
-                            </div>
-                        </div>
+                        @endif
+                        @error('permissions')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
             </div>
         </div>
-
+        
+        @if($user->id === auth()->id())
+            <!-- Self-Edit Warning -->
+            <div class="form-section danger-zone">
+                <div class="form-section-header">
+                    <h3 class="form-section-title mb-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <path d="M12 9v4"/>
+                            <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/>
+                            <path d="M12 16h.01"/>
+                        </svg>
+                        {{ __('dashboard.users.edit.self_edit_warning') }}
+                    </h3>
+                </div>
+                <div class="form-section-body">
+                    <div class="alert alert-warning mb-0">
+                        <div class="d-flex">
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                    <path d="M12 9v4"/>
+                                    <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/>
+                                    <path d="M12 16h.01"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4>{{ __('dashboard.users.edit.self_edit_title') }}</h4>
+                                <p class="mb-0">{{ __('dashboard.users.edit.self_edit_message') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+        
         <!-- Form Actions -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card">
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-warning btn-lg">
-                            <i class="fas fa-save"></i> Update User
-                        </button>
-                        <a href="{{ route('dashboard.users.show', $user) }}" class="btn btn-info btn-lg">
-                            <i class="fas fa-eye"></i> View Profile
-                        </a>
-                        <a href="{{ route('dashboard.users.index') }}" class="btn btn-secondary btn-lg">
-                            <i class="fas fa-list"></i> Back to Users
+        <div class="form-footer">
+            <div class="row">
+                <div class="col">
+                    <div class="btn-list justify-content-end">
+                        <a href="{{ route('dashboard.users.index') }}" class="btn btn-outline-secondary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M18 6l-12 12"/>
+                                <path d="M6 6l12 12"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.cancel') }}
                         </a>
                         
-                        <!-- Form Summary -->
-                        <div class="float-right">
-                            <small class="text-muted">
-                                <span id="formSummary">Editing: {{ $user->name }}</span>
-                            </small>
-                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M5 12l5 5l10 -10"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.update_user') }}
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
     </form>
-</div>
-
 @endsection
 
-@push('css')
-<style>
-.permission-group {
-    border-left: 3px solid #007bff;
-    padding-left: 10px;
-    margin-left: 5px;
-}
-
-.roles-container, .permissions-container {
-    border: 1px solid #dee2e6;
-    border-radius: 4px;
-    padding: 10px;
-    background-color: #ffffff;
-    color: #212529;
-}
-
-.custom-control-label small {
-    font-size: 0.8em;
-    color: #6c757d;
-    line-height: 1.2;
-}
-
-.badge {
-    font-size: 0.75em;
-}
-
-#avatarPreview {
-    text-align: center;
-}
-
-.btn-group.d-flex .btn {
-    flex: 1;
-}
-
-.alert-sm {
-    padding: 0.375rem 0.75rem;
-    font-size: 0.875rem;
-}
-
-/* Dark theme support */
-@media (prefers-color-scheme: dark) {
-    .roles-container, .permissions-container {
-        background-color: #2d3748;
-        color: #e2e8f0;
-        border-color: #4a5568;
-    }
-}
-
-.dark-mode .roles-container, 
-.dark-mode .permissions-container {
-    background-color: #2d3748;
-    color: #e2e8f0;
-    border-color: #4a5568;
-}
-
-.dark-mode .roles-container .custom-control-label,
-.dark-mode .permissions-container .custom-control-label {
-    color: #e2e8f0;
-}
-
-.dark-mode .roles-container .text-muted,
-.dark-mode .permissions-container .text-muted {
-    color: #a0aec0 !important;
-}
-</style>
-@endpush
-
 @push('js')
-<script>
-$(document).ready(function() {
-    // File input label update
-    $('.custom-file-input').on('change', function() {
-        let fileName = $(this).val().split('\\').pop();
-        $(this).siblings('.custom-file-label').addClass('selected').html(fileName || 'Choose new file (optional)');
-    });
-
-    // Avatar preview functionality
-    $('#avatar').on('change', function() {
-        const file = this.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                $('#previewImage').attr('src', e.target.result);
-                $('#avatarPreview').show();
-            };
-            reader.readAsDataURL(file);
-        } else {
-            $('#avatarPreview').hide();
-        }
-    });
-
-    // Clear avatar
-    $('#clearAvatar').click(function() {
-        $('#avatar').val('');
-        $('.custom-file-label').html('{{ $user->avatar ? "Choose new file (optional)" : "Choose file" }}').removeClass('selected');
-        $('#avatarPreview').hide();
-    });
-
-    // Remove current avatar
-    $('#removeCurrentAvatar').click(function() {
-        if (confirm('Are you sure you want to remove the current avatar?')) {
-            $('#removeAvatarFlag').val('1');
-            $(this).parent().parent().fadeOut();
-        }
-    });
-
-    // Quick action buttons
-    $('#selectAllRoles').click(function() {
-        $('.role-checkbox').prop('checked', true);
-        updateSelectionCounts();
-    });
-
-    $('#clearAllRoles').click(function() {
-        $('.role-checkbox').prop('checked', false);
-        $('#roleSearch').val('').trigger('keyup');
-        updateSelectionCounts();
-    });
-
-    $('#selectAllPermissions').click(function() {
-        $('.permission-checkbox').prop('checked', true);
-        updateSelectionCounts();
-    });
-
-    $('#clearAllPermissions').click(function() {
-        $('.permission-checkbox').prop('checked', false);
-        $('#permissionSearch').val('').trigger('keyup');
-        updateSelectionCounts();
-    });
-
-    // Role/permission change handlers
-    $('.role-checkbox').change(function() {
-        updateSelectionCounts();
-    });
-
-    $('.permission-checkbox').change(function() {
-        updateSelectionCounts();
-    });
-
-    // Form validation and submission
-    $('form').submit(function(e) {
-        const password = $('#password').val();
-        const passwordConfirmation = $('#password_confirmation').val();
-        
-        // Validate password if provided
-        if (password && password !== passwordConfirmation) {
-            e.preventDefault();
-            Swal.fire({
-                title: 'Password Mismatch',
-                text: 'Password and confirmation do not match.',
-                icon: 'error',
-                confirmButtonText: 'OK'
-            });
-            $('#password_confirmation').focus();
-            return false;
-        }
-
-        // Show loading state
-        const submitBtn = $(this).find('button[type="submit"]');
-        const originalText = submitBtn.html();
-        submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Updating User...');
-        
-        // Re-enable button after 15 seconds as failsafe
-        setTimeout(function() {
-            submitBtn.prop('disabled', false).html(originalText);
-        }, 15000);
-        
-        return true;
-    });
-
-    function updateSelectionCounts() {
-        const roleCount = $('.role-checkbox:checked').length;
-        const permissionCount = $('.permission-checkbox:checked').length;
-        
-        $('#roleCount').text(roleCount);
-        $('#permissionCount').text(permissionCount);
-        
-        // Update card header
-        $('.card-secondary .card-title').html(`
-            <i class="fas fa-user-shield"></i> Roles & Permissions 
-            <small class="text-muted">(${roleCount} roles, ${permissionCount} permissions)</small>
-        `);
-
-        // Update form summary
-        const name = $('#name').val() || '{{ $user->name }}';
-        let summary = `Editing: ${name}`;
-        
-        if (roleCount > 0 || permissionCount > 0) {
-            summary += ` (${roleCount} roles + ${permissionCount} permissions)`;
-        }
-        
-        $('#formSummary').text(summary);
-    }
-
-    // Search functionality for roles
-    $('#roleSearch').on('keyup', function() {
-        const searchTerm = $(this).val().toLowerCase();
-        $('.role-item').each(function() {
-            const $item = $(this);
-            const roleText = $item.find('label').text().toLowerCase();
-            $item.toggle(roleText.includes(searchTerm));
-        });
-    });
-
-    // Search functionality for permissions
-    $('#permissionSearch').on('keyup', function() {
-        const searchTerm = $(this).val().toLowerCase();
-        $('.permission-group').each(function() {
-            const $group = $(this);
-            let hasVisiblePermissions = false;
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Avatar management functionality
+            const avatarInput = document.getElementById('avatar');
+            const avatarImg = document.getElementById('avatar-img');
+            const avatarPlaceholder = document.getElementById('avatar-placeholder');
+            const newAvatarPreview = document.getElementById('new-avatar-preview');
+            const currentAvatar = document.getElementById('current-avatar');
+            const removeAvatarBtn = document.getElementById('remove-avatar-btn');
+            const removeAvatarInput = document.getElementById('remove_avatar');
             
-            $group.find('.permission-item').each(function() {
-                const $item = $(this);
-                const permText = $item.find('label').text().toLowerCase();
-                const shouldShow = permText.includes(searchTerm);
-                $item.toggle(shouldShow);
-                if (shouldShow) hasVisiblePermissions = true;
+            // New avatar upload preview
+            if (avatarInput) {
+                avatarInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            avatarImg.src = e.target.result;
+                            avatarImg.style.display = 'block';
+                            avatarPlaceholder.style.display = 'none';
+                            newAvatarPreview.style.display = 'inline-block';
+                            
+                            // Reset remove avatar flag
+                            removeAvatarInput.value = '0';
+                            if (currentAvatar) {
+                                currentAvatar.style.opacity = '0.5';
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Remove current avatar
+            if (removeAvatarBtn) {
+                removeAvatarBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Set remove flag
+                    removeAvatarInput.value = '1';
+                    
+                    // Visual feedback
+                    if (currentAvatar) {
+                        currentAvatar.style.opacity = '0.3';
+                        currentAvatar.style.filter = 'grayscale(100%)';
+                    }
+                    
+                    // Hide remove button
+                    removeAvatarBtn.style.display = 'none';
+                    
+                    // Clear any new upload
+                    avatarInput.value = '';
+                    newAvatarPreview.style.display = 'none';
+                    avatarImg.style.display = 'none';
+                    avatarPlaceholder.style.display = 'block';
+                    
+                    // Show undo option
+                    showUndoRemoveOption();
+                });
+            }
+            
+            function showUndoRemoveOption() {
+                if (currentAvatar && currentAvatar.parentNode) {
+                    const undoBtn = document.createElement('button');
+                    undoBtn.type = 'button';
+                    undoBtn.className = 'btn btn-outline-warning btn-sm mt-2';
+                    undoBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg> {{ __('dashboard.users.edit.undo_remove') }}';
+                    
+                    undoBtn.addEventListener('click', function() {
+                        // Reset remove flag
+                        removeAvatarInput.value = '0';
+                        
+                        // Restore avatar appearance
+                        if (currentAvatar) {
+                            currentAvatar.style.opacity = '1';
+                            currentAvatar.style.filter = 'none';
+                        }
+                        
+                        // Show remove button again
+                        if (removeAvatarBtn) {
+                            removeAvatarBtn.style.display = 'flex';
+                        }
+                        
+                        // Remove undo button
+                        undoBtn.remove();
+                    });
+                    
+                    currentAvatar.parentNode.appendChild(undoBtn);
+                }
+            }
+            
+            // Role card selection visual feedback
+            const roleCheckboxes = document.querySelectorAll('input[name="roles[]"]');
+            roleCheckboxes.forEach(checkbox => {
+                const card = checkbox.closest('.role-card');
+                
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                });
             });
             
-            $group.toggle(hasVisiblePermissions);
+            // Password strength indicator
+            const passwordInput = document.getElementById('password');
+            const strengthDiv = document.getElementById('passwordStrength');
+            const strengthBar = document.getElementById('strengthBar');
+            const strengthText = document.getElementById('strengthText');
+            
+            if (passwordInput && strengthDiv) {
+                passwordInput.addEventListener('input', function() {
+                    const password = this.value;
+                    
+                    if (password.length === 0) {
+                        strengthDiv.style.display = 'none';
+                        return;
+                    }
+                    
+                    strengthDiv.style.display = 'block';
+                    const strength = calculatePasswordStrength(password);
+                    updateStrengthIndicator(strength);
+                });
+            }
+            
+            function calculatePasswordStrength(password) {
+                let score = 0;
+                const checks = {
+                    length: password.length >= 8,
+                    lowercase: /[a-z]/.test(password),
+                    uppercase: /[A-Z]/.test(password),
+                    numbers: /\d/.test(password),
+                    symbols: /[^A-Za-z0-9]/.test(password)
+                };
+                
+                score = Object.values(checks).filter(Boolean).length;
+                
+                if (password.length >= 12) score += 1;
+                if (password.length >= 16) score += 1;
+                
+                return Math.min(score, 5);
+            }
+            
+            function updateStrengthIndicator(strength) {
+                const colors = ['#dc3545', '#fd7e14', '#ffc107', '#20c997', '#198754'];
+                const labels = [
+                    '{{ __('dashboard.users.edit.very_weak') }}',
+                    '{{ __('dashboard.users.edit.weak') }}',
+                    '{{ __('dashboard.users.edit.fair') }}',
+                    '{{ __('dashboard.users.edit.good') }}',
+                    '{{ __('dashboard.users.edit.strong') }}'
+                ];
+                const widths = [20, 40, 60, 80, 100];
+                
+                strengthBar.style.width = widths[strength - 1] + '%';
+                strengthBar.style.backgroundColor = colors[strength - 1];
+                strengthText.textContent = labels[strength - 1];
+            }
+            
+            // Auto-focus first field
+            const firstInput = document.getElementById('name');
+            if (firstInput) {
+                firstInput.focus();
+            }
+            
+            // Prevent accidental form closure
+            let formChanged = false;
+            const form = document.getElementById('editUserForm');
+            const formInputs = form.querySelectorAll('input, select, textarea');
+            
+            formInputs.forEach(input => {
+                input.addEventListener('change', () => {
+                    formChanged = true;
+                });
+            });
+            
+            // Warn before leaving if form has changes
+            window.addEventListener('beforeunload', function(e) {
+                if (formChanged) {
+                    e.preventDefault();
+                    e.returnValue = '';
+                    return e.returnValue;
+                }
+            });
+            
+            // Don't warn when submitting form
+            form.addEventListener('submit', function() {
+                formChanged = false;
+            });
         });
-    });
 
-    // Initialize counters and form summary
-    updateSelectionCounts();
-    
-    // Update form summary when name field changes
-    $('#name').on('input', function() {
-        updateSelectionCounts();
-    });
-});
-</script>
+        // Resend verification email function (outside DOMContentLoaded to be accessible globally)
+        function resendVerification(userId) {
+            // Create a temporary form
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ route("dashboard.users.resend-verification", ":userId") }}'.replace(':userId', userId);
+            
+            // Add CSRF token
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = '{{ csrf_token() }}';
+            form.appendChild(csrfInput);
+            
+            // Append to body and submit
+            document.body.appendChild(form);
+            form.submit();
+        }
+    </script>
 @endpush

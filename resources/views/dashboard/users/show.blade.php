@@ -1,379 +1,350 @@
+{{-- resources/views/dashboard/users/show.blade.php --}}
 @extends('layouts.app')
 
-@section('page-title', 'View User: ' . $user->name)
-@section('page-subtitle', 'View this user: '. $user->name)
+@section('page-title', __('dashboard.users.show.page_title', ['name' => $user->name]))
+@section('page-pretitle', __('dashboard.users.show.page_pretitle'))
 
-@section('breadcrumbs')
-  <li class="breadcrumb-item">
-    <a href="{{ route('dashboard.users.index') }}">
-        <i class="fas fa-users"></i>
-        Users
-    </a>
-  </li>
-  <li class="breadcrumb-item">
-    <a href="{{ route('dashboard.users.show', $user) }}">
-        <i class="fas fa-user"></i>
-        {{ $user->name }}
-    </a>
-  </li>
-  <li class="breadcrumb-item active">Show</li>
+@section('page-header')
+    <!-- This ensures the section has content -->
 @endsection
 
 @section('page-actions')
-  <div class="btn-group" role="group">
-    <a href="{{ route('dashboard.users.edit', $user) }}" class="btn btn-info btn-sm">
-      <i class="fas fa-edit"></i> Edit
+  @can('update', $user)
+    <a href="{{ route('dashboard.users.edit', $user) }}" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
+        <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
+        <path d="M16 5l3 3" />
+      </svg>
+      {{ __('dashboard.users.show.edit_button') }}
     </a>
-    <a href="{{ route('dashboard.users.index') }}" class="btn btn-secondary btn-sm">
-      <i class="fas fa-list"></i> All Users
-    </a>
-  </div>
+  @endcan
+  
+  <a href="{{ route('dashboard.users.index') }}" class="btn">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M9 11l-4 4l4 4m-4 -4h11a4 4 0 0 0 0 -8h-1" />
+    </svg>
+    {{ __('dashboard.users.show.back_button') }}
+  </a>
 @endsection
 
 @section('content')
-
-
-  <div class="container-fluid">
-    <div class="row">
-      <div class="col-md-4">
-        <!-- Profile Image -->
-        <div class="card card-primary card-outline">
-          <div class="card-body box-profile">
-            <div class="text-center">
-              <img class="profile-user-img img-fluid img-circle" src="{{ $user->avatar_url }}" alt="{{ $user->name }}">
+  <div class="row row-cards">
+    {{-- User Profile Card --}}
+    <div class="col-lg-4">
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            @if($user->avatar)
+              <span class="avatar avatar-xl rounded" style="background-image: url({{ Storage::url($user->avatar) }})"></span>
+            @else
+              <span class="avatar avatar-xl rounded">{{ strtoupper(substr($user->name, 0, 2)) }}</span>
+            @endif
+          </div>
+          
+          <h3 class="m-0 mb-1">{{ $user->name }}</h3>
+          <div class="text-secondary mb-3">{{ $user->email }}</div>
+          
+          <div class="mb-3">
+            @if($user->is_active)
+              <span class="badge bg-success-lt">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M5 12l5 5l10 -10" />
+                </svg>
+                {{ __('dashboard.users.show.status_active') }}
+              </span>
+            @else
+              <span class="badge bg-danger-lt">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-x" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M18 6l-12 12" />
+                  <path d="M6 6l12 12" />
+                </svg>
+                {{ __('dashboard.users.show.status_inactive') }}
+              </span>
+            @endif
+            
+            @if($user->email_verified_at)
+              <span class="badge bg-success-lt">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-mail-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M11 19h-6a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v6" />
+                  <path d="M3 7l9 6l9 -6" />
+                  <path d="M15 19l2 2l4 -4" />
+                </svg>
+                {{ __('dashboard.users.show.verified') }}
+              </span>
+            @else
+              <span class="badge bg-warning-lt">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-mail-x" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M13.5 19h-8.5a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v6" />
+                  <path d="M3 7l9 6l9 -6" />
+                  <path d="M22 22l-5 -5" />
+                  <path d="M17 22l5 -5" />
+                </svg>
+                {{ __('dashboard.users.show.unverified') }}
+              </span>
+            @endif
+          </div>
+          
+          @if($user->phone)
+            <div class="mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1 text-secondary" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" />
+              </svg>
+              <span class="text-secondary">{{ $user->phone }}</span>
             </div>
-
-            <h3 class="profile-username text-center">{{ $user->name }}</h3>
-
-            <p class="text-muted text-center">
-              @foreach($user->roles as $role)
-                <span class="badge badge-info">{{ ucfirst($role->name) }}</span>
-              @endforeach
-            </p>
-
-            <ul class="list-group list-group-unbordered mb-3">
-              <li class="list-group-item">
-                <b>Email</b>
-                <span class="float-right">{{ $user->email }}</span>
-              </li>
-              <li class="list-group-item">
-                <b>Phone</b>
-                <span class="float-right">{{ $user->phone ?: '-' }}</span>
-              </li>
-              <li class="list-group-item">
-                <b>Language</b>
-                <span class="float-right">
-                  {{ $user->language == 'en' ? 'English' : 'Arabic' }}
-                </span>
-              </li>
-              <li class="list-group-item">
-                <b>Status</b>
-                <span class="float-right">
-                  @if($user->is_active)
-                    <span class="badge badge-success">Active</span>
-                  @else
-                    <span class="badge badge-danger">Inactive</span>
-                  @endif
-                </span>
-              </li>
-              <li class="list-group-item">
-                <b>Email Verified</b>
-                <span class="float-right">
-                  @if($user->email_verified_at)
-                    <span class="badge badge-success">
-                      <i class="fas fa-check"></i> Yes
-                    </span>
-                  @else
-                    <span class="badge badge-warning">
-                      <i class="fas fa-clock"></i> Pending
-                    </span>
-                  @endif
-                </span>
-              </li>
-            </ul>
-
-            <div class="text-center">
-              @can('edit users')
-                <a href="{{ route('dashboard.users.edit', $user) }}" class="btn btn-warning btn-sm">
-                  <i class="fas fa-edit"></i> Edit User
-                </a>
-              @endcan
-              <a href="{{ route('dashboard.users.index') }}" class="btn btn-secondary btn-sm">
-                <i class="fas fa-arrow-left"></i> Back to List
-              </a>
-            </div>
+          @endif
+          
+          <div class="text-secondary">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+              <path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+              <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" />
+            </svg>
+            {{ $user->address ?? __('dashboard.users.show.no_address') }}
           </div>
         </div>
-
-        <!-- About Me Box -->
-        <div class="card card-primary">
-          <div class="card-header">
-            <h3 class="card-title">Account Information</h3>
-          </div>
-          <div class="card-body">
-            <strong><i class="fas fa-calendar mr-1"></i> Member Since</strong>
-            <p class="text-muted">{{ $user->created_at->format('F d, Y') }}</p>
-            <hr>
-
-            <strong><i class="fas fa-user mr-1"></i> Created By</strong>
-            <p class="text-muted">
-              @if($user->creator)
-                {{ $user->creator->name }}
-              @else
-                System
-              @endif
-            </p>
-            <hr>
-
-            <strong><i class="fas fa-clock mr-1"></i> Last Updated</strong>
-            <p class="text-muted">
-              {{ $user->updated_at->format('M d, Y H:i') }}
-              @if($user->updater)
-                <br><small>by {{ $user->updater->name }}</small>
-              @endif
-            </p>
-            <hr>
-
-            @if($user->email_verified_at)
-              <strong><i class="fas fa-check-circle mr-1"></i> Email Verified</strong>
-              <p class="text-muted">{{ $user->email_verified_at->format('M d, Y H:i') }}</p>
-            @endif
+        
+        <div class="card-footer">
+          <div class="row">
+            <div class="col">
+              <div class="text-secondary small">{{ __('dashboard.users.show.joined') }}</div>
+              <div class="fw-bold">{{ $user->created_at->format('d M, Y') }}</div>
+            </div>
+            <div class="col">
+              <div class="text-secondary small">{{ __('dashboard.users.show.last_update') }}</div>
+              <div class="fw-bold">{{ $user->updated_at->diffForHumans() }}</div>
+            </div>
           </div>
         </div>
       </div>
-
-      <div class="col-md-8">
-        <!-- Roles and Permissions -->
-        <div class="card">
+      
+      {{-- Quick Actions Card --}}
+      @can('update', $user)
+        <div class="card mt-3">
           <div class="card-header">
-            <h3 class="card-title">Roles and Permissions</h3>
+            <h3 class="card-title">{{ __('dashboard.users.show.quick_actions') }}</h3>
           </div>
-          <div class="card-body">
-            <div class="row">
-              <div class="col-md-6">
-                <h5>Assigned Roles</h5>
-                @if($user->roles->count() > 0)
-                  <ul class="list-unstyled">
-                    @foreach($user->roles as $role)
-                      <li><span class="badge badge-primary">{{ ucfirst($role->name) }}</span></li>
-                    @endforeach
-                  </ul>
-                @else
-                  <p class="text-muted">No roles assigned</p>
-                @endif
+          <div class="list-group list-group-flush">
+            @if(!$user->email_verified_at)
+              <form action="{{ route('dashboard.users.resend-verification', $user) }}" method="POST" class="list-group-item list-group-item-action p-0">
+                @csrf
+                <button type="submit" class="btn btn-ghost-secondary w-100 text-start">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2 text-primary" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" />
+                    <path d="M3 7l9 6l9 -6" />
+                  </svg>
+                  {{ __('dashboard.users.show.resend_verification') }}
+                </button>
+              </form>
+            @endif
+            
+            @if($user->id !== auth()->id())
+              <form action="{{ route('dashboard.users.toggle-status', $user) }}" method="POST" class="list-group-item list-group-item-action p-0">
+                @csrf
+                <button type="submit" class="btn btn-ghost-secondary w-100 text-start">
+                  @if($user->is_active)
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2 text-warning" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                      <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
+                      <path d="M3 3l18 18" />
+                    </svg>
+                    {{ __('dashboard.users.show.deactivate_account') }}
+                  @else
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2 text-success" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                      <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
+                    </svg>
+                    {{ __('dashboard.users.show.activate_account') }}
+                  @endif
+                </button>
+              </form>
+            @endif
+          </div>
+        </div>
+      @endcan
+    </div>
+    
+    {{-- User Details --}}
+    <div class="col-lg-8">
+      {{-- Basic Information --}}
+      <div class="card mb-3">
+        <div class="card-header">
+          <h3 class="card-title">{{ __('dashboard.users.show.basic_info_title') }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.full_name') }}</label>
+                <div class="fw-bold">{{ $user->name }}</div>
               </div>
-              <div class="col-md-6">
-                <h5>Direct Permissions</h5>
-                @if($user->permissions->count() > 0)
-                  <ul class="list-unstyled">
-                    @foreach($user->permissions as $permission)
-                      <li><span class="badge badge-secondary">{{ $permission->name }}</span></li>
-                    @endforeach
-                  </ul>
-                @else
-                  <p class="text-muted">No direct permissions assigned</p>
-                @endif
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.email') }}</label>
+                <div class="fw-bold">{{ $user->email }}</div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.phone') }}</label>
+                <div class="fw-bold">{{ $user->phone ?? '—' }}</div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.address') }}</label>
+                <div class="fw-bold">{{ $user->address ?? '—' }}</div>
               </div>
             </div>
           </div>
         </div>
-
-        <!-- Activity Timeline -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Account Timeline</h3>
-          </div>
-          <div class="card-body">
-            <div class="timeline">
-              <div class="time-label">
-                <span class="bg-green">{{ $user->created_at->format('M d, Y') }}</span>
-              </div>
+      </div>
+      
+      {{-- Roles & Permissions --}}
+      <div class="card mb-3">
+        <div class="card-header">
+          <h3 class="card-title">{{ __('dashboard.users.show.roles_permissions_title') }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label text-secondary small">{{ __('dashboard.users.show.roles') }}</label>
               <div>
-                <i class="fas fa-user bg-blue"></i>
-                <div class="timeline-item">
-                  <span class="time">
-                    <i class="fas fa-clock"></i> {{ $user->created_at->format('H:i') }}
+                @forelse($user->roles as $role)
+                  <span class="badge bg-primary-lt me-1 mb-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-shield" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" />
+                    </svg>
+                    {{ $role->label ?? $role->name }}
                   </span>
-                  <h3 class="timeline-header">Account Created</h3>
-                  <div class="timeline-body">
-                    User account was created
-                    @if($user->creator)
-                      by {{ $user->creator->name }}
-                    @endif
-                  </div>
-                </div>
-              </div>
-
-              @if($user->email_verified_at)
-                <div>
-                  <i class="fas fa-check-circle bg-green"></i>
-                  <div class="timeline-item">
-                    <span class="time">
-                      <i class="fas fa-clock"></i> {{ $user->email_verified_at->format('H:i') }}
-                    </span>
-                    <h3 class="timeline-header">Email Verified</h3>
-                    <div class="timeline-body">
-                      User verified their email address
-                    </div>
-                  </div>
-                </div>
-              @else
-                <div>
-                  <i class="fas fa-clock bg-yellow"></i>
-                  <div class="timeline-item">
-                    <span class="time">
-                      <i class="fas fa-clock"></i> Pending
-                    </span>
-                    <h3 class="timeline-header">Email Verification Pending</h3>
-                    <div class="timeline-body">
-                      User has not yet verified their email address
-                    </div>
-                  </div>
-                </div>
-              @endif
-
-              @if($user->updated_at != $user->created_at)
-                <div class="time-label">
-                  <span class="bg-yellow">{{ $user->updated_at->format('M d, Y') }}</span>
-                </div>
-                <div>
-                  <i class="fas fa-edit bg-yellow"></i>
-                  <div class="timeline-item">
-                    <span class="time">
-                      <i class="fas fa-clock"></i> {{ $user->updated_at->format('H:i') }}
-                    </span>
-                    <h3 class="timeline-header">Profile Updated</h3>
-                    <div class="timeline-body">
-                      User profile was last updated
-                      @if($user->updater)
-                        by {{ $user->updater->name }}
-                      @endif
-                    </div>
-                  </div>
-                </div>
-              @endif
-
-              <div>
-                <i class="fas fa-clock bg-gray"></i>
+                @empty
+                  <span class="text-secondary">{{ __('dashboard.users.show.no_roles') }}</span>
+                @endforelse
               </div>
             </div>
+            
+            <div class="col-12">
+              <label class="form-label text-secondary small">{{ __('dashboard.users.show.direct_permissions') }}</label>
+              <div>
+                @forelse($user->permissions as $permission)
+                  <span class="badge bg-info-lt me-1 mb-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-key" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z" />
+                      <path d="M15 9h.01" />
+                    </svg>
+                    {{ $permission->label ?? $permission->name }}
+                  </span>
+                @empty
+                  <span class="text-secondary">{{ __('dashboard.users.show.no_permissions') }}</span>
+                @endforelse
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {{-- Audit Information --}}
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ __('dashboard.users.show.audit_title') }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.created_at') }}</label>
+                <div class="fw-bold">
+                  {{ $user->created_at->format('d M, Y - H:i') }}
+                  <span class="text-secondary">({{ $user->created_at->diffForHumans() }})</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.created_by') }}</label>
+                <div class="fw-bold">
+                  @if($user->creator)
+                    <a href="{{ route('dashboard.users.show', $user->creator) }}" class="text-decoration-none">
+                      {{ $user->creator->name }}
+                    </a>
+                  @else
+                    <span class="text-secondary">—</span>
+                  @endif
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.updated_at') }}</label>
+                <div class="fw-bold">
+                  {{ $user->updated_at->format('d M, Y - H:i') }}
+                  <span class="text-secondary">({{ $user->updated_at->diffForHumans() }})</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-secondary small">{{ __('dashboard.users.show.updated_by') }}</label>
+                <div class="fw-bold">
+                  @if($user->updater)
+                    <a href="{{ route('dashboard.users.show', $user->updater) }}" class="text-decoration-none">
+                      {{ $user->updater->name }}
+                    </a>
+                  @else
+                    <span class="text-secondary">—</span>
+                  @endif
+                </div>
+              </div>
+            </div>
+            
+            @if($user->email_verified_at)
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label text-secondary small">{{ __('dashboard.users.show.verified_at') }}</label>
+                  <div class="fw-bold">
+                    {{ $user->email_verified_at->format('d M, Y - H:i') }}
+                    <span class="text-secondary">({{ $user->email_verified_at->diffForHumans() }})</span>
+                  </div>
+                </div>
+              </div>
+            @endif
           </div>
         </div>
       </div>
     </div>
   </div>
-
 @endsection
 
-@push('css')
-  <style>
-    .timeline {
-      position: relative;
-      margin: 0 0 30px 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .timeline:before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: #ddd;
-      left: 31px;
-      margin: 0;
-      border-radius: 2px;
-    }
-
-    .timeline>li {
-      position: relative;
-      margin-right: 10px;
-      margin-bottom: 15px;
-    }
-
-    .timeline>li:before,
-    .timeline>li:after {
-      content: " ";
-      display: table;
-    }
-
-    .timeline>li:after {
-      clear: both;
-    }
-
-    .timeline>li>.timeline-item {
-      -webkit-box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
-      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
-      border-radius: 3px;
-      margin-top: 0;
-      background: #fff;
-      color: #444;
-      margin-left: 60px;
-      margin-right: 15px;
-      padding: 0;
-      position: relative;
-    }
-
-    .timeline>li>.timeline-item>.time {
-      color: #999;
-      float: right;
-      padding: 10px;
-      font-size: 12px;
-    }
-
-    .timeline>li>.timeline-item>.timeline-header {
-      margin: 0;
-      color: #555;
-      border-bottom: 1px solid #f4f4f4;
-      padding: 10px;
-      font-size: 16px;
-      line-height: 1.1;
-    }
-
-    .timeline>li>.timeline-item>.timeline-body,
-    .timeline>li>.timeline-item>.timeline-footer {
-      padding: 10px;
-    }
-
-    .timeline>li>.fa,
-    .timeline>li>.fas,
-    .timeline>li>.far,
-    .timeline>li>.fab,
-    .timeline>li>.fal,
-    .timeline>li>.fad,
-    .timeline>li>.glyphicon,
-    .timeline>li>.ion {
-      width: 30px;
-      height: 30px;
-      font-size: 15px;
-      line-height: 30px;
-      position: absolute;
-      color: #666;
-      background: #d2d6de;
-      border-radius: 50%;
-      text-align: center;
-      left: 18px;
-      top: 0;
-    }
-
-    .timeline>.time-label>span {
-      font-weight: 600;
-      padding: 5px;
-      display: inline-block;
-      background-color: #fff;
-      border-radius: 4px;
-    }
-
-    .timeline-item:before {
-      content: '';
-      position: absolute;
-      left: -7px;
-      top: 10px;
-      width: 0;
-      height: 0;
-      border: 7px solid transparent;
-      border-right-color: #fff;
-    }
-  </style>
+@push('js')
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Handle toggle status form submission with AJAX (optional enhancement)
+      const toggleStatusForm = document.querySelector('form[action*="toggle-status"]');
+      if (toggleStatusForm) {
+        toggleStatusForm.addEventListener('submit', function(e) {
+          // You can add AJAX handling here if needed
+          // For now, it will work with standard form submission
+        });
+      }
+    });
+  </script>
 @endpush

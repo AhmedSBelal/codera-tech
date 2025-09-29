@@ -1,53 +1,4 @@
 {{-- partials.dashboard.head --}}
-{{-- <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>@yield('page-title')</title>
-
-  <!-- BEGIN PAGE LEVEL STYLES -->
-  <link href="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/jsvectormap.css?1759006247') }}" rel="stylesheet" />
-  <!-- END PAGE LEVEL STYLES -->
-
-  @if ($isRtl)
-    <!-- BEGIN GLOBAL MANDATORY STYLES -->
-    <link href="{{ asset('tabler/dist/dist/css/tabler.rtl.css?1759006247') }}" rel="stylesheet" />
-    <!-- END GLOBAL MANDATORY STYLES -->
-    <!-- BEGIN PLUGINS STYLES -->
-    <link href="{{ asset('tabler/dist/dist/css/tabler-flags.rtl.css?1759006247" rel="stylesheet') }}" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-socials.rtl.css?1759006247" rel="stylesheet') }}" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-payments.rtl.css?1759006247" rel="stylesheet') }}" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-vendors.rtl.css?1759006247" rel="stylesheet') }}" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-marketing.rtl.css?1759006247" rel="stylesheet') }}" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-themes.rtl.css?1759006247" rel="stylesheet') }}" />
-    <!-- END PLUGINS STYLES -->
-  @else
-    <!-- BEGIN GLOBAL MANDATORY STYLES -->
-    <link href="{{ asset('tabler/dist/dist/css/tabler.css?1759006247') }}" rel="stylesheet" />
-    <!-- END GLOBAL MANDATORY STYLES -->
-    <!-- BEGIN PLUGINS STYLES -->
-    <link href="{{ asset('tabler/dist/dist/css/tabler-flags.css?1759006247') }}" rel="stylesheet" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-socials.css?1759006247') }}" rel="stylesheet" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-payments.css?1759006247') }}" rel="stylesheet" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-vendors.css?1759006247') }}" rel="stylesheet" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-marketing.css?1759006247') }}" rel="stylesheet" />
-    <link href="{{ asset('tabler/dist/dist/css/tabler-themes.css?1759006247') }}" rel="stylesheet" />
-    <!-- END PLUGINS STYLES -->
-  @endif
-
-  <!-- BEGIN DEMO STYLES -->
-  <link href="{{ asset('tabler/dist/preview/css/demo.css?1759006247') }}" rel="stylesheet" />
-  <!-- END DEMO STYLES -->
-  <!-- BEGIN CUSTOM FONT -->
-  <style>
-    @import url("https://rsms.me/inter/inter.css");
-  </style>
-  <!-- END CUSTOM FONT -->
-  @stack('css')
-</head> --}}
-
-{{-- partials.dashboard.head --}}
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -65,7 +16,7 @@
   <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet" />
 
   <!-- BEGIN PAGE LEVEL STYLES -->
-  @stack('page-styles')
+  @stack('css')
   <!-- END PAGE LEVEL STYLES -->
 
   @if ($isRtl)
@@ -150,5 +101,4 @@
     }
   </style>
 
-  @stack('css')
 </head>

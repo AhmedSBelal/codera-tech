@@ -153,16 +153,19 @@ class UserController extends Controller
                 ? " with " . implode(' and ', $assignmentDetails)
                 : "";
 
+            // In store method
             Swal::success([
-                'title' => 'User Created Successfully!',
-                'text' => "User '{$user->name}' has been created{$assignmentText}. Default password: 'password'. Verification email sent to {$user->email}.",
+                'title' => __('dashboard.users.userController.store_success_title'),
+                'text' => __(
+                    'dashboard.users.userController.store_success_text',
+                    ['name' => $user->name, 'assignmentText' => $assignmentText, 'email' => $user->email]
+                ),
                 'icon' => 'success',
                 'timer' => 6000,
                 'timerProgressBar' => true,
             ]);
 
             return redirect()->route('dashboard.users.index');
-
         } catch (\Exception $e) {
             Log::error('User creation failed', [
                 'error' => $e->getMessage(),
@@ -171,9 +174,10 @@ class UserController extends Controller
                 'created_by' => auth()->id()
             ]);
 
+            // In case of error
             Swal::error([
-                'title' => 'Creation Failed!',
-                'text' => 'An error occurred while creating the user. Please check the logs and try again.',
+                'title' => __('dashboard.users.userController.store_error_title'),
+                'text' => __('dashboard.users.userController.store_error_text'),
                 'icon' => 'error',
                 'timer' => 5000,
                 'timerProgressBar' => true,
@@ -341,19 +345,21 @@ class UserController extends Controller
             }
 
             Swal::success([
-                'title' => 'User Updated Successfully!',
-                'text' => "User '{$user->name}' has been updated{$assignmentText}{$avatarText}.",
+                'title' => __('dashboard.users.userController.update_success_title'),
+                'text' => __(
+                    'dashboard.users.userController.update_success_text',
+                    ['name' => $user->name, 'assignmentText' => $assignmentText, 'avatarText' => $avatarText]
+                ),
                 'icon' => 'success',
                 'timer' => 4000,
                 'timerProgressBar' => true,
             ]);
 
             return redirect()->route('dashboard.users.index');
-
         } catch (\Exception $e) {
             Swal::error([
-                'title' => 'Update Failed!',
-                'text' => 'An error occurred while updating the user. Please try again.',
+                'title' => __('dashboard.users.userController.update_error_title'),
+                'text' => __('dashboard.users.userController.update_error_text'),
                 'icon' => 'error',
                 'timer' => 4000,
                 'timerProgressBar' => true,
@@ -379,10 +385,10 @@ class UserController extends Controller
         // Prevent users from deleting themselves
         if ($user->id === auth()->id()) {
             Swal::error([
-                'title' => 'Action Not Allowed!',
-                'text' => 'You cannot delete your own account.',
+                'title' => __('dashboard.users.userController.destroy_self_error_title'),
+                'text' => __('dashboard.users.userController.destroy_self_error_text'),
                 'icon' => 'error',
-                'confirmButtonText' => 'I Understand',
+                'confirmButtonText' => __('dashboard.users.userController.destroy_self_confirm_button'),
                 'confirmButtonColor' => '#3085d6',
             ]);
             return redirect()->back();
@@ -407,10 +413,13 @@ class UserController extends Controller
                 $userRoles = $user->roles()->whereIn('name', $protectedRoles)->pluck('label')->toArray();
 
                 Swal::error([
-                    'title' => 'Cannot Delete Protected User',
-                    'text' => "User '{$userName}' has protected role(s) (" . implode(', ', $userRoles) . ") and cannot be deleted.",
+                    'title' => __('dashboard.users.userController.destroy_protected_error_title'),
+                    'text' => __(
+                        'dashboard.users.userController.destroy_protected_error_text',
+                        ['name' => $userName, 'roles' => implode(', ', $userRoles)]
+                    ),
                     'icon' => 'error',
-                    'confirmButtonText' => 'I Understand',
+                    'confirmButtonText' => __('dashboard.users.userController.destroy_protected_confirm_button'),
                     'confirmButtonColor' => '#dc3545',
                 ]);
                 return redirect()->back();
@@ -442,15 +451,17 @@ class UserController extends Controller
             ]);
 
             Swal::success([
-                'title' => 'User Deleted!',
-                'text' => "User '{$userName}' has been permanently deleted.",
+                'title' => __('dashboard.users.userController.destroy_success_title'),
+                'text' => __(
+                    'dashboard.users.userController.destroy_success_text',
+                    ['name' => $userName]
+                ),
                 'icon' => 'success',
-                'confirmButtonText' => 'OK',
+                'confirmButtonText' => __('dashboard.users.userController.destroy_success_confirm_button'),
                 'confirmButtonColor' => '#28a745',
                 'timer' => 3000,
                 'timerProgressBar' => true,
             ]);
-
         } catch (\Exception $e) {
             // Log the error
             \Log::error('User delete failed', [
@@ -462,12 +473,17 @@ class UserController extends Controller
             ]);
 
             Swal::error([
-                'title' => 'Deletion Failed!',
-                'text' => 'An unexpected error occurred while deleting the user. Please try again or contact support if the problem persists.',
+                'title' => __('dashboard.users.userController.destroy_error_title'),
+                'text' => __('dashboard.users.userController.destroy_error_text'),
                 'icon' => 'error',
-                'confirmButtonText' => 'Try Again',
+                'confirmButtonText' => __('dashboard.users.userController.destroy_error_confirm_button'),
                 'confirmButtonColor' => '#dc3545',
-                'footer' => config('app.debug') ? '<small>Error: ' . $e->getMessage() . '</small>' : '<small>Contact administrator if this problem persists.</small>'
+                'footer' => config('app.debug')
+                    ? __(
+                        'dashboard.users.userController.destroy_error_footer_debug',
+                        ['error' => $e->getMessage()]
+                    )
+                    : __('dashboard.users.userController.destroy_error_footer')
             ]);
         }
 
@@ -483,10 +499,10 @@ class UserController extends Controller
         if ($user->id === auth()->id()) {
             return response()->json([
                 'success' => false,
-                'message' => 'You cannot deactivate your own account.',
+                'message' => __('dashboard.users.userController.toggle_status_self_error_text'),
                 'toast' => [
-                    'title' => 'Action Not Allowed!',
-                    'text' => 'You cannot deactivate your own account.',
+                    'title' => __('dashboard.users.userController.toggle_status_self_error_title'),
+                    'text' => __('dashboard.users.userController.toggle_status_self_error_text'),
                     'icon' => 'warning'
                 ]
             ], 422);
@@ -504,22 +520,33 @@ class UserController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => "User '{$user->name}' has been {$statusText} successfully.",
+                'message' => __(
+                    'dashboard.users.userController.toggle_status_success_message',
+                    ['name' => $user->name, 'status' => $statusText]
+                ),
                 'is_active' => $newStatus,
                 'toast' => [
-                    'title' => ucfirst($statusText) . '!',
-                    'text' => "User '{$user->name}' is now {$statusText}.",
+                    'title' => __(
+                        $newStatus
+                            ? 'dashboard.users.userController.toggle_status_success_title_activated'
+                            : 'dashboard.users.userController.toggle_status_success_title_deactivated'
+                    ),
+                    'text' => __(
+                        $newStatus
+                            ? 'dashboard.users.userController.toggle_status_success_text_activated'
+                            : 'dashboard.users.userController.toggle_status_success_text_deactivated',
+                        ['name' => $user->name]
+                    ),
                     'icon' => $icon
                 ]
             ]);
-
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while updating user status.',
+                'message' => __('dashboard.users.userController.toggle_status_error_text'),
                 'toast' => [
-                    'title' => 'Status Update Failed!',
-                    'text' => 'Please try again or contact administrator.',
+                    'title' => __('dashboard.users.userController.toggle_status_error_title'),
+                    'text' => __('dashboard.users.userController.toggle_status_error_text'),
                     'icon' => 'error'
                 ]
             ], 500);
@@ -536,11 +563,11 @@ class UserController extends Controller
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'exists:users,id|integer'
         ], [
-            'user_ids.required' => 'No users selected for deletion.',
-            'user_ids.array' => 'Invalid user selection format.',
-            'user_ids.min' => 'At least one user must be selected.',
-            'user_ids.*.exists' => 'One or more selected users do not exist.',
-            'user_ids.*.integer' => 'Invalid user ID format.'
+            'user_ids.required' => __('dashboard.users.userController.bulk_delete_validation_required'),
+            'user_ids.array' => __('dashboard.users.userController.bulk_delete_validation_array'),
+            'user_ids.min' => __('dashboard.users.userController.bulk_delete_validation_min'),
+            'user_ids.*.exists' => __('dashboard.users.userController.bulk_delete_validation_exists'),
+            'user_ids.*.integer' => __('dashboard.users.userController.bulk_delete_validation_integer'),
         ]);
 
         try {
@@ -554,16 +581,16 @@ class UserController extends Controller
 
             if (count($filteredIds) !== count($userIds)) {
                 Swal::warning([
-                    'title' => 'Security Notice',
-                    'text' => 'Your own account was excluded from bulk deletion for security reasons.',
+                    'title' => __('dashboard.users.userController.bulk_delete_self_warning_title'),
+                    'text' => __('dashboard.users.userController.bulk_delete_self_warning_text'),
                     'icon' => 'warning',
                 ]);
             }
 
             if (empty($filteredIds)) {
                 Swal::info([
-                    'title' => 'No Valid Users Selected',
-                    'text' => 'Please select valid users to delete (excluding yourself).',
+                    'title' => __('dashboard.users.userController.bulk_delete_no_valid_title'),
+                    'text' => __('dashboard.users.userController.bulk_delete_no_valid_text'),
                     'icon' => 'info',
                 ]);
                 return redirect()->back();
@@ -584,8 +611,11 @@ class UserController extends Controller
             if ($protectedUsers->count() > 0) {
                 $protectedNames = $protectedUsers->pluck('name')->toArray();
                 Swal::error([
-                    'title' => 'Cannot Delete Protected Users',
-                    'text' => 'The following users have protected roles and cannot be deleted: ' . implode(', ', $protectedNames),
+                    'title' => __('dashboard.users.userController.bulk_delete_protected_error_title'),
+                    'text' => __(
+                        'dashboard.users.userController.bulk_delete_protected_error_text',
+                        ['names' => implode(', ', $protectedNames)]
+                    ),
                     'icon' => 'error',
                 ]);
                 return redirect()->back();
@@ -614,22 +644,23 @@ class UserController extends Controller
                 : implode(', ', $userNames);
 
             Swal::success([
-                'title' => 'Bulk Deletion Completed!',
-                'text' => "{$deletedCount} user(s) deleted successfully: {$displayNames}",
+                'title' => __('dashboard.users.userController.bulk_delete_success_title'),
+                'text' => __(
+                    'dashboard.users.userController.bulk_delete_success_text',
+                    ['count' => $deletedCount, 'names' => $displayNames]
+                ),
                 'icon' => 'success',
                 'timer' => 5000,
                 'timerProgressBar' => true,
             ]);
-
         } catch (\Illuminate\Validation\ValidationException $e) {
             Swal::error([
-                'title' => 'Validation Error',
+                'title' => __('dashboard.users.userController.bulk_delete_validation_error_title'),
                 'text' => $e->getMessage(),
                 'icon' => 'error',
             ]);
 
             return redirect()->back();
-
         } catch (\Exception $e) {
             // Log the error
             \Log::error('Bulk delete failed', [
@@ -640,10 +671,15 @@ class UserController extends Controller
             ]);
 
             Swal::error([
-                'title' => 'Bulk Deletion Failed!',
-                'text' => 'An unexpected error occurred during bulk deletion. Please try again or contact support if the problem persists.',
+                'title' => __('dashboard.users.userController.bulk_delete_error_title'),
+                'text' => __('dashboard.users.userController.bulk_delete_error_text'),
                 'icon' => 'error',
-                'footer' => config('app.debug') ? '<small>Error: ' . $e->getMessage() . '</small>' : ''
+                'footer' => config('app.debug')
+                    ? __(
+                        'dashboard.users.userController.bulk_delete_error_footer_debug',
+                        ['error' => $e->getMessage()]
+                    )
+                    : __('dashboard.users.userController.bulk_delete_error_footer')
             ]);
         }
 
@@ -659,6 +695,12 @@ class UserController extends Controller
         $request->validate([
             'user_ids' => 'required|array|min:1',
             'user_ids.*' => 'exists:users,id|integer'
+        ], [
+            'user_ids.required' => __('dashboard.users.userController.bulk_delete_validation_required'),
+            'user_ids.array' => __('dashboard.users.userController.bulk_delete_validation_array'),
+            'user_ids.min' => __('dashboard.users.userController.bulk_delete_validation_min'),
+            'user_ids.*.exists' => __('dashboard.users.userController.bulk_delete_validation_exists'),
+            'user_ids.*.integer' => __('dashboard.users.userController.bulk_delete_validation_integer'),
         ]);
 
         try {
@@ -673,7 +715,7 @@ class UserController extends Controller
             if (empty($filteredIds)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'No valid users selected for deletion.'
+                    'message' => __('dashboard.users.userController.bulk_delete_ajax_no_valid_message')
                 ], 422);
             }
 
@@ -693,11 +735,16 @@ class UserController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => count($filteredIds) . ' users deleted successfully.',
+                'message' => __(
+                    'dashboard.users.userController.bulk_delete_success_text',
+                    [
+                        'count' => count($filteredIds),
+                        'names' => implode(', ', $usersToDelete->pluck('name')->toArray())
+                    ]
+                ),
                 'deleted_count' => count($filteredIds),
                 'deleted_users' => $usersToDelete->pluck('name')->toArray()
             ]);
-
         } catch (\Exception $e) {
             \Log::error('AJAX bulk delete failed', [
                 'error' => $e->getMessage(),
@@ -706,8 +753,10 @@ class UserController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred during bulk deletion.',
-                'error' => config('app.debug') ? $e->getMessage() : 'Internal server error'
+                'message' => __('dashboard.users.userController.bulk_delete_ajax_error_message'),
+                'error' => config('app.debug')
+                    ? $e->getMessage()
+                    : __('dashboard.users.userController.bulk_delete_ajax_error_debug')
             ], 500);
         }
     }
@@ -719,8 +768,8 @@ class UserController extends Controller
     {
         if ($user->hasVerifiedEmail()) {
             Swal::info([
-                'title' => 'Already Verified',
-                'text' => 'This user\'s email is already verified.',
+                'title' => __('dashboard.users.userController.resend_verification_already_verified_title'),
+                'text' => __('dashboard.users.userController.resend_verification_already_verified_text'),
                 'icon' => 'info',
             ]);
             return redirect()->back();
@@ -730,16 +779,18 @@ class UserController extends Controller
             event(new Registered($user));
 
             Swal::toastSuccess([
-                'title' => 'Verification Email Sent!',
-                'text' => "Verification email sent to {$user->email}",
+                'title' => __('dashboard.users.userController.resend_verification_success_title'),
+                'text' => __(
+                    'dashboard.users.userController.resend_verification_success_text',
+                    ['email' => $user->email]
+                ),
                 'position' => 'top-end',
                 'timer' => 3000,
             ]);
-
         } catch (\Exception $e) {
             Swal::toastError([
-                'title' => 'Email Send Failed!',
-                'text' => 'Could not send verification email. Please try again.',
+                'title' => __('dashboard.users.userController.resend_verification_error_title'),
+                'text' => __('dashboard.users.userController.resend_verification_error_text'),
                 'position' => 'top-end',
                 'timer' => 4000,
             ]);

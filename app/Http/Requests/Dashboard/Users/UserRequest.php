@@ -33,8 +33,7 @@ class UserRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($userId)
             ],
             'phone' => ['nullable', 'string', 'max:20'],
-            'language' => ['required', 'in:en,ar'],
-            
+
             // Avatar validation
             'avatar' => [
                 'nullable',
@@ -42,19 +41,19 @@ class UserRequest extends FormRequest
                 'mimes:jpeg,png,jpg,gif',
                 'max:2048' // 2MB max
             ],
-            
+
             // Avatar removal flag
             'remove_avatar' => ['nullable', 'boolean'],
-            
+
             // Status
             'is_active' => ['nullable', 'boolean'],
-            
+
             // Roles validation - Allow empty array
             'roles' => ['nullable', 'array'],
             'roles.*' => ['string', 'exists:roles,name'],
-            
+
             // Permissions validation - Allow empty array
-            'permissions' => ['nullable', 'array'], 
+            'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', 'exists:permissions,name'],
         ];
 
@@ -76,40 +75,28 @@ class UserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            // Basic field messages
-            'name.required' => 'The name field is required.',
-            'name.min' => 'The name must be at least 2 characters.',
-            'name.max' => 'The name must not exceed 255 characters.',
-            
-            'email.required' => 'The email field is required.',
-            'email.email' => 'Please enter a valid email address.',
-            'email.unique' => 'This email address is already registered.',
-            'email.max' => 'The email must not exceed 255 characters.',
-            
-            'phone.max' => 'The phone number must not exceed 20 characters.',
-            
-            'language.required' => 'Please select a language.',
-            'language.in' => 'The selected language is invalid.',
-            
-            // Password messages
-            'password.required' => 'The password field is required.',
-            'password.min' => 'The password must be at least 8 characters.',
-            'password.confirmed' => 'The password confirmation does not match.',
-            
-            // Avatar messages
-            'avatar.image' => 'The avatar must be an image file.',
-            'avatar.mimes' => 'The avatar must be a file of type: jpeg, png, jpg, gif.',
-            'avatar.max' => 'The avatar file size must not exceed 2MB.',
-            
-            // Roles messages
-            'roles.array' => 'The roles field must be an array.',
-            'roles.*.string' => 'Each role must be a string.',
-            'roles.*.exists' => 'One or more selected roles do not exist.',
-            
-            // Permissions messages
-            'permissions.array' => 'The permissions field must be an array.',
-            'permissions.*.string' => 'Each permission must be a string.',
-            'permissions.*.exists' => 'One or more selected permissions do not exist.',
+            'name.required' => __('dashboard.users.userRequest.name_required'),
+            'name.min' => __('dashboard.users.userRequest.name_min'),
+            'name.max' => __('dashboard.users.userRequest.name_max'),
+            'email.required' => __('dashboard.users.userRequest.email_required'),
+            'email.email' => __('dashboard.users.userRequest.email_email'),
+            'email.unique' => __('dashboard.users.userRequest.email_unique'),
+            'email.max' => __('dashboard.users.userRequest.email_max'),
+            'phone.max' => __('dashboard.users.userRequest.phone_max'),
+            'language.required' => __('dashboard.users.userRequest.language_required'),
+            'language.in' => __('dashboard.users.userRequest.language_in'),
+            'password.required' => __('dashboard.users.userRequest.password_required'),
+            'password.min' => __('dashboard.users.userRequest.password_min'),
+            'password.confirmed' => __('dashboard.users.userRequest.password_confirmed'),
+            'avatar.image' => __('dashboard.users.userRequest.avatar_image'),
+            'avatar.mimes' => __('dashboard.users.userRequest.avatar_mimes'),
+            'avatar.max' => __('dashboard.users.userRequest.avatar_max'),
+            'roles.array' => __('dashboard.users.userRequest.roles_array'),
+            'roles.*.string' => __('dashboard.users.userRequest.roles_each_string'),
+            'roles.*.exists' => __('dashboard.users.userRequest.roles_each_exists'),
+            'permissions.array' => __('dashboard.users.userRequest.permissions_array'),
+            'permissions.*.string' => __('dashboard.users.userRequest.permissions_each_string'),
+            'permissions.*.exists' => __('dashboard.users.userRequest.permissions_each_exists'),
         ];
     }
 
@@ -119,13 +106,13 @@ class UserRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'full name',
-            'email' => 'email address',
-            'phone' => 'phone number',
-            'is_active' => 'account status',
-            'password' => 'password',
-            'roles.*' => 'role',
-            'permissions.*' => 'permission',
+            'name' => __('dashboard.users.userRequest.attribute_name'),
+            'email' => __('dashboard.users.userRequest.attribute_email'),
+            'phone' => __('dashboard.users.userRequest.attribute_phone'),
+            'is_active' => __('dashboard.users.userRequest.attribute_is_active'),
+            'password' => __('dashboard.users.userRequest.attribute_password'),
+            'roles.*' => __('dashboard.users.userRequest.attribute_roles_each'),
+            'permissions.*' => __('dashboard.users.userRequest.attribute_permissions_each'),
         ];
     }
 
@@ -135,7 +122,6 @@ class UserRequest extends FormRequest
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
-            // Prevent self-demotion for updates
             if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
                 $user = $this->route('user');
                 if ($user && $user->id === auth()->id()) {
@@ -143,9 +129,9 @@ class UserRequest extends FormRequest
                     $hasAdminRole = array_intersect($currentUserRoles, ['super-admin', 'admin']);
                     $newRoles = $this->input('roles', []);
                     $willHaveAdminRole = array_intersect($newRoles, ['super-admin', 'admin']);
-                    
+
                     if (!empty($hasAdminRole) && empty($willHaveAdminRole)) {
-                        $validator->errors()->add('roles', 'You cannot remove admin roles from your own account.');
+                        $validator->errors()->add('roles', __('dashboard.users.userRequest.roles_self_demotion'));
                     }
                 }
             }
