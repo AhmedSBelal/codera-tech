@@ -1,474 +1,1081 @@
 {{-- resources/views/dashboard/emails/show.blade.php --}}
-@extends('layouts.app')
+{{-- @extends('layouts.app')
 
-@section('page-title', 'Email Details')
-@section('page-subtitle', $email->subject)
+@section('page-title', __('Email Details'))
 
-@section('breadcrumbs')
-  <li class="breadcrumb-item">
-    <a href="{{ route('dashboard.emails.index') }}">Emails</a>
-  </li>
-  <li class="breadcrumb-item active">Details</li>
+@section('page-pretitle', __('Email Management'))
+@section('page-title', $email->subject)
+
+@section('page-header')
+    <!-- This ensures the section has content -->
 @endsection
 
 @section('page-actions')
-  <div class="btn-group" role="group">
-    @if($email->status === 'scheduled')
-      <button type="button" class="btn btn-warning btn-sm" onclick="cancelEmail({{ $email->id }})">
-        <i class="fas fa-times"></i> Cancel
-      </button>
-    @endif
-    
-    @if($email->status === 'failed')
-      <button type="button" class="btn btn-success btn-sm" onclick="resendEmail({{ $email->id }})">
-        <i class="fas fa-redo"></i> Resend
-      </button>
-    @endif
-    
-    <a href="{{ route('dashboard.emails.index') }}" class="btn btn-secondary btn-sm">
-      <i class="fas fa-arrow-left"></i> Back to List
+  <a href="{{ route('dashboard.emails.index') }}" class="btn btn-outline-secondary">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M9 11l-4 4l4 4m-4 -4h11a4 4 0 0 0 0 -8h-1" />
+    </svg>
+    {{ __('Back to List') }}
+  </a>
+
+  @if($email->status === 'draft')
+    <a href="{{ route('dashboard.emails.edit', $email->id) }}" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
+        <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
+        <path d="M16 5l3 3" />
+      </svg>
+      {{ __('Edit Draft') }}
     </a>
-  </div>
+  @endif
+
+  @if($email->status === 'scheduled')
+    <button type="button" class="btn btn-warning" onclick="cancelScheduledEmail({{ $email->id }})">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M18 6l-12 12" />
+        <path d="M6 6l12 12" />
+      </svg>
+      {{ __('Cancel Schedule') }}
+    </button>
+  @endif
+
+  @if($email->status === 'failed')
+    <button type="button" class="btn btn-success" onclick="resendEmail({{ $email->id }})">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+        <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+      </svg>
+      {{ __('Resend Email') }}
+    </button>
+  @endif
+
+  @if(in_array($email->status, ['draft', 'failed', 'cancelled']))
+    <button type="button" class="btn btn-danger" onclick="deleteEmail({{ $email->id }})">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M4 7l16 0" />
+        <path d="M10 11l0 6" />
+        <path d="M14 11l0 6" />
+        <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+        <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+      </svg>
+      {{ __('Delete') }}
+    </button>
+  @endif
+
+  <a href="{{ route('dashboard.emails.api.export', $email->id) }}" class="btn btn-outline-primary">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+      <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+      <path d="M12 11v6" />
+      <path d="M9 14l3 3l3 -3" />
+    </svg>
+    {{ __('Export Report') }}
+  </a>
 @endsection
 
 @section('content')
-  <div class="container-fluid">
-    <div class="row">
-      <!-- Email Content -->
-      <div class="col-md-8">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">
-              <i class="fas fa-envelope mr-2"></i>
-              {{ $email->subject }}
-            </h3>
-            <div class="card-tools">
-              @php
-                $statusClass = match($email->status) {
-                  'sent' => 'badge-success',
-                  'failed' => 'badge-danger',
-                  'scheduled' => 'badge-primary',
-                  'sending' => 'badge-info',
-                  'cancelled' => 'badge-secondary',
-                  default => 'badge-warning'
-                };
-              @endphp
-              <span class="badge {{ $statusClass }}">{{ strtoupper($email->status) }}</span>
-            </div>
-          </div>
-          
-          <div class="card-body">
-            <!-- Email Metadata -->
-            <div class="row mb-4">
-              <div class="col-md-6">
-                <dl class="row">
-                  <dt class="col-sm-4">From:</dt>
-                  <dd class="col-sm-8">{{ $email->sender->name }} &lt;{{ $email->sender->email }}&gt;</dd>
-                  
-                  <dt class="col-sm-4">Priority:</dt>
-                  <dd class="col-sm-8">
-                    @php
-                      $priorityClass = match($email->priority) {
-                        'high' => 'badge-danger',
-                        'low' => 'badge-secondary',
-                        default => 'badge-info'
-                      };
-                    @endphp
-                    <span class="badge {{ $priorityClass }}">{{ strtoupper($email->priority) }}</span>
-                  </dd>
-                  
-                  <dt class="col-sm-4">Recipients:</dt>
-                  <dd class="col-sm-8">
-                    <span class="badge badge-info">{{ $email->recipient_count }}</span>
-                    <small class="text-muted">({{ ucfirst($email->recipient_type) }})</small>
-                  </dd>
-                </dl>
-              </div>
-              
-              <div class="col-md-6">
-                <dl class="row">
-                  <dt class="col-sm-4">Created:</dt>
-                  <dd class="col-sm-8">{{ $email->created_at->format('M d, Y H:i') }}</dd>
-                  
-                  @if($email->scheduled_at)
-                    <dt class="col-sm-4">Scheduled:</dt>
-                    <dd class="col-sm-8">{{ $email->scheduled_at->format('M d, Y H:i') }}</dd>
-                  @endif
-                  
-                  @if($email->sent_at)
-                    <dt class="col-sm-4">Sent:</dt>
-                    <dd class="col-sm-8">{{ $email->sent_at->format('M d, Y H:i') }}</dd>
-                  @endif
-                  
-                  @if($email->error_message)
-                    <dt class="col-sm-4">Error:</dt>
-                    <dd class="col-sm-8">
-                      <span class="text-danger">{{ $email->error_message }}</span>
-                    </dd>
-                  @endif
-                </dl>
+  <div class="row row-cards">
+    <!-- Email Overview Card -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ __('Email Overview') }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-muted">{{ __('Status') }}</label>
+                <div>
+                  @php
+                    $statusColors = [
+                      'draft' => 'secondary',
+                      'pending' => 'info',
+                      'sending' => 'warning',
+                      'sent' => 'success',
+                      'failed' => 'danger',
+                      'scheduled' => 'blue',
+                      'cancelled' => 'dark'
+                    ];
+                    $statusColor = $statusColors[$email->status] ?? 'secondary';
+                  @endphp
+                  <span class="badge bg-{{ $statusColor }} badge-lg">{{ ucfirst($email->status) }}</span>
+                </div>
               </div>
             </div>
 
-            <!-- Attachments -->
-            @if($email->attachments && count($email->attachments) > 0)
-              <div class="mb-4">
-                <h5>
-                  <i class="fas fa-paperclip mr-1"></i>
-                  Attachments ({{ count($email->attachments) }})
-                </h5>
-                <div class="list-group">
-                  @foreach($email->attachments as $index => $attachment)
-                    <div class="list-group-item d-flex justify-content-between align-items-center">
-                      <div>
-                        <i class="fas fa-file mr-2"></i>
-                        {{ $attachment['name'] ?? 'Attachment ' . ($index + 1) }}
-                        @if(isset($attachment['mime']))
-                          <small class="text-muted">({{ $attachment['mime'] }})</small>
-                        @endif
-                      </div>
-                      @if(isset($attachment['path']) && file_exists(storage_path('app/private/' . $attachment['path'])))
-                        <a href="{{ route('dashboard.emails.download-attachment', [$email->id, $index]) }}" 
-                          class="btn btn-sm btn-outline-primary">
-                          <i class="fas fa-download"></i>
-                        </a>
-                      @else
-                        <span class="text-danger">
-                          <i class="fas fa-exclamation-triangle"></i> File not found
-                        </span>
-                      @endif
-                    </div>
-                  @endforeach
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-muted">{{ __('Priority') }}</label>
+                <div>
+                  @php
+                    $priorityIcons = [
+                      'high' => '⬆️',
+                      'normal' => '➡️',
+                      'low' => '⬇️'
+                    ];
+                    $priorityColors = [
+                      'high' => 'danger',
+                      'normal' => 'info',
+                      'low' => 'secondary'
+                    ];
+                  @endphp
+                  <span class="badge bg-{{ $priorityColors[$email->priority] ?? 'info' }}">
+                    {{ $priorityIcons[$email->priority] ?? '➡️' }} {{ ucfirst($email->priority ?? 'normal') }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-muted">{{ __('Sender') }}</label>
+                <div class="d-flex align-items-center">
+                  <span class="avatar avatar-sm me-2">{{ substr($email->sender->name ?? 'U', 0, 2) }}</span>
+                  <div>
+                    <div>{{ $email->sender->name ?? __('Unknown') }}</div>
+                    <div class="text-muted small">{{ $email->sender->email ?? '' }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-muted">{{ __('Recipient Type') }}</label>
+                <div>
+                  <span class="badge bg-azure">
+                    {{ ucfirst($email->recipient_type) }} ({{ $email->recipient_count }} {{ __('recipients') }})
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-muted">{{ __('Created At') }}</label>
+                <div>{{ $email->created_at->format('M d, Y H:i') }}</div>
+              </div>
+            </div>
+
+            @if($email->scheduled_at)
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label text-muted">{{ __('Scheduled For') }}</label>
+                  <div class="text-blue">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+                      <path d="M16 3l0 4" />
+                      <path d="M8 3l0 4" />
+                      <path d="M4 11l16 0" />
+                      <path d="M12 16l0 0" />
+                    </svg>
+                    {{ $email->scheduled_at->format('M d, Y H:i') }}
+                  </div>
                 </div>
               </div>
             @endif
 
-            <!-- Email Body -->
-            <div class="mb-4">
-              <h5>Message</h5>
-              <div class="border p-3 bg-light" style="min-height: 200px;">
+            @if($email->sent_at)
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label text-muted">{{ __('Sent At') }}</label>
+                  <div class="text-success">
+                    {{ $email->sent_at->format('M d, Y H:i') }}
+                  </div>
+                </div>
+              </div>
+            @endif
+
+            @if($email->error_message)
+              <div class="col-12">
+                <div class="alert alert-danger" role="alert">
+                  <div class="d-flex">
+                    <div>
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M12 9v4" />
+                        <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" />
+                        <path d="M12 16h.01" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h4 class="alert-title">{{ __('Error Message') }}</h4>
+                      <div class="text-muted">{{ $email->error_message }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            @endif
+
+            @if($email->send_copy_to_sender)
+              <div class="col-12">
+                <div class="alert alert-info" role="alert">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" />
+                    <path d="M3 7l9 6l9 -6" />
+                  </svg>
+                  {{ __('A copy of this email was sent to the sender') }}
+                </div>
+              </div>
+            @endif
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email Content Card -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ __('Email Content') }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="mb-4">
+            <label class="form-label text-muted">{{ __('Subject') }}</label>
+            <h3 class="mb-0">{{ $email->subject }}</h3>
+          </div>
+
+          <div class="mb-0">
+            <label class="form-label text-muted">{{ __('Message Body') }}</label>
+            <div class="card bg-light">
+              <div class="card-body">
+                <div class="email-body-content">
+                  {!! $email->body !!}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attachments Card -->
+    @if($email->attachments && count($email->attachments) > 0)
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" />
+              </svg>
+              {{ __('Attachments') }} ({{ count($email->attachments) }})
+            </h3>
+          </div>
+          <div class="list-group list-group-flush">
+            @foreach($email->attachments as $index => $attachment)
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col-auto">
+                    <span class="avatar avatar-sm" style="background-image: url({{ asset('tabler/dist/dist/img/file-icon.svg') }})"></span>
+                  </div>
+                  <div class="col text-truncate">
+                    <div class="text-reset d-block">{{ $attachment['name'] ?? __('Attachment') . ' ' . ($index + 1) }}</div>
+                    <div class="text-muted text-truncate mt-n1">
+                      {{ strtoupper(pathinfo($attachment['name'] ?? '', PATHINFO_EXTENSION)) }}
+                      @if(isset($attachment['mime']))
+                        • {{ $attachment['mime'] }}
+                      @endif
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <a href="{{ route('dashboard.emails.api.download-attachment', [$email->id, $index]) }}" class="btn btn-sm btn-primary">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                        <path d="M7 11l5 5l5 -5" />
+                        <path d="M12 4l0 12" />
+                      </svg>
+                      {{ __('Download') }}
+                    </a>
+                  </div>
+                </div>
+              </div>
+            @endforeach
+          </div>
+        </div>
+      </div>
+    @endif
+
+    <!-- Recipients Card -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ __('Recipients') }} ({{ $email->recipients->count() }})</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-vcenter card-table">
+            <thead>
+              <tr>
+                <th>{{ __('Name') }}</th>
+                <th>{{ __('Email') }}</th>
+                <th>{{ __('Type') }}</th>
+                <th>{{ __('Status') }}</th>
+                <th class="w-1"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse($email->recipients as $recipient)
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <span class="avatar avatar-sm me-2">{{ substr($recipient->name, 0, 2) }}</span>
+                      {{ $recipient->name }}
+                    </div>
+                  </td>
+                  <td class="text-muted">{{ $recipient->email }}</td>
+                  <td>
+                    @if($recipient->user_id)
+                      <span class="badge bg-blue">{{ __('System User') }}</span>
+                    @else
+                      <span class="badge bg-secondary">{{ __('Custom') }}</span>
+                    @endif
+                  </td>
+                  <td>
+                    @if(isset($recipient->status))
+                      @php
+                        $recipientStatusColors = [
+                          'pending' => 'info',
+                          'sent' => 'success',
+                          'failed' => 'danger',
+                          'bounced' => 'warning'
+                        ];
+                      @endphp
+                      <span class="badge bg-{{ $recipientStatusColors[$recipient->status] ?? 'secondary' }}">
+                        {{ ucfirst($recipient->status) }}
+                      </span>
+                    @else
+                      <span class="text-muted">-</span>
+                    @endif
+                  </td>
+                  <td>
+                    @if($recipient->user_id)
+                      <a href="{{ route('dashboard.users.show', $recipient->user_id) }}" class="btn btn-sm btn-ghost-primary">
+                        {{ __('View User') }}
+                      </a>
+                    @endif
+                  </td>
+                </tr>
+              @empty
+                <tr>
+                  <td colspan="5" class="text-center text-muted">{{ __('No recipients found') }}</td>
+                </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+@endsection
+
+@push('css')
+  <style>
+    .email-body-content {
+      font-family: inherit;
+      line-height: 1.6;
+    }
+    
+    .email-body-content img {
+      max-width: 100%;
+      height: auto;
+    }
+    
+    .email-body-content table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    
+    .email-body-content table td,
+    .email-body-content table th {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+  </style>
+@endpush
+
+@push('js')
+  <script>
+    function cancelScheduledEmail(emailId) {
+      Swal.fire({
+        title: '{{ __("Are you sure?") }}',
+        text: '{{ __("This will cancel the scheduled email.") }}',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d63939',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __("Yes, cancel it") }}',
+        cancelButtonText: '{{ __("No, keep it") }}'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(`/dashboard/emails/api/${emailId}/cancel`, {
+            method: 'DELETE',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              Swal.fire({
+                icon: 'success',
+                title: '{{ __("Cancelled!") }}',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 2000
+              }).then(() => {
+                window.location.reload();
+              });
+            } else {
+              Swal.fire('{{ __("Error!") }}', data.message, 'error');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('{{ __("Error!") }}', '{{ __("Failed to cancel email") }}', 'error');
+          });
+        }
+      });
+    }
+
+    function resendEmail(emailId) {
+      Swal.fire({
+        title: '{{ __("Resend Email?") }}',
+        text: '{{ __("This will queue the email for sending again.") }}',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#206bc4',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __("Yes, resend it") }}',
+        cancelButtonText: '{{ __("Cancel") }}'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(`/dashboard/emails/api/${emailId}/resend`, {
+            method: 'POST',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              Swal.fire({
+                icon: 'success',
+                title: '{{ __("Queued!") }}',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 2000
+              }).then(() => {
+                window.location.reload();
+              });
+            } else {
+              Swal.fire('{{ __("Error!") }}', data.message, 'error');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('{{ __("Error!") }}', '{{ __("Failed to resend email") }}', 'error');
+          });
+        }
+      });
+    }
+
+    function deleteEmail(emailId) {
+      Swal.fire({
+        title: '{{ __("Are you sure?") }}',
+        text: '{{ __("You won't be able to revert this!") }}',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d63939',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __("Yes, delete it") }}',
+        cancelButtonText: '{{ __("Cancel") }}'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(`/dashboard/emails/${emailId}`, {
+            method: 'DELETE',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              Swal.fire({
+                icon: 'success',
+                title: '{{ __("Deleted!") }}',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 2000
+              }).then(() => {
+                window.location.href = '{{ route("dashboard.emails.index") }}';
+              });
+            } else {
+              Swal.fire('{{ __("Error!") }}', data.message, 'error');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('{{ __("Error!") }}', '{{ __("Failed to delete email") }}', 'error');
+          });
+        }
+      });
+    }
+  </script>
+@endpush --}}
+
+
+
+@extends('layouts.app')
+
+@section('page-title', __('dashboard.emails.show.email_details'))
+@section('page-pretitle', __('dashboard.emails.show.email_management'))
+@section('page-title', $email->subject)
+
+@section('page-header')
+    <!-- This ensures the section has content -->
+@endsection
+
+@section('page-actions')
+  <a href="{{ route('dashboard.emails.index') }}" class="btn btn-outline-secondary">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M9 11l-4 4l4 4m-4 -4h11a4 4 0 0 0 0 -8h-1" />
+    </svg>
+    {{ __('dashboard.emails.show.back_to_list') }}
+  </a>
+
+  @if($email->status === 'draft')
+    <a href="{{ route('dashboard.emails.edit', $email->id) }}" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
+        <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
+        <path d="M16 5l3 3" />
+      </svg>
+      {{ __('dashboard.emails.show.edit_draft') }}
+    </a>
+  @endif
+
+  @if($email->status === 'scheduled')
+    <button type="button" class="btn btn-warning" onclick="cancelScheduledEmail({{ $email->id }})">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M18 6l-12 12" />
+        <path d="M6 6l12 12" />
+      </svg>
+      {{ __('dashboard.emails.show.cancel_schedule') }}
+    </button>
+  @endif
+
+  @if($email->status === 'failed')
+    <button type="button" class="btn btn-success" onclick="resendEmail({{ $email->id }})">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+        <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+      </svg>
+      {{ __('dashboard.emails.show.resend_email') }}
+    </button>
+  @endif
+
+  @if(in_array($email->status, ['draft', 'failed', 'cancelled']))
+    <button type="button" class="btn btn-danger" onclick="deleteEmail({{ $email->id }})">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M4 7l16 0" />
+        <path d="M10 11l0 6" />
+        <path d="M14 11l0 6" />
+        <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+        <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+      </svg>
+      {{ __('dashboard.emails.show.delete') }}
+    </button>
+  @endif
+
+  <a href="{{ route('dashboard.emails.api.export', $email->id) }}" class="btn btn-outline-primary">
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+      <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
+      <path d="M12 11v6" />
+      <path d="M9 14l3 3l3 -3" />
+    </svg>
+    {{ __('dashboard.emails.show.export_report') }}
+  </a>
+@endsection
+
+@section('content')
+<div class="row row-cards">
+  {{-- Email Overview Card --}}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{{ __('dashboard.emails.show.email_overview') }}</h3>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label text-muted">{{ __('dashboard.emails.show.status') }}</label>
+              <div>
+                @php
+                  $statusColors = [
+                    'draft' => 'secondary',
+                    'pending' => 'info',
+                    'sending' => 'warning',
+                    'sent' => 'success',
+                    'failed' => 'danger',
+                    'scheduled' => 'blue',
+                    'cancelled' => 'dark'
+                  ];
+                  $statusColor = $statusColors[$email->status] ?? 'secondary';
+                @endphp
+                <span class="badge bg-{{ $statusColor }} badge-lg">{{ ucfirst($email->status) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label text-muted">{{ __('dashboard.emails.show.priority') }}</label>
+              <div>
+                @php
+                  $priorityIcons = [
+                    'high' => '⬆️',
+                    'normal' => '➡️',
+                    'low' => '⬇️'
+                  ];
+                  $priorityColors = [
+                    'high' => 'danger',
+                    'normal' => 'info',
+                    'low' => 'secondary'
+                  ];
+                @endphp
+                <span class="badge bg-{{ $priorityColors[$email->priority] ?? 'info' }}">
+                  {{ $priorityIcons[$email->priority] ?? '➡️' }} {{ ucfirst($email->priority ?? 'normal') }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label text-muted">{{ __('dashboard.emails.show.sender') }}</label>
+              <div class="d-flex align-items-center">
+                <span class="avatar avatar-sm me-2">{{ substr($email->sender->name ?? 'U', 0, 2) }}</span>
+                <div>
+                  <div>{{ $email->sender->name ?? __('dashboard.emails.show.unknown') }}</div>
+                  <div class="text-muted small">{{ $email->sender->email ?? '' }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label text-muted">{{ __('dashboard.emails.show.recipient_type') }}</label>
+              <div>
+                <span class="badge bg-azure">
+                  {{ ucfirst($email->recipient_type) }} ({{ $email->recipient_count }} {{ __('dashboard.emails.show.recipients') }})
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label text-muted">{{ __('dashboard.emails.show.created_at') }}</label>
+              <div>{{ $email->created_at->format('M d, Y H:i') }}</div>
+            </div>
+          </div>
+
+          @if($email->scheduled_at)
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-muted">{{ __('dashboard.emails.show.scheduled_for') }}</label>
+                <div class="text-blue">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M4 5m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" />
+                    <path d="M16 3l0 4" />
+                    <path d="M8 3l0 4" />
+                    <path d="M4 11l16 0" />
+                    <path d="M12 16l0 0" />
+                  </svg>
+                  {{ $email->scheduled_at->format('M d, Y H:i') }}
+                </div>
+              </div>
+            </div>
+          @endif
+
+          @if($email->sent_at)
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label text-muted">{{ __('dashboard.emails.show.sent_at') }}</label>
+                <div class="text-success">
+                  {{ $email->sent_at->format('M d, Y H:i') }}
+                </div>
+              </div>
+            </div>
+          @endif
+
+          @if($email->error_message)
+            <div class="col-12">
+              <div class="alert alert-danger" role="alert">
+                <div class="d-flex">
+                  <div>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M12 9v4" />
+                      <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" />
+                      <path d="M12 16h.01" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h4 class="alert-title">{{ __('dashboard.emails.show.error_message') }}</h4>
+                    <div class="text-muted">{{ $email->error_message }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          @endif
+
+          @if($email->send_copy_to_sender)
+            <div class="col-12">
+              <div class="alert alert-info" role="alert">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" />
+                  <path d="M3 7l9 6l9 -6" />
+                </svg>
+                {{ __('dashboard.emails.show.copy_to_sender') }}
+              </div>
+            </div>
+          @endif
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {{-- Email Content Card --}}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{{ __('dashboard.emails.show.email_content') }}</h3>
+      </div>
+      <div class="card-body">
+        <div class="mb-4">
+          <label class="form-label text-muted">{{ __('dashboard.emails.show.subject') }}</label>
+          <h3 class="mb-0">{{ $email->subject }}</h3>
+        </div>
+
+        <div class="mb-0">
+          <label class="form-label text-muted">{{ __('dashboard.emails.show.message_body') }}</label>
+          <div class="card bg-light">
+            <div class="card-body">
+              <div class="email-body-content">
                 {!! $email->body !!}
               </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- Recipients Sidebar -->
-      <div class="col-md-4">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">
-              <i class="fas fa-users mr-1"></i>
-              Recipients ({{ $email->recipients->count() }})
-            </h3>
-          </div>
-          
-          <div class="card-body p-0">
-            <div class="table-responsive" style="max-height: 400px;">
-              <table class="table table-sm table-striped mb-0">
-                <thead class="thead-light sticky-top">
-                  <tr>
-                    <th>Recipient</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @forelse($email->recipients as $recipient)
-                    <tr>
-                      <td>
-                        <div>
-                          <strong>{{ $recipient->name }}</strong>
-                          <br>
-                          <small class="text-muted">{{ $recipient->email }}</small>
-                        </div>
-                      </td>
-                      <td>
-                        @php
-                          $recipientStatusClass = match($recipient->status) {
-                            'sent' => 'success',
-                            'failed' => 'danger',
-                            default => 'secondary'
-                          };
-                        @endphp
-                        <span class="badge badge-{{ $recipientStatusClass }}">
-                          {{ ucfirst($recipient->status ?? 'pending') }}
-                        </span>
-                        
-                        @if($recipient->sent_at)
-                          <br>
-                          <small class="text-muted">
-                            {{ $recipient->sent_at->format('M d, H:i') }}
-                          </small>
-                        @endif
-                        
-                        @if($recipient->error_message)
-                          <br>
-                          <small class="text-danger" title="{{ $recipient->error_message }}">
-                            <i class="fas fa-exclamation-triangle"></i>
-                          </small>
-                        @endif
-                      </td>
-                    </tr>
-                  @empty
-                    <tr>
-                      <td colspan="2" class="text-center text-muted py-3">
-                        No recipients found
-                      </td>
-                    </tr>
-                  @endforelse
-                </tbody>
-              </table>
-            </div>
-          </div>
-          
-          @if($email->recipients->count() > 0)
-            <div class="card-footer">
-              @php
-                $sentCount = $email->recipients->where('status', 'sent')->count();
-                $failedCount = $email->recipients->where('status', 'failed')->count();
-                $pendingCount = $email->recipients->where('status', null)->count();
-              @endphp
-              
-              <div class="row text-center">
-                @if($sentCount > 0)
-                  <div class="col">
-                    <small class="text-success">
-                      <i class="fas fa-check"></i> {{ $sentCount }} Sent
-                    </small>
+  {{-- Attachments Card --}}
+  @if($email->attachments && count($email->attachments) > 0)
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+              <path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" />
+            </svg>
+            {{ __('dashboard.emails.show.attachments') }} ({{ count($email->attachments) }})
+          </h3>
+        </div>
+        <div class="list-group list-group-flush">
+          @foreach($email->attachments as $index => $attachment)
+            <div class="list-group-item">
+              <div class="row align-items-center">
+                <div class="col-auto">
+                  <span class="avatar avatar-sm" style="background-image: url({{ asset('tabler/dist/dist/img/file-icon.svg') }})"></span>
+                </div>
+                <div class="col text-truncate">
+                  <div class="text-reset d-block">{{ $attachment['name'] ?? __('dashboard.emails.show.attachment') . ' ' . ($index + 1) }}</div>
+                  <div class="text-muted text-truncate mt-n1">
+                    {{ strtoupper(pathinfo($attachment['name'] ?? '', PATHINFO_EXTENSION)) }}
+                    @if(isset($attachment['mime']))
+                      • {{ $attachment['mime'] }}
+                    @endif
                   </div>
-                @endif
-                
-                @if($failedCount > 0)
-                  <div class="col">
-                    <small class="text-danger">
-                      <i class="fas fa-times"></i> {{ $failedCount }} Failed
-                    </small>
-                  </div>
-                @endif
-                
-                @if($pendingCount > 0)
-                  <div class="col">
-                    <small class="text-muted">
-                      <i class="fas fa-clock"></i> {{ $pendingCount }} Pending
-                    </small>
-                  </div>
-                @endif
+                </div>
+                <div class="col-auto">
+                  <a href="{{ route('dashboard.emails.api.download-attachment', [$email->id, $index]) }}" class="btn btn-sm btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                      <path d="M7 11l5 5l5 -5" />
+                      <path d="M12 4l0 12" />
+                    </svg>
+                    {{ __('dashboard.emails.show.download') }}
+                  </a>
+                </div>
               </div>
             </div>
-          @endif
-        </div>
-
-        <!-- Email Actions -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">
-              <i class="fas fa-cog mr-1"></i>
-              Actions
-            </h3>
-          </div>
-          
-          <div class="card-body">
-            @if($email->status === 'scheduled')
-              <button type="button" class="btn btn-warning btn-block mb-2" onclick="cancelEmail({{ $email->id }})">
-                <i class="fas fa-times mr-1"></i>
-                Cancel Scheduled Email
-              </button>
-            @endif
-            
-            @if($email->status === 'failed')
-              <button type="button" class="btn btn-success btn-block mb-2" onclick="resendEmail({{ $email->id }})">
-                <i class="fas fa-redo mr-1"></i>
-                Resend Email
-              </button>
-            @endif
-            
-            @if(in_array($email->status, ['sent', 'failed']))
-              <a href="{{ route('dashboard.emails.create', ['duplicate' => $email->id]) }}" 
-                class="btn btn-primary btn-block mb-2">
-                <i class="fas fa-copy mr-1"></i>
-                Duplicate Email
-              </a>
-            @endif
-            
-            <button type="button" class="btn btn-info btn-block mb-2" onclick="exportEmailData({{ $email->id }})">
-              <i class="fas fa-download mr-1"></i>
-              Export Report
-            </button>
-            
-            @if($email->status === 'sent')
-              <button type="button" class="btn btn-secondary btn-block" onclick="viewDeliveryReport({{ $email->id }})">
-                <i class="fas fa-chart-bar mr-1"></i>
-                Delivery Report
-              </button>
-            @endif
-          </div>
+          @endforeach
         </div>
       </div>
     </div>
-  </div>
+  @endif
 
-  <!-- Delivery Report Modal -->
-  <div class="modal fade" id="delivery-report-modal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title">
-            <i class="fas fa-chart-bar mr-1"></i>
-            Delivery Report
-          </h4>
-          <button type="button" class="close" data-dismiss="modal">
-            <span>&times;</span>
-          </button>
-        </div>
-        <div class="modal-body" id="delivery-report-content">
-          <!-- Content loaded via AJAX -->
-        </div>
+  {{-- Recipients Card --}}
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">{{ __('dashboard.emails.show.recipients') }} ({{ $email->recipients->count() }})</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+          <thead>
+            <tr>
+              <th>{{ __('dashboard.emails.show.name') }}</th>
+              <th>{{ __('dashboard.emails.show.email') }}</th>
+              <th>{{ __('dashboard.emails.show.type') }}</th>
+              <th>{{ __('dashboard.emails.show.status') }}</th>
+              <th class="w-1"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @forelse($email->recipients as $recipient)
+              <tr>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <span class="avatar avatar-sm me-2">{{ substr($recipient->name, 0, 2) }}</span>
+                    {{ $recipient->name }}
+                  </div>
+                </td>
+                <td class="text-muted">{{ $recipient->email }}</td>
+                <td>
+                  @if($recipient->user_id)
+                    <span class="badge bg-blue">{{ __('dashboard.emails.show.system_user') }}</span>
+                  @else
+                    <span class="badge bg-secondary">{{ __('dashboard.emails.show.custom') }}</span>
+                  @endif
+                </td>
+                <td>
+                  @if(isset($recipient->status))
+                    @php
+                      $recipientStatusColors = [
+                        'pending' => 'info',
+                        'sent' => 'success',
+                        'failed' => 'danger',
+                        'bounced' => 'warning'
+                      ];
+                    @endphp
+                    <span class="badge bg-{{ $recipientStatusColors[$recipient->status] ?? 'secondary' }}">
+                      {{ ucfirst($recipient->status) }}
+                    </span>
+                  @else
+                    <span class="text-muted">-</span>
+                  @endif
+                </td>
+                <td>
+                  @if($recipient->user_id)
+                    <a href="{{ route('dashboard.users.show', $recipient->user_id) }}" class="btn btn-sm btn-ghost-primary">
+                      {{ __('dashboard.emails.show.view_user') }}
+                    </a>
+                  @endif
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="5" class="text-center text-muted">{{ __('dashboard.emails.show.no_recipients_found') }}</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
+</div>
 @endsection
 
-@push('scripts')
+@push('css')
+  <style>
+    .email-body-content {
+      font-family: inherit;
+      line-height: 1.6;
+    }
+    
+    .email-body-content img {
+      max-width: 100%;
+      height: auto;
+    }
+    
+    .email-body-content table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    
+    .email-body-content table td,
+    .email-body-content table th {
+      border: 1px solid #ddd;
+      padding: 8px;
+    }
+  </style>
+@endpush
+
+@push('js')
   <script>
-    $(document).ready(function() {
-        // Auto-refresh for scheduled/sending emails
-        @if(in_array($email->status, ['scheduled', 'sending']))
-            setInterval(function() {
-                location.reload();
-            }, 30000); // Refresh every 30 seconds
-        @endif
-    });
-
-    // Cancel scheduled email
-    function cancelEmail(emailId) {
-        Swal.fire({
-            title: 'Cancel Email?',
-            text: 'Are you sure you want to cancel this scheduled email?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, cancel it!'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: `{{ route('dashboard.emails.cancel', ':id') }}`.replace(':id', emailId),
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            Swal.fire('Cancelled!', response.message, 'success').then(() => {
-                                location.reload();
-                            });
-                        } else {
-                            Swal.fire('Error!', response.message, 'error');
-                        }
-                    },
-                    error: function() {
-                        Swal.fire('Error!', 'Failed to cancel email', 'error');
-                    }
-                });
+    function cancelScheduledEmail(emailId) {
+      Swal.fire({
+        title: '{{ __('dashboard.emails.show.are_you_sure') }}',
+        text: '{{ __('dashboard.emails.show.cancel_email_text') }}',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d63939',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __('dashboard.emails.show.yes_cancel_it') }}',
+        cancelButtonText: '{{ __('dashboard.emails.show.no_keep_it') }}'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(`/dashboard/emails/api/${emailId}/cancel`, {
+            method: 'DELETE',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
             }
-        });
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              Swal.fire({
+                icon: 'success',
+                title: '{{ __('dashboard.emails.show.cancelled') }}',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 2000
+              }).then(() => {
+                window.location.reload();
+              });
+            } else {
+              Swal.fire('{{ __('dashboard.emails.show.error') }}', data.message, 'error');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('{{ __('dashboard.emails.show.error') }}', '{{ __('dashboard.emails.show.failed_to_cancel') }}', 'error');
+          });
+        }
+      });
     }
 
-    // Resend failed email
     function resendEmail(emailId) {
-        Swal.fire({
-            title: 'Resend Email?',
-            text: 'This will attempt to resend the email to all failed recipients.',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#28a745',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Yes, resend it!'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: `{{ route('dashboard.emails.resend', ':id') }}`.replace(':id', emailId),
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            Swal.fire('Sent!', response.message, 'success').then(() => {
-                                location.reload();
-                            });
-                        } else {
-                            Swal.fire('Error!', response.message, 'error');
-                        }
-                    },
-                    error: function() {
-                        Swal.fire('Error!', 'Failed to resend email', 'error');
-                    }
-                });
+      Swal.fire({
+        title: '{{ __('dashboard.emails.show.resend_email') }}',
+        text: '{{ __('dashboard.emails.show.resend_email_text') }}',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#206bc4',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __('dashboard.emails.show.yes_resend_it') }}',
+        cancelButtonText: '{{ __('dashboard.emails.show.cancel') }}'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(`/dashboard/emails/api/${emailId}/resend`, {
+            method: 'POST',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
             }
-        });
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              Swal.fire({
+                icon: 'success',
+                title: '{{ __('dashboard.emails.show.queued') }}',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 2000
+              }).then(() => {
+                window.location.reload();
+              });
+            } else {
+              Swal.fire('{{ __('dashboard.emails.show.error') }}', data.message, 'error');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('{{ __('dashboard.emails.show.error') }}', '{{ __('dashboard.emails.show.failed_to_resend') }}', 'error');
+          });
+        }
+      });
     }
 
-    // View delivery report
-    function viewDeliveryReport(emailId) {
-        $('#delivery-report-content').html(`
-            <div class="text-center">
-                <div class="spinner-border" role="status">
-                    <span class="sr-only">Loading...</span>
-                </div>
-                <p class="mt-2">Loading delivery report...</p>
-            </div>
-        `);
-        
-        $('#delivery-report-modal').modal('show');
-        
-        // This would fetch delivery metrics from your analytics
-        setTimeout(() => {
-            const reportHtml = `
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="card bg-success text-white">
-                            <div class="card-body text-center">
-                                <h3>{{ $email->recipients->where('status', 'sent')->count() }}</h3>
-                                <p>Successfully Delivered</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="card bg-danger text-white">
-                            <div class="card-body text-center">
-                                <h3>{{ $email->recipients->where('status', 'failed')->count() }}</h3>
-                                <p>Failed Deliveries</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="mt-3">
-                    <h5>Delivery Timeline</h5>
-                    <div class="timeline">
-                        @foreach($email->recipients->whereNotNull('sent_at')->sortBy('sent_at') as $recipient)
-                            <div class="timeline-item">
-                                <small class="text-muted">{{ $recipient->sent_at->format('H:i:s') }}</small>
-                                - Delivered to {{ $recipient->name }}
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            `;
-            
-            $('#delivery-report-content').html(reportHtml);
-        }, 1000);
-    }
-
-    // Export email data
-    function exportEmailData(emailId) {
-        const link = document.createElement('a');
-        link.href = `{{ route('dashboard.emails.export', ':id') }}`.replace(':id', emailId);
-        link.download = `email-${emailId}-report.csv`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+    function deleteEmail(emailId) {
+      Swal.fire({
+        title: '{{ __('dashboard.emails.show.are_you_sure') }}',
+        text: '{{ __('dashboard.emails.show.delete_email_text') }}',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d63939',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __('dashboard.emails.show.yes_delete_it') }}',
+        cancelButtonText: '{{ __('dashboard.emails.show.cancel') }}'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch(`/dashboard/emails/${emailId}`, {
+            method: 'DELETE',
+            headers: {
+              'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              Swal.fire({
+                icon: 'success',
+                title: '{{ __('dashboard.emails.show.deleted') }}',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 2000
+              }).then(() => {
+                window.location.href = '{{ route("dashboard.emails.index") }}';
+              });
+            } else {
+              Swal.fire('{{ __('dashboard.emails.show.error') }}', data.message, 'error');
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            Swal.fire('{{ __('dashboard.emails.show.error') }}', '{{ __('dashboard.emails.show.failed_to_delete') }}', 'error');
+          });
+        }
+      });
     }
   </script>
 @endpush

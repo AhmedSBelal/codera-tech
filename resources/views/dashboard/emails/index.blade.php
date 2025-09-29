@@ -1,749 +1,535 @@
 {{-- resources/views/dashboard/emails/index.blade.php --}}
 @extends('layouts.app')
 
-@section('page-title', 'Email Management')
-@section('page-subtitle', 'Send and manage custom emails')
+@section('page-title', __('dashboard.emails.index.page_title'))
+@section('page-pretitle', __('dashboard.emails.index.page_pretitle'))
 
-@section('breadcrumbs')
-  <li class="breadcrumb-item active">Emails</li>
+@section('page-header')
+    <!-- This ensures the section has content -->
 @endsection
 
-@section('content')
-  <div class="container-fluid">
-    <!-- Statistics Cards Row -->
-    <div class="row">
-      <div class="col-lg-3 col-6">
-        <div class="small-box bg-info">
-          <div class="inner">
-            <h3 id="total-emails">-</h3>
-            <p>Total Emails</p>
-          </div>
-          <div class="icon">
-            <i class="fas fa-envelope"></i>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-3 col-6">
-        <div class="small-box bg-success">
-          <div class="inner">
-            <h3 id="delivered-emails">-</h3>
-            <p>Delivered</p>
-          </div>
-          <div class="icon">
-            <i class="fas fa-check-circle"></i>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-3 col-6">
-        <div class="small-box bg-warning">
-          <div class="inner">
-            <h3 id="scheduled-emails">-</h3>
-            <p>Scheduled</p>
-          </div>
-          <div class="icon">
-            <i class="fas fa-clock"></i>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-3 col-6">
-        <div class="small-box bg-danger">
-          <div class="inner">
-            <h3 id="failed-emails">-</h3>
-            <p>Failed</p>
-          </div>
-          <div class="icon">
-            <i class="fas fa-exclamation-triangle"></i>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main Content Row -->
-    <div class="row">
-      <div class="col-12">
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Email History</h3>
-            <div class="card-tools">
-              <a href="{{ route('dashboard.emails.create') }}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> Compose Email
-              </a>
-            </div>
-          </div>
-          
-          <!-- Filters -->
-          <div class="card-body border-bottom">
-            <form id="filter-form" class="form-inline">
-              <div class="form-group mr-3">
-                <label for="status-filter" class="mr-2">Status:</label>
-                <select id="status-filter" name="status" class="form-control form-control-sm">
-                  <option value="">All Status</option>
-                  <option value="pending">Pending</option>
-                  <option value="sending">Sending</option>
-                  <option value="sent">Sent</option>
-                  <option value="scheduled">Scheduled</option>
-                  <option value="failed">Failed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
-              </div>
-              
-              <div class="form-group mr-3">
-                <label for="date-range" class="mr-2">Date Range:</label>
-                <input type="text" id="date-range" name="date_range" class="form-control form-control-sm" placeholder="Select date range">
-              </div>
-              
-              <div class="form-group mr-3">
-                <label for="search" class="mr-2">Search:</label>
-                <input type="text" id="search" name="search" class="form-control form-control-sm" placeholder="Subject or recipient">
-              </div>
-              
-              <button type="submit" class="btn btn-primary btn-sm mr-2">
-                <i class="fas fa-search"></i> Filter
-              </button>
-              <button type="button" id="clear-filters" class="btn btn-secondary btn-sm">
-                <i class="fas fa-times"></i> Clear
-              </button>
-            </form>
-          </div>
-
-          <!-- Emails Table -->
-          <div class="card-body table-responsive p-0">
-            <table class="table table-hover text-nowrap" id="emails-table">
-              <thead>
-                <tr>
-                  <th>Subject</th>
-                  <th>Recipients</th>
-                  <th>Status</th>
-                  <th>Priority</th>
-                  <th>Scheduled</th>
-                  <th>Sent</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="emails-tbody">
-                <tr>
-                  <td colspan="7" class="text-center">
-                    <div class="spinner-border spinner-border-sm" role="status">
-                      <span class="sr-only">Loading...</span>
-                    </div>
-                    Loading emails...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Pagination -->
-          <div class="card-footer clearfix">
-            <div class="row align-items-center">
-                <div class="col-md-6">
-                    <div class="d-flex align-items-center">
-                        <p class="small text-muted mb-0 mr-3" id="pagination-info">
-                            <!-- Updated dynamically by JS -->
-                        </p>
-                        <div class="d-flex align-items-center">
-                            <label for="perPage" class="small text-muted mb-0 mr-2">Show:</label>
-                            <select id="perPage" class="form-control form-control-sm" style="width: auto;" onchange="updatePerPage(this.value)">
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                            </select>
-                            <span class="small text-muted mb-0 ml-2">per page</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <nav class="d-flex justify-content-end">
-                        <ul class="pagination pagination-sm mb-0" id="pagination-links">
-                            <!-- Populated dynamically by renderPagination -->
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-            <div class="row mt-2" id="page-jump-container" style="display: none;">
-                <div class="col-12">
-                    <div class="d-flex justify-content-center">
-                        <div class="input-group" style="width: 200px;">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text input-group-text-sm">
-                                    <i class="fas fa-search"></i>
-                                </span>
-                            </div>
-                            <input type="number" class="form-control form-control-sm" id="pageJump" placeholder="Go to page..." min="1">
-                            <div class="input-group-append">
-                                <button class="btn btn-sm btn-outline-secondary" onclick="jumpToPage()">Go</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Email Details Modal -->
-  <div class="modal fade" id="email-details-modal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 class="modal-title">Email Details</h4>
-          <button type="button" class="close" data-dismiss="modal">
-            <span>&times;</span>
-          </button>
-        </div>
-        <div class="modal-body" id="email-details-content">
-          <!-- Content loaded via AJAX -->
-        </div>
-      </div>
-    </div>
-  </div>
+@section('page-actions')
+  <a href="{{ route('dashboard.emails.create') }}" class="btn btn-primary">
+    <!-- SVG icon -->
+    {{ __('dashboard.emails.index.send_new_email') }}
+  </a>
 @endsection
 
 @push('css')
-  <style>
-      .pagination .page-item.active .page-link {
-          background-color: #007bff;
-          border-color: #007bff;
-          color: white;
-      }
-      .pagination .page-link {
-          border-radius: 4px;
-          margin: 0 2px;
-          transition: all 0.2s ease;
-      }
-      .pagination .page-link:hover {
-          background-color: #f8f9fa;
-          border-color: #dee2e6;
-          transform: translateY(-1px);
-      }
-      .pagination .page-item.disabled .page-link {
-          background-color: transparent;
-          border-color: #dee2e6;
-          opacity: 0.5;
-      }
-  </style>
+    <style>
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 0.25rem;
+    }
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+    .email-subject {
+        font-weight: 500;
+        color: var(--tblr-body-color);
+    }
+    .email-preview {
+        color: var(--tblr-secondary);
+        font-size: 0.875rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .priority-icon {
+        width: 16px;
+        height: 16px;
+    }
+    </style>
 @endpush
 
-@push('js')
-  <script>
-    $(document).ready(function() {
-        // Initialize date range picker
-        $('#date-range').daterangepicker({
-            autoUpdateInput: false,
-            locale: {
-                cancelLabel: 'Clear'
-            }
-        });
-
-        $('#date-range').on('apply.daterangepicker', function(ev, picker) {
-            $(this).val(picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY'));
-            loadEmails();
-        });
-
-        $('#date-range').on('cancel.daterangepicker', function(ev, picker) {
-            $(this).val('');
-            loadEmails();
-        });
-
-        // Load initial data
-        loadEmailStats();
-        loadEmails();
-
-        // Filter form submission
-        $('#filter-form').on('submit', function(e) {
-            e.preventDefault();
-            loadEmails();
-        });
-
-        // Clear filters
-        $('#clear-filters').on('click', function() {
-            $('#filter-form')[0].reset();
-            loadEmails();
-        });
-
-        // Status and search filters
-        $('#status-filter, #search').on('change keyup', debounce(function() {
-            loadEmails();
-        }, 500));
-
-        // Allow Enter key for page jump
-        $('#pageJump').on('keypress', function(e) {
-            if (e.key === 'Enter') {
-                jumpToPage();
-            }
-        });
-    });
-
-    // Load email statistics
-    function loadEmailStats() {
-        $.get('{{ route("dashboard.emails.api.stats") }}')
-            .done(function(response) {
-                if (response.success) {
-                    $('#total-emails').text(response.stats.total_sent);
-                    $('#delivered-emails').text(response.stats.delivered);
-                    $('#scheduled-emails').text(response.stats.scheduled);
-                    $('#failed-emails').text(response.stats.failed);
-                } else {
-                    showError('Failed to load email statistics');
-                }
-            })
-            .fail(function(jqXHR, textStatus, errorThrown) {
-                console.error('Failed to load email statistics:', textStatus, errorThrown);
-                showError('Failed to load email statistics');
-            });
-    }
-
-    // Load emails with filters and pagination
-    function loadEmails(page = 1, perPage = $('#perPage').val() || 10) {
-        const formData = $('#filter-form').serialize() + '&per_page=' + perPage;
-        
-        $('#emails-tbody').html(`
-            <tr>
-                <td colspan="7" class="text-center">
-                    <div class="spinner-border spinner-border-sm" role="status">
-                        <span class="sr-only">Loading...</span>
-                    </div>
-                    Loading emails...
-                </td>
-            </tr>
-        `);
-
-        $.get('{{ route("dashboard.emails.api.recent") }}?' + formData + '&page=' + page)
-            .done(function(response) {
-                if (response.success) {
-                    renderEmailsTable(response.emails);
-                    renderPagination(response.pagination);
-                    $('#perPage').val(perPage);
-                } else {
-                    showError('Failed to load emails: ' + (response.message || 'Unknown error'));
-                }
-            })
-            .fail(function(jqXHR, textStatus, errorThrown) {
-                console.error('Failed to load emails:', textStatus, errorThrown);
-                $('#emails-tbody').html(`
-                    <tr>
-                        <td colspan="7" class="text-center text-danger">
-                            <i class="fas fa-exclamation-triangle"></i> Failed to load emails
-                        </td>
-                    </tr>
-                `);
-                showError('Failed to load emails');
-            });
-    }
-
-    // Render emails table
-    function renderEmailsTable(emails) {
-        if (emails.length === 0) {
-            $('#emails-tbody').html(`
-                <tr>
-                    <td colspan="7" class="text-center text-muted">
-                        <i class="fas fa-inbox"></i> No emails found
-                    </td>
-                </tr>
-            `);
-            return;
-        }
-
-        let html = '';
-        emails.forEach(function(email) {
-            const statusClass = getStatusClass(email.status);
-            const priorityBadge = getPriorityBadge(email.priority);
-            
-            html += `
-                <tr>
-                    <td>
-                        <a href="#" onclick="showEmailDetails(${email.id})" class="text-decoration-none">
-                            ${email.subject}
-                        </a>
-                    </td>
-                    <td>
-                        <span class="badge badge-info">${email.recipient_count}</span>
-                    </td>
-                    <td>
-                        <span class="badge ${statusClass}">${email.status.toUpperCase()}</span>
-                    </td>
-                    <td>${priorityBadge}</td>
-                    <td>${email.scheduled_at ? formatDate(email.scheduled_at) : '-'}</td>
-                    <td>${email.sent_at ? formatDate(email.sent_at) : '-'}</td>
-                    <td>
-                        <div class="btn-group" role="group">
-                            <button onclick="showEmailDetails(${email.id})" class="btn btn-sm btn-info" title="View Details">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                            ${email.status === 'scheduled' ? `
-                                <button onclick="cancelEmail(${email.id})" class="btn btn-sm btn-warning" title="Cancel">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            ` : ''}
-                            ${email.status === 'failed' ? `
-                                <button onclick="resendEmail(${email.id})" class="btn btn-sm btn-success" title="Resend">
-                                    <i class="fas fa-redo"></i>
-                                </button>
-                            ` : ''}
-                        </div>
-                    </td>
-                </tr>
-            `;
-        });
-        
-        $('#emails-tbody').html(html);
-    }
-
-    // Show email details in modal
-    function showEmailDetails(emailId) {
-        $('#email-details-content').html('<div class="text-center"><div class="spinner-border" role="status"></div></div>');
-        $('#email-details-modal').modal('show');
-        
-        $.get(`{{ route('dashboard.emails.api.details', ':id') }}`.replace(':id', emailId))
-            .done(function(response) {
-                if (response.success) {
-                    renderEmailDetails(response.email);
-                } else {
-                    $('#email-details-content').html('<div class="alert alert-danger">Failed to load email details</div>');
-                    showError('Failed to load email details: ' + (response.message || 'Unknown error'));
-                }
-            })
-            .fail(function(jqXHR, textStatus, errorThrown) {
-                console.error('Failed to load email details:', textStatus, errorThrown);
-                $('#email-details-content').html('<div class="alert alert-danger">Error loading email details</div>');
-                showError('Error loading email details');
-            });
-    }
-
-    // Render email details
-    function renderEmailDetails(email) {
-        const statusClass = getStatusClass(email.status);
-        let recipients = '';
-        
-        email.recipients.forEach(function(recipient) {
-            const recipientStatus = recipient.status === 'sent' ? 'success' : 
-                                  recipient.status === 'failed' ? 'danger' : 'secondary';
-            recipients += `
-                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-                    <div>
-                        <strong>${recipient.name}</strong><br>
-                        <small class="text-muted">${recipient.email}</small>
-                    </div>
-                    <span class="badge badge-${recipientStatus}">${recipient.status}</span>
-                </div>
-            `;
-        });
-
-        const html = `
-            <div class="row">
-                <div class="col-12">
-                    <h5>${email.subject}</h5>
-                    <div class="mb-3">
-                        <span class="badge ${statusClass} mr-2">${email.status.toUpperCase()}</span>
-                        ${getPriorityBadge(email.priority)}
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <strong>Sent:</strong> ${email.sent_at ? formatDate(email.sent_at) : 'Not sent'}
-                        </div>
-                        <div class="col-md-6">
-                            <strong>Recipients:</strong> ${email.recipient_count}
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <strong>Message:</strong>
-                        <div class="border p-3 mt-2" style="max-height: 300px; overflow-y: auto;">
-                            ${email.body}
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <strong>Recipients:</strong>
-                        <div class="mt-2" style="max-height: 300px; overflow-y: auto;">
-                            ${recipients}
-                        </div>
-                    </div>
-                </div>
+@section('content')
+    <div class="row g-3 mb-4">
+    <!-- Stats Cards -->
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+            <div class="subheader">{{ __('dashboard.emails.index.total_sent') }}</div>
             </div>
-        `;
-        
-        $('#email-details-content').html(html);
-    }
+            <div class="h1 mb-0">{{ $emails->total() }}</div>
+        </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+            <div class="subheader">{{ __('dashboard.emails.index.delivered') }}</div>
+            </div>
+            <div class="h1 mb-0 text-success">
+            {{ $emails->where('status', 'sent')->count() }}
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+            <div class="subheader">{{ __('dashboard.emails.index.scheduled') }}</div>
+            </div>
+            <div class="h1 mb-0 text-info">
+            {{ $emails->where('status', 'scheduled')->count() }}
+            </div>
+        </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+            <div class="subheader">{{ __('dashboard.emails.index.failed') }}</div>
+            </div>
+            <div class="h1 mb-0 text-danger">
+            {{ $emails->where('status', 'failed')->count() }}
+            </div>
+        </div>
+        </div>
+    </div>
+    </div>
 
-    // Cancel scheduled email
-    function cancelEmail(emailId) {
-        Swal.fire({
-            title: 'Are you sure?',
-            text: 'Do you want to cancel this scheduled email?',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, cancel it!',
-            cancelButtonText: 'No'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: `{{ route('dashboard.emails.api.cancel', ':id') }}`.replace(':id', emailId),
-                    method: 'DELETE',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    }
-                })
-                .done(function(response) {
-                    if (response.success) {
-                        showSuccess(response.message);
-                        loadEmails();
-                        loadEmailStats();
-                    } else {
-                        showError(response.message || 'Failed to cancel email');
-                    }
-                })
-                .fail(function(jqXHR, textStatus, errorThrown) {
-                    console.error('Failed to cancel email:', textStatus, errorThrown);
-                    showError('Failed to cancel email');
-                });
-            }
-        });
-    }
+    <div class="row">
+    <div class="col-12">
+        <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">{{ __('dashboard.emails.index.email_history') }}</h3>
+            <div class="card-actions">
+            <a href="#" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M5.5 5h13a1 1 0 0 1 .5 1.5l-5 5.5l0 7l-4 -3l0 -4l-5 -5.5a1 1 0 0 1 .5 -1.5"/>
+                </svg>
+                {{ __('dashboard.emails.index.filters') }}
+            </a>
+            </div>
+        </div>
 
-    // Resend failed email
-    function resendEmail(emailId) {
-        Swal.fire({
-            title: 'Are you sure?',
-            text: 'Do you want to resend this email?',
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Yes, resend it!',
-            cancelButtonText: 'No'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                $.ajax({
-                    url: `{{ route('dashboard.emails.api.resend', ':id') }}`.replace(':id', emailId),
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            showSuccess(response.message);
-                            // Delay refresh to allow queue to update status
-                            setTimeout(() => {
-                                loadEmails();
-                                loadEmailStats();
-                            }, 1000);
-                        } else {
-                            showError(response.message || 'Failed to resend email');
+        <!-- Filters -->
+        <div class="collapse {{ request()->hasAny(['status', 'date_from', 'date_to', 'search']) ? 'show' : '' }}" id="filterCollapse">
+            <div class="card-body border-bottom">
+            <form action="{{ route('dashboard.emails.index') }}" method="GET">
+                <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">{{ __('dashboard.emails.index.status') }}</label>
+                    <select name="status" class="form-select">
+                    <option value="">{{ __('dashboard.emails.index.all_statuses') }}</option>
+                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>{{ __('dashboard.emails.index.pending') }}</option>
+                    <option value="sent" {{ request('status') === 'sent' ? 'selected' : '' }}>{{ __('dashboard.emails.index.sent') }}</option>
+                    <option value="scheduled" {{ request('status') === 'scheduled' ? 'selected' : '' }}>{{ __('dashboard.emails.index.scheduled') }}</option>
+                    <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>{{ __('dashboard.emails.index.failed') }}</option>
+                    <option value="draft" {{ request('status') === 'draft' ? 'selected' : '' }}>{{ __('dashboard.emails.index.draft') }}</option>
+                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>{{ __('dashboard.emails.index.cancelled') }}</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">{{ __('dashboard.emails.index.from_date') }}</label>
+                    <input type="date" name="date_from" class="form-control" value="{{ request('date_from') }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">{{ __('dashboard.emails.index.to_date') }}</label>
+                    <input type="date" name="date_to" class="form-control" value="{{ request('date_to') }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">{{ __('dashboard.emails.index.search') }}</label>
+                    <input type="text" name="search" class="form-control" placeholder="{{ __('dashboard.emails.index.search_placeholder') }}" value="{{ request('search') }}">
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                        <circle cx="10" cy="10" r="7"/>
+                        <line x1="21" y1="21" x2="15" y2="15"/>
+                    </svg>
+                    {{ __('dashboard.emails.index.apply_filters') }}
+                    </button>
+                    @if(request()->hasAny(['status', 'date_from', 'date_to', 'search']))
+                    <a href="{{ route('dashboard.emails.index') }}" class="btn btn-link">
+                        {{ __('dashboard.emails.index.clear_filters') }}
+                    </a>
+                    @endif
+                </div>
+                </div>
+            </form>
+            </div>
+        </div>
+
+        <!-- Email List -->
+        @if($emails->isEmpty())
+            <div class="empty">
+            <div class="empty-img">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="96" height="96" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <polyline points="3 7 12 13 21 7"/>
+                </svg>
+            </div>
+            <p class="empty-title">{{ __('dashboard.emails.index.no_emails_found') }}</p>
+            <p class="empty-subtitle text-muted">
+                {{ __('dashboard.emails.index.empty_subtitle') }}
+            </p>
+            <div class="empty-action">
+                <a href="{{ route('dashboard.emails.create') }}" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                {{ __('Send New Email') }}
+                </a>
+            </div>
+            </div>
+        @else
+            <div class="table-responsive">
+            <table class="table card-table table-vcenter text-nowrap datatable">
+                <thead>
+                <tr>
+                    <th>{{ __('dashboard.emails.index.subject') }}</th>
+                    <th>{{ __('dashboard.emails.index.recipients') }}</th>
+                    <th>{{ __('dashboard.emails.index.status') }}</th>
+                    <th>{{ __('dashboard.emails.index.priority') }}</th>
+                    <th>{{ __('dashboard.emails.index.date') }}</th>
+                    <th class="w-1"></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach($emails as $email)
+                    <tr>
+                    <td>
+                        <div class="email-subject">
+                        @if($email->priority === 'high')
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-inline text-danger priority-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="18" y1="11" x2="12" y2="5"/>
+                            <line x1="6" y1="11" x2="12" y2="5"/>
+                            </svg>
+                        @endif
+                        {{ $email->subject }}
+                        </div>
+                        <div class="email-preview">
+                        {{ Str::limit(strip_tags($email->body), 60) }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-blue-lt">
+                        {{ $email->recipient_count }} {{ __('dashboard.emails.index.recipient_count') }}
+                        </span>
+                    </td>
+                    <td>
+                        @php
+                        $statusConfig = [
+                            'sent' => ['color' => 'success', 'label' => __('Sent')],
+                            'pending' => ['color' => 'warning', 'label' => __('Pending')],
+                            'scheduled' => ['color' => 'info', 'label' => __('Scheduled')],
+                            'failed' => ['color' => 'danger', 'label' => __('Failed')],
+                            'draft' => ['color' => 'secondary', 'label' => __('Draft')],
+                            'cancelled' => ['color' => 'dark', 'label' => __('Cancelled')],
+                        ];
+                        $status = $statusConfig[$email->status] ?? ['color' => 'secondary', 'label' => $email->status];
+                        @endphp
+                        <span class="badge bg-{{ $status['color'] }}-lt">
+                        <span class="status-dot bg-{{ $status['color'] }}"></span>
+                        {{ $status['label'] }}
+                        </span>
+                    </td>
+                    <td>
+                        @if($email->priority === 'high')
+                        <span class="badge bg-red-lt">{{ __('dashboard.emails.index.high') }}</span>
+                        @elseif($email->priority === 'low')
+                        <span class="badge bg-gray-lt">{{ __('dashboard.emails.index.low') }}</span>
+                        @else
+                        <span class="badge bg-azure-lt">{{ __('dashboard.emails.index.normal') }}</span>
+                        @endif
+                    </td>
+                    <td>
+                        <div>
+                        {{ $email->created_at->format('M d, Y') }}
+                        </div>
+                        <div class="text-muted small">
+                        {{ $email->created_at->format('h:i A') }}
+                        </div>
+                        @if($email->scheduled_at && $email->status === 'scheduled')
+                        <div class="text-info small">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-inline" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <circle cx="12" cy="12" r="9"/>
+                            <polyline points="12 7 12 12 15 15"/>
+                            </svg>
+                            {{ $email->scheduled_at->format('M d, h:i A') }}
+                        </div>
+                        @endif
+                    </td>
+                    <td>
+                        <div class="btn-list flex-nowrap">
+                        <a href="{{ route('dashboard.emails.show', $email->id) }}" class="btn btn-sm btn-ghost-primary" title="{{ __('dashboard.emails.index.view_details') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <circle cx="12" cy="12" r="2"/>
+                            <path d="M22 12c-2.667 4.667 -6 7 -10 7s-7.333 -2.333 -10 -7c2.667 -4.667 6 -7 10 -7s7.333 2.333 10 7"/>
+                            </svg>
+                        </a>
+
+                        @if($email->status === 'draft')
+                            <a href="{{ route('dashboard.emails.edit', $email->id) }}" class="btn btn-sm btn-ghost-warning" title="{{ __('dashboard.emails.index.edit_draft') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
+                                <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
+                                <path d="M16 5l3 3"/>
+                            </svg>
+                            </a>
+                        @endif
+
+                        @if($email->status === 'sent')
+                            <a href="{{ route('dashboard.emails.create', ['duplicate' => $email->id]) }}" class="btn btn-sm btn-ghost-info" title="{{ __('dashboard.emails.index.duplicate') }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <rect x="8" y="8" width="12" height="12" rx="2"/>
+                                <path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2"/>
+                            </svg>
+                            </a>
+                        @endif
+
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-ghost-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <circle cx="12" cy="12" r="1"/>
+                                <circle cx="12" cy="19" r="1"/>
+                                <circle cx="12" cy="5" r="1"/>
+                            </svg>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                            @if($email->status === 'failed')
+                                <button class="dropdown-item text-warning" onclick="resendEmail({{ $email->id }})">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon dropdown-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                    <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/>
+                                    <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/>
+                                </svg>
+                                {{ __('dashboard.emails.index.resend_email') }}
+                                </button>
+                            @endif
+                            @if($email->status === 'scheduled')
+                                <button class="dropdown-item text-danger" onclick="cancelScheduled({{ $email->id }})">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon dropdown-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                                {{ __('dashboard.emails.index.cancel_scheduled') }}
+                                </button>
+                            @endif
+                            @if(in_array($email->status, ['draft', 'failed', 'cancelled']))
+                                <div class="dropdown-divider"></div>
+                                <button class="dropdown-item text-danger" onclick="deleteEmail({{ $email->id }})">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon dropdown-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                    <line x1="4" y1="7" x2="20" y2="7"/>
+                                    <line x1="10" y1="11" x2="10" y2="17"/>
+                                    <line x1="14" y1="11" x2="14" y2="17"/>
+                                    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                                </svg>
+                                {{ __('dashboard.emails.index.delete') }}
+                                </button>
+                            @endif
+                            </div>
+                        </div>
+                        </div>
+                    </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+            </div>
+
+            <!-- Pagination -->
+            @if($emails->hasPages())
+            <div class="card-footer d-flex align-items-center">
+                <p class="m-0 text-muted">
+                {{ __('dashboard.emails.index.showing') }} 
+                <span>{{ $emails->firstItem() }}</span> 
+                {{ __('dashboard.emails.index.to') }} 
+                <span>{{ $emails->lastItem() }}</span> 
+                {{ __('dashboard.emails.index.of') }} 
+                <span>{{ $emails->total() }}</span> 
+                {{ __('dashboard.emails.index.entries') }}
+                </p>
+                <ul class="pagination m-0 ms-auto">
+                {{ $emails->links('pagination::bootstrap-4') }}
+                </ul>
+            </div>
+            @endif
+        @endif
+        </div>
+    </div>
+    </div>
+@endsection
+
+
+@push('js')
+    <script>
+        function resendEmail(emailId) {
+            Swal.fire({
+                title: '{{ __("dashboard.emails.index.confirm_resend") }}',
+                text: '{{ __("dashboard.emails.index.resend_confirmation_text") }}',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: '{{ __("dashboard.emails.index.resend_email") }}',
+                cancelButtonText: '{{ __("dashboard.emails.index.cancel") }}'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/dashboard/emails/${emailId}/resend`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                         }
-                    },
-                    error: function(jqXHR, textStatus, errorThrown) {
-                        console.error('Resend email failed:', textStatus, errorThrown, jqXHR.responseJSON);
-                        showError('Failed to resend email: ' + (jqXHR.responseJSON?.message || textStatus));
-                    }
-                });
-            }
-        });
-    }
-
-    // Update per page
-    function updatePerPage(perPage) {
-        loadEmails(1, perPage);
-    }
-
-    // Jump to page
-    function jumpToPage() {
-        const pageNumber = parseInt($('#pageJump').val());
-        const maxPage = parseInt($('#pageJump').attr('max'));
-        if (pageNumber && pageNumber >= 1 && pageNumber <= maxPage) {
-            loadEmails(pageNumber, $('#perPage').val());
-        } else {
-            showError(`Please enter a valid page number (1-${maxPage})`);
-        }
-    }
-
-    // Helper functions
-    function getStatusClass(status) {
-        const statusClasses = {
-            'pending': 'badge-warning',
-            'sending': 'badge-info',
-            'sent': 'badge-success',
-            'scheduled': 'badge-primary',
-            'failed': 'badge-danger',
-            'cancelled': 'badge-secondary'
-        };
-        return statusClasses[status] || 'badge-secondary';
-    }
-
-    function getPriorityBadge(priority) {
-        const priorities = {
-            'high': '<span class="badge badge-danger">HIGH</span>',
-            'low': '<span class="badge badge-secondary">LOW</span>',
-            'normal': '<span class="badge badge-info">NORMAL</span>'
-        };
-        return priorities[priority] || priorities['normal'];
-    }
-
-    function formatDate(dateString) {
-        return new Date(dateString).toLocaleDateString() + ' ' + new Date(dateString).toLocaleTimeString();
-    }
-
-    function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
-    }
-
-    function showSuccess(message) {
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'success',
-            title: message,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true
-        });
-    }
-
-    function showError(message) {
-        Swal.fire({
-            toast: true,
-            position: 'top-end',
-            icon: 'error',
-            title: message,
-            showConfirmButton: false,
-            timer: 3000,
-            timerProgressBar: true
-        });
-    }
-
-    function renderPagination(pagination) {
-        const currentPage = pagination.current_page;
-        const lastPage = pagination.last_page;
-        const perPage = pagination.per_page;
-        const total = pagination.total;
-        let html = '';
-
-        // First page link
-        if (currentPage > 3) {
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" onclick="loadEmails(1, ${perPage})" title="First Page">
-                        <i class="fas fa-angle-double-left"></i>
-                    </a>
-                </li>`;
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                title: '{{ __("dashboard.emails.index.resend_success") }}',
+                                icon: 'success',
+                                confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '{{ __("dashboard.emails.index.failed_resend") }}',
+                                text: data.message || '{{ __("dashboard.emails.index.failed_resend") }}',
+                                icon: 'error',
+                                confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            title: '{{ __("dashboard.emails.index.error_occurred") }}',
+                            icon: 'error',
+                            confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                        });
+                    });
+                }
+            });
         }
 
-        // Previous page link
-        if (currentPage === 1) {
-            html += `
-                <li class="page-item disabled">
-                    <span class="page-link">
-                        <i class="fas fa-angle-left"></i>
-                    </span>
-                </li>`;
-        } else {
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" onclick="loadEmails(${currentPage - 1}, ${perPage})" rel="prev" title="Previous Page">
-                        <i class="fas fa-angle-left"></i>
-                    </a>
-                </li>`;
+        function cancelScheduled(emailId) {
+            Swal.fire({
+                title: '{{ __("dashboard.emails.index.confirm_cancel") }}',
+                text: '{{ __("dashboard.emails.index.cancel_confirmation_text") }}',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: '{{ __("dashboard.emails.index.cancel_scheduled") }}',
+                cancelButtonText: '{{ __("dashboard.emails.index.cancel") }}'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/dashboard/emails/${emailId}/cancel`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                title: '{{ __("dashboard.emails.index.cancel_success") }}',
+                                icon: 'success',
+                                confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '{{ __("dashboard.emails.index.failed_cancel") }}',
+                                text: data.message || '{{ __("dashboard.emails.index.failed_cancel") }}',
+                                icon: 'error',
+                                confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            title: '{{ __("dashboard.emails.index.error_occurred") }}',
+                            icon: 'error',
+                            confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                        });
+                    });
+                }
+            });
         }
 
-        // Page numbers (sliding window)
-        const start = Math.max(currentPage - 2, 1);
-        const end = Math.min(currentPage + 2, lastPage);
-
-        if (start > 1) {
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" onclick="loadEmails(1, ${perPage})" title="Go to page 1">1</a>
-                </li>`;
-            if (start > 2) {
-                html += `
-                    <li class="page-item disabled">
-                        <span class="page-link">...</span>
-                    </li>`;
-            }
+        function deleteEmail(emailId) {
+            Swal.fire({
+                title: '{{ __("dashboard.emails.index.confirm_delete") }}',
+                text: '{{ __("dashboard.emails.index.delete_confirmation_text") }}',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: '{{ __("dashboard.emails.index.delete") }}',
+                cancelButtonText: '{{ __("dashboard.emails.index.cancel") }}'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(`/dashboard/emails/${emailId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                title: '{{ __("dashboard.emails.index.delete_success") }}',
+                                icon: 'success',
+                                confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                            }).then(() => {
+                                window.location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                title: '{{ __("dashboard.emails.index.failed_delete") }}',
+                                text: data.message || '{{ __("dashboard.emails.index.failed_delete") }}',
+                                icon: 'error',
+                                confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            title: '{{ __("dashboard.emails.index.error_occurred") }}',
+                            icon: 'error',
+                            confirmButtonText: '{{ __("dashboard.emails.index.ok") }}'
+                        });
+                    });
+                }
+            });
         }
-
-        for (let page = start; page <= end; page++) {
-            if (page === currentPage) {
-                html += `
-                    <li class="page-item active">
-                        <span class="page-link font-weight-bold">${page}</span>
-                    </li>`;
-            } else {
-                html += `
-                    <li class="page-item">
-                        <a class="page-link" href="#" onclick="loadEmails(${page}, ${perPage})" title="Go to page ${page}">${page}</a>
-                    </li>`;
-            }
-        }
-
-        if (end < lastPage) {
-            if (end < lastPage - 1) {
-                html += `
-                    <li class="page-item disabled">
-                        <span class="page-link">...</span>
-                    </li>`;
-            }
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" onclick="loadEmails(${lastPage}, ${perPage})" title="Go to page ${lastPage}">${lastPage}</a>
-                </li>`;
-        }
-
-        // Next page link
-        if (currentPage < lastPage) {
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" onclick="loadEmails(${currentPage + 1}, ${perPage})" rel="next" title="Next Page">
-                        <i class="fas fa-angle-right"></i>
-                    </a>
-                </li>`;
-        } else {
-            html += `
-                <li class="page-item disabled">
-                    <span class="page-link">
-                        <i class="fas fa-angle-right"></i>
-                    </span>
-                </li>`;
-        }
-
-        // Last page link
-        if (currentPage < lastPage - 2) {
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" onclick="loadEmails(${lastPage}, ${perPage})" title="Last Page">
-                        <i class="fas fa-angle-double-right"></i>
-                    </a>
-                </li>`;
-        }
-
-        $('#pagination-links').html(html);
-
-        // Update results info
-        const firstItem = (currentPage - 1) * perPage + 1;
-        const lastItem = Math.min(currentPage * perPage, total);
-        $('#pagination-info').text(`Showing ${firstItem} to ${lastItem} of ${total} results`);
-
-        // Show/hide page jump input
-        if (lastPage > 10) {
-            $('#page-jump-container').show();
-            $('#pageJump').attr('max', lastPage);
-        } else {
-            $('#page-jump-container').hide();
-        }
-    }
-  </script>
+    </script>
 @endpush

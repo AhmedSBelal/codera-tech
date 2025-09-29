@@ -1,889 +1,745 @@
 {{-- resources/views/dashboard/emails/templates/show.blade.php --}}
 @extends('layouts.app')
 
-@section('page-title', 'View Email Template')
+@section('page-title', $template->name)
+@section('page-pretitle', __('dashboard.emails.templates.show.email_templates'))
+
+@section('page-header')
+    <!-- This ensures the section has content -->
+@endsection
+
+@section('page-actions')
+  <div class="btn-list">
+    <button type="button" class="btn btn-outline-primary" id="sendTestBtn">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M10 14l11 -11" />
+        <path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" />
+      </svg>
+      {{ __('dashboard.emails.templates.show.send_test_email') }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" id="duplicateBtn">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <rect x="8" y="8" width="12" height="12" rx="2" />
+        <path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2" />
+      </svg>
+      {{ __('dashboard.emails.templates.show.duplicate') }}
+    </button>
+    <a href="{{ route('dashboard.email-templates.edit', $template->id) }}" class="btn btn-primary">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
+        <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
+        <path d="M16 5l3 3" />
+      </svg>
+      {{ __('dashboard.emails.templates.show.edit_template') }}
+    </a>
+    <a href="{{ route('dashboard.email-templates.index') }}" class="btn btn-outline-secondary">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+        <path d="M5 12l14 0" />
+        <path d="M5 12l6 6" />
+        <path d="M5 12l6 -6" />
+      </svg>
+      {{ __('dashboard.emails.templates.show.back_to_templates') }}
+    </a>
+  </div>
+@endsection
 
 @push('css')
-    <!-- Select2 -->
-    <link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/select2/css/select2.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('AdminLTE-3.2.0/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') }}">
     <style>
-        /* Enhanced Dark Mode Variables */
-        :root {
-            /* Light mode colors */
-            --template-preview-bg: #f8f9fa;
-            --template-preview-border: #dee2e6;
-            --variable-tag-bg: #007bff;
-            --variable-tag-hover: #0056b3;
-            --variable-info-bg: #f8f9fa;
-            --variable-info-border: #007bff;
-            --tab-nav-bg: #f8f9fa;
-            --tab-content-bg: #ffffff;
-            --tab-content-border: #dee2e6;
-            --help-text-color: #6c757d;
-            --info-box-bg: #f8f9fa;
-            --modal-overlay: rgba(0, 0, 0, 0.5);
-            --code-bg: #f8f9fa;
-            --code-border: #e9ecef;
-        }
-
-        /* Dark Mode Enhanced Variables */
-        [data-theme="dark"], 
-        .dark-mode {
-            --template-preview-bg: #2c3e50;
-            --template-preview-border: #4a5568;
-            --variable-tag-bg: #3182ce;
-            --variable-tag-hover: #2c5282;
-            --variable-info-bg: #2d3748;
-            --variable-info-border: #3182ce;
-            --tab-nav-bg: #2d3748;
-            --tab-content-bg: #1a202c;
-            --tab-content-border: #4a5568;
-            --help-text-color: #a0aec0;
-            --info-box-bg: #2d3748;
-            --modal-overlay: rgba(0, 0, 0, 0.8);
-            --code-bg: #2d3748;
-            --code-border: #4a5568;
-        }
-
-        /* Base Styles */
-        .template-preview {
-            border: 2px solid var(--template-preview-border);
-            border-radius: 12px;
-            padding: 24px;
-            background: var(--template-preview-bg);
-            max-height: 600px;
-            overflow-y: auto;
-            transition: all 0.3s ease;
-            position: relative;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .template-preview:hover {
-            border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .template-preview::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .template-preview::-webkit-scrollbar-track {
-            background: var(--template-preview-bg);
+        .template-content {
+            background: #fff;
+            border: 1px solid #e6e7e9;
             border-radius: 4px;
-        }
-
-        .template-preview::-webkit-scrollbar-thumb {
-            background: var(--border);
-            border-radius: 4px;
-        }
-
-        .template-preview::-webkit-scrollbar-thumb:hover {
-            background: var(--primary);
-        }
-
-        .variable-tag {
-            background: var(--variable-tag-bg);
-            color: white;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 500;
-            margin: 3px;
-            display: inline-block;
-            transition: all 0.2s ease;
-            border: 1px solid transparent;
-        }
-
-        .variable-tag:hover {
-            background: var(--variable-tag-hover);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
-        }
-
-        .template-variables {
-            background: var(--variable-info-bg);
-            border: 2px solid var(--variable-info-border);
-            border-radius: 12px;
             padding: 20px;
-            margin-bottom: 24px;
-            position: relative;
+            min-height: 200px;
         }
 
-        .template-variables::before {
-            content: '';
-            position: absolute;
-            left: -2px;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: var(--variable-info-border);
-            border-radius: 2px 0 0 2px;
-        }
-
-        .template-variables h6 {
-            color: var(--primary);
-            font-weight: 600;
-            margin-bottom: 12px;
-        }
-
-        .template-variables p {
-            color: var(--muted-foreground);
-            margin-bottom: 12px;
-            font-size: 14px;
-        }
-
-        .variables-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .tab-content {
-            border: 2px solid var(--tab-content-border);
-            border-top: none;
-            padding: 24px;
-            background: var(--tab-content-bg);
-            border-radius: 0 0 12px 12px;
-            min-height: 400px;
-        }
-
-        .nav-tabs {
-            background: var(--tab-nav-bg);
-            border-radius: 12px 12px 0 0;
-            padding: 8px 8px 0 8px;
-            border-bottom: 2px solid var(--tab-content-border);
-        }
-
-        .nav-tabs .nav-link {
-            border: none;
-            border-radius: 8px 8px 0 0;
-            color: var(--muted-foreground);
-            font-weight: 500;
-            padding: 12px 20px;
-            margin-right: 4px;
-            transition: all 0.2s ease;
-        }
-
-        .nav-tabs .nav-link:hover {
-            background: var(--accent);
-            color: var(--accent-foreground);
-        }
-
-        .nav-tabs .nav-link.active {
-            background: var(--tab-content-bg);
-            color: var(--primary);
-            border-bottom: 3px solid var(--primary);
-        }
-
-        /* Enhanced Card Styling */
-        .card {
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            border: 2px solid var(--border);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        }
-
-        .card-header {
-            border-radius: 12px 12px 0 0;
-            padding: 20px 24px;
-            border-bottom: 2px solid var(--border);
-            background: linear-gradient(135deg, var(--card) 0%, var(--muted) 100%);
-        }
-
-        .card-body {
-            padding: 24px;
-        }
-
-        /* Enhanced Button Styling */
-        .btn {
-            border-radius: 8px;
-            font-weight: 600;
-            padding: 12px 24px;
-            transition: all 0.2s ease;
-            border: 2px solid transparent;
-        }
-
-        .btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, var(--success) 0%, #16a085 100%);
-        }
-
-        .btn-info {
-            background: linear-gradient(135deg, var(--info) 0%, #2980b9 100%);
-        }
-
-        .btn-outline-secondary {
-            color: var(--muted-foreground);
-            border-color: var(--border);
-        }
-
-        .btn-outline-secondary:hover {
-            background: var(--secondary);
-            color: var(--secondary-foreground);
-        }
-
-        .btn-outline-primary {
-            color: var(--primary);
-            border-color: var(--primary);
-        }
-
-        .btn-outline-primary:hover {
-            background: var(--primary);
-            color: var(--primary-foreground);
-        }
-
-        /* Enhanced Info Box */
-        .info-box {
-            border-radius: 12px;
-            border: 2px solid var(--border);
-            background: var(--info-box-bg) !important;
-            transition: all 0.3s ease;
-            overflow: hidden;
-        }
-
-        .info-box:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        }
-
-        .info-box-icon {
-            background: var(--primary) !important;
-            border-radius: 10px 0 0 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Enhanced Alert Styling */
-        .alert {
-            border-radius: 12px;
-            border: 2px solid;
-            padding: 20px 24px;
-        }
-
-        .alert-info {
-            background-color: rgba(59, 130, 246, 0.1) !important;
-            border-color: var(--info) !important;
-            color: var(--info) !important;
-        }
-
-        .alert-success {
-            background-color: rgba(34, 197, 94, 0.1) !important;
-            border-color: var(--success) !important;
-            color: var(--success) !important;
-        }
-
-        .alert-warning {
-            background-color: rgba(245, 158, 11, 0.1) !important;
-            border-color: var(--warning) !important;
-            color: var(--warning) !important;
-        }
-
-        /* Enhanced Modal */
-        .modal-content {
-            border-radius: 12px;
-            border: 2px solid var(--border);
-        }
-
-        .modal-header {
-            border-radius: 12px 12px 0 0;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%);
-            color: var(--primary-foreground);
-            border-bottom: 2px solid var(--border);
-        }
-
-        .modal-backdrop {
-            background-color: var(--modal-overlay);
-        }
-
-        /* Code Display */
-        .code-display {
-            background: var(--code-bg);
-            border: 2px solid var(--code-border);
-            border-radius: 8px;
-            padding: 16px;
-            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-            font-size: 14px;
-            line-height: 1.5;
-            overflow-x: auto;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-        }
-
-        .dark-mode .code-display {
-            background: var(--code-bg);
-            color: var(--foreground);
-        }
-
-        /* Template Statistics */
-        .template-stats {
-            background: var(--info-box-bg);
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-        }
-
-        .stat-item {
+        .metadata-card .list-group-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            padding: 8px 0;
-            border-bottom: 1px solid var(--border);
+            padding: 12px 16px;
         }
 
-        .stat-item:last-child {
-            margin-bottom: 0;
-            border-bottom: none;
+        .metadata-card .list-group-item strong {
+            color: #1e293b;
         }
 
-        .stat-label {
+        .metadata-card .list-group-item .text-muted {
+            font-size: 0.875rem;
+        }
+
+        .status-badge-large {
+            padding: 8px 16px;
+            font-size: 0.875rem;
             font-weight: 600;
-            color: var(--muted-foreground);
         }
 
-        .stat-value {
-            color: var(--primary);
-            font-weight: 700;
+        .card-hover {
+            transition: box-shadow 0.2s;
         }
 
-        /* Status Badge */
-        .status-badge {
+        .card-hover:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .preview-mode-toggle {
+            display: inline-flex;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #e6e7e9;
+        }
+
+        .preview-mode-toggle button {
             padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            border: none;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .status-active {
-            background: rgba(34, 197, 94, 0.2);
-            color: var(--success);
-            border: 1px solid var(--success);
+        .preview-mode-toggle button.active {
+            background: #206bc4;
+            color: #fff;
         }
 
-        .status-inactive {
-            background: rgba(156, 163, 175, 0.2);
-            color: var(--muted-foreground);
-            border: 1px solid var(--muted-foreground);
+        .preview-mode-toggle button:not(.active):hover {
+            background: #f1f5f9;
         }
 
-        /* Responsive Improvements */
-        @media (max-width: 768px) {
-            .card-body {
-                padding: 16px;
-            }
-            
-            .tab-content {
-                padding: 16px;
-            }
-            
-            .template-variables {
-                padding: 16px;
-            }
-            
-            .variables-list {
-                justify-content: center;
-            }
-            
-            .btn-group.d-flex {
-                flex-direction: column;
-            }
-            
-            .btn-group.d-flex .btn {
-                margin-bottom: 8px;
-            }
-            
-            .stat-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .stat-value {
-                margin-top: 4px;
-            }
+        .code-view {
+            display: none;
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            max-height: 500px;
         }
 
-        /* Loading States */
-        .btn[disabled] {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none !important;
+        .code-view.active {
+            display: block;
         }
 
-        .btn .fa-spinner {
-            animation: spin 1s linear infinite;
+        .visual-view {
+            display: block;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .visual-view.hidden {
+            display: none;
         }
 
-        /* Improve text readability in dark mode */
-        .dark-mode .form-text {
-            color: var(--muted-foreground) !important;
-        }
-
-        .dark-mode .text-muted {
-            color: var(--muted-foreground) !important;
-        }
-
-        .dark-mode label {
-            color: var(--foreground) !important;
-            font-weight: 500;
-        }
-
-        .dark-mode .card-title {
-            color: var(--foreground) !important;
-        }
-
-        /* Copy to clipboard button */
         .copy-btn {
             position: absolute;
-            top: 8px;
-            right: 8px;
-            padding: 4px 8px;
-            font-size: 12px;
+            top: 10px;
+            right: 10px;
             opacity: 0.7;
-            transition: opacity 0.2s ease;
+            transition: opacity 0.2s;
         }
 
         .copy-btn:hover {
             opacity: 1;
         }
 
-        /* Template details */
-        .template-detail-item {
-            margin-bottom: 16px;
+        .variable-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin: 2px;
         }
 
-        .template-detail-label {
-            font-weight: 600;
-            color: var(--muted-foreground);
-            margin-bottom: 4px;
+        .metadata-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            color: #64748b;
         }
 
-        .template-detail-value {
-            color: var(--foreground);
-            font-size: 16px;
+        .action-card {
+            border: 2px dashed #e6e7e9;
+            transition: all 0.2s;
+        }
+
+        .action-card:hover {
+            border-color: #206bc4;
+            background-color: #f8fafc;
         }
     </style>
 @endpush
 
 @section('content')
-    <section class="content">
-        <div class="container-fluid">
-            <!-- Content Header -->
-            <div class="row mb-3">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas fa-eye mr-2"></i>
-                                View Email Template: {{ $template->name }}
-                                <span class="status-badge {{ $template->is_active ? 'status-active' : 'status-inactive' }} ml-2">
-                                    {{ $template->is_active ? 'Active' : 'Inactive' }}
-                                </span>
-                            </h3>
-                            <div class="card-tools">
-                                <a href="{{ route('dashboard.email-templates.index') }}" class="btn btn-outline-secondary btn-sm">
-                                    <i class="fas fa-arrow-left mr-1"></i>
-                                    Back to Templates
-                                </a>
-                                <a href="{{ route('dashboard.email-templates.edit', $template->id) }}" class="btn btn-outline-primary btn-sm">
-                                    <i class="fas fa-edit mr-1"></i>
-                                    Edit Template
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row">
-                <!-- Left Column - Template Details -->
-                <div class="col-lg-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Template Details</h3>
-                            <div class="card-tools">
-                                <button type="button" class="btn btn-tool" data-card-widget="collapse">
-                                    <i class="fas fa-minus"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <!-- Template Name -->
-                            <div class="template-detail-item">
-                                <div class="template-detail-label">Template Name</div>
-                                <div class="template-detail-value">{{ $template->name }}</div>
-                            </div>
-
-                            <!-- Subject Line -->
-                            <div class="template-detail-item">
-                                <div class="template-detail-label">Email Subject</div>
-                                <div class="template-detail-value">{{ $template->subject }}</div>
-                            </div>
-
-                            <!-- Template Variables Info -->
-                            <div class="template-variables">
-                                <h6><i class="fas fa-info-circle mr-2"></i>Variables Used in This Template</h6>
-                                <p class="mb-2">The following variables are detected in your template content:</p>
-                                <div class="variables-list">
-                                    @php
-                                        $detectedVariables = [];
-                                        $allVariables = ['[%name%]', '[%email%]', '[%company%]', '[%phone%]', '[%date%]', '[%time%]', '[%first_name%]', '[%last_name%]'];
-                                        $content = $template->subject . ' ' . $template->body;
-                                        
-                                        foreach ($allVariables as $variable) {
-                                            if (strpos($content, $variable) !== false) {
-                                                $detectedVariables[] = $variable;
-                                            }
-                                        }
-                                    @endphp
-                                    @if(count($detectedVariables) > 0)
-                                        @foreach($detectedVariables as $variable)
-                                            <span class="variable-tag">{{ $variable }}</span>
-                                        @endforeach
-                                    @else
-                                        <span class="text-muted">No variables detected in this template.</span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <!-- Template Content Tabs -->
-                            <div class="template-detail-item">
-                                <div class="template-detail-label">Email Content</div>
-                                <ul class="nav nav-tabs" id="contentTabs" role="tablist">
-                                    <li class="nav-item">
-                                        <a class="nav-link active" id="preview-tab" data-toggle="tab" href="#preview" role="tab">
-                                            <i class="fas fa-eye mr-1"></i>Preview
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" id="html-tab" data-toggle="tab" href="#html" role="tab">
-                                            <i class="fas fa-code mr-1"></i>HTML Source
-                                        </a>
-                                    </li>
-                                    <li class="nav-item">
-                                        <a class="nav-link" id="variables-tab" data-toggle="tab" href="#variables" role="tab">
-                                            <i class="fas fa-magic mr-1"></i>With Sample Data
-                                        </a>
-                                    </li>
-                                </ul>
-                                <div class="tab-content">
-                                    <!-- Preview Tab -->
-                                    <div class="tab-pane fade show active" id="preview" role="tabpanel">
-                                        <div class="template-preview">
-                                            <div class="alert alert-info mb-3">
-                                                <strong>Subject:</strong> {{ $template->subject }}
-                                            </div>
-                                            {!! $template->body !!}
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- HTML Source Tab -->
-                                    <div class="tab-pane fade" id="html" role="tabpanel">
-                                        <div class="position-relative">
-                                            <button type="button" class="btn btn-sm btn-outline-secondary copy-btn" onclick="copyToClipboard('html-content')">
-                                                <i class="fas fa-copy mr-1"></i>Copy
-                                            </button>
-                                            <div class="code-display" id="html-content">{{ $template->body }}</div>
-                                        </div>
-                                    </div>
-                                    
-                                    <!-- With Sample Data Tab -->
-                                    <div class="tab-pane fade" id="variables" role="tabpanel">
-                                        <div class="template-preview">
-                                            <div class="alert alert-info mb-3">
-                                                <strong>Subject:</strong> 
-                                                @php
-                                                    $sampleSubject = $template->subject;
-                                                    $sampleData = [
-                                                        '[%name%]' => 'John Doe',
-                                                        '[%email%]' => 'john.doe@example.com',
-                                                        '[%company%]' => 'Codera Tech',
-                                                        '[%phone%]' => '+1 (555) 123-4567',
-                                                        '[%date%]' => date('Y-m-d'),
-                                                        '[%time%]' => date('H:i:s'),
-                                                        '[%first_name%]' => 'John',
-                                                        '[%last_name%]' => 'Doe'
-                                                    ];
-                                                    foreach ($sampleData as $var => $value) {
-                                                        $sampleSubject = str_replace($var, '<span class="text-primary font-weight-bold">' . $value . '</span>', $sampleSubject);
-                                                    }
-                                                @endphp
-                                                {!! $sampleSubject !!}
-                                            </div>
-                                            @php
-                                                $sampleBody = $template->body;
-                                                foreach ($sampleData as $var => $value) {
-                                                    $sampleBody = str_replace($var, '<span class="text-primary font-weight-bold">' . $value . '</span>', $sampleBody);
-                                                }
-                                            @endphp
-                                            {!! $sampleBody !!}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Right Column - Statistics & Actions -->
-                <div class="col-lg-4">
-                    <!-- Template Statistics -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas fa-chart-line mr-2"></i>
-                                Template Information
-                            </h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="template-stats">
-                                <div class="stat-item">
-                                    <span class="stat-label">Status:</span>
-                                    <span class="stat-value">
-                                        <span class="status-badge {{ $template->is_active ? 'status-active' : 'status-inactive' }}">
-                                            {{ $template->is_active ? 'Active' : 'Inactive' }}
-                                        </span>
-                                    </span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Created:</span>
-                                    <span class="stat-value">{{ $template->created_at->format('M j, Y \a\t g:i A') }}</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Last Updated:</span>
-                                    <span class="stat-value">{{ $template->updated_at->format('M j, Y \a\t g:i A') }}</span>
-                                </div>
-                                @if($template->created_by && isset($template->createdBy))
-                                <div class="stat-item">
-                                    <span class="stat-label">Created by:</span>
-                                    <span class="stat-value">{{ $template->createdBy->name ?? 'Unknown' }}</span>
-                                </div>
-                                @endif
-                                @if($template->updated_by && $template->updated_by !== $template->created_by && isset($template->updatedBy))
-                                <div class="stat-item">
-                                    <span class="stat-label">Last updated by:</span>
-                                    <span class="stat-value">{{ $template->updatedBy->name ?? 'Unknown' }}</span>
-                                </div>
-                                @endif
-                                <div class="stat-item">
-                                    <span class="stat-label">Template ID:</span>
-                                    <span class="stat-value">#{{ $template->id }}</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Variables Used:</span>
-                                    <span class="stat-value">{{ count($detectedVariables) }}</span>
-                                </div>
-                                <div class="stat-item">
-                                    <span class="stat-label">Content Length:</span>
-                                    <span class="stat-value">{{ strlen(strip_tags($template->body)) }} characters</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                <i class="fas fa-cogs mr-2"></i>
-                                Actions
-                            </h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="btn-group d-flex mb-3" role="group">
-                                <a href="{{ route('dashboard.email-templates.edit', $template->id) }}" class="btn btn-primary">
-                                    <i class="fas fa-edit mr-1"></i>
-                                    Edit Template
-                                </a>
-                                <button type="button" class="btn btn-info" id="sendTestEmail">
-                                    <i class="fas fa-paper-plane mr-1"></i>
-                                    Send Test
-                                </button>
-                            </div>
-                            
-                            <div class="btn-group d-flex mb-3" role="group">
-                                <button type="button" class="btn btn-outline-secondary" onclick="copyToClipboard('template-content-full')">
-                                    <i class="fas fa-copy mr-1"></i>
-                                    Copy Content
-                                </button>
-                                <button type="button" class="btn btn-outline-secondary" onclick="printTemplate()">
-                                    <i class="fas fa-print mr-1"></i>
-                                    Print
-                                </button>
-                            </div>
-                            
-                            @if($template->is_active)
-                            <div class="alert alert-success">
-                                <i class="fas fa-check-circle mr-2"></i>
-                                This template is currently <strong>active</strong> and available for use.
-                            </div>
-                            @else
-                            <div class="alert alert-warning">
-                                <i class="fas fa-exclamation-triangle mr-2"></i>
-                                This template is currently <strong>inactive</strong> and won't appear in selection lists.
-                            </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
+    <div class="row">
+    <!-- Main Content Column -->
+    <div class="col-lg-8">
+        <!-- Template Details Card -->
+        <div class="card card-hover mb-3">
+        <div class="card-header">
+            <h3 class="card-title">{{ __('dashboard.emails.templates.show.template_details') }}</h3>
+            <div class="card-actions">
+            @if($template->is_active)
+                <span class="badge bg-success status-badge-large">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M5 12l5 5l10 -10" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.active') }}
+                </span>
+            @else
+                <span class="badge bg-secondary status-badge-large">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M18 6l-12 12" />
+                    <path d="M6 6l12 12" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.inactive') }}
+                </span>
+            @endif
             </div>
         </div>
-    </section>
-
-    <!-- Test Email Modal -->
-    <div class="modal fade" id="testEmailModal" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-paper-plane mr-2"></i>
-                        Send Test Email
-                    </h5>
-                    <button type="button" class="close" data-dismiss="modal">
-                        <span>&times;</span>
-                    </button>
-                </div>
-                <form id="testEmailForm">
-                    <div class="modal-body">
-                        <div class="form-group">
-                            <label for="test_email">Test Email Address</label>
-                            <input type="email" 
-                                class="form-control" 
-                                id="test_email" 
-                                name="test_email" 
-                                placeholder="Enter email address to send test"
-                                required>
-                        </div>
-                        <div class="alert alert-info">
-                            <i class="fas fa-info-circle mr-2"></i>
-                            The test email will be sent using this template with sample data for variables.
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-paper-plane mr-1"></i>
-                            Send Test
-                        </button>
-                    </div>
-                </form>
+        <div class="card-body">
+            <!-- Template Name -->
+            <div class="mb-4">
+            <label class="form-label text-muted">{{ __('dashboard.emails.templates.show.template_name') }}</label>
+            <h2 class="mb-0">{{ $template->name }}</h2>
             </div>
+
+            <!-- Email Subject -->
+            <div class="mb-3">
+            <label class="form-label text-muted">{{ __('dashboard.emails.templates.show.email_subject') }}</label>
+            <div class="d-flex align-items-center">
+                <h4 class="mb-0">{{ $template->subject }}</h4>
+                <button type="button" class="btn btn-sm btn-ghost-secondary ms-2" onclick="copyToClipboard('{{ addslashes($template->subject) }}', '{{ __('dashboard.emails.templates.show.copy_subject') }}')" title="{{ __('dashboard.emails.templates.show.copy_subject') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
+                </button>
+            </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- Email Content Card -->
+        <div class="card card-hover mb-3">
+        <div class="card-header">
+            <h3 class="card-title">{{ __('dashboard.emails.templates.show.email_content') }}</h3>
+            <div class="card-actions">
+            <div class="preview-mode-toggle">
+                <button type="button" id="visualViewBtn" class="active">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+                    <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.visual') }}
+                </button>
+                <button type="button" id="codeViewBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M7 8l-4 4l4 4" />
+                    <path d="M17 8l4 4l-4 4" />
+                    <path d="M14 4l-4 16" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.code') }}
+                </button>
+            </div>
+            </div>
+        </div>
+        <div class="card-body position-relative">
+            <!-- Visual View -->
+            <div id="visualView" class="visual-view">
+            <div class="template-content">
+                {!! $template->body !!}
+            </div>
+            </div>
+
+            <!-- Code View -->
+            <div id="codeView" class="code-view">
+            <button type="button" class="btn btn-sm btn-secondary copy-btn" onclick="copyCode()">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.copy') }}
+            </button>
+            <pre id="codeContent"><code>{{ $template->body }}</code></pre>
+            </div>
+        </div>
+        </div>
+
+        <!-- Variables Used Card -->
+        @php
+        $usedVariables = [];
+        $allVariables = ['[%name%]', '[%email%]', '[%first_name%]', '[%last_name%]', '[%company%]', '[%phone%]', '[%date%]', '[%time%]'];
+        $content = $template->subject . ' ' . $template->body;
+        foreach ($allVariables as $variable) {
+            if (str_contains($content, $variable)) {
+            $usedVariables[] = $variable;
+            }
+        }
+        @endphp
+
+        @if(count($usedVariables) > 0)
+        <div class="card card-hover mb-3">
+        <div class="card-header">
+            <h3 class="card-title">{{ __('dashboard.emails.templates.show.variables_used') }}</h3>
+            <div class="card-actions">
+            <span class="badge bg-azure">{{ count($usedVariables) }}</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-3">{{ __('dashboard.emails.templates.show.variables_used_description') }}</p>
+            <div class="d-flex flex-wrap gap-2">
+            @foreach($usedVariables as $variable)
+                <span class="variable-tag">{{ $variable }}</span>
+            @endforeach
+            </div>
+        </div>
+        </div>
+        @endif
+
+        <!-- Quick Actions Card -->
+        <div class="card action-card">
+        <div class="card-body">
+            <div class="row g-3">
+            <div class="col-md-4">
+                <button type="button" class="btn btn-outline-primary w-100" id="sendTestBtnBottom">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M10 14l11 -11" />
+                    <path d="M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.send_test') }}
+                </button>
+            </div>
+            <div class="col-md-4">
+                <button type="button" class="btn btn-outline-secondary w-100" id="duplicateBtnBottom">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path d="M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.duplicate') }}
+                </button>
+            </div>
+            <div class="col-md-4">
+                <button type="button" class="btn btn-outline-danger w-100" id="deleteBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M4 7l16 0" />
+                    <path d="M10 11l0 6" />
+                    <path d="M14 11l0 6" />
+                    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.delete') }}
+                </button>
+            </div>
+            </div>
+        </div>
         </div>
     </div>
 
-    <!-- Hidden content for copying -->
-    <div id="template-content-full" style="display: none;">
-        Subject: {{ $template->subject }}
-        
-        Content:
-        {{ strip_tags($template->body) }}
+    <!-- Sidebar Column -->
+    <div class="col-lg-4">
+        <!-- Template Metadata Card -->
+        <div class="card metadata-card mb-3">
+        <div class="card-header">
+            <h3 class="card-title">{{ __('dashboard.emails.templates.show.template_information') }}</h3>
+        </div>
+        <div class="list-group list-group-flush">
+            <!-- Created By -->
+            <div class="list-group-item">
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon metadata-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+                </svg>
+                <span class="text-muted">{{ __('dashboard.emails.templates.show.created_by') }}</span>
+            </div>
+            <strong>{{ $template->createdBy->name ?? __('dashboard.emails.templates.show.unknown') }}</strong>
+            </div>
+
+            <!-- Created At -->
+            <div class="list-group-item">
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon metadata-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z" />
+                <path d="M16 3v4" />
+                <path d="M8 3v4" />
+                <path d="M4 11h16" />
+                </svg>
+                <span class="text-muted">{{ __('dashboard.emails.templates.show.created') }}</span>
+            </div>
+            <strong title="{{ $template->created_at }}">{{ $template->created_at->format('Y-m-d H:i') }}</strong>
+            </div>
+
+            <!-- Updated At -->
+            @if($template->updated_at && $template->updated_at != $template->created_at)
+            <div class="list-group-item">
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon metadata-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+                <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+                </svg>
+                <span class="text-muted">{{ __('dashboard.emails.templates.show.last_updated') }}</span>
+            </div>
+            <div class="text-end">
+                <strong title="{{ $template->updated_at }}">{{ $template->updated_at->diffForHumans() }}</strong>
+                @if($template->updatedBy)
+                <br><small class="text-muted">{{ __('dashboard.emails.templates.show.by') }} {{ $template->updatedBy->name }}</small>
+                @endif
+            </div>
+            </div>
+            @endif
+
+            <!-- Template ID -->
+            <div class="list-group-item">
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon metadata-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z" />
+                <path d="M15 9h-6v6h6z" />
+                </svg>
+                <span class="text-muted">{{ __('dashboard.emails.templates.show.template_id') }}</span>
+            </div>
+            <code>#{{ $template->id }}</code>
+            </div>
+        </div>
+        </div>
+
+        <!-- Available Variables Reference -->
+        <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">{{ __('dashboard.emails.templates.show.available_variables') }}</h3>
+        </div>
+        <div class="card-body">
+            <p class="text-muted small mb-3">
+            {{ __('dashboard.emails.templates.show.variables_description') }}
+            </p>
+            
+            <div class="mb-3">
+            <h4 class="subheader">{{ __('dashboard.emails.templates.show.user_information') }}</h4>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-primary">[%name%]</span>
+                <span class="badge bg-primary">[%first_name%]</span>
+                <span class="badge bg-primary">[%last_name%]</span>
+                <span class="badge bg-primary">[%email%]</span>
+                <span class="badge bg-primary">[%phone%]</span>
+            </div>
+            </div>
+
+            <div class="mb-3">
+            <h4 class="subheader">{{ __('dashboard.emails.templates.show.company') }}</h4>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-info">[%company%]</span>
+            </div>
+            </div>
+
+            <div class="mb-0">
+            <h4 class="subheader">{{ __('dashboard.emails.templates.show.date_time') }}</h4>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-success">[%date%]</span>
+                <span class="badge bg-success">[%time%]</span>
+            </div>
+            </div>
+        </div>
+        </div>
+    </div>
     </div>
 @endsection
 
 @push('js')
-    <!-- Select2 -->
-    <script src="{{ asset('AdminLTE-3.2.0/plugins/select2/js/select2.full.min.js') }}"></script>
-
     <script>
-        $(document).ready(function() {
-            // Initialize Select2
-            $('.select2').select2({
-                theme: 'bootstrap4',
-                width: '100%'
-            });
+        document.addEventListener('DOMContentLoaded', function() {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-            // Show test email modal
-            $('#sendTestEmail').on('click', function() {
-                $('#testEmailModal').modal('show');
-            });
+        // View Toggle
+        const visualViewBtn = document.getElementById('visualViewBtn');
+        const codeViewBtn = document.getElementById('codeViewBtn');
+        const visualView = document.getElementById('visualView');
+        const codeView = document.getElementById('codeView');
 
-            // Handle test email form submission
-            $('#testEmailForm').on('submit', function(e) {
-                e.preventDefault();
-                let button = $(this).find('button[type="submit"]');
-                button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Sending...');
+        visualViewBtn.addEventListener('click', function() {
+            visualViewBtn.classList.add('active');
+            codeViewBtn.classList.remove('active');
+            visualView.classList.remove('hidden');
+            codeView.classList.remove('active');
+        });
 
-                $.ajax({
-                    url: '{{ route("dashboard.email-templates.api.send-test", $template->id) }}',
-                    method: 'POST',
-                    data: {
-                        test_email: $('#test_email').val(),
-                        template_id: {{ $template->id }},
-                        _token: '{{ csrf_token() }}'
-                    },
-                    success: function(response) {
-                        button.prop('disabled', false).html('<i class="fas fa-paper-plane mr-1"></i>Send Test');
-                        $('#testEmailModal').modal('hide');
-                        toastr.success('Test email sent successfully!');
-                    },
-                    error: function(xhr) {
-                        button.prop('disabled', false).html('<i class="fas fa-paper-plane mr-1"></i>Send Test');
-                        toastr.error('Failed to send test email: ' + (xhr.responseJSON?.message || 'An error occurred'));
-                    }
-                });
-            });
+        codeViewBtn.addEventListener('click', function() {
+            codeViewBtn.classList.add('active');
+            visualViewBtn.classList.remove('active');
+            visualView.classList.add('hidden');
+            codeView.classList.add('active');
+        });
 
-            // Copy to clipboard function
-            window.copyToClipboard = function(elementId) {
-                let text = document.getElementById(elementId).innerText;
-                navigator.clipboard.writeText(text).then(function() {
-                    toastr.success('Content copied to clipboard!');
-                }, function(err) {
-                    toastr.error('Failed to copy content: ' + err);
-                });
-            };
-
-            // Print template function
-            window.printTemplate = function() {
-                let printContent = document.getElementById('preview').innerHTML;
-                let originalContent = document.body.innerHTML;
-                document.body.innerHTML = printContent;
-                window.print();
-                document.body.innerHTML = originalContent;
-                window.location.reload(); // Reload to restore event listeners
-            };
-
-            // Initialize tooltips
-            $('[data-toggle="tooltip"]').tooltip();
-
-            // Handle dark mode toggle (if applicable)
-            if (localStorage.getItem('theme') === 'dark') {
-                $('body').addClass('dark-mode');
-            }
-
-            // Responsive tab handling
-            $(window).on('resize', function() {
-                if ($(window).width() < 768) {
-                    $('.nav-tabs').addClass('flex-column');
-                } else {
-                    $('.nav-tabs').removeClass('flex-column');
+        // Send Test Email Function
+        function sendTestEmail() {
+            Swal.fire({
+            title: '{{ __('dashboard.emails.templates.show.send_test_email') }}',
+            html: `
+                <div class="mb-3 text-start">
+                <label class="form-label">{{ __('dashboard.emails.templates.show.test_email_address') }}</label>
+                <input type="email" id="testEmail" class="form-control" placeholder="{{ __('dashboard.emails.templates.show.enter_email_address') }}" value="{{ auth()->user()->email }}">
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: '{{ __('dashboard.emails.templates.show.send') }}',
+            cancelButtonText: '{{ __('dashboard.emails.templates.show.cancel') }}',
+            preConfirm: () => {
+                const email = document.getElementById('testEmail').value;
+                if (!email) {
+                Swal.showValidationMessage('{{ __('dashboard.emails.templates.show.please_enter_email') }}');
+                return false;
                 }
-            }).trigger('resize');
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                Swal.showValidationMessage('{{ __('dashboard.emails.templates.show.invalid_email') }}');
+                return false;
+                }
+                return email;
+            }
+            }).then((result) => {
+            if (result.isConfirmed) {
+                const testEmail = result.value;
+
+                Swal.fire({
+                title: '{{ __('dashboard.emails.templates.show.sending') }}',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+                });
+
+                fetch('{{ route("dashboard.email-templates.api.send-test") }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    test_email: testEmail,
+                    template_id: {{ $template->id }}
+                })
+                })
+                .then(response => response.json())
+                .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                    icon: 'success',
+                    title: '{{ __('dashboard.emails.templates.show.success') }}',
+                    text: data.message,
+                    timer: 3000,
+                    timerProgressBar: true
+                    });
+                } else {
+                    throw new Error(data.message);
+                }
+                })
+                .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.emails.templates.show.error') }}',
+                    text: error.message || '{{ __('dashboard.emails.templates.show.failed_to_send_test_email') }}'
+                });
+                });
+            }
+            });
+        }
+
+        // Duplicate Template Function
+        function duplicateTemplate() {
+            Swal.fire({
+            title: '{{ __('dashboard.emails.templates.show.duplicate_template') }}',
+            text: '{{ __('dashboard.emails.templates.show.duplicate_description') }}',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: '{{ __('dashboard.emails.templates.show.duplicate') }}',
+            cancelButtonText: '{{ __('dashboard.emails.templates.show.cancel') }}'
+            }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                title: '{{ __('dashboard.emails.templates.show.duplicating') }}',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+                });
+
+                fetch('{{ route("dashboard.email-templates.api.duplicate", $template->id) }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+                })
+                .then(response => response.json())
+                .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                    icon: 'success',
+                    title: '{{ __('dashboard.emails.templates.show.success') }}',
+                    text: data.message,
+                    showCancelButton: true,
+                    confirmButtonText: '{{ __('dashboard.emails.templates.show.view_copy') }}',
+                    cancelButtonText: '{{ __('dashboard.emails.templates.show.stay_here') }}'
+                    }).then((result) => {
+                    if (result.isConfirmed && data.redirect_url) {
+                        window.location.href = data.redirect_url;
+                    }
+                    });
+                } else {
+                    throw new Error(data.message);
+                }
+                })
+                .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.emails.templates.show.error') }}',
+                    text: error.message || '{{ __('dashboard.emails.templates.show.failed_to_duplicate_template') }}'
+                });
+                });
+            }
+            });
+        }
+
+        // Delete Template Function
+        function deleteTemplate() {
+            Swal.fire({
+            title: '{{ __('dashboard.emails.templates.show.delete_template') }}',
+            text: '{{ __('dashboard.emails.templates.show.action_cannot_be_undone') }}',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '{{ __('dashboard.emails.templates.show.yes_delete') }}',
+            cancelButtonText: '{{ __('dashboard.emails.templates.show.cancel') }}',
+            confirmButtonColor: '#d63939',
+            cancelButtonColor: '#6c757d'
+            }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                title: '{{ __('dashboard.emails.templates.show.deleting') }}',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+                });
+
+                fetch('{{ route("dashboard.email-templates.destroy", $template->id) }}', {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+                })
+                .then(response => response.json())
+                .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                    icon: 'success',
+                    title: '{{ __('dashboard.emails.templates.show.deleted') }}',
+                    text: data.message,
+                    timer: 2000,
+                    timerProgressBar: true
+                    }).then(() => {
+                    window.location.href = '{{ route("dashboard.email-templates.index") }}';
+                    });
+                } else {
+                    throw new Error(data.message);
+                }
+                })
+                .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.emails.templates.show.error') }}',
+                    text: error.message || '{{ __('dashboard.emails.templates.show.failed_to_delete_template') }}'
+                });
+                });
+            }
+            });
+        }
+
+        // Copy to Clipboard Helper Function
+        window.copyToClipboard = function(text, message) {
+            navigator.clipboard.writeText(text).then(() => {
+            Swal.fire({
+                icon: 'success',
+                title: message || '{{ __('dashboard.emails.templates.show.copied') }}',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true
+            });
+            }).catch(err => {
+            console.error('Failed to copy:', err);
+            Swal.fire({
+                icon: 'error',
+                title: '{{ __('dashboard.emails.templates.show.failed_to_copy') }}',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2000
+            });
+            });
+        };
+
+        // Copy Code Function
+        window.copyCode = function() {
+            const codeContent = document.getElementById('codeContent');
+            const textToCopy = codeContent.textContent;
+            
+            navigator.clipboard.writeText(textToCopy).then(() => {
+            const copyBtn = document.querySelector('.copy-btn');
+            const originalHtml = copyBtn.innerHTML;
+            
+            copyBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M5 12l5 5l10 -10" />
+                </svg>
+                {{ __('dashboard.emails.templates.show.copied') }}
+            `;
+            
+            setTimeout(() => {
+                copyBtn.innerHTML = originalHtml;
+            }, 2000);
+            }).catch(err => {
+            console.error('Failed to copy code:', err);
+            Swal.fire({
+                icon: 'error',
+                title: '{{ __('dashboard.emails.templates.show.failed_to_copy_code') }}',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2000
+            });
+            });
+        };
+
+        // Event Listeners for all buttons
+        document.getElementById('sendTestBtn').addEventListener('click', sendTestEmail);
+        document.getElementById('sendTestBtnBottom').addEventListener('click', sendTestEmail);
+        document.getElementById('duplicateBtn').addEventListener('click', duplicateTemplate);
+        document.getElementById('duplicateBtnBottom').addEventListener('click', duplicateTemplate);
+        document.getElementById('deleteBtn').addEventListener('click', deleteTemplate);
         });
     </script>
 @endpush

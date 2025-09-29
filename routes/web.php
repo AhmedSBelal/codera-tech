@@ -18,3 +18,8 @@ Route::group(
         })->name('home');
     }
 );
+
+
+Route::get('/test', function () {
+    return view('test');
+});

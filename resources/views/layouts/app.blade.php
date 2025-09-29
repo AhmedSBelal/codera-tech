@@ -7,7 +7,7 @@
 <html lang="{{ LaravelLocalization::getCurrentLocale() }}" dir="{{ LaravelLocalization::getCurrentLocaleDirection() }}">
 
 <head>
-  @vite(['resources/js/app.js', 'resources/css/app.css'])
+  @vite(['resources/js/app.js'])
   @include('partials.dashboard.head')
 </head>
 
@@ -135,6 +135,71 @@
 
     @include('partials.dashboard.scripts')
     @stack('js')
+    {{-- Show SweetAlert for session messages --}}
+    @if(session('success'))
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          Swal.fire({
+            icon: 'success',
+            title: '{{ __("Success") }}',
+            text: '{{ session("success") }}',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true
+          });
+        });
+      </script>
+    @endif
+
+    @if(session('error'))
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          Swal.fire({
+            icon: 'error',
+            title: '{{ __("Error") }}',
+            text: '{{ session("error") }}',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 5000,
+            timerProgressBar: true
+          });
+        });
+      </script>
+    @endif
+
+    @if(session('warning'))
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          Swal.fire({
+            icon: 'warning',
+            title: '{{ __("Warning") }}',
+            text: '{{ session("warning") }}',
+            text: '{{ session("warning") }}',
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 4000,
+            timerProgressBar: true
+          });
+        });
+      </script>
+    @endif
+
+    @if($errors->any())
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          Swal.fire({
+            icon: 'error',
+            title: '{{ __("Validation Error") }}',
+            html: '<ul style="text-align: left;">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>',
+            confirmButtonText: '{{ __("OK") }}'
+          });
+        });
+      </script>
+    @endif
 </body>
 
 </html>
