@@ -201,4 +201,35 @@ return [
 
         'store' => 'default',
     ],
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Available Modules
+    |--------------------------------------------------------------------------
+    |
+    | Define all available modules in your application
+    |
+    */
+    'modules' => [
+        'users',
+        'roles',
+        'permissions',
+        'settings',
+        'reports',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Available Guards
+    |--------------------------------------------------------------------------
+    |
+    | Define which guards can be used for permissions
+    |
+    */
+    'guards' => [
+        'web',
+        // 'admin' => 'Admin Guard',
+    ],
+
 ];
