@@ -23,6 +23,26 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 |
 */
 
+// Profile Management
+Route::prefix('dashboard/profile')->name('dashboard.profile.')
+    ->middleware(['auth'])
+    ->group(function () {
+        Route::get('/', [ProfileController::class, 'show'])->name('show');
+        Route::put('/', [ProfileController::class, 'update'])->name('update');
+        Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
+        Route::delete('/', [ProfileController::class, 'deleteAccount'])->name('delete');
+        Route::post('/logout-other-devices', [ProfileController::class, 'logoutOtherDevices'])->name('logout-other-devices');
+
+        // Two-Factor Authentication
+        Route::prefix('two-factor')->name('two-factor.')->group(function () {
+            Route::post('/enable', [ProfileController::class, 'enableTwoFactor'])->name('enable');
+            Route::post('/confirm', [ProfileController::class, 'confirmTwoFactor'])->name('confirm');
+            Route::delete('/disable', [ProfileController::class, 'disableTwoFactor'])->name('disable');
+            Route::get('/recovery-codes', [ProfileController::class, 'getRecoveryCodes'])->name('recovery-codes');
+            Route::post('/recovery-codes', [ProfileController::class, 'regenerateRecoveryCodes'])->name('recovery-codes.regenerate');
+        });
+    });
+
 Route::prefix('dashboard')
     ->name('dashboard.')
     ->middleware(['auth', 'verified'])
@@ -39,24 +59,6 @@ Route::prefix('dashboard')
             ->name('users.bulk-delete');
         Route::post('users/{user}/resend-verification', [UserController::class, 'resendVerification'])
             ->name('users.resend-verification');
-
-        // Profile Management
-        Route::prefix('profile')->name('profile.')->group(function () {
-            Route::get('/', [ProfileController::class, 'show'])->name('show');
-            Route::put('/', [ProfileController::class, 'update'])->name('update');
-            Route::put('/password', [ProfileController::class, 'updatePassword'])->name('password.update');
-            Route::delete('/', [ProfileController::class, 'deleteAccount'])->name('delete');
-            Route::post('/logout-other-devices', [ProfileController::class, 'logoutOtherDevices'])->name('logout-other-devices');
-
-            // Two-Factor Authentication
-            Route::prefix('two-factor')->name('two-factor.')->group(function () {
-                Route::post('/enable', [ProfileController::class, 'enableTwoFactor'])->name('enable');
-                Route::post('/confirm', [ProfileController::class, 'confirmTwoFactor'])->name('confirm');
-                Route::delete('/disable', [ProfileController::class, 'disableTwoFactor'])->name('disable');
-                Route::get('/recovery-codes', [ProfileController::class, 'getRecoveryCodes'])->name('recovery-codes');
-                Route::post('/recovery-codes', [ProfileController::class, 'regenerateRecoveryCodes'])->name('recovery-codes.regenerate');
-            });
-        });
 
         // Email Management API Routes (specific routes first)
         Route::prefix('emails/api')->name('emails.api.')->group(function () {
@@ -84,7 +86,7 @@ Route::prefix('dashboard')
 
         // Email Templates CRUD Routes
         Route::resource('email-templates', EmailTemplateController::class);
-        
+
         // Permissions Management
         Route::post('permissions/{permission}/toggle-status', [PermissionController::class, 'toggleStatus'])
             ->name('permissions.toggle-status');
@@ -99,4 +101,4 @@ Route::prefix('dashboard')
             ->name('roles.bulk-delete');
         Route::resource('roles', RoleController::class);
 
-});
+    });
