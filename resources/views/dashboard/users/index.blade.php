@@ -313,7 +313,15 @@
                 <tr>
                     <td colspan="7" class="text-center py-4">
                     <div class="empty">
-                        <div class="empty-img"><img src="{{ asset('tabler/dist/static/illustrations/undraw_printing_invoices_5r4r.svg') }}" height="128" alt="{{ __('dashboard.users.index.no_users_found') }}"></div>
+                        <div class="empty-img">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-4x text-muted" width="128" height="128" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>
+                            </svg>
+                        </div>
                         <p class="empty-title">{{ __('dashboard.users.index.no_users_found') }}</p>
                         <p class="empty-subtitle text-secondary">{{ __('dashboard.users.index.no_users_subtitle') }}</p>
                         <div class="empty-action">
@@ -642,7 +650,7 @@
     <!-- Bulk Delete Form -->
     <form id="bulk-delete-form" method="POST" action="{{ route('dashboard.users.bulk-delete') }}" style="display: none;">
     @csrf
-    <input type="hidden" name="user_ids" id="bulk-user-ids">
+    <div id="bulk-user-ids-container"></div>
     </form>
 @endsection
 
@@ -823,7 +831,15 @@
             cancelButtonText: '{{ __('dashboard.users.index.cancel') }}'
             }).then((result) => {
             if (result.isConfirmed) {
-                document.getElementById('bulk-user-ids').value = JSON.stringify(selectedIds);
+                const container = document.getElementById('bulk-user-ids-container');
+                container.innerHTML = ''; // مسح القيم القديمة
+                selectedIds.forEach(id => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'user_ids[]'; // لاحظ الأقواس [] ← هذا يجعلها مصفوفة في PHP
+                    input.value = id;
+                    container.appendChild(input);
+                });
                 document.getElementById('bulk-delete-form').submit();
             }
             });

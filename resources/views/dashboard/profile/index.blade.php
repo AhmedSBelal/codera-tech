@@ -185,15 +185,6 @@
                                           <input type="text" class="form-control" name="phone" value="{{ auth()->user()->phone }}">
                                       </div>
                                   </div>
-                                  {{-- <div class="col-md-6">
-                                      <div class="mb-3">
-                                          <label class="form-label">{{ __('dashboard.profile.index.language') }}</label>
-                                          <select class="form-select" name="language">
-                                              <option value="en" {{ (auth()->user()->language ?? 'en') === 'en' ? 'selected' : '' }}>{{ __('dashboard.profile.index.english') }}</option>
-                                              <option value="ar" {{ (auth()->user()->language ?? 'en') === 'ar' ? 'selected' : '' }}>{{ __('dashboard.profile.index.arabic') }}</option>
-                                          </select>
-                                      </div>
-                                  </div> --}}
                               </div>
                               <div class="mb-3">
                                   <label class="form-label">{{ __('dashboard.profile.index.member_since') }}</label>
@@ -536,7 +527,7 @@
   </div>
 @endsection
 
-@push('scripts')
+@push('js')
   <script>
     // CSRF Token
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');

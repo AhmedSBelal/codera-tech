@@ -356,7 +356,7 @@
 </div>
 @endsection
 
-@push('scripts')
+@push('js')
 <script src="{{ asset('tabler/dist/dist/libs/apexcharts/dist/apexcharts.min.js') }}"></script>
 <script src="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/jsvectormap.min.js') }}"></script>
 <script src="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/maps/world.js') }}"></script>
