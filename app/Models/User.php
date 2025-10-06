@@ -26,7 +26,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
         'phone',
-        // 'language',
         'is_active',
         'created_by',
         'updated_by',
@@ -129,14 +128,6 @@ class User extends Authenticatable implements MustVerifyEmail
         }
         
         return asset('defaults/images/user-default.png');
-    }
-
-    /**
-     * Get the user's display language
-     */
-    public function getDisplayLanguageAttribute()
-    {
-        return $this->language === 'ar' ? 'العربية' : 'English';
     }
 
     /**

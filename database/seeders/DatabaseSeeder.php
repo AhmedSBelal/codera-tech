@@ -19,6 +19,8 @@ class DatabaseSeeder extends Seeder
             PermissionsSeeder::class,
             UserSeeder::class,
             EmailSeeder::class,
+            BranchSeeder::class,
+            StudentSeeder::class,
         ]);
     }
 }

@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\BranchTranslation;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class Branch extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'slug',
+        'phone',
+        'email',
+        'is_active',
+        'created_by',
+        'updated_by',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    // Relationships
+    public function translations()
+    {
+        return $this->hasMany(BranchTranslation::class);
+    }
+
+    public function students()
+    {
+        return $this->belongsToMany(Student::class);
+    }
+
+    public function groups()
+    {
+        return $this->hasMany(Group::class);
+    }
+
+    public function leads()
+    {
+        return $this->hasMany(Lead::class);
+    }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function paymentTransactions()
+    {
+        return $this->hasMany(PaymentTransaction::class);
+    }
+
+    public function expenses()
+    {
+        return $this->hasMany(Expense::class);
+    }
+
+    public function forms()
+    {
+        return $this->hasMany(Form::class);
+    }
+
+    // Translation helper methods
+    public function getTranslation($field, $language = null)
+    {
+        $language = $language ?? app()->getLocale() ?? 'ar';
+
+        $translation = $this->translations()
+            ->where('field_name', $field)
+            ->where('language', $language)
+            ->first();
+
+        if (!$translation && $language !== 'ar') {
+            $translation = $this->translations()
+                ->where('field_name', $field)
+                ->where('language', 'ar')
+                ->first();
+        }
+
+        return $translation ? $translation->field_value : null;
+    }
+
+    public function setTranslation($field, $value, $language = 'ar')
+    {
+        return $this->translations()->updateOrCreate(
+            ['field_name' => $field, 'language' => $language],
+            ['field_value' => $value]
+        );
+    }
+
+    // Accessor methods for common fields
+    public function getNameAttribute()
+    {
+        return $this->getTranslation('name');
+    }
+
+    public function getAddressAttribute()
+    {
+        return $this->getTranslation('address');
+    }
+
+}

@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreStudentRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:students,email',
+            'phone' => 'nullable|string|max:255',
+            'is_active' => 'boolean',
+            'branches' => 'nullable|array',
+            'branches.*' => 'exists:branches,id',
+            // Profile fields
+            'guardian_phone' => 'nullable|string|max:255',
+            'education_level' => 'nullable|string|max:255',
+            'age' => 'nullable|integer|min:1|max:150',
+            'notes' => 'nullable|string',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'name.required' => __('dashboard.students.store-request.student_name_required'),
+            'email.required' => __('dashboard.students.store-request.email_required'),
+            'email.email' => __('dashboard.students.store-request.email_valid'),
+            'email.unique' => __('dashboard.students.store-request.email_unique'),
+        ];
+    }
+
+}

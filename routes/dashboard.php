@@ -5,7 +5,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\RoleController;
 use App\Http\Controllers\Dashboard\UserController;
 use App\Http\Controllers\Dashboard\EmailController;
+use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\ProfileController;
+use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\PermissionController;
 use App\Http\Controllers\Dashboard\EmailTemplateController;
@@ -100,5 +102,15 @@ Route::prefix('dashboard')
         Route::post('roles/bulk-delete', [RoleController::class, 'bulkDelete'])
             ->name('roles.bulk-delete');
         Route::resource('roles', RoleController::class);
+
+        // Branch Routes
+        Route::resource('branches', BranchController::class);
+        Route::post('branches/{branch}/toggle-status', [BranchController::class, 'toggleStatus'])
+            ->name('branches.toggle-status');
+
+        // Students Management
+        Route::resource('students', StudentController::class);
+        Route::post('students/{student}/toggle-status', [StudentController::class, 'toggleStatus'])
+        ->name('students.toggle-status');
 
     });
