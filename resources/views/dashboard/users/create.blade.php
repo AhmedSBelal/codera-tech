@@ -198,6 +198,41 @@
             display: none;
         }
         
+        /* Branch Cards */
+        .branch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .branch-card {
+            border: 2px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            padding: 1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            background: var(--tblr-card-bg);
+        }
+        
+        [data-bs-theme="dark"] .branch-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: #334155;
+        }
+        
+        .branch-card:hover {
+            border-color: var(--tblr-primary);
+            background: var(--tblr-primary-lt);
+        }
+        
+        .branch-card.selected {
+            border-color: var(--tblr-primary);
+            background: var(--tblr-primary-lt);
+        }
+        
+        .branch-card input[type="checkbox"] {
+            display: none;
+        }
+        
         /* Password Strength */
         .password-strength {
             margin-top: 0.5rem;
@@ -349,23 +384,6 @@
                                     @enderror
                                 </div>
                             </div>
-                            
-                            {{-- <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="language" class="form-label required-field">{{ __('dashboard.users.create.language') }}</label>
-                                    <select class="form-select @error('language') is-invalid @enderror" 
-                                            id="language" 
-                                            name="language" 
-                                            required>
-                                        <option value="">{{ __('dashboard.users.create.select_language') }}</option>
-                                        <option value="en" {{ old('language') === 'en' ? 'selected' : '' }}>{{ __('dashboard.users.create.english') }}</option>
-                                        <option value="ar" {{ old('language') === 'ar' ? 'selected' : '' }}>{{ __('dashboard.users.create.arabic') }}</option>
-                                    </select>
-                                    @error('language')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div> --}}
                         </div>
                         
                         <!-- Avatar Upload -->
@@ -436,42 +454,6 @@
                                 <p class="mb-0">{{ __('dashboard.users.create.default_password_policy_message') }}</p>
                             </div>
                         </div>
-                        
-                        {{-- <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label fors="password" class="form-label">{{ __('dashboard.users.create.custom_password') }}</label>
-                                    <input type="password" 
-                                        class="form-control @error('password') is-invalid @enderror" 
-                                        id="password" 
-                                        name="password" 
-                                        placeholder="{{ __('dashboard.users.create.leave_empty_default_password') }}">
-                                    @error('password')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                    <div class="password-strength" id="passwordStrength" style="display: none;">
-                                        <div class="strength-indicator">
-                                            <div class="strength-bar" id="strengthBar"></div>
-                                        </div>
-                                        <small class="text-muted" id="strengthText"></small>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="password_confirmation" class="form-label">{{ __('dashboard.users.create.confirm_password') }}</label>
-                                    <input type="password" 
-                                        class="form-control @error('password_confirmation') is-invalid @enderror" 
-                                        id="password_confirmation" 
-                                        name="password_confirmation" 
-                                        placeholder="{{ __('dashboard.users.create.confirm_the_password') }}">
-                                    @error('password_confirmation')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div> --}}
                     </div>
                 </div>
             </div>
@@ -588,6 +570,69 @@
                         @enderror
                     </div>
                 </div>
+                
+                <!-- Branches Section -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3 class="form-section-title mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M3 21h18"/>
+                                <path d="M5 21v-14l8 -7v21"/>
+                                <path d="M19 21v-10l-6 -4"/>
+                            </svg>
+                            {{ __('dashboard.users.create.branches') }}
+                        </h3>
+                    </div>
+                    <div class="form-section-body">
+                        @if($branches->count() > 0)
+                            <div class="mb-2">
+                                <small class="text-muted">{{ __('dashboard.users.create.branches_help') }}</small>
+                            </div>
+                            <div class="branch-grid">
+                                @foreach($branches as $branch)
+                                    <label class="branch-card {{ in_array($branch->id, old('branches', [])) ? 'selected' : '' }}" for="branch_{{ $branch->id }}">
+                                        <input type="checkbox" 
+                                                id="branch_{{ $branch->id }}" 
+                                                name="branches[]" 
+                                                value="{{ $branch->id }}"
+                                                {{ in_array($branch->id, old('branches', [])) ? 'checked' : '' }}>
+                                        <div class="d-flex align-items-center">
+                                            <span class="avatar avatar-sm bg-primary-lt me-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M3 21h18"/>
+                                                    <path d="M5 21v-14l8 -7v21"/>
+                                                    <path d="M19 21v-10l-6 -4"/>
+                                                </svg>
+                                            </span>
+                                            <div>
+                                                <div class="font-weight-medium">{{ $branch->name }}</div>
+                                                <div class="text-muted small">{{ Str::limit($branch->address ?? __('dashboard.users.create.no_address'), 50) }}</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="empty">
+                                <div class="empty-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M3 21h18"/>
+                                        <path d="M5 21v-14l8 -7v21"/>
+                                        <path d="M19 21v-10l-6 -4"/>
+                                    </svg>
+                                </div>
+                                <p class="empty-title">{{ __('dashboard.users.create.no_branches_available') }}</p>
+                                <p class="empty-subtitle text-muted">{{ __('dashboard.users.create.no_branches_message') }}</p>
+                            </div>
+                        @endif
+                        @error('branches')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
             </div>
         </div>
         
@@ -662,60 +707,24 @@
                 });
             });
             
-            // Password strength indicator
-            const passwordInput = document.getElementById('password');
-            const strengthDiv = document.getElementById('passwordStrength');
-            const strengthBar = document.getElementById('strengthBar');
-            const strengthText = document.getElementById('strengthText');
-            
-            if (passwordInput && strengthDiv) {
-                passwordInput.addEventListener('input', function() {
-                    const password = this.value;
-                    
-                    if (password.length === 0) {
-                        strengthDiv.style.display = 'none';
-                        return;
+            // Branch card selection visual feedback
+            const branchCheckboxes = document.querySelectorAll('input[name="branches[]"]');
+            branchCheckboxes.forEach(checkbox => {
+                const card = checkbox.closest('.branch-card');
+                
+                // Set initial state
+                if (checkbox.checked) {
+                    card.classList.add('selected');
+                }
+                
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
                     }
-                    
-                    strengthDiv.style.display = 'block';
-                    const strength = calculatePasswordStrength(password);
-                    updateStrengthIndicator(strength);
                 });
-            }
-            
-            function calculatePasswordStrength(password) {
-                let score = 0;
-                const checks = {
-                    length: password.length >= 8,
-                    lowercase: /[a-z]/.test(password),
-                    uppercase: /[A-Z]/.test(password),
-                    numbers: /\d/.test(password),
-                    symbols: /[^A-Za-z0-9]/.test(password)
-                };
-                
-                score = Object.values(checks).filter(Boolean).length;
-                
-                if (password.length >= 12) score += 1;
-                if (password.length >= 16) score += 1;
-                
-                return Math.min(score, 5);
-            }
-            
-            function updateStrengthIndicator(strength) {
-                const colors = ['#dc3545', '#fd7e14', '#ffc107', '#20c997', '#198754'];
-                const labels = [
-                    '{{ __('dashboard.users.create.very_weak') }}',
-                    '{{ __('dashboard.users.create.weak') }}',
-                    '{{ __('dashboard.users.create.fair') }}',
-                    '{{ __('dashboard.users.create.good') }}',
-                    '{{ __('dashboard.users.create.strong') }}'
-                ];
-                const widths = [20, 40, 60, 80, 100];
-                
-                strengthBar.style.width = widths[strength - 1] + '%';
-                strengthBar.style.backgroundColor = colors[strength - 1];
-                strengthText.textContent = labels[strength - 1];
-            }
+            });
             
             // Form submission handling
             const form = document.getElementById('createUserForm');

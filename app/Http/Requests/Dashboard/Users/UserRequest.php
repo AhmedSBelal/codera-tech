@@ -55,6 +55,9 @@ class UserRequest extends FormRequest
             // Permissions validation - Allow empty array
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string', 'exists:permissions,name'],
+
+            'branches' => 'nullable|array',
+            'branches.*' => 'exists:branches,id',
         ];
 
         // Password rules - different for create vs update

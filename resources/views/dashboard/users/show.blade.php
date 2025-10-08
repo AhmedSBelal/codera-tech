@@ -259,6 +259,35 @@
         </div>
       </div>
       
+      {{-- Branches --}}
+      <div class="card mb-3">
+        <div class="card-header">
+          <h3 class="card-title">{{ __('dashboard.users.show.branches_title') }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label text-secondary small">{{ __('dashboard.users.show.branches') }}</label>
+              <div>
+                @forelse($user->branches as $branch)
+                  <span class="badge bg-secondary-lt me-1 mb-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-building" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                      <path d="M3 21l18 0" />
+                      <path d="M5 21v-14l8 -7v21" />
+                      <path d="M19 21v-10l-6 -4" />
+                    </svg>
+                    {{ $branch->name }}
+                  </span>
+                @empty
+                  <span class="text-secondary">{{ __('dashboard.users.show.no_branches') }}</span>
+                @endforelse
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
       {{-- Audit Information --}}
       <div class="card">
         <div class="card-header">

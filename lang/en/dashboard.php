@@ -243,9 +243,10 @@ return [
             'go_to' => 'Go to',
             'show' => 'Show',
             'per_page' => 'per page',
-            'page' => 'Page',
             'invalid_page_number' => 'Invalid page number',
             'enter_page_number' => 'Please enter a number between 1 and',
+            'branches' => 'Branches',
+            'no_branches' => 'No Branches',
         ],
         'create' => [
             // Page titles
@@ -307,6 +308,11 @@ return [
             // Language options
             'english' => 'English',
             'arabic' => 'Arabic',
+
+            'branches' => 'Branches',
+            'branches_help' => 'Select the branches this user will have access to.',
+            'no_branches_available' => 'No Branches Available',
+            'no_branches_message' => 'There are currently no branches set up in your organization. Please create some branches first.',
         ],
         'edit' => [
             // Page titles
@@ -389,6 +395,11 @@ return [
 
             // Undo button
             'undo_remove' => 'Undo Remove',
+
+            'branches' => 'Branches',
+            'branches_help' => 'Update the branches this user has access to.',
+            'no_branches_available' => 'No Branches Available',
+            'no_branches_message' => 'There are currently no branches set up in your organization. Please create some branches first.',
         ],
         'show' => [
             // Page metadata
@@ -437,6 +448,10 @@ return [
             'updated_at' => 'Updated At',
             'updated_by' => 'Updated By',
             'verified_at' => 'Verified At',
+
+            'branches_title' => 'Branches',
+            'branches' => 'Branches',
+            'no_branches' => 'No branches assigned',
         ],
         'userRequest' => [
             // Validation messages
@@ -1626,8 +1641,8 @@ return [
             'of' => 'of',
             'entries' => 'entries',
             'confirm_delete_title' => 'Are you sure?',
-            'yes_delete'           => 'Yes, delete it!',
-            'cancel'               => 'Cancel',
+            'yes_delete' => 'Yes, delete it!',
+            'cancel' => 'Cancel',
         ],
         'create' => [
             'page_title' => 'Create Student',

@@ -243,9 +243,10 @@ return [
             'go_to' => 'الذهاب إلى',
             'show' => 'عرض',
             'per_page' => 'لكل صفحة',
-            'page' => 'الصفحة',
             'invalid_page_number' => 'رقم الصفحة غير صالح',
             'enter_page_number' => 'يرجى إدخال رقم بين 1 و',
+            'branches' => 'الفروع',
+            'no_branches' => 'لا توجد فروع',
         ],
         'create' => [
             // Page titles
@@ -307,6 +308,11 @@ return [
             // Language options
             'english' => 'الإنجليزية',
             'arabic' => 'العربية',
+
+            'branches' => 'الفروع',
+            'branches_help' => 'اختر الفروع التي سيكون لدى هذا المستخدم صلاحية الوصول إليها.',
+            'no_branches_available' => 'لا توجد فروع متاحة',
+            'no_branches_message' => 'لا توجد فروع مضبوطة حاليًا في منظمتك. يرجى إنشاء بعض الفروع أولاً.',
         ],
         'edit' => [
             // Page titles
@@ -389,6 +395,12 @@ return [
 
             // Undo button
             'undo_remove' => 'تراجع عن الإزالة',
+            
+            'branches' => 'الفروع',
+            'branches_help' => 'حدّث الفروع التي سيكون لدى هذا المستخدم صلاحية الوصول إليها.',
+            'no_branches_available' => 'لا توجد فروع متاحة',
+            'no_branches_message' => 'لا توجد فروع مضبوطة حاليًا في منظمتك. يرجى إنشاء بعض الفروع أولاً.',
+
         ],
         'show' => [
             // Page metadata
@@ -437,6 +449,12 @@ return [
             'updated_at' => 'تاريخ التحديث',
             'updated_by' => 'تم التحديث بواسطة',
             'verified_at' => 'تم التحقق في',
+
+
+            'branches_title' => 'الفروع',
+            'branches' => 'الفروع',
+            'no_branches' => 'لا توجد فروع مخصصة',
+
         ],
         'userRequest' => [
             // Validation messages
@@ -1629,8 +1647,8 @@ return [
             'of' => 'من',
             'entries' => 'الإدخالات',
             'confirm_delete_title' => 'هل أنت متأكد من الحذف؟',
-            'yes_delete'           => 'نعم، قم بالحذف!',
-            'cancel'               => 'إلغاء',
+            'yes_delete' => 'نعم، قم بالحذف!',
+            'cancel' => 'إلغاء',
         ],
         'create' => [
             'page_title' => 'إنشاء طالب',

@@ -206,6 +206,41 @@
             display: none;
         }
         
+        /* Branch Cards */
+        .branch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+        
+        .branch-card {
+            border: 2px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            padding: 1rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            background: var(--tblr-card-bg);
+        }
+        
+        [data-bs-theme="dark"] .branch-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-color: #334155;
+        }
+        
+        .branch-card:hover {
+            border-color: var(--tblr-primary);
+            background: var(--tblr-primary-lt);
+        }
+        
+        .branch-card.selected {
+            border-color: var(--tblr-primary);
+            background: var(--tblr-primary-lt);
+        }
+        
+        .branch-card input[type="checkbox"] {
+            display: none;
+        }
+        
         /* Password Strength */
         .password-strength {
             margin-top: 0.5rem;
@@ -710,6 +745,69 @@
                         @enderror
                     </div>
                 </div>
+                
+                <!-- Branches Section -->
+                <div class="form-section">
+                    <div class="form-section-header">
+                        <h3 class="form-section-title mb-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M3 21h18"/>
+                                <path d="M5 21v-14l8 -7v21"/>
+                                <path d="M19 21v-10l-6 -4"/>
+                            </svg>
+                            {{ __('dashboard.users.edit.branches') }}
+                        </h3>
+                    </div>
+                    <div class="form-section-body">
+                        @if($branches->count() > 0)
+                            <div class="mb-2">
+                                <small class="text-muted">{{ __('dashboard.users.edit.branches_help') }}</small>
+                            </div>
+                            <div class="branch-grid">
+                                @foreach($branches as $branch)
+                                    <label class="branch-card {{ in_array($branch->id, old('branches', $userBranches)) ? 'selected' : '' }}" for="branch_{{ $branch->id }}">
+                                        <input type="checkbox" 
+                                                id="branch_{{ $branch->id }}" 
+                                                name="branches[]" 
+                                                value="{{ $branch->id }}"
+                                                {{ in_array($branch->id, old('branches', $userBranches)) ? 'checked' : '' }}>
+                                        <div class="d-flex align-items-center">
+                                            <span class="avatar avatar-sm bg-primary-lt me-2">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M3 21h18"/>
+                                                    <path d="M5 21v-14l8 -7v21"/>
+                                                    <path d="M19 21v-10l-6 -4"/>
+                                                </svg>
+                                            </span>
+                                            <div>
+                                                <div class="font-weight-medium">{{ $branch->name }}</div>
+                                                <div class="text-muted small">{{ Str::limit($branch->address ?? __('dashboard.users.edit.no_address'), 50) }}</div>
+                                            </div>
+                                        </div>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="empty">
+                                <div class="empty-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M3 21h18"/>
+                                        <path d="M5 21v-14l8 -7v21"/>
+                                        <path d="M19 21v-10l-6 -4"/>
+                                    </svg>
+                                </div>
+                                <p class="empty-title">{{ __('dashboard.users.edit.no_branches_available') }}</p>
+                                <p class="empty-subtitle text-muted">{{ __('dashboard.users.edit.no_branches_message') }}</p>
+                            </div>
+                        @endif
+                        @error('branches')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
             </div>
         </div>
         
@@ -874,6 +972,20 @@
             const roleCheckboxes = document.querySelectorAll('input[name="roles[]"]');
             roleCheckboxes.forEach(checkbox => {
                 const card = checkbox.closest('.role-card');
+                
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                });
+            });
+            
+            // Branch card selection visual feedback
+            const branchCheckboxes = document.querySelectorAll('input[name="branches[]"]');
+            branchCheckboxes.forEach(checkbox => {
+                const card = checkbox.closest('.branch-card');
                 
                 checkbox.addEventListener('change', function() {
                     if (this.checked) {

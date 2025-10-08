@@ -148,6 +148,7 @@
                 <th>{{ __('dashboard.users.index.contact') }}</th>
                 <th>{{ __('dashboard.users.index.status') }}</th>
                 <th>{{ __('dashboard.users.index.roles') }}</th>
+                <th>{{ __('dashboard.users.index.branches') }}</th>
                 <th>{{ __('dashboard.users.index.created') }}</th>
                 <th class="w-1">{{ __('dashboard.users.index.actions') }}</th>
                 </tr>
@@ -209,6 +210,20 @@
                     @else
                         <span class="text-secondary">{{ __('dashboard.users.index.no_roles') }}</span>
                     @endif
+                    </td>
+                    <td>
+                        @if($user->branches->isNotEmpty())
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach($user->branches->take(2) as $branch)
+                                    <span class="badge bg-success-lt">{{ $branch->name }}</span>
+                                @endforeach
+                                @if($user->branches->count() > 2)
+                                    <span class="badge bg-secondary-lt">+{{ $user->branches->count() - 2 }}</span>
+                                @endif
+                            </div>
+                        @else
+                            <span class="text-secondary">{{ __('dashboard.users.index.no_branches') }}</span>
+                        @endif
                     </td>
                     <td>
                     <div class="text-secondary">

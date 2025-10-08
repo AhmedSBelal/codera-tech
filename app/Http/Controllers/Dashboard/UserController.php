@@ -4,15 +4,16 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Branch;
 use App\Models\Permission;
 use Illuminate\Http\Request;
+use SweetAlert2\Laravel\Swal;
+use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\Dashboard\Users\UserRequest;
-use SweetAlert2\Laravel\Swal;
 
 class UserController extends Controller
 {
@@ -24,7 +25,7 @@ class UserController extends Controller
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
 
-        $query = User::with(['creator', 'roles']);
+        $query = User::with(['creator', 'roles', 'branches']);
 
         // Search functionality
         if ($request->filled('search')) {
@@ -65,22 +66,18 @@ class UserController extends Controller
         return view('dashboard.users.index', compact('users', 'roles'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $roles = Role::all();
         $permissions = Permission::all();
-        return view('dashboard.users.create', compact('roles', 'permissions'));
+        $branches = Branch::where('is_active', true)->get(); // Only active branches
+        
+        return view('dashboard.users.create', compact('roles', 'permissions', 'branches'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+
     public function store(UserRequest $request)
     {
-        // dd($request->all());
         try {
             $data = $request->validated();
 
@@ -94,16 +91,17 @@ class UserController extends Controller
 
             // Set account status
             $data['is_active'] = $request->boolean('is_active', false);
-            $data['email_verified_at'] = null; // Always require email verification
+            $data['email_verified_at'] = null;
             $data['created_by'] = auth()->id();
 
-            // Remove roles and permissions from user data
-            unset($data['roles'], $data['permissions']);
+            // Remove roles, permissions, and branches from user data
+            unset($data['roles'], $data['permissions'], $data['branches']);
 
             $user = User::create($data);
 
             $rolesAssigned = 0;
             $permissionsAssigned = 0;
+            $branchesAssigned = 0;
 
             // Assign roles if provided
             if ($request->filled('roles') && is_array($request->roles)) {
@@ -137,6 +135,22 @@ class UserController extends Controller
                 }
             }
 
+            // Assign branches if provided
+            if ($request->filled('branches') && is_array($request->branches)) {
+                $validBranches = Branch::whereIn('id', $request->branches)->pluck('id')->toArray();
+                if (!empty($validBranches)) {
+                    $user->branches()->sync($validBranches);
+                    $branchesAssigned = count($validBranches);
+
+                    Log::info('Branches assigned to user', [
+                        'user_id' => $user->id,
+                        'user_name' => $user->name,
+                        'branch_ids' => $validBranches,
+                        'assigned_by' => auth()->id()
+                    ]);
+                }
+            }
+
             // Send email verification
             event(new Registered($user));
 
@@ -148,12 +162,14 @@ class UserController extends Controller
             if ($permissionsAssigned > 0) {
                 $assignmentDetails[] = "{$permissionsAssigned} direct permission(s)";
             }
+            if ($branchesAssigned > 0) {
+                $assignmentDetails[] = "{$branchesAssigned} branch(es)";
+            }
 
             $assignmentText = !empty($assignmentDetails)
-                ? " with " . implode(' and ', $assignmentDetails)
+                ? " with " . implode(', ', $assignmentDetails)
                 : "";
 
-            // In store method
             Swal::success([
                 'title' => __('dashboard.users.userController.store_success_title'),
                 'text' => __(
@@ -174,7 +190,6 @@ class UserController extends Controller
                 'created_by' => auth()->id()
             ]);
 
-            // In case of error
             Swal::error([
                 'title' => __('dashboard.users.userController.store_error_title'),
                 'text' => __('dashboard.users.userController.store_error_text'),
@@ -187,31 +202,29 @@ class UserController extends Controller
         }
     }
 
+
     /**
      * Display the specified resource.
      */
     public function show(User $user)
     {
-        $user->load(['creator', 'updater', 'roles', 'permissions']);
+        $user->load(['creator', 'updater', 'roles', 'permissions', 'branches']);
         return view('dashboard.users.show', compact('user'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
+
     public function edit(User $user)
     {
         $roles = Role::all();
         $permissions = Permission::all();
+        $branches = Branch::all(); // All branches for editing
         $userRoles = $user->roles->pluck('name')->toArray();
         $userPermissions = $user->getDirectPermissions()->pluck('name')->toArray();
+        $userBranches = $user->branches->pluck('id')->toArray(); // Get assigned branch IDs
 
-        return view('dashboard.users.edit', compact('user', 'roles', 'permissions', 'userRoles', 'userPermissions'));
+        return view('dashboard.users.edit', compact('user', 'roles', 'permissions', 'branches', 'userRoles', 'userPermissions', 'userBranches'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(UserRequest $request, User $user)
     {
         try {
@@ -220,7 +233,6 @@ class UserController extends Controller
 
             // Handle avatar removal first
             if ($request->boolean('remove_avatar') && $user->avatar) {
-                // Delete current avatar file
                 if (Storage::disk('public')->exists($user->avatar)) {
                     Storage::disk('public')->delete($user->avatar);
                 }
@@ -237,12 +249,10 @@ class UserController extends Controller
 
             // Handle new avatar upload (only if not removing)
             if ($request->hasFile('avatar') && !$request->boolean('remove_avatar')) {
-                // Delete old avatar if exists
                 if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
                     Storage::disk('public')->delete($user->avatar);
                 }
 
-                // Upload new avatar
                 $newAvatarPath = 'avatars/' . $this->uploadAvatar($request->file('avatar'));
                 $data['avatar'] = $newAvatarPath;
                 $avatarUpdated = true;
@@ -266,13 +276,11 @@ class UserController extends Controller
                     'updated_by' => auth()->id()
                 ]);
             } else {
-                // Don't update password field if not provided
                 unset($data['password']);
             }
 
-            // Remove validation-only fields that shouldn't be saved to database
-            unset($data['remove_avatar']);
-            unset($data['password_confirmation']);
+            // Remove validation-only fields
+            unset($data['remove_avatar'], $data['password_confirmation'], $data['roles'], $data['permissions'], $data['branches']);
 
             $data['updated_by'] = auth()->id();
             $user->update($data);
@@ -290,7 +298,6 @@ class UserController extends Controller
                     'updated_by' => auth()->id()
                 ]);
             } else {
-                // Remove all roles if none selected
                 $user->syncRoles([]);
 
                 Log::info('All user roles removed', [
@@ -314,7 +321,6 @@ class UserController extends Controller
                     'updated_by' => auth()->id()
                 ]);
             } else {
-                // Remove all direct permissions if none selected
                 $user->syncPermissions([]);
 
                 Log::info('All user direct permissions removed', [
@@ -325,20 +331,49 @@ class UserController extends Controller
                 ]);
             }
 
+            // Sync branches
+            $oldBranches = $user->branches->pluck('id')->toArray();
+            if ($request->has('branches')) {
+                $user->branches()->sync($request->branches);
+
+                Log::info('User branches updated', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_branches' => $oldBranches,
+                    'new_branches' => $request->branches,
+                    'updated_by' => auth()->id()
+                ]);
+            } else {
+                $user->branches()->sync([]);
+
+                Log::info('All user branches removed', [
+                    'user_id' => $user->id,
+                    'user_name' => $user->name,
+                    'old_branches' => $oldBranches,
+                    'updated_by' => auth()->id()
+                ]);
+            }
+
             // Prepare success message
             $rolesCount = $request->has('roles') ? count($request->roles) : 0;
             $permissionsCount = $request->has('permissions') ? count($request->permissions) : 0;
+            $branchesCount = $request->has('branches') ? count($request->branches) : 0;
 
-            $assignmentText = '';
-            if ($rolesCount > 0 && $permissionsCount > 0) {
-                $assignmentText = " with {$rolesCount} role(s) and {$permissionsCount} permission(s)";
-            } elseif ($rolesCount > 0) {
-                $assignmentText = " with {$rolesCount} role(s)";
-            } elseif ($permissionsCount > 0) {
-                $assignmentText = " with {$permissionsCount} permission(s)";
+            $assignmentDetails = [];
+            if ($rolesCount > 0) {
+                $assignmentDetails[] = "{$rolesCount} role(s)";
+            }
+            if ($permissionsCount > 0) {
+                $assignmentDetails[] = "{$permissionsCount} permission(s)";
+            }
+            if ($branchesCount > 0) {
+                $assignmentDetails[] = "{$branchesCount} branch(es)";
             }
 
-            // Add avatar update to success message if changed
+            $assignmentText = !empty($assignmentDetails)
+                ? " with " . implode(', ', $assignmentDetails)
+                : "";
+
             $avatarText = '';
             if ($avatarUpdated) {
                 $avatarText = $request->boolean('remove_avatar') ? ' (avatar removed)' : ' (avatar updated)';
@@ -369,13 +404,14 @@ class UserController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
                 'user_id' => $user->id,
-                'request_data' => $request->except(['password', 'password_confirmation']), // Don't log passwords
+                'request_data' => $request->except(['password', 'password_confirmation']),
                 'updated_by' => auth()->id()
             ]);
 
             return redirect()->back()->withInput();
         }
     }
+
 
     /**
      * Remove the specified resource from storage.

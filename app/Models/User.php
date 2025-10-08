@@ -126,7 +126,7 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->avatar) {
             return asset('storage/' . $this->avatar);
         }
-        
+
         return asset('defaults/images/user-default.png');
     }
 
@@ -179,4 +179,40 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->notify(new VerifyEmailNotification);
     }
+
+    /**
+     * Get the branches associated with this user
+     */
+    public function branches()
+    {
+        return $this->belongsToMany(Branch::class, 'branch_user')
+            ->withTimestamps();
+    }
+
+    /**
+     * Check if user belongs to a specific branch
+     */
+    public function belongsToBranch($branchId)
+    {
+        return $this->branches()->where('branch_id', $branchId)->exists();
+    }
+
+    /**
+     * Check if user belongs to any of the given branches
+     */
+    public function belongsToAnyBranch(array $branchIds)
+    {
+        return $this->branches()->whereIn('branch_id', $branchIds)->exists();
+    }
+
+    /**
+     * Scope to filter users by branch
+     */
+    public function scopeInBranch($query, $branchId)
+    {
+        return $query->whereHas('branches', function ($q) use ($branchId) {
+            $q->where('branch_id', $branchId);
+        });
+    }
+
 }
