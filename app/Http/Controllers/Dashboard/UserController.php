@@ -6,6 +6,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Branch;
 use App\Models\Permission;
+use App\Models\StaffProfile;
 use Illuminate\Http\Request;
 use SweetAlert2\Laravel\Swal;
 use Illuminate\Support\Facades\Log;
@@ -25,7 +26,7 @@ class UserController extends Controller
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
 
-        $query = User::with(['creator', 'roles', 'branches']);
+        $query = User::with(['creator', 'roles', 'branches', 'staffProfile']);
 
         // Search functionality
         if ($request->filled('search')) {
@@ -71,7 +72,7 @@ class UserController extends Controller
         $roles = Role::all();
         $permissions = Permission::all();
         $branches = Branch::where('is_active', true)->get(); // Only active branches
-        
+
         return view('dashboard.users.create', compact('roles', 'permissions', 'branches'));
     }
 
@@ -208,7 +209,15 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        $user->load(['creator', 'updater', 'roles', 'permissions', 'branches']);
+        $user->load([
+            'creator',
+            'updater',
+            'roles',
+            'permissions',
+            'branches',
+            'staffProfile.translations' // Load staff profile with translations
+        ]);
+
         return view('dashboard.users.show', compact('user'));
     }
 
@@ -564,13 +573,13 @@ class UserController extends Controller
                 'toast' => [
                     'title' => __(
                         $newStatus
-                            ? 'dashboard.users.userController.toggle_status_success_title_activated'
-                            : 'dashboard.users.userController.toggle_status_success_title_deactivated'
+                        ? 'dashboard.users.userController.toggle_status_success_title_activated'
+                        : 'dashboard.users.userController.toggle_status_success_title_deactivated'
                     ),
                     'text' => __(
                         $newStatus
-                            ? 'dashboard.users.userController.toggle_status_success_text_activated'
-                            : 'dashboard.users.userController.toggle_status_success_text_deactivated',
+                        ? 'dashboard.users.userController.toggle_status_success_text_activated'
+                        : 'dashboard.users.userController.toggle_status_success_text_deactivated',
                         ['name' => $user->name]
                     ),
                     'icon' => $icon
@@ -844,4 +853,96 @@ class UserController extends Controller
         $file->storeAs('avatars', $filename, 'public');
         return $filename;
     }
+
+
+
+    /**
+     * Show staff profile for a user
+     */
+    public function showStaffProfile(User $user)
+    {
+        $profile = $user->staffProfile;
+        if (!$profile) {
+            $profile = new StaffProfile();
+            $profile->user_id = $user->id;
+        }
+
+        return view('dashboard.users.staff-profile', compact('user', 'profile'));
+    }
+
+
+    /**
+     * Update staff profile (admin)
+     */
+    public function updateStaffProfile(Request $request, User $user)
+    {
+        $request->validate([
+            'job_title_ar' => 'required|string|max:255',
+            'job_title_en' => 'nullable|string|max:255',
+            'bio_ar' => 'required|string|max:2000',
+            'bio_en' => 'nullable|string|max:2000',
+            'hire_date' => 'nullable|date',
+            'salary_notes' => 'nullable|string|max:500',
+            'skills' => 'nullable|string', // Accept as JSON string
+            'is_public' => 'boolean',
+            'public_order' => 'nullable|integer|min:0'
+        ]);
+
+        try {
+            $profile = $user->staffProfile ?? new StaffProfile();
+            $profile->user_id = $user->id;
+            $profile->hire_date = $request->hire_date;
+            $profile->salary_notes = $request->salary_notes;
+
+            // Handle skills - decode JSON from frontend
+            $skills = [];
+            if ($request->filled('skills')) {
+                $decodedSkills = json_decode($request->skills, true);
+                if (is_array($decodedSkills)) {
+                    $skills = $decodedSkills;
+                }
+            }
+            $profile->skills = $skills;
+
+            $profile->is_public = $request->boolean('is_public', false);
+            $profile->public_order = $request->public_order ?? 0;
+            $profile->created_by = auth()->id();
+            $profile->updated_by = auth()->id();
+            $profile->save();
+
+            // Handle translations
+            $profile->setTranslation('job_title', $request->job_title_ar, 'ar');
+            if ($request->filled('job_title_en')) {
+                $profile->setTranslation('job_title', $request->job_title_en, 'en');
+            }
+
+            $profile->setTranslation('bio', $request->bio_ar, 'ar');
+            if ($request->filled('bio_en')) {
+                $profile->setTranslation('bio', $request->bio_en, 'en');
+            }
+
+            Swal::success([
+                'title' => __('dashboard.users.staff_profile_updated'),
+                'text' => __('dashboard.users.staff_profile_updated_success', ['name' => $user->name]),
+                'icon' => 'success'
+            ]);
+
+            return redirect()->route('dashboard.users.show', $user);
+        } catch (\Exception $e) {
+            Log::error('Staff profile update failed', [
+                'error' => $e->getMessage(),
+                'user_id' => $user->id
+            ]);
+
+            Swal::error([
+                'title' => __('dashboard.users.staff_profile_update_failed'),
+                'text' => __('dashboard.users.staff_profile_update_error'),
+                'icon' => 'error'
+            ]);
+
+            return redirect()->back()->withInput();
+        }
+    }
+
+
 }

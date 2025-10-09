@@ -35,6 +35,12 @@ Route::prefix('dashboard/profile')->name('dashboard.profile.')
         Route::delete('/', [ProfileController::class, 'deleteAccount'])->name('delete');
         Route::post('/logout-other-devices', [ProfileController::class, 'logoutOtherDevices'])->name('logout-other-devices');
 
+
+        // Staff Profile Management (User Self-Service)
+        Route::get('/staff-profile', [ProfileController::class, 'showStaffProfile'])->name('staff-profile.show');
+        Route::put('/staff-profile', [ProfileController::class, 'updateStaffProfile'])->name('staff-profile.update');
+
+
         // Two-Factor Authentication
         Route::prefix('two-factor')->name('two-factor.')->group(function () {
             Route::post('/enable', [ProfileController::class, 'enableTwoFactor'])->name('enable');
@@ -61,6 +67,13 @@ Route::prefix('dashboard')
             ->name('users.bulk-delete');
         Route::post('users/{user}/resend-verification', [UserController::class, 'resendVerification'])
             ->name('users.resend-verification');
+
+            // Staff Profile Management (Admin)
+        Route::get('users/{user}/staff-profile', [UserController::class, 'showStaffProfile'])
+            ->name('users.staff-profile.show');
+        Route::put('users/{user}/staff-profile', [UserController::class, 'updateStaffProfile'])
+            ->name('users.staff-profile.update');
+
 
         // Email Management API Routes (specific routes first)
         Route::prefix('emails/api')->name('emails.api.')->group(function () {

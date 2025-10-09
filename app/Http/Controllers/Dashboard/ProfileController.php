@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Models\StaffProfile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -399,4 +400,90 @@ class ProfileController extends Controller
             ], 500);
         }
     }
+
+
+    /**
+     * Show staff profile for current user
+     */
+    public function showStaffProfile()
+    {
+        $user = Auth::user();
+        $profile = $user->staffProfile;
+
+        if (!$profile) {
+            $profile = new StaffProfile();
+            $profile->user_id = $user->id;
+        }
+
+        return view('dashboard.profile.staff-profile', compact('user', 'profile'));
+    }
+
+    /**
+     * Update staff profile (user self-service)
+     */
+    public function updateStaffProfile(Request $request)
+{
+    $user = Auth::user();
+    
+    $validator = Validator::make($request->all(), [
+        'job_title_ar' => ['required', 'string', 'max:255'],
+        'job_title_en' => ['nullable', 'string', 'max:255'],
+        'bio_ar' => ['required', 'string', 'max:2000'],
+        'bio_en' => ['nullable', 'string', 'max:2000'],
+        'skills' => ['nullable'], // Remove array validation here, we'll process it manually
+        'hire_date' => ['nullable', 'date'],
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'message' => $validator->errors()->first()
+        ], 422);
+    }
+
+    try {
+        // Process skills manually
+        $skills = [];
+        if ($request->filled('skills')) {
+            // Handle both string and JSON input
+            if (is_string($request->skills)) {
+                $skillsData = json_decode($request->skills, true);
+                if (is_array($skillsData)) {
+                    $skills = $skillsData;
+                }
+            } elseif (is_array($request->skills)) {
+                $skills = $request->skills;
+            }
+        }
+
+        $profile = $user->staffProfile ?? new StaffProfile();
+        $profile->user_id = $user->id;
+        $profile->skills = $skills; // Now it's a proper array
+        $profile->hire_date = $request->hire_date;
+        $profile->updated_by = $user->id;
+        $profile->save();
+
+        // Handle translations
+        $profile->setTranslation('job_title', $request->job_title_ar, 'ar');
+        if ($request->filled('job_title_en')) {
+            $profile->setTranslation('job_title', $request->job_title_en, 'en');
+        }
+
+        $profile->setTranslation('bio', $request->bio_ar, 'ar');
+        if ($request->filled('bio_en')) {
+            $profile->setTranslation('bio', $request->bio_en, 'en');
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => __('dashboard.profile.staff_profile_updated_success')
+        ]);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => __('dashboard.profile.staff_profile_update_failed', ['error' => $e->getMessage()])
+        ], 500);
+    }
+}
+
 }

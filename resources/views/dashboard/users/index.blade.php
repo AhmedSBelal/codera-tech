@@ -12,7 +12,10 @@
   <div class="btn-list">
     <!-- Quick Stats -->
     <div class="d-none d-md-flex align-items-center text-secondary me-3">
-      <small>{{ __('dashboard.users.index.total_users', ['count' => $users->total()]) }}</small>
+        <small>{{ __('dashboard.users.index.total_users', ['count' => $users->total()]) }}</small>
+    </div>
+    <div class="d-none d-md-flex align-items-center text-secondary me-3">
+        <small>{{ __('dashboard.users.index.with_profiles', ['count' => $users->filter(fn($u) => $u->staffProfile)->count()]) }}</small>
     </div>
     <!-- Create New User -->
     <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary d-none d-sm-inline-block">
@@ -148,6 +151,7 @@
                 <th>{{ __('dashboard.users.index.contact') }}</th>
                 <th>{{ __('dashboard.users.index.status') }}</th>
                 <th>{{ __('dashboard.users.index.roles') }}</th>
+                <th>{{ __('dashboard.users.index.staff_profile') }}</th>
                 <th>{{ __('dashboard.users.index.branches') }}</th>
                 <th>{{ __('dashboard.users.index.created') }}</th>
                 <th class="w-1">{{ __('dashboard.users.index.actions') }}</th>
@@ -210,6 +214,35 @@
                     @else
                         <span class="text-secondary">{{ __('dashboard.users.index.no_roles') }}</span>
                     @endif
+                    </td>
+                                      <td class="staff-profile-col">
+                        @if($user->staffProfile)
+                            <div class="d-flex flex-column gap-1">
+                                <!-- Job Title -->
+                                @if($user->staffProfile->job_title)
+                                    <div class="small">
+                                        <strong>{{ $user->staffProfile->job_title }}</strong>
+                                    </div>
+                                @endif
+                                
+                                <!-- Status Badges -->
+                                <div class="d-flex flex-wrap gap-1">
+                                    <!-- Public Status -->
+                                    <span class="badge badge-sm {{ $user->staffProfile->is_public ? 'bg-success-lt' : 'bg-secondary-lt' }}">
+                                        {{ $user->staffProfile->is_public ? __('dashboard.users.index.public') : __('dashboard.users.index.private') }}
+                                    </span>
+                                    
+                                    <!-- Skills Count -->
+                                    @if($user->staffProfile->skills && count($user->staffProfile->skills) > 0)
+                                        <span class="badge badge-sm bg-info-lt" title="{{ implode(', ', $user->staffProfile->skills) }}">
+                                            {{ count($user->staffProfile->skills) }} {{ __('dashboard.users.index.skills') }}
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                        @else
+                            <span class="text-secondary">{{ __('dashboard.users.index.no_profile') }}</span>
+                        @endif
                     </td>
                     <td>
                         @if($user->branches->isNotEmpty())
@@ -288,6 +321,19 @@
                             {{ __('dashboard.users.index.edit') }}
                             </a>
 
+
+                            <!-- Staff Profile Actions -->
+                            <a class="dropdown-item" href="{{ route('dashboard.users.staff-profile.show', $user) }}">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/>
+                                <path d="M21 21v-4a4 4 0 0 0 -3 -3.85"/>
+                            </svg>
+                            {{ $user->staffProfile ? __('dashboard.users.index.edit_staff_profile') : __('dashboard.users.index.create_staff_profile') }}
+                            </a>
+
                             @unless($user->email_verified_at)
                             <form method="POST" action="{{ route('dashboard.users.resend-verification', $user) }}" class="d-inline">
                                 @csrf
@@ -326,7 +372,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="text-center py-4">
+                <td colspan="8" class="text-center py-4">
                     <div class="empty">
                         <div class="empty-img">
                             <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-4x text-muted" width="128" height="128" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -761,6 +807,38 @@
             .card-footer .navbar-text {
                 text-align: center;
             }
+        }
+        /* Staff Profile Column Responsive */
+        @media (max-width: 991.98px) {
+            .staff-profile-col {
+                min-width: 150px;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .staff-profile-col {
+                min-width: 120px;
+            }
+            
+            .staff-profile-col .badge {
+                font-size: 0.65rem;
+                padding: 0.15rem 0.35rem;
+            }
+        }
+
+        /* Skills tooltip styling */
+        .badge[title] {
+            cursor: help;
+        }
+
+        /* RTL Support for Staff Profile Column */
+        [dir="rtl"] .staff-profile-col {
+            text-align: right;
+        }
+
+        [dir="rtl"] .staff-profile-col .d-flex {
+            flex-direction: column;
+            align-items: flex-start;
         }
     </style>
 @endpush

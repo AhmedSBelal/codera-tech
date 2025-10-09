@@ -134,6 +134,16 @@
                           </svg>
                           {{ __('dashboard.profile.index.active_sessions') }}
                       </a>
+                      <a href="#staff-profile" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                            <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4"/>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/>
+                            <path d="M21 21v-4a4 4 0 0 0 -3 -3.85"/>
+                        </svg>
+                        {{ __('dashboard.profile.index.staff_profile') }}
+                      </a>
                       <a href="#danger-zone" class="list-group-item list-group-item-action text-danger" data-bs-toggle="tab">
                           <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                               <path d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z"/>
@@ -397,6 +407,139 @@
                   </div>
               </div>
 
+              <!-- Staff Profile Tab -->
+                <div class="tab-pane fade" id="staff-profile">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">{{ __('dashboard.profile.index.my_staff_profile') }}</h3>
+                            <div class="card-actions">
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staff-profile-modal">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M9 7h6a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2H9a2 2 0 0 1 -2 -2V9a2 2 0 0 1 2 -2"/>
+                                        <path d="M9 7V5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2"/>
+                                        <path d="M9 12h6"/>
+                                        <path d="M9 16h6"/>
+                                    </svg>
+                                    {{ __('dashboard.profile.index.edit_my_profile') }}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            @if(auth()->user()->staffProfile)
+                                <!-- User Editable Section -->
+                                <div class="mb-4">
+                                    <h5 class="text-muted mb-3">{{ __('dashboard.profile.index.my_information') }}</h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label text-muted">{{ __('dashboard.profile.index.job_title') }}</label>
+                                                <div class="form-control-plaintext">{{ auth()->user()->staffProfile->job_title ?: __('dashboard.profile.index.not_specified') }}</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label text-muted">{{ __('dashboard.profile.index.hire_date') }}</label>
+                                                <div class="form-control-plaintext">{{ auth()->user()->staffProfile->hire_date?->format('Y-m-d') ?: __('dashboard.profile.index.not_specified') }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted">{{ __('dashboard.profile.index.bio') }}</label>
+                                        <div class="form-control-plaintext">{{ auth()->user()->staffProfile->bio ?: __('dashboard.profile.index.not_specified') }}</div>
+                                    </div>
+                                    
+                                    @if(auth()->user()->staffProfile->skills && count(auth()->user()->staffProfile->skills) > 0)
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted">{{ __('dashboard.profile.index.skills') }}</label>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                @foreach(auth()->user()->staffProfile->skills as $skill)
+                                                    <span class="badge bg-primary">{{ $skill }}</span>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                                
+                                <!-- Admin Only Section -->
+                                <div class="border-top pt-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <h5 class="text-muted mb-0">{{ __('dashboard.profile.index.administrative_settings') }}</h5>
+                                        <span class="badge bg-warning ms-2">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                <path d="M12 9a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                                <path d="M12 11l0 7"/>
+                                                <path d="M8 11v-1h5"/>
+                                                <path d="M16 7v4"/>
+                                                <path d="M8 7v4"/>
+                                                <path d="M11 18h2"/>
+                                            </svg>
+                                            {{ __('dashboard.profile.index.admin_only') }}
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label text-muted">{{ __('dashboard.profile.index.public_status') }}</label>
+                                                <div class="form-control-plaintext">
+                                                    @if(auth()->user()->staffProfile->is_public)
+                                                        <span class="badge bg-success">{{ __('dashboard.profile.index.public') }}</span>
+                                                    @else
+                                                        <span class="badge bg-secondary">{{ __('dashboard.profile.index.private') }}</span>
+                                                    @endif
+                                                    <small class="text-muted d-block mt-1">{{ __('dashboard.profile.index.admin_controlled') }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label text-muted">{{ __('dashboard.profile.index.public_order') }}</label>
+                                                <div class="form-control-plaintext">
+                                                    {{ auth()->user()->staffProfile->public_order ?: 0 }}
+                                                    <small class="text-muted d-block mt-1">{{ __('dashboard.profile.index.admin_controlled') }}</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    @if(auth()->user()->staffProfile->salary_notes)
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted">{{ __('dashboard.profile.index.salary_notes') }}</label>
+                                            <div class="form-control-plaintext">
+                                                {{ auth()->user()->staffProfile->salary_notes }}
+                                                <small class="text-muted d-block mt-1">{{ __('dashboard.profile.index.admin_controlled') }}</small>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @else
+                                <div class="text-center py-5">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon text-muted mb-3" width="48" height="48" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4"/>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                        <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/>
+                                        <path d="M21 21v-4a4 4 0 0 0 -3 -3.85"/>
+                                    </svg>
+                                    <h5 class="text-muted">{{ __('dashboard.profile.index.no_staff_profile') }}</h5>
+                                    <p class="text-muted">{{ __('dashboard.profile.index.create_profile_message') }}</p>
+                                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#staff-profile-modal">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                            <path d="M12 5l0 14"/>
+                                            <path d="M5 12l14 0"/>
+                                        </svg>
+                                        {{ __('dashboard.profile.index.create_my_profile') }}
+                                    </button>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
               <!-- Danger Zone Tab -->
               <div class="tab-pane fade" id="danger-zone">
                   <div class="card border-danger">
@@ -496,6 +639,80 @@
           </div>
       </div>
   </div>
+
+   <!-- Staff Profile Modal -->
+  <div class="modal modal-blur fade" id="staff-profile-modal" tabindex="-1" role="dialog" aria-hidden="true">
+      <div class="modal-dialog modal-lg" role="document">
+          <div class="modal-content">
+              <div class="modal-header">
+                  <h5 class="modal-title">{{ __('dashboard.profile.index.edit_my_staff_profile') }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('dashboard.profile.index.close') }}"></button>
+              </div>
+              <div class="modal-body">
+                  <div class="alert alert-info">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="9"/>
+                          <path d="M12 8l0 4l4 0"/>
+                      </svg>
+                      <div>
+                          <strong>{{ __('dashboard.profile.index.note') }}:</strong> {{ __('dashboard.profile.index.profile_update_note') }}
+                      </div>
+                  </div>
+                  
+                  <form id="staff-profile-form">
+                      @csrf
+                      @method('PUT')
+                      <div class="row">
+                          <div class="col-md-6">
+                              <div class="mb-3">
+                                  <label class="form-label">{{ __('dashboard.profile.index.job_title_ar') }} *</label>
+                                  <input type="text" class="form-control" name="job_title_ar" value="{{ auth()->user()->staffProfile?->getTranslation('job_title', 'ar') }}" required>
+                              </div>
+                          </div>
+                          <div class="col-md-6">
+                              <div class="mb-3">
+                                  <label class="form-label">{{ __('dashboard.profile.index.job_title_en') }}</label>
+                                  <input type="text" class="form-control" name="job_title_en" value="{{ auth()->user()->staffProfile?->getTranslation('job_title', 'en') }}">
+                              </div>
+                          </div>
+                      </div>
+                      
+                      <div class="mb-3">
+                          <label class="form-label">{{ __('dashboard.profile.index.bio_ar') }} *</label>
+                          <textarea class="form-control" name="bio_ar" rows="4" required>{{ auth()->user()->staffProfile?->getTranslation('bio', 'ar') }}</textarea>
+                      </div>
+                      
+                      <div class="mb-3">
+                          <label class="form-label">{{ __('dashboard.profile.index.bio_en') }}</label>
+                          <textarea class="form-control" name="bio_en" rows="4">{{ auth()->user()->staffProfile?->getTranslation('bio', 'en') }}</textarea>
+                      </div>
+                      
+                      <div class="mb-3">
+                          <label class="form-label">{{ __('dashboard.profile.index.skills') }}</label>
+                          <input type="text" class="form-control" name="skills" value="{{ auth()->user()->staffProfile?->skills ? implode(', ', auth()->user()->staffProfile->skills) : '' }}" placeholder="{{ __('dashboard.profile.index.skills_placeholder') }}">
+                          <div class="form-text">{{ __('dashboard.profile.index.skills_help') }}</div>
+                      </div>
+                      
+                      <div class="mb-3">
+                          <label class="form-label">{{ __('dashboard.profile.index.hire_date') }}</label>
+                          <input type="date" class="form-control" name="hire_date" value="{{ auth()->user()->staffProfile?->hire_date?->format('Y-m-d') }}">
+                      </div>
+                  </form>
+              </div>
+              <div class="modal-footer">
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('dashboard.profile.index.cancel') }}</button>
+                  <button type="button" class="btn btn-primary" onclick="updateStaffProfile()">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                          <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                          <path d="M5 12l5 5l10 -10"/>
+                      </svg>
+                      {{ __('dashboard.profile.index.update_my_profile') }}
+                  </button>
+              </div>
+          </div>
+      </div>
+  </div>
+
 
   <!-- Delete Account Modal -->
   <div class="modal modal-blur fade" id="delete-account-modal" tabindex="-1" role="dialog" aria-hidden="true">
@@ -975,6 +1192,75 @@
             }
         });
     }
+
+         // Staff Profile Functions
+        function updateStaffProfile() {
+            const form = document.getElementById('staff-profile-form');
+            const formData = new FormData(form);
+            
+            // Process skills input - Convert to array properly
+            const skillsInput = formData.get('skills');
+            let skillsArray = [];
+            
+            if (skillsInput && skillsInput.trim()) {
+                skillsArray = skillsInput.split(',')
+                    .map(skill => skill.trim())
+                    .filter(skill => skill.length > 0);
+            }
+            
+            // Remove the original skills field and add as array
+            formData.delete('skills');
+            formData.append('skills', JSON.stringify(skillsArray));
+            
+            fetch('{{ route("dashboard.profile.staff-profile.update") }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-HTTP-Method-Override': 'PUT'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '{{ __('dashboard.profile.index.profile_updated') }}',
+                        text: data.message,
+                        timer: 3000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: '{{ __('dashboard.profile.index.error') }}',
+                        text: data.message
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.profile.index.error') }}',
+                    text: '{{ __('dashboard.profile.index.something_went_wrong') }}'
+                });
+            });
+        }
+
+    // Reset staff profile form when modal is hidden
+    document.addEventListener('DOMContentLoaded', function() {
+        const staffProfileModal = document.getElementById('staff-profile-modal');
+        if (staffProfileModal) {
+            staffProfileModal.addEventListener('hidden.bs.modal', function () {
+                const form = document.getElementById('staff-profile-form');
+                if (form) {
+                    form.reset();
+                }
+            });
+        }
+    });
 
     // Avatar upload preview
     document.getElementById('avatar-input').addEventListener('change', function(e) {

@@ -169,6 +169,17 @@
                 </button>
               </form>
             @endif
+            !-- Staff Profile Action -->
+            <a href="{{ route('dashboard.users.staff-profile.show', $user) }}" class="list-group-item list-group-item-action">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2 text-info" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/>
+                <path d="M21 21v-4a4 4 0 0 0 -3 -3.85"/>
+              </svg>
+              {{ $user->staffProfile ? __('dashboard.users.show.edit_staff_profile') : __('dashboard.users.show.create_staff_profile') }}
+            </a>
           </div>
         </div>
       @endcan
@@ -287,6 +298,178 @@
           </div>
         </div>
       </div>
+
+            {{-- Staff Profile --}}
+      <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h3 class="card-title">{{ __('dashboard.users.show.staff_profile_title') }}</h3>
+          <div class="card-actions">
+            <a href="{{ route('dashboard.users.staff-profile.show', $user) }}" class="btn btn-sm btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
+                <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
+                <path d="M16 5l3 3"/>
+              </svg>
+              {{ $user->staffProfile ? __('dashboard.users.show.edit_profile') : __('dashboard.users.show.create_profile') }}
+            </a>
+          </div>
+        </div>
+        <div class="card-body">
+          @if($user->staffProfile)
+            <div class="row g-3">
+              <!-- Job Title -->
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label text-secondary small">{{ __('dashboard.users.show.job_title') }}</label>
+                  <div class="fw-bold">
+                    {{ $user->staffProfile->job_title ?: '—' }}
+                    @if($user->staffProfile->getTranslation('job_title', 'en'))
+                      <span class="text-secondary">({{ $user->staffProfile->getTranslation('job_title', 'en') }})</span>
+                    @endif
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Hire Date -->
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label class="form-label text-secondary small">{{ __('dashboard.users.show.hire_date') }}</label>
+                  <div class="fw-bold">{{ $user->staffProfile->hire_date?->format('d M, Y') ?: '—' }}</div>
+                </div>
+              </div>
+              
+              <!-- Biography -->
+              <div class="col-12">
+                <div class="mb-3">
+                  <label class="form-label text-secondary small">{{ __('dashboard.users.show.biography') }}</label>
+                  <div class="fw-bold">
+                    @if($user->staffProfile->bio)
+                      <div class="mb-2">
+                        <strong>{{ __('dashboard.users.show.arabic') }}:</strong> {{ $user->staffProfile->bio }}
+                      </div>
+                      @if($user->staffProfile->getTranslation('bio', 'en'))
+                        <div>
+                          <strong>{{ __('dashboard.users.show.english') }}:</strong> {{ $user->staffProfile->getTranslation('bio', 'en') }}
+                        </div>
+                      @endif
+                    @else
+                      —
+                    @endif
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Skills -->
+              <div class="col-12">
+                <div class="mb-3">
+                  <label class="form-label text-secondary small">{{ __('dashboard.users.show.skills') }}</label>
+                  <div>
+                    @if($user->staffProfile->skills && count($user->staffProfile->skills) > 0)
+                      <div class="d-flex flex-wrap gap-1">
+                        @foreach($user->staffProfile->skills as $skill)
+                          <span class="badge bg-primary-lt">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                              <path d="M9 12l2 2l4 -4"/>
+                              <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/>
+                            </svg>
+                            {{ $skill }}
+                          </span>
+                        @endforeach
+                      </div>
+                    @else
+                      <span class="text-secondary">—</span>
+                    @endif
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Administrative Settings -->
+              <div class="col-12">
+                <div class="border-top pt-3">
+                  <h5 class="text-muted mb-3">{{ __('dashboard.users.show.administrative_settings') }}</h5>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label class="form-label text-secondary small">{{ __('dashboard.users.show.public_status') }}</label>
+                        <div>
+                          @if($user->staffProfile->is_public)
+                            <span class="badge bg-success-lt">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
+                              </svg>
+                              {{ __('dashboard.users.show.public') }}
+                            </span>
+                          @else
+                            <span class="badge bg-secondary-lt">
+                              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
+                                <path d="M3 3l18 18"/>
+                              </svg>
+                              {{ __('dashboard.users.show.private') }}
+                            </span>
+                          @endif
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <div class="mb-3">
+                        <label class="form-label text-secondary small">{{ __('dashboard.users.show.display_order') }}</label>
+                        <div class="fw-bold">{{ $user->staffProfile->public_order ?? 0 }}</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  @if($user->staffProfile->salary_notes)
+                    <div class="row">
+                      <div class="col-12">
+                        <div class="mb-3">
+                          <label class="form-label text-secondary small">{{ __('dashboard.users.show.salary_notes') }}</label>
+                          <div class="fw-bold text-warning">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="16" height="16" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                              <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                              <path d="M12 9v2m0 4v.01"/>
+                              <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"/>
+                            </svg>
+                            {{ $user->staffProfile->salary_notes }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  @endif
+                </div>
+              </div>
+            </div>
+          @else
+            <div class="text-center py-4">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon text-muted mb-3" width="48" height="48" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/>
+                <path d="M21 21v-4a4 4 0 0 0 -3 -3.85"/>
+              </svg>
+              <h5 class="text-muted">{{ __('dashboard.users.show.no_staff_profile') }}</h5>
+              <p class="text-secondary">{{ __('dashboard.users.show.no_staff_profile_message') }}</p>
+              <a href="{{ route('dashboard.users.staff-profile.show', $user) }}" class="btn btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                  <path d="M12 5l0 14"/>
+                  <path d="M5 12l14 0"/>
+                </svg>
+                {{ __('dashboard.users.show.create_staff_profile') }}
+              </a>
+            </div>
+          @endif
+        </div>
+      </div>
+
       
       {{-- Audit Information --}}
       <div class="card">

@@ -215,4 +215,21 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
+
+    /**
+     * Get the staff profile associated with this user
+     */
+    public function staffProfile()
+    {
+        return $this->hasOne(StaffProfile::class);
+    }
+
+    /**
+     * Get staff profile with translations
+     */
+    public function getStaffProfileAttribute()
+    {
+        return $this->staffProfile()->with('translations')->first();
+    }
+
 }
