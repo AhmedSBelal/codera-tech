@@ -6,6 +6,7 @@ use App\Http\Controllers\Dashboard\RoleController;
 use App\Http\Controllers\Dashboard\UserController;
 use App\Http\Controllers\Dashboard\EmailController;
 use App\Http\Controllers\Dashboard\BranchController;
+use App\Http\Controllers\Dashboard\CourseController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\DashboardController;
@@ -125,5 +126,20 @@ Route::prefix('dashboard')
         Route::resource('students', StudentController::class);
         Route::post('students/{student}/toggle-status', [StudentController::class, 'toggleStatus'])
         ->name('students.toggle-status');
+
+        // Courses Management
+       
+        // Additional management routes
+        Route::get('courses/trashed', [CourseController::class, 'trashed'])->name('courses.trashed');
+        Route::post('courses/{id}/restore', [CourseController::class, 'restore'])->name('courses.restore');
+        Route::delete('courses/{id}/force-delete', [CourseController::class, 'forceDelete'])->name('courses.force-delete');
+        Route::post('courses/{id}/toggle-status', [CourseController::class, 'toggleStatus'])->name('courses.toggle-status');
+        // Utility routes
+        Route::post('courses/generate-slug', [CourseController::class, 'generateSlug'])->name('courses.generate-slug');
+        // Add these routes to your dashboard courses section
+        Route::post('courses/bulk-restore', [CourseController::class, 'bulkRestore'])->name('courses.bulk-restore');
+        Route::delete('courses/bulk-delete', [CourseController::class, 'bulkDelete'])->name('courses.bulk-delete');
+        Route::resource('courses', CourseController::class);
+        
 
     });

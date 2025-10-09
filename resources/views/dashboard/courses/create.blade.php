@@ -1,0 +1,750 @@
+{{-- dashboard.courses.create --}}
+{{-- @extends('layouts.app')
+
+@section('page-title', __('dashboard.courses.create.create_course'))
+@section('page-pretitle', __('dashboard.courses.create.courses'))
+@section('page-title', __('dashboard.courses.create.create_course'))
+
+@section('page-header')
+    <!-- This ensures the section has content -->
+@endsection
+
+@section('page-actions')
+    <a href="{{ route('dashboard.courses.index') }}" class="btn btn-secondary">
+        <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.courses.create.back_to_courses') }}
+    </a>
+@endsection
+
+@section('content')
+<div class="row row-deck row-cards">
+    <div class="col-12">
+        <form method="POST" action="{{ route('dashboard.courses.store') }}" id="course-form">
+            @csrf
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ __('dashboard.courses.create.course_information') }}</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Basic Information -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="slug" class="form-label">{{ __('dashboard.courses.create.slug') }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="slug" name="slug" 
+                                       value="{{ old('slug') }}" required>
+                                <button type="button" class="btn" onclick="generateSlug()">
+                                    <i class="ti ti-refresh"></i>
+                                </button>
+                            </div>
+                            @error('slug')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="default_price" class="form-label">{{ __('dashboard.courses.create.default_price') }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="default_price" name="default_price" 
+                                       value="{{ old('default_price') }}" step="0.01" min="0" required>
+                            </div>
+                            @error('default_price')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">{{ __('dashboard.courses.create.delivery_modes') }} <span class="text-danger">*</span></label>
+                            <div class="form-selectgroup">
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="delivery_modes[]" value="online" class="form-selectgroup-input" {{ in_array('online', old('delivery_modes', [])) ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-world me-2"></i>{{ __('dashboard.courses.create.online') }}
+                                    </span>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="delivery_modes[]" value="offline" class="form-selectgroup-input" {{ in_array('offline', old('delivery_modes', [])) ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-building me-2"></i>{{ __('dashboard.courses.create.offline') }}
+                                    </span>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="delivery_modes[]" value="hybrid" class="form-selectgroup-input" {{ in_array('hybrid', old('delivery_modes', [])) ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-device-laptop me-2"></i>{{ __('dashboard.courses.create.hybrid') }}
+                                    </span>
+                                </label>
+                            </div>
+                            @error('delivery_modes')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">{{ __('dashboard.courses.create.status') }}</label>
+                            <div class="form-selectgroup">
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="is_active" value="1" class="form-selectgroup-input" {{ old('is_active', 1) == 1 ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-check me-2"></i>{{ __('dashboard.courses.create.active') }}
+                                    </span>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="is_active" value="0" class="form-selectgroup-input" {{ old('is_active', 1) == 0 ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-x me-2"></i>{{ __('dashboard.courses.create.inactive') }}
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Translations -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ __('dashboard.courses.create.course_content') }}</h3>
+                    <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
+                        <li class="nav-item">
+                            <a href="#arabic-tab" class="nav-link active" data-bs-toggle="tab">
+                                <i class="ti ti-language me-2"></i>{{ __('dashboard.courses.create.arabic') }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#english-tab" class="nav-link" data-bs-toggle="tab">
+                                <i class="ti ti-language me-2"></i>{{ __('dashboard.courses.create.english') }}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- Arabic Tab -->
+                        <div class="tab-pane active show" id="arabic-tab">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="ar_title" class="form-label">{{ __('dashboard.courses.create.title') }} ({{ __('dashboard.courses.create.arabic') }}) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="ar_title" name="translations[0][language]" type="hidden" value="ar">
+                                    <input type="text" class="form-control" name="translations[0][title]" 
+                                           value="{{ old('translations.0.title') }}" required>
+                                    @error('translations.0.title')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_description" class="form-label">{{ __('dashboard.courses.create.description') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <textarea class="form-control" id="ar_description" name="translations[0][description]" rows="3">{{ old('translations.0.description') }}</textarea>
+                                    @error('translations.0.description')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_content" class="form-label">{{ __('dashboard.courses.create.content') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <textarea class="form-control" id="ar_content" name="translations[0][content]" rows="10">{{ old('translations.0.content') }}</textarea>
+                                    @error('translations.0.content')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- English Tab -->
+                        <div class="tab-pane" id="english-tab">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="en_title" class="form-label">{{ __('dashboard.courses.create.title') }} ({{ __('dashboard.courses.create.english') }}) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="en_title" name="translations[1][language]" type="hidden" value="en">
+                                    <input type="text" class="form-control" name="translations[1][title]" 
+                                           value="{{ old('translations.1.title') }}" required>
+                                    @error('translations.1.title')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_description" class="form-label">{{ __('dashboard.courses.create.description') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <textarea class="form-control" id="en_description" name="translations[1][description]" rows="3">{{ old('translations.1.description') }}</textarea>
+                                    @error('translations.1.description')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_content" class="form-label">{{ __('dashboard.courses.create.content') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <textarea class="form-control" id="en_content" name="translations[1][content]" rows="10">{{ old('translations.1.content') }}</textarea>
+                                    @error('translations.1.content')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-device-floppy me-2"></i>{{ __('dashboard.courses.create.save_course') }}
+                        </button>
+                        <a href="{{ route('dashboard.courses.index') }}" class="btn btn-secondary ms-2">
+                            <i class="ti ti-x me-2"></i>{{ __('dashboard.courses.create.cancel') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@push('js')
+<script>
+// Generate slug from title
+function generateSlug() {
+    const title = document.getElementById('ar_title')?.value || document.getElementById('en_title')?.value;
+    if (!title) return;
+    
+    fetch('{{ route("dashboard.courses.generate-slug") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            title: title,
+            language: 'ar'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('slug').value = data.data.slug;
+        }
+    })
+    .catch(error => {
+        console.error('Error generating slug:', error);
+    });
+}
+
+// Auto-generate slug when title changes
+document.getElementById('ar_title')?.addEventListener('blur', generateSlug);
+document.getElementById('en_title')?.addEventListener('blur', generateSlug);
+
+// Form validation
+document.getElementById('course-form')?.addEventListener('submit', function(e) {
+    const deliveryModes = document.querySelectorAll('input[name="delivery_modes[]"]:checked');
+    if (deliveryModes.length === 0) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: '{{ __("dashboard.courses.create.validation_error") }}',
+            text: '{{ __("dashboard.courses.create.please_select_at_least_one_delivery_mode") }}',
+        });
+        return;
+    }
+    
+    const arTitle = document.getElementById('ar_title')?.value;
+    const enTitle = document.getElementById('en_title')?.value;
+    
+    if (!arTitle || !enTitle) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: '{{ __("dashboard.courses.create.validation_error") }}',
+            text: '{{ __("dashboard.courses.create.please_fill_title_in_both_languages") }}',
+        });
+        return;
+    }
+});
+</script>
+@endpush --}}
+
+
+@extends('layouts.app')
+
+@section('page-title', __('dashboard.courses.create.create_course'))
+@section('page-pretitle', __('dashboard.courses.create.courses'))
+@section('page-title', __('dashboard.courses.create.create_course'))
+
+@section('page-header')
+    <!-- This ensures the section has content -->
+@endsection
+
+@section('page-actions')
+    <a href="{{ route('dashboard.courses.index') }}" class="btn btn-secondary">
+        <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.courses.create.back_to_courses') }}
+    </a>
+@endsection
+
+@section('content')
+<div class="row row-deck row-cards">
+    <div class="col-12">
+        <form method="POST" action="{{ route('dashboard.courses.store') }}" id="course-form">
+            @csrf
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ __('dashboard.courses.create.course_information') }}</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Basic Information -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="slug" class="form-label">{{ __('dashboard.courses.create.slug') }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="slug" name="slug" 
+                                       value="{{ old('slug') }}" required>
+                                <button type="button" class="btn" onclick="generateSlug()">
+                                    <i class="ti ti-refresh"></i>
+                                </button>
+                            </div>
+                            @error('slug')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="default_price" class="form-label">{{ __('dashboard.courses.create.default_price') }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="default_price" name="default_price" 
+                                       value="{{ old('default_price') }}" step="0.01" min="0" required>
+                            </div>
+                            @error('default_price')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">{{ __('dashboard.courses.create.delivery_modes') }} <span class="text-danger">*</span></label>
+                            <div class="form-selectgroup">
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="delivery_modes[]" value="online" class="form-selectgroup-input" {{ in_array('online', old('delivery_modes', [])) ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-world me-2"></i>{{ __('dashboard.courses.create.online') }}
+                                    </span>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="delivery_modes[]" value="offline" class="form-selectgroup-input" {{ in_array('offline', old('delivery_modes', [])) ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-building me-2"></i>{{ __('dashboard.courses.create.offline') }}
+                                    </span>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="delivery_modes[]" value="hybrid" class="form-selectgroup-input" {{ in_array('hybrid', old('delivery_modes', [])) ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-device-laptop me-2"></i>{{ __('dashboard.courses.create.hybrid') }}
+                                    </span>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="checkbox" name="delivery_modes[]" value="workshop" class="form-selectgroup-input" {{ in_array('workshop', old('delivery_modes', [])) ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-device-laptop me-2"></i>{{ __('dashboard.courses.create.workshop') }}
+                                    </span>
+                                </label>
+                            </div>
+                            @error('delivery_modes')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">{{ __('dashboard.courses.create.status') }}</label>
+                            <div class="form-selectgroup">
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="is_active" value="1" class="form-selectgroup-input" {{ old('is_active', 1) == 1 ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-check me-2"></i>{{ __('dashboard.courses.create.active') }}
+                                    </span>
+                                </label>
+                                <label class="form-selectgroup-item flex-fill">
+                                    <input type="radio" name="is_active" value="0" class="form-selectgroup-input" {{ old('is_active', 1) == 0 ? 'checked' : '' }}>
+                                    <span class="form-selectgroup-label">
+                                        <i class="ti ti-x me-2"></i>{{ __('dashboard.courses.create.inactive') }}
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pricing -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ __('dashboard.courses.create.pricing') }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="pricing_online" class="form-label">{{ __('dashboard.courses.create.online_price') }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="pricing_online" name="pricing[online]" 
+                                       value="{{ old('pricing.online') }}" step="0.01" min="0" required>
+                            </div>
+                            @error('pricing.online')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="pricing_offline" class="form-label">{{ __('dashboard.courses.create.offline_price') }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="pricing_offline" name="pricing[offline]" 
+                                       value="{{ old('pricing.offline') }}" step="0.01" min="0">
+                            </div>
+                            @error('pricing.offline')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="pricing_hybrid" class="form-label">{{ __('dashboard.courses.create.hybrid_price') }}</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" class="form-control" id="pricing_hybrid" name="pricing[hybrid]" 
+                                       value="{{ old('pricing.hybrid') }}" step="0.01" min="0">
+                            </div>
+                            @error('pricing.hybrid')
+                                <div class="text-danger mt-1">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Translations -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ __('dashboard.courses.create.course_content') }}</h3>
+                    <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
+                        <li class="nav-item">
+                            <a href="#arabic-tab" class="nav-link active" data-bs-toggle="tab">
+                                <i class="ti ti-language me-2"></i>{{ __('dashboard.courses.create.arabic') }}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#english-tab" class="nav-link" data-bs-toggle="tab">
+                                <i class="ti ti-language me-2"></i>{{ __('dashboard.courses.create.english') }}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- Arabic Tab -->
+                        <div class="tab-pane active show" id="arabic-tab">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <input type="hidden" name="translations[0][language]" value="ar">
+                                    
+                                    <label for="ar_title" class="form-label">{{ __('dashboard.courses.create.title') }} ({{ __('dashboard.courses.create.arabic') }}) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="ar_title" name="translations[0][title]" 
+                                           value="{{ old('translations.0.title') }}" required>
+                                    @error('translations.0.title')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_short_description" class="form-label">{{ __('dashboard.courses.create.short_description') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <textarea class="form-control" id="ar_short_description" name="translations[0][short_description]" rows="2">{{ old('translations.0.short_description') }}</textarea>
+                                    @error('translations.0.short_description')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_description" class="form-label">{{ __('dashboard.courses.create.description') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <textarea class="form-control" id="ar_description" name="translations[0][description]" rows="3">{{ old('translations.0.description') }}</textarea>
+                                    @error('translations.0.description')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_content" class="form-label">{{ __('dashboard.courses.create.content') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <textarea class="form-control" id="ar_content" name="translations[0][content]" rows="10">{{ old('translations.0.content') }}</textarea>
+                                    @error('translations.0.content')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_final_output" class="form-label">{{ __('dashboard.courses.create.final_output') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <input type="text" class="form-control" id="ar_final_output" name="translations[0][final_output]" 
+                                           value="{{ old('translations.0.final_output') }}">
+                                    @error('translations.0.final_output')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_course_goals" class="form-label">{{ __('dashboard.courses.create.course_goals') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <div id="ar_course_goals_container">
+                                        @foreach(old('translations.0.course_goals', ['']) as $index => $goal)
+                                            <div class="input-group mb-2">
+                                                <input type="text" class="form-control" name="translations[0][course_goals][]" value="{{ $goal }}">
+                                                <button type="button" class="btn" onclick="removeGoal(this)">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addGoal('ar')">
+                                        <i class="ti ti-plus me-1"></i>{{ __('dashboard.courses.create.add_goal') }}
+                                    </button>
+                                    @error('translations.0.course_goals')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="ar_course_outline" class="form-label">{{ __('dashboard.courses.create.course_outline') }} ({{ __('dashboard.courses.create.arabic') }})</label>
+                                    <div id="ar_course_outline_container">
+                                        @foreach(old('translations.0.course_outline', ['']) as $index => $outline)
+                                            <div class="input-group mb-2">
+                                                <input type="text" class="form-control" name="translations[0][course_outline][]" value="{{ $outline }}">
+                                                <button type="button" class="btn" onclick="removeOutline(this)">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addOutline('ar')">
+                                        <i class="ti ti-plus me-1"></i>{{ __('dashboard.courses.create.add_outline_item') }}
+                                    </button>
+                                    @error('translations.0.course_outline')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- English Tab -->
+                        <div class="tab-pane" id="english-tab">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <input type="hidden" name="translations[1][language]" value="en">
+                                    
+                                    <label for="en_title" class="form-label">{{ __('dashboard.courses.create.title') }} ({{ __('dashboard.courses.create.english') }}) <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="en_title" name="translations[1][title]" 
+                                           value="{{ old('translations.1.title') }}" required>
+                                    @error('translations.1.title')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_short_description" class="form-label">{{ __('dashboard.courses.create.short_description') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <textarea class="form-control" id="en_short_description" name="translations[1][short_description]" rows="2">{{ old('translations.1.short_description') }}</textarea>
+                                    @error('translations.1.short_description')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_description" class="form-label">{{ __('dashboard.courses.create.description') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <textarea class="form-control" id="en_description" name="translations[1][description]" rows="3">{{ old('translations.1.description') }}</textarea>
+                                    @error('translations.1.description')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_content" class="form-label">{{ __('dashboard.courses.create.content') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <textarea class="form-control" id="en_content" name="translations[1][content]" rows="10">{{ old('translations.1.content') }}</textarea>
+                                    @error('translations.1.content')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_final_output" class="form-label">{{ __('dashboard.courses.create.final_output') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <input type="text" class="form-control" id="en_final_output" name="translations[1][final_output]" 
+                                           value="{{ old('translations.1.final_output') }}">
+                                    @error('translations.1.final_output')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_course_goals" class="form-label">{{ __('dashboard.courses.create.course_goals') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <div id="en_course_goals_container">
+                                        @foreach(old('translations.1.course_goals', ['']) as $index => $goal)
+                                            <div class="input-group mb-2">
+                                                <input type="text" class="form-control" name="translations[1][course_goals][]" value="{{ $goal }}">
+                                                <button type="button" class="btn" onclick="removeGoal(this)">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addGoal('en')">
+                                        <i class="ti ti-plus me-1"></i>{{ __('dashboard.courses.create.add_goal') }}
+                                    </button>
+                                    @error('translations.1.course_goals')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                
+                                <div class="col-12">
+                                    <label for="en_course_outline" class="form-label">{{ __('dashboard.courses.create.course_outline') }} ({{ __('dashboard.courses.create.english') }})</label>
+                                    <div id="en_course_outline_container">
+                                        @foreach(old('translations.1.course_outline', ['']) as $index => $outline)
+                                            <div class="input-group mb-2">
+                                                <input type="text" class="form-control" name="translations[1][course_outline][]" value="{{ $outline }}">
+                                                <button type="button" class="btn" onclick="removeOutline(this)">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="addOutline('en')">
+                                        <i class="ti ti-plus me-1"></i>{{ __('dashboard.courses.create.add_outline_item') }}
+                                    </button>
+                                    @error('translations.1.course_outline')
+                                        <div class="text-danger mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ti ti-device-floppy me-2"></i>{{ __('dashboard.courses.create.save_course') }}
+                        </button>
+                        <a href="{{ route('dashboard.courses.index') }}" class="btn btn-secondary ms-2">
+                            <i class="ti ti-x me-2"></i>{{ __('dashboard.courses.create.cancel') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@push('js')
+<script>
+// Generate slug from title
+function generateSlug() {
+    const title = document.getElementById('ar_title')?.value || document.getElementById('en_title')?.value;
+    if (!title) return;
+    
+    fetch('{{ route("dashboard.courses.generate-slug") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            title: title,
+            language: 'ar'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('slug').value = data.data.slug;
+        }
+    })
+    .catch(error => {
+        console.error('Error generating slug:', error);
+    });
+}
+
+// Auto-generate slug when title changes
+document.getElementById('ar_title')?.addEventListener('blur', generateSlug);
+document.getElementById('en_title')?.addEventListener('blur', generateSlug);
+
+// Add goal function
+function addGoal(language) {
+    const container = document.getElementById(language + '_course_goals_container');
+    const div = document.createElement('div');
+    div.className = 'input-group mb-2';
+    div.innerHTML = `
+        <input type="text" class="form-control" name="translations[${language === 'ar' ? '0' : '1'}][course_goals][]" value="">
+        <button type="button" class="btn" onclick="removeGoal(this)">
+            <i class="ti ti-trash"></i>
+        </button>
+    `;
+    container.appendChild(div);
+}
+
+// Remove goal function
+function removeGoal(button) {
+    button.parentElement.remove();
+}
+
+// Add outline function
+function addOutline(language) {
+    const container = document.getElementById(language + '_course_outline_container');
+    const div = document.createElement('div');
+    div.className = 'input-group mb-2';
+    div.innerHTML = `
+        <input type="text" class="form-control" name="translations[${language === 'ar' ? '0' : '1'}][course_outline][]" value="">
+        <button type="button" class="btn" onclick="removeOutline(this)">
+            <i class="ti ti-trash"></i>
+        </button>
+    `;
+    container.appendChild(div);
+}
+
+// Remove outline function
+function removeOutline(button) {
+    button.parentElement.remove();
+}
+
+// Form validation
+document.getElementById('course-form')?.addEventListener('submit', function(e) {
+    const deliveryModes = document.querySelectorAll('input[name="delivery_modes[]"]:checked');
+    if (deliveryModes.length === 0) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: '{{ __("dashboard.courses.create.validation_error") }}',
+            text: '{{ __("dashboard.courses.create.please_select_at_least_one_delivery_mode") }}',
+        });
+        return;
+    }
+    
+    const arTitle = document.getElementById('ar_title')?.value;
+    const enTitle = document.getElementById('en_title')?.value;
+    
+    if (!arTitle || !enTitle) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: '{{ __("dashboard.courses.create.validation_error") }}',
+            text: '{{ __("dashboard.courses.create.please_fill_title_in_both_languages") }}',
+        });
+        return;
+    }
+    
+    const onlinePrice = document.getElementById('pricing_online')?.value;
+    if (!onlinePrice || onlinePrice <= 0) {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'error',
+            title: '{{ __("dashboard.courses.create.validation_error") }}',
+            text: '{{ __("dashboard.courses.create.please_enter_valid_online_price") }}',
+        });
+        return;
+    }
+});
+</script>
+@endpush
