@@ -9,6 +9,7 @@ use App\Http\Controllers\Dashboard\GroupController;
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
 use App\Http\Controllers\Dashboard\LectureController;
+use App\Http\Controllers\Dashboard\PartnerController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\DashboardController;
@@ -221,7 +222,7 @@ Route::prefix('dashboard')
         Route::get('group-schedules/{schedule}/next-occurrence', [GroupScheduleController::class, 'getNextOccurrence'])->name('group-schedules.next-occurrence');
         Route::get('group-schedules/{schedule}/previous-occurrence', [GroupScheduleController::class, 'getPreviousOccurrence'])->name('group-schedules.previous-occurrence');
         Route::get('groups/{group}/lectures', [LectureController::class, 'getGroupLectures'])
-                    ->name('lectures.group-lectures');
+            ->name('lectures.group-lectures');
 
         // Lecture Resource Routes
         Route::resource('lectures', LectureController::class)->names([
@@ -237,6 +238,10 @@ Route::prefix('dashboard')
         // Lecture Additional Routes
         Route::post('lectures/{lecture}/mark-delivered', [LectureController::class, 'markAsDelivered'])
             ->name('lectures.mark-delivered');
+
+
+        // Partners Management
+        Route::resource('partners', PartnerController::class);
 
 
     });

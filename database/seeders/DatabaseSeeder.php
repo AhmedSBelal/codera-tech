@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
             StudentSeeder::class,
             GroupSeeder::class,
             LectureSeeder::class,
-
+            PartnerSeeder::class,
         ]);
     }
 }
