@@ -2819,4 +2819,137 @@ return [
             'partner_deleted_successfully' => 'تم حذف الشريك بنجاح!',
         ],
     ],
+    'leads' => [
+        'index' => [
+            // Page Headers
+            'title' => 'العملاء المحتملون',
+            'management' => 'إدارة العملاء المحتملين',
+            'list' => 'قائمة العملاء المحتملين',
+
+            // Actions
+            'add_new' => 'إضافة عميل جديد',
+            'add_first_lead' => 'أضف أول عميل محتمل',
+            'view' => 'عرض',
+            'edit' => 'تعديل',
+            'delete' => 'حذف',
+            'reset' => 'إعادة تعيين',
+            'actions' => 'إجراءات',
+            'cancel' => 'إلغاء',
+
+            // Table Headers
+            'full_name' => 'الاسم الكامل',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'الهاتف',
+            'source' => 'المصدر',
+            'status' => 'الحالة',
+            'assigned_to' => 'مُعيّن إلى',
+
+            // Filters
+            'search_placeholder' => 'البحث عن العملاء المحتملين...',
+            'all_status' => 'جميع الحالات',
+            'all_sources' => 'جميع المصادر',
+
+            // Messages
+            'no_leads_found' => 'لم يتم العثور على عملاء محتملين',
+            'showing' => 'عرض :from إلى :to من أصل :total نتيجة',
+
+            // Delete Confirmation
+            'delete_confirm_title' => 'هل أنت متأكد؟',
+            'delete_confirm' => 'لن تتمكن من التراجع عن هذا!',
+            'delete_confirm_button' => 'نعم، احذفه!',
+        ],
+        'create' => [
+            // Page Headers
+            'page_title' => 'إنشاء عميل محتمل',
+            'page_pretitle' => 'إدارة العملاء المحتملين',
+            'card_title' => 'إنشاء عميل محتمل جديد',
+
+            // Form Labels
+            'full_name' => 'الاسم الكامل',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'الهاتف',
+            'branch' => 'الفرع',
+            'interested_course' => 'الدورة المهتم بها',
+            'assigned_to' => 'مُعيّن إلى',
+            'source' => 'المصدر',
+            'status' => 'الحالة',
+            'message' => 'الرسالة',
+
+            // Select Options
+            'select_branch' => 'اختر الفرع',
+            'select_course' => 'اختر الدورة',
+            'select_student' => 'اختر الطالب',
+            'select_source' => 'اختر المصدر',
+
+            // Actions
+            'save' => 'حفظ',
+            'cancel' => 'إلغاء',
+        ],
+        'edit' => [
+            // Page Headers
+            'page_title' => 'تعديل عميل محتمل',
+            'page_pretitle' => 'إدارة العملاء المحتملين',
+            'card_title' => 'تعديل العميل: :name',
+
+            // Form Labels
+            'full_name' => 'الاسم الكامل',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'الهاتف',
+            'branch' => 'الفرع',
+            'interested_course' => 'الدورة المهتم بها',
+            'assigned_to' => 'مُعيّن إلى',
+            'source' => 'المصدر',
+            'status' => 'الحالة',
+            'message' => 'الرسالة',
+
+            // Select Options
+            'select_branch' => 'اختر الفرع',
+            'select_course' => 'اختر الدورة',
+            'select_student' => 'اختر الطالب',
+            'select_source' => 'اختر المصدر',
+
+            // Actions
+            'update' => 'تحديث',
+            'cancel' => 'إلغاء',
+        ],
+        'show' => [
+            // Page Headers
+            'page_pretitle' => 'إدارة العملاء المحتملين',
+
+            // Actions
+            'edit' => 'تعديل',
+            'delete' => 'حذف',
+
+            // Card Titles
+            'basic_info' => 'المعلومات الأساسية',
+            'assignment_details' => 'تفاصيل التعيين',
+
+            // Basic Info Fields
+            'full_name' => 'الاسم الكامل',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'الهاتف',
+            'source' => 'المصدر',
+            'status' => 'الحالة',
+            'message' => 'الرسالة',
+
+            // Assignment Details Fields
+            'branch' => 'الفرع',
+            'interested_course' => 'الدورة المهتم بها',
+            'assigned_to' => 'مُعيّن إلى',
+            'created_by' => 'أنشئ بواسطة',
+            'updated_by' => 'حُدث بواسطة',
+
+            // Delete Confirmation
+            'delete_confirm_title' => 'هل أنت متأكد؟',
+            'delete_confirm' => 'لن تتمكن من التراجع عن هذا!',
+            'delete_confirm_button' => 'نعم، احذفه!',
+            'cancel' => 'إلغاء',
+        ],
+        'controller' => [
+            // Success Messages
+            'created_successfully' => 'تم إنشاء العميل المحتمل بنجاح!',
+            'updated_successfully' => 'تم تحديث العميل المحتمل بنجاح!',
+            'deleted_successfully' => 'تم حذف العميل المحتمل بنجاح!',
+        ],
+    ],
 ];

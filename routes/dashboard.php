@@ -2,6 +2,7 @@
 
 use App\Models\EmailTemplate;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\RoleController;
 use App\Http\Controllers\Dashboard\UserController;
 use App\Http\Controllers\Dashboard\EmailController;
@@ -242,6 +243,10 @@ Route::prefix('dashboard')
 
         // Partners Management
         Route::resource('partners', PartnerController::class);
+
+        // Leads Management
+        Route::resource('leads', LeadController::class);
+
 
 
     });

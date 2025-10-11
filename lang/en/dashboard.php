@@ -2815,4 +2815,137 @@ return [
             'partner_deleted_successfully' => 'Partner deleted successfully!',
         ],
     ],
+    'leads' => [
+        'index' => [
+            // Page Headers
+            'title' => 'Leads',
+            'management' => 'Lead Management',
+            'list' => 'Lead List',
+
+            // Actions
+            'add_new' => 'Add New Lead',
+            'add_first_lead' => 'Add Your First Lead',
+            'view' => 'View',
+            'edit' => 'Edit',
+            'delete' => 'Delete',
+            'reset' => 'Reset',
+            'actions' => 'Actions',
+            'cancel' => 'Cancel',
+
+            // Table Headers
+            'full_name' => 'Full Name',
+            'email' => 'Email',
+            'phone' => 'Phone',
+            'source' => 'Source',
+            'status' => 'Status',
+            'assigned_to' => 'Assigned To',
+
+            // Filters
+            'search_placeholder' => 'Search leads...',
+            'all_status' => 'All Status',
+            'all_sources' => 'All Sources',
+
+            // Messages
+            'no_leads_found' => 'No leads found',
+            'showing' => 'Showing :from to :to of :total results',
+
+            // Delete Confirmation
+            'delete_confirm_title' => 'Are you sure?',
+            'delete_confirm' => 'You won\'t be able to revert this!',
+            'delete_confirm_button' => 'Yes, delete it!',
+        ],
+        'create' => [
+            // Page Headers
+            'page_title' => 'Create Lead',
+            'page_pretitle' => 'Lead Management',
+            'card_title' => 'Create New Lead',
+
+            // Form Labels
+            'full_name' => 'Full Name',
+            'email' => 'Email',
+            'phone' => 'Phone',
+            'branch' => 'Branch',
+            'interested_course' => 'Interested Course',
+            'assigned_to' => 'Assigned To',
+            'source' => 'Source',
+            'status' => 'Status',
+            'message' => 'Message',
+
+            // Select Options
+            'select_branch' => 'Select Branch',
+            'select_course' => 'Select Course',
+            'select_student' => 'Select Student',
+            'select_source' => 'Select Source',
+
+            // Actions
+            'save' => 'Save',
+            'cancel' => 'Cancel',
+        ],
+        'edit' => [
+            // Page Headers
+            'page_title' => 'Edit Lead',
+            'page_pretitle' => 'Lead Management',
+            'card_title' => 'Edit Lead: :name',
+
+            // Form Labels
+            'full_name' => 'Full Name',
+            'email' => 'Email',
+            'phone' => 'Phone',
+            'branch' => 'Branch',
+            'interested_course' => 'Interested Course',
+            'assigned_to' => 'Assigned To',
+            'source' => 'Source',
+            'status' => 'Status',
+            'message' => 'Message',
+
+            // Select Options
+            'select_branch' => 'Select Branch',
+            'select_course' => 'Select Course',
+            'select_student' => 'Select Student',
+            'select_source' => 'Select Source',
+
+            // Actions
+            'update' => 'Update',
+            'cancel' => 'Cancel',
+        ],
+        'show' => [
+            // Page Headers
+            'page_pretitle' => 'Lead Management',
+
+            // Actions
+            'edit' => 'Edit',
+            'delete' => 'Delete',
+
+            // Card Titles
+            'basic_info' => 'Basic Information',
+            'assignment_details' => 'Assignment Details',
+
+            // Basic Info Fields
+            'full_name' => 'Full Name',
+            'email' => 'Email',
+            'phone' => 'Phone',
+            'source' => 'Source',
+            'status' => 'Status',
+            'message' => 'Message',
+
+            // Assignment Details Fields
+            'branch' => 'Branch',
+            'interested_course' => 'Interested Course',
+            'assigned_to' => 'Assigned To',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
+
+            // Delete Confirmation
+            'delete_confirm_title' => 'Are you sure?',
+            'delete_confirm' => 'You won\'t be able to revert this!',
+            'delete_confirm_button' => 'Yes, delete it!',
+            'cancel' => 'Cancel',
+        ],
+        'controller' => [
+            // Success Messages
+            'created_successfully' => 'Lead created successfully!',
+            'updated_successfully' => 'Lead updated successfully!',
+            'deleted_successfully' => 'Lead deleted successfully!',
+        ]
+    ]
 ];

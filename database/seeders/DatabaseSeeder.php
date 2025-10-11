@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             GroupSeeder::class,
             LectureSeeder::class,
             PartnerSeeder::class,
+            LeadSeeder::class,
         ]);
     }
 }
