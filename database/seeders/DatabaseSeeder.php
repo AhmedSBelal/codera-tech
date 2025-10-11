@@ -21,6 +21,9 @@ class DatabaseSeeder extends Seeder
             EmailSeeder::class,
             BranchSeeder::class,
             StudentSeeder::class,
+            GroupSeeder::class,
+            LectureSeeder::class,
+
         ]);
     }
 }

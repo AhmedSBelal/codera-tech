@@ -29,6 +29,8 @@ class GroupMember extends Model
     const STATUS_COMPLETED = 'completed';
     const STATUS_SUSPENDED = 'suspended';
 
+    const STATUS_PENDING = 'pending';
+
     // Relationships
     public function group()
     {

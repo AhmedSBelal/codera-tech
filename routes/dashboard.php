@@ -8,6 +8,7 @@ use App\Http\Controllers\Dashboard\EmailController;
 use App\Http\Controllers\Dashboard\GroupController;
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
+use App\Http\Controllers\Dashboard\LectureController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\DashboardController;
@@ -219,5 +220,23 @@ Route::prefix('dashboard')
         // Group Schedules Additional Routes
         Route::get('group-schedules/{schedule}/next-occurrence', [GroupScheduleController::class, 'getNextOccurrence'])->name('group-schedules.next-occurrence');
         Route::get('group-schedules/{schedule}/previous-occurrence', [GroupScheduleController::class, 'getPreviousOccurrence'])->name('group-schedules.previous-occurrence');
+        Route::get('groups/{group}/lectures', [LectureController::class, 'getGroupLectures'])
+                    ->name('lectures.group-lectures');
+
+        // Lecture Resource Routes
+        Route::resource('lectures', LectureController::class)->names([
+            'index' => 'lectures.index',
+            'create' => 'lectures.create',
+            'store' => 'lectures.store',
+            'show' => 'lectures.show',
+            'edit' => 'lectures.edit',
+            'update' => 'lectures.update',
+            'destroy' => 'lectures.destroy',
+        ]);
+
+        // Lecture Additional Routes
+        Route::post('lectures/{lecture}/mark-delivered', [LectureController::class, 'markAsDelivered'])
+            ->name('lectures.mark-delivered');
+
 
     });
