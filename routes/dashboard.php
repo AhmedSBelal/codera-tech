@@ -5,13 +5,16 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Dashboard\RoleController;
 use App\Http\Controllers\Dashboard\UserController;
 use App\Http\Controllers\Dashboard\EmailController;
+use App\Http\Controllers\Dashboard\GroupController;
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\PermissionController;
+use App\Http\Controllers\Dashboard\GroupMemberController;
 use App\Http\Controllers\Dashboard\EmailTemplateController;
+use App\Http\Controllers\Dashboard\GroupScheduleController;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 
@@ -69,7 +72,7 @@ Route::prefix('dashboard')
         Route::post('users/{user}/resend-verification', [UserController::class, 'resendVerification'])
             ->name('users.resend-verification');
 
-            // Staff Profile Management (Admin)
+        // Staff Profile Management (Admin)
         Route::get('users/{user}/staff-profile', [UserController::class, 'showStaffProfile'])
             ->name('users.staff-profile.show');
         Route::put('users/{user}/staff-profile', [UserController::class, 'updateStaffProfile'])
@@ -125,10 +128,10 @@ Route::prefix('dashboard')
         // Students Management
         Route::resource('students', StudentController::class);
         Route::post('students/{student}/toggle-status', [StudentController::class, 'toggleStatus'])
-        ->name('students.toggle-status');
+            ->name('students.toggle-status');
 
         // Courses Management
-       
+    
         // Additional management routes
         Route::get('courses/trashed', [CourseController::class, 'trashed'])->name('courses.trashed');
         Route::post('courses/{id}/restore', [CourseController::class, 'restore'])->name('courses.restore');
@@ -140,6 +143,81 @@ Route::prefix('dashboard')
         Route::post('courses/bulk-restore', [CourseController::class, 'bulkRestore'])->name('courses.bulk-restore');
         Route::delete('courses/bulk-delete', [CourseController::class, 'bulkDelete'])->name('courses.bulk-delete');
         Route::resource('courses', CourseController::class);
-        
+
+
+        // Groups Trashed Routes
+        Route::get('groups/trashed', [GroupController::class, 'trashed'])->name('groups.trashed');
+        Route::post('groups/{id}/restore', [GroupController::class, 'restore'])->name('groups.restore');
+        Route::delete('groups/{id}/force-delete', [GroupController::class, 'forceDelete'])->name('groups.force-delete');
+        Route::delete('groups/empty-trash', [GroupController::class, 'emptyTrash'])->name('groups.empty-trash');
+
+        // ================================================================
+        // GROUPS ROUTES
+        // ================================================================
+    
+        // Groups Resource Routes
+        Route::resource('groups', GroupController::class)->names([
+            'index' => 'groups.index',
+            'create' => 'groups.create',
+            'store' => 'groups.store',
+            'show' => 'groups.show',
+            'edit' => 'groups.edit',
+            'update' => 'groups.update',
+            'destroy' => 'groups.destroy',
+        ]);
+
+        // Groups Additional Routes
+        Route::get('groups/{group}/members', [GroupController::class, 'members'])->name('groups.members');
+        Route::get('groups/{group}/schedules', [GroupController::class, 'schedules'])->name('groups.schedules');
+        Route::post('groups/{group}/enroll', [GroupController::class, 'enrollStudent'])->name('groups.enroll');
+        Route::delete('groups/{group}/remove/{student}', [GroupController::class, 'removeStudent'])->name('groups.remove-student');
+        Route::post('groups/{group}/toggle-status', [GroupController::class, 'toggleStatus'])->name('groups.toggle-status');
+        Route::get('groups/{group}/next-schedule', [GroupController::class, 'getNextSchedule'])->name('groups.next-schedule');
+
+
+
+        // Groups Bulk Operations
+        Route::post('groups/bulk-restore', [GroupController::class, 'bulkRestore'])->name('groups.bulk-restore');
+        Route::delete('groups/bulk-delete', [GroupController::class, 'bulkDelete'])->name('groups.bulk-delete');
+
+        // ================================================================
+        // GROUP MEMBERS ROUTES
+        // ================================================================
+    
+        // Group Members Resource Routes
+        Route::resource('group-members', GroupMemberController::class)->names([
+            'index' => 'group-members.index',
+            'create' => 'group-members.create',
+            'store' => 'group-members.store',
+            'show' => 'group-members.show',
+            'edit' => 'group-members.edit',
+            'update' => 'group-members.update',
+            'destroy' => 'group-members.destroy',
+        ]);
+
+        // Group Members Additional Routes
+        Route::post('group-members/{member}/leave', [GroupMemberController::class, 'leave'])->name('group-members.leave');
+        Route::post('group-members/{member}/complete', [GroupMemberController::class, 'complete'])->name('group-members.complete');
+        Route::post('group-members/{member}/suspend', [GroupMemberController::class, 'suspend'])->name('group-members.suspend');
+        Route::post('group-members/{member}/reactivate', [GroupMemberController::class, 'reactivate'])->name('group-members.reactivate');
+
+        // ================================================================
+        // GROUP SCHEDULES ROUTES
+        // ================================================================
+    
+        // Group Schedules Resource Routes
+        Route::resource('group-schedules', GroupScheduleController::class)->names([
+            'index' => 'group-schedules.index',
+            'create' => 'group-schedules.create',
+            'store' => 'group-schedules.store',
+            'show' => 'group-schedules.show',
+            'edit' => 'group-schedules.edit',
+            'update' => 'group-schedules.update',
+            'destroy' => 'group-schedules.destroy',
+        ]);
+
+        // Group Schedules Additional Routes
+        Route::get('group-schedules/{schedule}/next-occurrence', [GroupScheduleController::class, 'getNextOccurrence'])->name('group-schedules.next-occurrence');
+        Route::get('group-schedules/{schedule}/previous-occurrence', [GroupScheduleController::class, 'getPreviousOccurrence'])->name('group-schedules.previous-occurrence');
 
     });

@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Carbon\Carbon;
+
+class GroupSchedule extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'group_id',
+        'day_of_week',
+        'start_time',
+        'end_time',
+        'room',
+        'online_link',
+    ];
+
+    protected $casts = [
+        'start_time' => 'datetime:H:i:s',
+        'end_time' => 'datetime:H:i:s',
+    ];
+
+    // Relationships
+    public function group()
+    {
+        return $this->belongsTo(Group::class);
+    }
+
+    // Accessors
+    public function getDayNameAttribute()
+    {
+        return match($this->day_of_week) {
+            0 => __('dashboard.groups.group-schedule.days.sunday'),
+            1 => __('dashboard.groups.group-schedule.days.monday'),
+            2 => __('dashboard.groups.group-schedule.days.tuesday'),
+            3 => __('dashboard.groups.group-schedule.days.wednesday'),
+            4 => __('dashboard.groups.group-schedule.days.thursday'),
+            5 => __('dashboard.groups.group-schedule.days.friday'),
+            6 => __('dashboard.groups.group-schedule.days.saturday'),
+            default => __('dashboard.groups.group-schedule.days.unknown'),
+        };
+    }
+
+    public function getTimeRangeAttribute()
+    {
+        return $this->start_time->format('H:i') . ' - ' . $this->end_time->format('H:i');
+    }
+
+    public function getDurationInMinutesAttribute()
+    {
+        return $this->start_time->diffInMinutes($this->end_time);
+    }
+
+    public function getIsOnlineAttribute()
+    {
+        return !empty($this->online_link);
+    }
+
+    public function getIsOfflineAttribute()
+    {
+        return !empty($this->room);
+    }
+
+    // Scopes
+    public function scopeByDay(Builder $query, int $dayOfWeek): Builder
+    {
+        return $query->where('day_of_week', $dayOfWeek);
+    }
+
+    public function scopeByGroup(Builder $query, $groupId): Builder
+    {
+        return $query->where('group_id', $groupId);
+    }
+
+    public function scopeOnline(Builder $query): Builder
+    {
+        return $query->whereNotNull('online_link');
+    }
+
+    public function scopeOffline(Builder $query): Builder
+    {
+        return $query->whereNotNull('room');
+    }
+
+    // Business logic methods
+    public function getNextOccurrence($fromDate = null): Carbon
+    {
+        $fromDate = $fromDate ?: Carbon::now();
+        $daysToAdd = ($this->day_of_week - $fromDate->dayOfWeek + 7) % 7;
+        
+        $nextDate = $fromDate->copy()->addDays($daysToAdd);
+        $nextDate->setTimeFromTimeString($this->start_time->format('H:i:s'));
+        
+        return $nextDate;
+    }
+
+    public function getPreviousOccurrence($fromDate = null): Carbon
+    {
+        $fromDate = $fromDate ?: Carbon::now();
+        $daysToSubtract = ($fromDate->dayOfWeek - $this->day_of_week + 7) % 7;
+        
+        $previousDate = $fromDate->copy()->subDays($daysToSubtract);
+        $previousDate->setTimeFromTimeString($this->start_time->format('H:i:s'));
+        
+        return $previousDate;
+    }
+
+    public function isTimeConflictWith(GroupSchedule $other): bool
+    {
+        // Different days don't conflict
+        if ($this->day_of_week !== $other->day_of_week) {
+            return false;
+        }
+
+        // Check if time ranges overlap
+        return $this->start_time < $other->end_time && $this->end_time > $other->start_time;
+    }
+}
