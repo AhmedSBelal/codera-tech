@@ -245,6 +245,9 @@
                     event.target.form.submit();
                 }
             });
+            
+            // Return false to prevent the form from submitting immediately
+            return false;
         }
 
         // Check for success/error messages in URL

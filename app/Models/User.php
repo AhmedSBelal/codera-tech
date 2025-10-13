@@ -232,4 +232,20 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->staffProfile()->with('translations')->first();
     }
 
+     /**
+     * Get the instructor evaluations made by this user (instructor).
+     */
+    public function givenInstructorEvaluations()
+    {
+        return $this->hasMany(InstructorEvaluation::class, 'instructor_id');
+    }
+
+    /**
+     * Get the student evaluations received by this user (instructor).
+     */
+    public function receivedStudentEvaluations()
+    {
+        return $this->hasMany(StudentEvaluation::class, 'instructor_id');
+    }
+
 }

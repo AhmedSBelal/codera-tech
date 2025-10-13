@@ -113,6 +113,78 @@
                         </div>
                     </div>
                     
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="enable_evaluations" name="enable_evaluations" value="1" 
+                                   {{ old('enable_evaluations', $lecture->enable_evaluations ?? false) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="enable_evaluations">
+                                {{ __('dashboard.lectures.edit.enable_evaluations') }}
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Evaluations Section -->
+                    <div id="evaluationsSection" class="mb-3" style="{{ old('enable_evaluations', $lecture->enable_evaluations ?? false) ? '' : 'display: none;' }}">
+                        <h4>{{ __('dashboard.lectures.edit.student_evaluations') }}</h4>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>{{ __('dashboard.lectures.edit.student_name') }}</th>
+                                        <th>{{ __('dashboard.lectures.edit.participation_score') }}</th>
+                                        <th>{{ __('dashboard.lectures.edit.understanding_score') }}</th>
+                                        <th>{{ __('dashboard.lectures.edit.homework_completion') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if(isset($lecture->group))
+                                        @foreach($lecture->group->activeMembers()->with('student')->get() as $member)
+                                            @php
+                                                $student = $member->student;
+                                                $existingEvaluation = $lecture->instructorEvaluations()->where('student_id', $student->id)->first();
+                                            @endphp
+                                            <tr>
+                                                <td>{{ $student->name }}</td>
+                                                <td>
+                                                    <select class="form-select" name="evaluations[{{ $student->id }}][participation_score]">
+                                                        <option value="">{{ __('dashboard.lectures.edit.select_score') }}</option>
+                                                        @for($i = 1; $i <= 5; $i++)
+                                                            <option value="{{ $i }}" {{ old("evaluations.{$student->id}.participation_score", $existingEvaluation->participation_score ?? '') == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                                        @endfor
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select" name="evaluations[{{ $student->id }}][understanding_score]">
+                                                        <option value="">{{ __('dashboard.lectures.edit.select_score') }}</option>
+                                                        @for($i = 1; $i <= 5; $i++)
+                                                            <option value="{{ $i }}" {{ old("evaluations.{$student->id}.understanding_score", $existingEvaluation->understanding_score ?? '') == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                                        @endfor
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <select class="form-select" name="evaluations[{{ $student->id }}][homework_completion]">
+                                                        <option value="">{{ __('dashboard.lectures.edit.select_score') }}</option>
+                                                        @for($i = 1; $i <= 5; $i++)
+                                                            <option value="{{ $i }}" {{ old("evaluations.{$student->id}.homework_completion", $existingEvaluation->homework_completion ?? '') == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                                        @endfor
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="4" class="p-2">
+                                                    <div class="mb-2">
+                                                        <label class="form-label small">{{ __('dashboard.lectures.edit.instructor_notes') }}</label>
+                                                        <textarea class="form-control" name="evaluations[{{ $student->id }}][instructor_notes]" rows="2" placeholder="{{ __('dashboard.lectures.edit.notes_placeholder') }}">{{ old("evaluations.{$student->id}.instructor_notes", $existingEvaluation->instructor_notes ?? '') }}</textarea>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    @endif
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
                     <div class="d-flex justify-content-end">
                         <a href="{{ route('dashboard.lectures.index') }}" class="btn btn-secondary me-2">
                             {{ __('dashboard.lectures.edit.cancel') }}
@@ -146,6 +218,11 @@
                     <h5>{{ __('dashboard.lectures.edit.instructor_note') }}</h5>
                     <p class="text-muted">{{ __('dashboard.lectures.edit.instructor_description') }}</p>
                 </div>
+                
+                <div class="mb-3">
+                    <h5>{{ __('dashboard.lectures.edit.evaluations_note') }}</h5>
+                    <p class="text-muted">{{ __('dashboard.lectures.edit.evaluations_description') }}</p>
+                </div>
             </div>
         </div>
     </div>
@@ -159,9 +236,20 @@
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('lectureForm');
     const saveButton = document.getElementById('saveButton');
+    const enableEvaluationsCheckbox = document.getElementById('enable_evaluations');
+    const evaluationsSection = document.getElementById('evaluationsSection');
     
     // Set form action
     form.action = '{{ route("dashboard.lectures.update", $lecture->id) }}';
+    
+    // Toggle evaluations section based on checkbox
+    enableEvaluationsCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            evaluationsSection.style.display = 'block';
+        } else {
+            evaluationsSection.style.display = 'none';
+        }
+    });
     
     // Form submission
     form.addEventListener('submit', function(e) {

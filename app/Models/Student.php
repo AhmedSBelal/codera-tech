@@ -62,4 +62,20 @@ class Student extends Model
             }
         });
     }
+
+     /**
+     * Get the instructor evaluations received by this student.
+     */
+    public function instructorEvaluations()
+    {
+        return $this->hasMany(InstructorEvaluation::class, 'student_id');
+    }
+
+    /**
+     * Get the student evaluations made by this student.
+     */
+    public function givenStudentEvaluations()
+    {
+        return $this->hasMany(StudentEvaluation::class, 'student_id');
+    }
 }

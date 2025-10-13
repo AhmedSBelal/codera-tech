@@ -2,10 +2,11 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Lecture extends Model
 {
@@ -27,6 +28,7 @@ class Lecture extends Model
         'delivered',
         'created_by',
         'updated_by',
+        'slug', // أضف slug إلى fillable
     ];
 
     /**
@@ -40,6 +42,71 @@ class Lecture extends Model
         'end_time' => 'datetime:H:i',
         'delivered' => 'boolean',
     ];
+
+    /**
+     * Boot the model.
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        // إنشاء slug تلقائيًا عند إنشاء محاضرة جديدة
+        static::creating(function ($model) {
+            if (auth()->check()) {
+                $model->created_by = auth()->id();
+            }
+
+            // إنشاء slug إذا لم يتم توفيره
+            if (empty($model->slug)) {
+                $model->slug = static::generateUniqueSlug($model);
+            }
+        });
+
+        // تحديث slug عند تحديث المحاضرة
+        static::updating(function ($model) {
+            if (auth()->check()) {
+                $model->updated_by = auth()->id();
+            }
+
+            // تحديث slug فقط إذا تم تغيير حقول مهمة
+            if ($model->isDirty(['group_id', 'lecture_number', 'date'])) {
+                $model->slug = static::generateUniqueSlug($model);
+            }
+        });
+    }
+
+    /**
+     * Generate a unique slug for the lecture.
+     */
+    public static function generateUniqueSlug($lecture)
+    {
+        $group = $lecture->group;
+        $lectureNumber = $lecture->lecture_number;
+        $date = $lecture->date->format('Y-m-d');
+
+        // إنشاء slug أساسي
+        $baseSlug = Str::slug("{$group->name}-lecture-{$lectureNumber}-{$date}");
+
+        // التأكد من أن الslug فريد
+        $slug = $baseSlug;
+        $count = 1;
+
+        // التحقق من وجود slug مكرر وإضافة رقم إذا لزم
+        while (static::where('slug', $slug)->where('id', '!=', $lecture->id)->exists()) {
+            $slug = $baseSlug . '-' . $count;
+            $count++;
+        }
+
+        return $slug;
+    }
+
+    /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName()
+    {
+        return 'slug';
+    }
 
     /**
      * Get the group that owns the lecture.
@@ -74,6 +141,22 @@ class Lecture extends Model
     }
 
     /**
+     * Get the instructor evaluations for the lecture.
+     */
+    public function instructorEvaluations()
+    {
+        return $this->hasMany(InstructorEvaluation::class);
+    }
+
+    /**
+     * Get the student evaluations for the lecture.
+     */
+    public function studentEvaluations()
+    {
+        return $this->hasMany(StudentEvaluation::class);
+    }
+
+    /**
      * Get the duration of the lecture in minutes.
      *
      * @return int
@@ -82,11 +165,11 @@ class Lecture extends Model
     {
         $start = $this->start_time;
         $end = $this->end_time;
-        
+
         if ($start && $end) {
             return $start->diffInMinutes($end);
         }
-        
+
         return 0;
     }
 
@@ -120,9 +203,9 @@ class Lecture extends Model
     public function scopeUpcoming($query)
     {
         return $query->where('date', '>=', now())
-                    ->where('delivered', false)
-                    ->orderBy('date')
-                    ->orderBy('start_time');
+            ->where('delivered', false)
+            ->orderBy('date')
+            ->orderBy('start_time');
     }
 
     /**
@@ -134,29 +217,41 @@ class Lecture extends Model
     public function scopePast($query)
     {
         return $query->where('date', '<', now())
-                    ->orWhere('delivered', true)
-                    ->orderBy('date', 'desc')
-                    ->orderBy('start_time', 'desc');
+            ->orWhere('delivered', true)
+            ->orderBy('date', 'desc')
+            ->orderBy('start_time', 'desc');
+    }
+
+    public function areEvaluationsOpen(): bool
+    {
+        return $this->delivered;
     }
 
     /**
-     * Boot the model.
+     * Check if instructor has evaluated all students in this lecture
      */
-    protected static function boot()
+    public function isInstructorEvaluationComplete(): bool
     {
-        parent::boot();
+        $totalStudents = $this->group->activeMembers()->count();
+        $evaluatedStudents = $this->instructorEvaluations()->count();
 
-        // Set created_by and updated_by when creating/updating
-        static::creating(function ($model) {
-            if (auth()->check()) {
-                $model->created_by = auth()->id();
-            }
-        });
-
-        static::updating(function ($model) {
-            if (auth()->check()) {
-                $model->updated_by = auth()->id();
-            }
-        });
+        return $totalStudents > 0 && $totalStudents === $evaluatedStudents;
     }
+
+    /**
+     * Check if all students have evaluated the instructor for this lecture
+     */
+    public function isStudentEvaluationComplete(): bool
+    {
+        $totalStudents = $this->group->activeMembers()->count();
+        $evaluatedStudents = $this->studentEvaluations()
+            ->whereNotNull('clarity_score')
+            ->whereNotNull('engagement_score')
+            ->whereNotNull('time_management_score')
+            ->whereNotNull('overall_satisfaction')
+            ->count();
+
+        return $totalStudents > 0 && $totalStudents === $evaluatedStudents;
+    }
+
 }

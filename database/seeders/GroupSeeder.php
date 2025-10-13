@@ -121,7 +121,7 @@ class GroupSeeder extends Seeder
             // Create an admin
             $admin = User::factory()->create([
                 'name' => 'Admin User',
-                'email' => 'admin@example.com',
+                'email' => 'group-admin@example.com',
             ]);
             $admin->assignRole('administrator');
         }

@@ -90,6 +90,22 @@ class Group extends Model
         return $this->hasMany(Enrollment::class);
     }
 
+    /**
+     * Get all instructor evaluations for this group through its lectures.
+     */
+    public function instructorEvaluations()
+    {
+        return $this->hasManyThrough(InstructorEvaluation::class, Lecture::class);
+    }
+
+    /**
+     * Get all student evaluations for this group through its lectures.
+     */
+    public function studentEvaluations()
+    {
+        return $this->hasManyThrough(StudentEvaluation::class, Lecture::class);
+    }
+
     // Translation helper methods
     public function getTranslation($field, $language = null)
     {

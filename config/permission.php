@@ -212,11 +212,19 @@ return [
     |
     */
     'modules' => [
+        'Dashboard',
         'users',
         'roles',
         'permissions',
-        'settings',
-        'reports',
+        'system',
+        'students',
+        'courses',
+        'groups',
+        'lectures',
+        'leads',
+        'partners',
+        'email',
+        'branches'
     ],
 
     /*

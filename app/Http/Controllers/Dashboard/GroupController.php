@@ -9,6 +9,7 @@ use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class GroupController extends Controller
@@ -19,58 +20,58 @@ class GroupController extends Controller
     public function index(Request $request)
     {
         $query = Group::with(['course', 'branch', 'instructor']);
-        
+
         // Filter by status
         if ($request->has('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
-        
+
         // Filter by delivery mode
         if ($request->has('delivery_mode') && $request->delivery_mode !== 'all') {
             $query->where('delivery_mode', $request->delivery_mode);
         }
-        
+
         // Filter by course
         if ($request->has('course_id')) {
             $query->where('course_id', $request->course_id);
         }
-        
+
         // Filter by branch
         if ($request->has('branch_id')) {
             $query->where('branch_id', $request->branch_id);
         }
-        
+
         // Filter by instructor
         if ($request->has('instructor_id')) {
             $query->where('assigned_instructor_id', $request->instructor_id);
         }
-        
+
         // Filter by date range
         if ($request->has('start_date_from')) {
             $query->where('start_date', '>=', $request->start_date_from);
         }
-        
+
         if ($request->has('start_date_to')) {
             $query->where('start_date', '<=', $request->start_date_to);
         }
-        
+
         // Search
         if ($request->has('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('code', 'like', "%{$search}%")
-                  ->orWhereHas('course', function ($courseQuery) use ($search) {
-                      $courseQuery->whereHas('translations', function ($translationQuery) use ($search) {
-                          $translationQuery->where('field_name', 'title')
-                                         ->where('field_value', 'like', "%{$search}%");
-                      });
-                  });
+                    ->orWhereHas('course', function ($courseQuery) use ($search) {
+                        $courseQuery->whereHas('translations', function ($translationQuery) use ($search) {
+                            $translationQuery->where('field_name', 'title')
+                                ->where('field_value', 'like', "%{$search}%");
+                        });
+                    });
             });
         }
-        
+
         $groups = $query->orderBy('created_at', 'desc')
-                       ->paginate($request->get('per_page', 15));
-        
+            ->paginate($request->get('per_page', 15));
+
         // Return JSON for API requests, view for web requests
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
@@ -79,7 +80,7 @@ class GroupController extends Controller
                 'message' => __('dashboard.groups.controller.group.groups_retrieved_successfully')
             ]);
         }
-        
+
         return view('dashboard.groups.index', compact('groups'));
     }
 
@@ -94,7 +95,7 @@ class GroupController extends Controller
         $instructors = \App\Models\User::whereHas('roles', function ($query) {
             $query->where('name', 'instructor');
         })->get();
-        
+
         return view('dashboard.groups.create', compact('courses', 'branches', 'instructors'));
     }
 
@@ -123,7 +124,7 @@ class GroupController extends Controller
 
         try {
             DB::beginTransaction();
-            
+
             $group = Group::create([
                 'course_id' => $validated['course_id'],
                 'branch_id' => $validated['branch_id'],
@@ -141,15 +142,15 @@ class GroupController extends Controller
             // Save translations
             foreach ($validated['translations'] as $translation) {
                 $group->setTranslation('name', $translation['name'], $translation['language']);
-                
+
                 if (isset($translation['notes'])) {
                     $group->setTranslation('notes', $translation['notes'], $translation['language']);
                 }
-                
+
                 if (isset($translation['description'])) {
                     $group->setTranslation('description', $translation['description'], $translation['language']);
                 }
-                
+
                 if (isset($translation['materials'])) {
                     $group->setTranslation('materials', $translation['materials'], $translation['language']);
                 }
@@ -174,7 +175,7 @@ class GroupController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group.group_creation_failed'),
@@ -198,10 +199,10 @@ class GroupController extends Controller
     public function show(Request $request, string $id)
     {
         $group = Group::with([
-            'course', 
-            'branch', 
-            'instructor', 
-            'schedules', 
+            'course',
+            'branch',
+            'instructor',
+            'schedules',
             'activeMembers.student',
             'translations'
         ])->findOrFail($id);
@@ -227,10 +228,10 @@ class GroupController extends Controller
         $courses = \App\Models\Course::all();
         $branches = \App\Models\Branch::all();
         // $instructors = \App\Models\User::where('role', 'instructor')->get();
-         $instructors = \App\Models\User::whereHas('roles', function ($query) {
+        $instructors = \App\Models\User::whereHas('roles', function ($query) {
             $query->where('name', 'instructor');
         })->get();
-        
+
         return view('dashboard.groups.edit', compact('group', 'courses', 'branches', 'instructors'));
     }
 
@@ -261,7 +262,7 @@ class GroupController extends Controller
 
         try {
             DB::beginTransaction();
-            
+
             $group->update([
                 'course_id' => $validated['course_id'],
                 'branch_id' => $validated['branch_id'],
@@ -278,15 +279,15 @@ class GroupController extends Controller
             // Update translations
             foreach ($validated['translations'] as $translation) {
                 $group->setTranslation('name', $translation['name'], $translation['language']);
-                
+
                 if (isset($translation['notes'])) {
                     $group->setTranslation('notes', $translation['notes'], $translation['language']);
                 }
-                
+
                 if (isset($translation['description'])) {
                     $group->setTranslation('description', $translation['description'], $translation['language']);
                 }
-                
+
                 if (isset($translation['materials'])) {
                     $group->setTranslation('materials', $translation['materials'], $translation['language']);
                 }
@@ -311,7 +312,7 @@ class GroupController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group.group_update_failed'),
@@ -335,10 +336,10 @@ class GroupController extends Controller
     public function destroy(Request $request, string $id)
     {
         $group = Group::findOrFail($id);
-        
+
         try {
             $group->delete();
-            
+
             $response = [
                 'success' => true,
                 'message' => __('dashboard.groups.controller.group.group_deleted_successfully')
@@ -376,17 +377,17 @@ class GroupController extends Controller
     public function members(Request $request, string $id)
     {
         $group = Group::findOrFail($id);
-        
+
         $query = $group->members()->with('student');
-        
+
         // Filter by status
         if ($request->has('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
-        
+
         $members = $query->orderBy('joined_at', 'desc')
-                       ->paginate($request->get('per_page', 15));
-        
+            ->paginate($request->get('per_page', 15));
+
         // Return JSON for API requests, view for web requests
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
@@ -395,7 +396,7 @@ class GroupController extends Controller
                 'message' => __('dashboard.groups.controller.group.group_members_retrieved_successfully')
             ]);
         }
-        
+
         return view('dashboard.groups.members', compact('group', 'members'));
     }
 
@@ -405,9 +406,9 @@ class GroupController extends Controller
     public function schedules(Request $request, string $id)
     {
         $group = Group::findOrFail($id);
-        
+
         $schedules = $group->schedules()->orderBy('day_of_week')->orderBy('start_time')->get();
-        
+
         // Return JSON for API requests, view for web requests
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
@@ -416,7 +417,7 @@ class GroupController extends Controller
                 'message' => __('dashboard.groups.controller.group.group_schedules_retrieved_successfully')
             ]);
         }
-        
+
         return view('dashboard.groups.schedules', compact('group', 'schedules'));
     }
 
@@ -426,18 +427,18 @@ class GroupController extends Controller
     public function enrollStudent(Request $request, string $id)
     {
         $group = Group::findOrFail($id);
-        
+
         $validated = $request->validate([
             'student_id' => 'required|exists:students,id',
             'status' => ['nullable', Rule::in(['active', 'suspended'])],
         ]);
-        
+
         try {
             $member = $group->enrollStudent(
-                $validated['student_id'], 
+                $validated['student_id'],
                 $validated['status'] ?? GroupMember::STATUS_ACTIVE
             );
-            
+
             $response = [
                 'success' => true,
                 'data' => $member,
@@ -475,14 +476,14 @@ class GroupController extends Controller
     public function removeStudent(Request $request, string $id, string $studentId)
     {
         $group = Group::findOrFail($id);
-        
+
         try {
             $success = $group->removeStudent($studentId);
-            
+
             if (!$success) {
                 throw new \Exception(__('dashboard.groups.controller.group.student_not_found_in_group'));
             }
-            
+
             $response = [
                 'success' => true,
                 'message' => __('dashboard.groups.controller.group.student_removed_successfully')
@@ -519,17 +520,17 @@ class GroupController extends Controller
     public function toggleStatus(Request $request, string $id)
     {
         $group = Group::findOrFail($id);
-        
+
         try {
-            $newStatus = $group->status === Group::STATUS_ACTIVE 
-                ? Group::STATUS_PLANNED 
+            $newStatus = $group->status === Group::STATUS_ACTIVE
+                ? Group::STATUS_PLANNED
                 : Group::STATUS_ACTIVE;
-                
+
             $group->update([
                 'status' => $newStatus,
                 'updated_by' => Auth::id(),
             ]);
-            
+
             $response = [
                 'success' => true,
                 'data' => $group,
@@ -568,16 +569,16 @@ class GroupController extends Controller
     public function getNextSchedule(Request $request, string $id)
     {
         $group = Group::findOrFail($id);
-        
+
         $nextSchedule = $group->getNextSchedule();
-        
+
         if (!$nextSchedule) {
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group.no_upcoming_schedule')
             ], 404);
         }
-        
+
         return response()->json([
             'success' => true,
             'data' => $nextSchedule,
@@ -612,10 +613,10 @@ class GroupController extends Controller
     public function restore(Request $request, string $id)
     {
         $group = Group::onlyTrashed()->findOrFail($id);
-        
+
         try {
             $group->restore();
-            
+
             $response = [
                 'success' => true,
                 'data' => $group,
@@ -654,10 +655,10 @@ class GroupController extends Controller
     public function forceDelete(Request $request, string $id)
     {
         $group = Group::onlyTrashed()->findOrFail($id);
-        
+
         try {
             $group->forceDelete();
-            
+
             $response = [
                 'success' => true,
                 'message' => __('dashboard.groups.controller.group.group_deleted_permanently')
@@ -696,7 +697,7 @@ class GroupController extends Controller
     {
         try {
             Group::onlyTrashed()->forceDelete();
-            
+
             $response = [
                 'success' => true,
                 'message' => __('dashboard.groups.controller.group.trash_emptied_successfully')
@@ -734,17 +735,17 @@ class GroupController extends Controller
     public function bulkRestore(Request $request)
     {
         $ids = $request->input('ids', []);
-        
+
         if (empty($ids)) {
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group.no_groups_selected')
             ], 400);
         }
-        
+
         try {
             Group::onlyTrashed()->whereIn('id', $ids)->restore();
-            
+
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.groups.controller.group.groups_restored_successfully', ['count' => count($ids)])
@@ -765,17 +766,17 @@ class GroupController extends Controller
     public function bulkDelete(Request $request)
     {
         $ids = $request->input('ids', []);
-        
+
         if (empty($ids)) {
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group.no_groups_selected')
             ], 400);
         }
-        
+
         try {
             Group::onlyTrashed()->whereIn('id', $ids)->forceDelete();
-            
+
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.groups.controller.group.groups_deleted_permanently', ['count' => count($ids)])
@@ -789,4 +790,25 @@ class GroupController extends Controller
             ], 500);
         }
     }
+
+
+    public function getGroupStudents(Request $request, Group $group)
+    {
+        // This line requires the Group model to have an 'activeMembers' relationship
+        $members = $group->activeMembers()->with('student')->get();
+
+        $students = $members->map(function ($member) {
+            return [
+                'id' => $member->student->id,
+                'name' => $member->student->name,
+                'avatar' => $member->student->avatar_url ?? null, // This needs an accessor in the Student model
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $students
+        ]);
+    }
+
 }
