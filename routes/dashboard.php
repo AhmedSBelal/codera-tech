@@ -42,8 +42,8 @@ Route::prefix('dashboard/profile')->name('dashboard.profile.')
 
         // SUGGESTION: Consider if these self-service routes are needed or if
         // the user routes below can handle this with authorization.
-        // Route::get('/staff-profile', [ProfileController::class, 'showStaffProfile'])->name('staff-profile.show');
-        // Route::put('/staff-profile', [ProfileController::class, 'updateStaffProfile'])->name('staff-profile.update');
+        Route::get('/staff-profile', [ProfileController::class, 'showStaffProfile'])->name('staff-profile.show');
+        Route::put('/staff-profile', [ProfileController::class, 'updateStaffProfile'])->name('staff-profile.update');
     
         // Two-Factor Authentication
         Route::prefix('two-factor')->name('two-factor.')->group(function () {

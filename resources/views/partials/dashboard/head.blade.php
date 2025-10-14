@@ -99,6 +99,11 @@
     .alert-info {
       border-left-color: var(--tblr-info);
     }
+    @media (max-width: 989px) {
+      .logo-visible-above-990 {
+        display: none !important;
+      }
+    }
   </style>
 
 </head>

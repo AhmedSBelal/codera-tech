@@ -11,9 +11,9 @@
   @include('partials.dashboard.head')
 </head>
 
-<body class="hold-transition sidebar-mini layout-fixed {{ $isRtl ? 'rtl' : '' }}">
+  <body class="layout-fluid {{ $isRtl ? 'rtl' : '' }}"></body>
   @include('sweetalert2::index')
-  
+
   <!-- BEGIN GLOBAL THEME SCRIPT -->
   <script src="{{ asset('tabler/dist/dist/js/tabler-theme.min.js?1759006247') }}"></script>
   <!-- END GLOBAL THEME SCRIPT -->
@@ -21,6 +21,9 @@
     <!-- BEGIN NAVBAR  -->
     @include('partials.dashboard.navbar')
     <!-- END NAVBAR  -->
+    <!--  BEGIN SIDEBAR  -->
+    @include('partials.dashboard.sidebar')
+    <!--  END SIDEBAR  -->
     <div class="page-wrapper">
       <!-- BEGIN PAGE HEADER -->
       @hasSection('page-header')
@@ -50,62 +53,62 @@
       <div class="page-body">
         <div class="container-xl">
           <!-- BEGIN FLASH MESSAGES -->
-          {{-- @if (session('success'))
-          <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <div class="d-flex">
-              <div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
-                  viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                  <path d="M5 12l5 5l10 -10" />
-                </svg>
+          @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+              <div class="d-flex">
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
+                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                    <path d="M5 12l5 5l10 -10" />
+                  </svg>
+                </div>
+                <div>{{ session('success') }}</div>
               </div>
-              <div>{{ session('success') }}</div>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
           @endif
 
           @if (session('error'))
-          <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <div class="d-flex">
-              <div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
-                  viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                  <path
-                    d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z" />
-                  <path d="M12 9v4" />
-                  <path d="M12 17h.01" />
-                </svg>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <div class="d-flex">
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
+                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                    <path
+                      d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                </div>
+                <div>{{ session('error') }}</div>
               </div>
-              <div>{{ session('error') }}</div>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
           @endif
 
           @if (session('warning'))
-          <div class="alert alert-warning alert-dismissible fade show" role="alert">
-            <div class="d-flex">
-              <div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
-                  viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                  <path
-                    d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z" />
-                  <path d="M12 9v4" />
-                  <path d="M12 17h.01" />
-                </svg>
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+              <div class="d-flex">
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
+                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                    <path
+                      d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                </div>
+                <div>{{ session('warning') }}</div>
               </div>
-              <div>{{ session('warning') }}</div>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-          @endif --}}
+          @endif
           <!-- END FLASH MESSAGES -->
 
           @yield('content')
@@ -137,7 +140,7 @@
 
   @include('partials.dashboard.scripts')
   @stack('js')
-  {{-- Show SweetAlert for session messages --}}
+  <!-- Show SweetAlert for session messages -->
   @if(session('success'))
     <script>
       document.addEventListener('DOMContentLoaded', function () {
