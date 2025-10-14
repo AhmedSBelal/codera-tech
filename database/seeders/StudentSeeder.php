@@ -24,13 +24,13 @@ class StudentSeeder extends Seeder
 
         $branches = Branch::where('is_active', true)->pluck('id')->toArray();
 
-        // Create 50 students with profiles and branch assignments
+        // Create 40 regular students with profiles and branch assignments
         Student::factory()
-            ->count(50)
+            ->count(40)
             ->create([
                 'created_by' => $admin->id,
             ])
-            ->each(function ($student) use ($branches) {
+            ->each(function ($student) use ($branches, $admin) {
                 // Create profile for each student
                 $student->profile()->create([
                     'guardian_phone' => fake()->phoneNumber(),
@@ -53,6 +53,34 @@ class StudentSeeder extends Seeder
                         rand(1, min(3, count($branches)))
                     );
                     $student->branches()->attach($studentBranches);
+                }
+            });
+
+        // Create 10 students that were converted from leads
+        Student::factory()
+            ->count(10)
+            ->create([
+                'created_by' => $admin->id,
+                'lead_id' => function () use ($admin) {
+                    return \App\Models\Lead::factory()->create([
+                        'status' => \App\Enums\LeadStatus::Enrolled->value,
+                        'created_by' => $admin->id,
+                    ])->id;
+                },
+            ])
+            ->each(function ($student) use ($branches, $admin) {
+                // Get the associated lead
+                $lead = $student->lead;
+                
+                // Create profile based on lead data
+                $student->profile()->create([
+                    'notes' => $lead->message,
+                    'created_by' => $student->created_by,
+                ]);
+
+                // Assign the same branch as the lead
+                if ($lead->branch_id) {
+                    $student->branches()->attach($lead->branch_id);
                 }
             });
 

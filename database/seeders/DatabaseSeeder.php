@@ -20,11 +20,13 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             EmailSeeder::class,
             BranchSeeder::class,
+            CourseSeeder::class,
+            LeadSeeder::class,
             StudentSeeder::class,
             GroupSeeder::class,
             LectureSeeder::class,
             PartnerSeeder::class,
-            LeadSeeder::class,
+           
         ]);
     }
 }

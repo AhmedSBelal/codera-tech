@@ -201,6 +201,7 @@ Route::prefix('dashboard')
 
         // Leads Management
         Route::resource('leads', LeadController::class);
+        Route::post('leads/{lead}/convert', [LeadController::class, 'convertToStudent'])->name('leads.convert');
 
         
     });

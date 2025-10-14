@@ -16,12 +16,32 @@ class LeadController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        // Eager load relationships to prevent N+1 queries
-        $leads = Lead::with(['branch', 'interestedCourse', 'assignedStudent'])
-            ->latest()
-            ->paginate(15);
+        // Add filtering functionality
+        $query = Lead::with(['branch', 'interestedCourse', 'student']);
+        
+        // Search by name, email, or phone
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+        
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+        
+        // Filter by source
+        if ($request->filled('source')) {
+            $query->where('source', $request->input('source'));
+        }
+        
+        $leads = $query->latest()->paginate(15);
 
         return view('dashboard.leads.index', compact('leads'));
     }
@@ -34,11 +54,10 @@ class LeadController extends Controller
         // Get all data needed for the dropdowns
         $branches = Branch::all();
         $courses = Course::all();
-        $students = Student::all();
         $sources = LeadSource::labels();
         $statuses = LeadStatus::labels();
 
-        return view('dashboard.leads.create', compact('branches', 'courses', 'students', 'sources', 'statuses'));
+        return view('dashboard.leads.create', compact('branches', 'courses', 'sources', 'statuses'));
     }
 
     /**
@@ -56,7 +75,6 @@ class LeadController extends Controller
             'source' => ['required', 'string', 'in:' . implode(',', LeadSource::values())],
             'message' => 'nullable|string',
             'status' => ['required', 'string', 'in:' . implode(',', LeadStatus::values())],
-            'assigned_to' => 'nullable|integer|exists:students,id',
         ]);
 
         // Add the user who is creating the lead
@@ -75,7 +93,7 @@ class LeadController extends Controller
     public function show(Lead $lead)
     {
         // Eager load all relationships for the detail view
-        $lead->load(['branch', 'interestedCourse', 'assignedStudent', 'creator', 'editor']);
+        $lead->load(['branch', 'interestedCourse', 'creator', 'editor', 'student']);
 
         return view('dashboard.leads.show', compact('lead'));
     }
@@ -88,11 +106,10 @@ class LeadController extends Controller
         // Get all data needed for the dropdowns
         $branches = Branch::all();
         $courses = Course::all();
-        $students = Student::all();
         $sources = LeadSource::labels();
         $statuses = LeadStatus::labels();
 
-        return view('dashboard.leads.edit', compact('lead', 'branches', 'courses', 'students', 'sources', 'statuses'));
+        return view('dashboard.leads.edit', compact('lead', 'branches', 'courses', 'sources', 'statuses'));
     }
 
     /**
@@ -110,7 +127,6 @@ class LeadController extends Controller
             'source' => ['required', 'string', 'in:' . implode(',', LeadSource::values())],
             'message' => 'nullable|string',
             'status' => ['required', 'string', 'in:' . implode(',', LeadStatus::values())],
-            'assigned_to' => 'nullable|integer|exists:students,id',
         ]);
 
         // Add the user who is updating the lead
@@ -120,6 +136,22 @@ class LeadController extends Controller
 
         return redirect()->route('dashboard.leads.index')
             ->with('success', __('dashboard.leads.controller.updated_successfully'));
+    }
+
+    /**
+     * Convert a lead to a student
+     */
+    public function convertToStudent(Lead $lead)
+    {
+        try {
+            $student = $lead->convertToStudent();
+
+            return redirect()->route('dashboard.students.show', $student)
+                ->with('success', __('dashboard.leads.controller.converted_successfully', ['name' => $lead->full_name]));
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', __('dashboard.leads.controller.conversion_failed', ['error' => $e->getMessage()]));
+        }
     }
 
     /**

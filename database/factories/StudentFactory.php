@@ -14,11 +14,15 @@ class StudentFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'phone' => fake()->optional(0.8)->phoneNumber(), // 80% have phone
             'is_active' => fake()->boolean(90), // 90% chance of being active
+            'lead_id' => null, // Will be set when created from a lead
             'created_by' => User::factory(),
             'updated_by' => null,
         ];
     }
 
+    /**
+     * Create an active student.
+     */
     public function active(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -26,6 +30,9 @@ class StudentFactory extends Factory
         ]);
     }
 
+    /**
+     * Create an inactive student.
+     */
     public function inactive(): static
     {
         return $this->state(fn (array $attributes) => [
@@ -33,6 +40,9 @@ class StudentFactory extends Factory
         ]);
     }
 
+    /**
+     * Create a student with a profile.
+     */
     public function withProfile(): static
     {
         return $this->afterCreating(function ($student) {
@@ -52,6 +62,9 @@ class StudentFactory extends Factory
         });
     }
 
+    /**
+     * Create a student with branch assignments.
+     */
     public function withBranches(int $count = null): static
     {
         return $this->afterCreating(function ($student) use ($count) {
@@ -61,5 +74,18 @@ class StudentFactory extends Factory
             
             $student->branches()->attach($branches);
         });
+    }
+
+    /**
+     * Create a student from a lead.
+     */
+    public function fromLead(Lead $lead): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'name' => $lead->full_name,
+            'email' => $lead->email,
+            'phone' => $lead->phone,
+            'lead_id' => $lead->id,
+        ]);
     }
 }

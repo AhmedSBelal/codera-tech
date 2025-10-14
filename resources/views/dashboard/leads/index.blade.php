@@ -18,6 +18,9 @@
     .action-dropdown-menu a i { margin-right: 8px; }
     .action-dropdown-menu .danger { color: #dc2626; }
     .action-dropdown-menu .danger:hover { background-color: #fef2f2; color: #b91c1c; }
+    .action-dropdown-menu .success { color: #059669; }
+    .action-dropdown-menu .success:hover { background-color: #f0fdf4; color: #047857; }
+    .badge-enrolled { background-color: #10b981; }
 </style>
 @endpush
 
@@ -71,6 +74,10 @@
                 <div class="alert alert-success m-3" role="alert">{{ session('success') }}</div>
             @endif
 
+            @if (session('error'))
+                <div class="alert alert-danger m-3" role="alert">{{ session('error') }}</div>
+            @endif
+
             <div class="table-responsive">
                 <table class="table card-table table-vcenter text-nowrap datatable">
                     <thead>
@@ -80,7 +87,6 @@
                             <th>{{ __('dashboard.leads.index.phone') }}</th>
                             <th>{{ __('dashboard.leads.index.source') }}</th>
                             <th>{{ __('dashboard.leads.index.status') }}</th>
-                            <th>{{ __('dashboard.leads.index.assigned_to') }}</th>
                             <th class="w-1"></th>
                         </tr>
                     </thead>
@@ -91,14 +97,32 @@
                                 <td>{{ $lead->email ?? '-' }}</td>
                                 <td>{{ $lead->phone }}</td>
                                 <td>{{ $lead->source_label }}</td>
-                                <td><span class="badge bg-blue">{{ $lead->status_label }}</span></td>
-                                <td>{{ $lead->assignedStudent->name ?? '-' }}</td>
+                                <td>
+                                    <span class="badge {{ $lead->status === \App\Enums\LeadStatus::Enrolled->value ? 'badge-enrolled' : 'bg-blue' }}">
+                                        {{ $lead->status_label }}
+                                    </span>
+                                </td>
                                 <td>
                                     <div class="action-dropdown">
                                         <button class="action-dropdown-btn">Actions <i class="ti ti-chevron-down"></i></button>
                                         <div class="action-dropdown-menu">
                                             <a href="{{ route('dashboard.leads.show', $lead) }}"><i class="ti ti-eye"></i> {{ __('dashboard.leads.index.view') }}</a>
                                             <a href="{{ route('dashboard.leads.edit', $lead) }}"><i class="ti ti-edit"></i> {{ __('dashboard.leads.index.edit') }}</a>
+                                            
+                                            {{-- Show convert option only if not already enrolled --}}
+                                            @if($lead->status !== \App\Enums\LeadStatus::Enrolled->value && !$lead->student)
+                                                <form action="{{ route('dashboard.leads.convert', $lead) }}" method="POST" style="display: inline;">
+                                                    @csrf
+                                                    <button type="button" class="success" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 10px 16px; font-size: 14px;" onclick="confirmConvert(event, '{{ $lead->id }}', '{{ $lead->full_name }}')">
+                                                        <i class="ti ti-user-plus"></i> {{ __('dashboard.leads.index.convert_to_student') }}
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <a href="{{ route('dashboard.students.show', $lead->student->id) }}" class="success">
+                                                    <i class="ti ti-user-check"></i> {{ __('dashboard.leads.index.view_student') }}
+                                                </a>
+                                            @endif
+                                            
                                             <form action="{{ route('dashboard.leads.destroy', $lead) }}" method="POST" style="display: inline;">
                                                 @csrf @method('DELETE')
                                                 <button type="button" class="danger" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 10px 16px; font-size: 14px;" onclick="confirmDelete(event, '{{ $lead->id }}')">
@@ -111,7 +135,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-4">
+                                <td colspan="6" class="text-center py-4">
                                     <i class="ti ti-user-plus display-4 text-muted"></i>
                                     <p class="mt-2 text-muted">{{ __('dashboard.leads.index.no_leads_found') }}</p>
                                     <a href="{{ route('dashboard.leads.create') }}" class="btn btn-primary"><i class="ti ti-plus me-2"></i>{{ __('dashboard.leads.index.add_first_lead') }}</a>
@@ -135,10 +159,37 @@
 function confirmDelete(event, leadId) {
     event.preventDefault();
     Swal.fire({
-        title: '{{ __("dashboard.leads.index.delete_confirm_title") }}', text: '{{ __("dashboard.leads.index.delete_confirm") }}', icon: 'warning', showCancelButton: true,
-        confirmButtonColor: '#dc3545', cancelButtonColor: '#6c757d',
-        confirmButtonText: '{{ __("dashboard.leads.index.delete_confirm_button") }}', cancelButtonText: '{{ __("dashboard.leads.index.cancel") }}'
-    }).then((result) => { if (result.isConfirmed) { event.target.closest('form').submit(); } });
+        title: '{{ __("dashboard.leads.index.delete_confirm_title") }}', 
+        text: '{{ __("dashboard.leads.index.delete_confirm") }}', 
+        icon: 'warning', 
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545', 
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __("dashboard.leads.index.delete_confirm_button") }}', 
+        cancelButtonText: '{{ __("dashboard.leads.index.cancel") }}'
+    }).then((result) => { 
+        if (result.isConfirmed) { 
+            event.target.closest('form').submit(); 
+        } 
+    });
+}
+
+function confirmConvert(event, leadId, leadName) {
+    event.preventDefault();
+    Swal.fire({
+        title: '{{ __("dashboard.leads.index.convert_confirm_title") }}', 
+        text: '{{ __("dashboard.leads.index.convert_confirm") }}'.replace(':name', leadName), 
+        icon: 'info', 
+        showCancelButton: true,
+        confirmButtonColor: '#059669', 
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __("dashboard.leads.index.convert_confirm_button") }}', 
+        cancelButtonText: '{{ __("dashboard.leads.index.cancel") }}'
+    }).then((result) => { 
+        if (result.isConfirmed) { 
+            event.target.closest('form').submit(); 
+        } 
+    });
 }
 </script>
 @endpush

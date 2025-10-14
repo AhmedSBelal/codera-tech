@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Enums\LeadSource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Student extends Model
 {
@@ -15,6 +16,7 @@ class Student extends Model
         'email',
         'phone',
         'is_active',
+        'lead_id',
         'created_by',
         'updated_by',
     ];
@@ -45,6 +47,11 @@ class Student extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function lead()
+    {
+        return $this->belongsTo(Lead::class, 'lead_id');
+    }
+
     // Boot method to auto-set created_by and updated_by
     protected static function boot()
     {
@@ -63,7 +70,7 @@ class Student extends Model
         });
     }
 
-     /**
+    /**
      * Get the instructor evaluations received by this student.
      */
     public function instructorEvaluations()
@@ -77,5 +84,33 @@ class Student extends Model
     public function givenStudentEvaluations()
     {
         return $this->hasMany(StudentEvaluation::class, 'student_id');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | ACCESSORS & MUTATORS
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Get the lead source label.
+     */
+    public function getLeadSourceLabelAttribute(): string
+    {
+        return $this->lead ? LeadSource::labels()[$this->lead->source->value] ?? '' : '';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | METHODS
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Check if this student was created from a lead.
+     */
+    public function isFromLead(): bool
+    {
+        return !is_null($this->lead_id);
     }
 }
