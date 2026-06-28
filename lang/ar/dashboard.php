@@ -2949,6 +2949,12 @@ return [
             'reset' => 'إعادة تعيين',
             'actions' => 'إجراءات',
             'cancel' => 'إلغاء',
+            'convert_to_student' => 'تحويل إلى طالب',
+            'view_student' => 'عرض الطالب',
+            'convert_confirm_title' => 'تأكيد التحويل إلى طالب',
+            'convert_confirm' => 'هل أنت متأكد من تحويل هذا المستخدم إلى طالب؟',
+            'convert_confirm_button' => 'نعم، تحويل',
+            
 
             // Table Headers
             'full_name' => 'الاسم الكامل',
@@ -3001,63 +3007,121 @@ return [
         ],
         'edit' => [
             // Page Headers
-            'page_title' => 'تعديل عميل محتمل',
-            'page_pretitle' => 'إدارة العملاء المحتملين',
-            'card_title' => 'تعديل العميل: :name',
+            'page_title'     => 'تعديل عميل محتمل',
+            'page_pretitle'  => 'إدارة العملاء المحتملين',
+            'card_title'     => 'تعديل العميل: :name',
+            'edit_title'     => 'تعديل عميل محتمل',
+            'management'     => 'الإدارة',
 
             // Form Labels
-            'full_name' => 'الاسم الكامل',
-            'email' => 'البريد الإلكتروني',
-            'phone' => 'الهاتف',
-            'branch' => 'الفرع',
-            'interested_course' => 'الدورة المهتم بها',
-            'assigned_to' => 'مُعيّن إلى',
-            'source' => 'المصدر',
-            'status' => 'الحالة',
-            'message' => 'الرسالة',
+            'full_name'      => 'الاسم الكامل',
+            'email'          => 'البريد الإلكتروني',
+            'phone'          => 'رقم الهاتف',
+            'branch'         => 'الفرع',
+            'interested_course' => 'الدورة المرغوبة',
+            'assigned_to'    => 'مكلف إلى',
+            'source'         => 'المصدر',
+            'status'         => 'الحالة',
+            'message'        => 'الرسالة',
+            'preferred_mode' => 'الوضع المفضل',
 
             // Select Options
-            'select_branch' => 'اختر الفرع',
-            'select_course' => 'اختر الدورة',
+            'select_branch'  => 'اختر الفرع',
+            'select_course'  => 'اختر الدورة',
             'select_student' => 'اختر الطالب',
-            'select_source' => 'اختر المصدر',
+            'select_source'  => 'اختر المصدر',
+            'select_mode'    => 'اختر الوضع',
+
+            // Status & Info
+            'enrolled'       => 'مسجل',
+            'status_locked'  => 'الحالة مقفلة بعد التسجيل',
 
             // Actions
-            'update' => 'تحديث',
-            'cancel' => 'إلغاء',
+            'update'         => 'تحديث',
+            'cancel'         => 'إلغاء',
+            'view_student'   => 'عرض الطالب',
+
+            // Convert to Student Section
+            'convert_to_student'   => 'تحويل إلى طالب',
+            'convert_description'  => 'تحويل هذا العميل المحتمل إلى سجل طالب.',
+            'student_name'         => 'اسم الطالب',
+            'student_email'        => 'البريد الإلكتروني للطالب',
+            'student_phone'        => 'رقم هاتف الطالب',
+            'student_branch'       => 'الفرع',
+
+            // Converted Alert
+            'converted_to_student' => 'تم تحويل هذا العميل إلى طالب :student',
+
+            // Confirmations
+            'convert_confirm_title'   => 'تأكيد التحويل',
+            'convert_confirm'         => 'هل أنت متأكد أنك تريد تحويل :name إلى طالب؟',
+            'convert_confirm_button'  => 'نعم، تحويل',
+
+            'edit_lead' => 'تعديل العميل :name',
         ],
         'show' => [
             // Page Headers
             'page_pretitle' => 'إدارة العملاء المحتملين',
 
+            // Management & General
+            'management' => 'الإدارة',
+
             // Actions
             'edit' => 'تعديل',
             'delete' => 'حذف',
+            'view_student_details' => 'عرض تفاصيل الطالب',
+            'convert_to_student' => 'تحويل إلى طالب',
+            'view_student' => 'عرض الطالب',
+
+            // Student Information
+            'student_information' => 'معلومات الطالب',
+            'student_name' => 'اسم الطالب',
+            'student_email' => 'البريد الإلكتروني للطالب',
+            'student_phone' => 'رقم هاتف الطالب',
+            'student_status' => 'حالة الطالب',
+            'student_education_level' => 'المستوى التعليمي',
+            'student_age' => 'عمر الطالب',
+            'student_guardian_phone' => 'رقم ولي الأمر',
+            'student_notes' => 'ملاحظات الطالب',
+
+            // Status
+            'active' => 'نشط',
+            'inactive' => 'غير نشط',
+            'enrolled' => 'مسجل',
+            'converted_to_student' => 'تم التحويل إلى طالب',
+
+            // Confirmation Messages
+            'delete_confirm_title' => 'تأكيد الحذف',
+            'delete_confirm' => 'هل أنت متأكد أنك تريد حذف هذا الطالب؟',
+            'delete_confirm_button' => 'نعم، حذف',
+
+            'convert_confirm_title' => 'تأكيد التحويل',
+            'convert_confirm' => 'هل أنت متأكد أنك تريد تحويل هذا المستخدم إلى طالب؟',
+            'convert_confirm_button' => 'نعم، تحويل',
+
+            'cancel' => 'إلغاء',
 
             // Card Titles
             'basic_info' => 'المعلومات الأساسية',
-            'assignment_details' => 'تفاصيل التعيين',
+            'assignment_details' => 'تفاصيل التكليف',
 
             // Basic Info Fields
             'full_name' => 'الاسم الكامل',
             'email' => 'البريد الإلكتروني',
-            'phone' => 'الهاتف',
+            'phone' => 'رقم الهاتف',
             'source' => 'المصدر',
             'status' => 'الحالة',
             'message' => 'الرسالة',
 
             // Assignment Details Fields
             'branch' => 'الفرع',
-            'interested_course' => 'الدورة المهتم بها',
-            'assigned_to' => 'مُعيّن إلى',
-            'created_by' => 'أنشئ بواسطة',
-            'updated_by' => 'حُدث بواسطة',
+            'interested_course' => 'الدورة المرغوبة',
+            'assigned_to' => 'مكلف إلى',
+            'created_by' => 'تم الإنشاء بواسطة',
+            'updated_by' => 'تم التحديث بواسطة',
 
-            // Delete Confirmation
-            'delete_confirm_title' => 'هل أنت متأكد؟',
-            'delete_confirm' => 'لن تتمكن من التراجع عن هذا!',
-            'delete_confirm_button' => 'نعم، احذفه!',
-            'cancel' => 'إلغاء',
+            // Preferred Mode
+            'preferred_mode' => 'الوضع المفضل',
         ],
         'controller' => [
             // Success Messages

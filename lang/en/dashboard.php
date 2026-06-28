@@ -2942,6 +2942,11 @@ return [
             'reset' => 'Reset',
             'actions' => 'Actions',
             'cancel' => 'Cancel',
+            'convert_to_student' => 'Convert To Student',
+            'view_student' => 'View Student',
+            'convert_confirm_title' => 'Convert Confirm Title',
+            'convert_confirm' => 'Convert Confirm',
+            'convert_confirm_button' => 'Convert Confirm Button',
 
             // Table Headers
             'full_name' => 'Full Name',
@@ -2964,6 +2969,7 @@ return [
             'delete_confirm_title' => 'Are you sure?',
             'delete_confirm' => 'You won\'t be able to revert this!',
             'delete_confirm_button' => 'Yes, delete it!',
+
         ],
         'create' => [
             // Page Headers
@@ -2994,38 +3000,99 @@ return [
         ],
         'edit' => [
             // Page Headers
-            'page_title' => 'Edit Lead',
-            'page_pretitle' => 'Lead Management',
-            'card_title' => 'Edit Lead: :name',
+            'page_title'     => 'Edit Lead',
+            'page_pretitle'  => 'Lead Management',
+            'card_title'     => 'Edit Lead: :name',
+            'edit_title'     => 'Edit Lead',
+            'management'     => 'Management',
 
             // Form Labels
-            'full_name' => 'Full Name',
-            'email' => 'Email',
-            'phone' => 'Phone',
-            'branch' => 'Branch',
+            'full_name'      => 'Full Name',
+            'email'          => 'Email',
+            'phone'          => 'Phone',
+            'branch'         => 'Branch',
             'interested_course' => 'Interested Course',
-            'assigned_to' => 'Assigned To',
-            'source' => 'Source',
-            'status' => 'Status',
-            'message' => 'Message',
+            'assigned_to'    => 'Assigned To',
+            'source'         => 'Source',
+            'status'         => 'Status',
+            'message'        => 'Message',
+            'preferred_mode' => 'Preferred Mode',
 
             // Select Options
-            'select_branch' => 'Select Branch',
-            'select_course' => 'Select Course',
+            'select_branch'  => 'Select Branch',
+            'select_course'  => 'Select Course',
             'select_student' => 'Select Student',
-            'select_source' => 'Select Source',
+            'select_source'  => 'Select Source',
+            'select_mode'    => 'Select Mode',
+
+            // Status & Info
+            'enrolled'       => 'Enrolled',
+            'status_locked'  => 'Status is locked after enrollment',
 
             // Actions
-            'update' => 'Update',
-            'cancel' => 'Cancel',
+            'update'         => 'Update',
+            'cancel'         => 'Cancel',
+            'view_student'   => 'View Student',
+
+            // Convert to Student Section
+            'convert_to_student'   => 'Convert To Student',
+            'convert_description'  => 'Convert this lead into a student record.',
+            'student_name'         => 'Student Name',
+            'student_email'        => 'Student Email',
+            'student_phone'        => 'Student Phone',
+            'student_branch'       => 'Branch',
+
+            // Converted Alert
+            'converted_to_student' => 'This lead has been converted to student :student',
+
+            // Confirmations
+            'convert_confirm_title'   => 'Convert Confirmation',
+            'convert_confirm'         => 'Are you sure you want to convert :name to a student?',
+            'convert_confirm_button'  => 'Yes, Convert',
+
+            'edit_lead' => 'Edit Lead :name',
         ],
         'show' => [
             // Page Headers
             'page_pretitle' => 'Lead Management',
 
+            // Management & General
+            'management' => 'Management',
+
             // Actions
             'edit' => 'Edit',
             'delete' => 'Delete',
+            'view_student_details' => 'View Student Details',
+            'convert_to_student' => 'Convert To Student',
+            'view_student' => 'View Student',
+
+            // Student Information
+            'student_information' => 'Student Information',
+            'student_name' => 'Student Name',
+            'student_email' => 'Student Email',
+            'student_phone' => 'Student Phone',
+            'student_status' => 'Student Status',
+            'student_education_level' => 'Education Level',
+            'student_age' => 'Student Age',
+            'student_guardian_phone' => 'Guardian Phone',
+            'student_notes' => 'Student Notes',
+
+            // Status
+            'active' => 'Active',
+            'inactive' => 'Inactive',
+            'enrolled' => 'Enrolled',
+            'converted_to_student' => 'Converted To Student',
+
+            // Confirmation Messages
+            'delete_confirm_title' => 'Delete Confirmation',
+            'delete_confirm' => 'Are you sure you want to delete this student?',
+            'delete_confirm_button' => 'Yes, Delete',
+
+            'convert_confirm_title' => 'Convert Confirmation',
+            'convert_confirm' => 'Are you sure you want to convert this user to student?',
+            'convert_confirm_button' => 'Yes, Convert',
+
+            'cancel' => 'Cancel',
 
             // Card Titles
             'basic_info' => 'Basic Information',
@@ -3046,11 +3113,8 @@ return [
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
 
-            // Delete Confirmation
-            'delete_confirm_title' => 'Are you sure?',
-            'delete_confirm' => 'You won\'t be able to revert this!',
-            'delete_confirm_button' => 'Yes, delete it!',
-            'cancel' => 'Cancel',
+            // Preferred Mode
+            'preferred_mode' => 'Preferred Mode',
         ],
         'controller' => [
             // Success Messages

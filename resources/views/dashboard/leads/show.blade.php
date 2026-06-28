@@ -171,7 +171,7 @@
                                                 <div class="datagrid-content">{{ $lead->student->profile->age ?? '-' }}</div>
                                             </div>
                                             <div class="datagrid-item">
-                                                <div class="datagrid-title">{{ __('dashboard.leads.show.student_guardian_phone') }}</div>
+                                                <div class="datagrid-title">{{ __('dashboard.leads.show.') }}</div>
                                                 <div class="datagrid-content">{{ $lead->student->profile->guardian_phone ?? '-' }}</div>
                                             </div>
                                             <div class="datagrid-item">

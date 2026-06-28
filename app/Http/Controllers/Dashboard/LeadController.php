@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\Lead;
-use App\Models\Branch;
-use App\Models\Course;
-use App\Models\Student;
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use App\Models\Branch;
+use App\Models\Course;
+use App\Models\Lead;
+use App\Models\Student;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class LeadController extends Controller
 {
@@ -149,6 +150,7 @@ class LeadController extends Controller
             return redirect()->route('dashboard.students.show', $student)
                 ->with('success', __('dashboard.leads.controller.converted_successfully', ['name' => $lead->full_name]));
         } catch (\Exception $e) {
+            Log::error('error here >> ' . $e->getMessage());
             return redirect()->back()
                 ->with('error', __('dashboard.leads.controller.conversion_failed', ['error' => $e->getMessage()]));
         }
