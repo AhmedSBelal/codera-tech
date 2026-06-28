@@ -22,7 +22,7 @@ class GroupController extends Controller
 
         abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_GROUPS->value), 403);
 
-        $query = Group::with(['course', 'branch', 'instructor']);
+        $query = Group::with(['course', 'branch.translations', 'instructor']);
 
         // Filter by status
         if ($request->has('status') && $request->status !== 'all') {

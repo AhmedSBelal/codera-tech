@@ -92,7 +92,7 @@
                                     <div>{{ $group->course->getTranslation('title', app()->getLocale()) }}</div>
                                 </td>
                                 <td>
-                                    <div>{{ $group->branch->name }}</div>
+                                    <div>{{ $group->branch->name ?? '-' }}</div>
                                 </td>
                                 <td>
                                     @if($group->instructor)
@@ -119,7 +119,7 @@
                                 <td>
                                     <span class="badge 
                                         @if($group->status == 'active') bg-green @elseif($group->status == 'planned') bg-blue @elseif($group->status == 'completed') bg-teal @elseif($group->status == 'cancelled') bg-red @else bg-orange @endif">
-                                        {{ $group->status_label }}
+                                        {{ $group->status }}
                                     </span>
                                 </td>
                                 <td>
@@ -201,43 +201,43 @@
 @endsection
 
 @push('js')
-<script>
-// Per page selection
-document.getElementById('per-page-select')?.addEventListener('change', function() {
-    const url = new URL(window.location);
-    url.searchParams.set('per_page', this.value);
-    window.location = url.toString();
-});
+    <script>
+        // Per page selection
+        document.getElementById('per-page-select')?.addEventListener('change', function() {
+            const url = new URL(window.location);
+            url.searchParams.set('per_page', this.value);
+            window.location = url.toString();
+        });
 
-// Search functionality
-document.getElementById('search-input')?.addEventListener('keyup', function(e) {
-    if (e.key === 'Enter') {
-        const url = new URL(window.location);
-        if (this.value) {
-            url.searchParams.set('search', this.value);
-        } else {
-            url.searchParams.delete('search');
+        // Search functionality
+        document.getElementById('search-input')?.addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') {
+                const url = new URL(window.location);
+                if (this.value) {
+                    url.searchParams.set('search', this.value);
+                } else {
+                    url.searchParams.delete('search');
+                }
+                window.location = url.toString();
+            }
+        });
+
+        // Delete confirmation
+        function confirmDelete() {
+            return confirm('{{ __("dashboard.groups.index.delete_confirm") }}');
         }
-        window.location = url.toString();
-    }
-});
 
-// Delete confirmation
-function confirmDelete() {
-    return confirm('{{ __("dashboard.groups.index.delete_confirm") }}');
-}
+        // Export function
+        {{--function exportGroups() {
+            window.location.href = '{{ route("dashboard.groups.export") }}';
+        }--}}
 
-// Export function
-{{--function exportGroups() {
-    window.location.href = '{{ route("dashboard.groups.export") }}';
-}--}}
-
-// Select all functionality
-document.getElementById('select-all')?.addEventListener('change', function(e) {
-    const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
-    checkboxes.forEach(checkbox => {
-        checkbox.checked = e.target.checked;
-    });
-});
-</script>
+        // Select all functionality
+        document.getElementById('select-all')?.addEventListener('change', function(e) {
+            const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = e.target.checked;
+            });
+        });
+    </script>
 @endpush

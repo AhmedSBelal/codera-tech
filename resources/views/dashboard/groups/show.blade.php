@@ -303,13 +303,13 @@
                                             <td>
                                                 <div class="d-flex py-1 align-items-center">
                                                     <span class="avatar me-2" style="background-image: url({{ asset('defaults/images/student-placeholder.jpg') }})"></span>
-                                                    <div>{{ $member->student->name }}</div>
+                                                    <div>{{ $member->student->name ?? '-' }}</div>
                                                 </div>
                                             </td>
                                             <td>
-                                                <span class="badge bg-green">{{ $member->status_label }}</span>
+                                                <span class="badge bg-green">{{ $member->status_label ?? '-' }}</span>
                                             </td>
-                                            <td>{{ $member->joined_at->format('Y-m-d') }}</td>
+                                            <td>{{ $member->joined_at->format('Y-m-d') ?? '-' }}</td>
                                             <td>
                                                 <div class="btn-list flex-nowrap">
                                                     <a href="{{ route('dashboard.group-members.show', $member->id) }}" 
