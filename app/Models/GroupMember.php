@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use App\Enums\PaymentMethodType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Carbon\Carbon;
 
 class GroupMember extends Model
 {
@@ -16,11 +17,17 @@ class GroupMember extends Model
         'joined_at',
         'left_at',
         'status',
+        'total_cost',
+        'payment_method',
+        'discount_amount',
     ];
 
     protected $casts = [
         'joined_at' => 'datetime',
         'left_at' => 'datetime',
+        'total_cost' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'payment_method' => PaymentMethodType::class, // وهنا
     ];
 
     // Constants for status
@@ -42,10 +49,29 @@ class GroupMember extends Model
         return $this->belongsTo(Student::class);
     }
 
+    public function installments()
+    {
+        return $this->hasMany(Installment::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function getPaidAmountAttribute()
+    {
+        return $this->payments->sum('amount');
+    }
+
+    public function getRemainingAmountAttribute()
+    {
+        return $this->total_cost - $this->paid_amount;
+    }
     // Accessors
     public function getStatusLabelAttribute()
     {
-        return match($this->status) {
+        return match ($this->status) {
             self::STATUS_ACTIVE => __('group_members.statuses.active'),
             self::STATUS_LEFT => __('group_members.statuses.left'),
             self::STATUS_COMPLETED => __('group_members.statuses.completed'),
@@ -56,7 +82,8 @@ class GroupMember extends Model
 
     public function getDurationInDaysAttribute()
     {
-        if (!$this->left_at) return null;
+        if (!$this->left_at)
+            return null;
         return $this->joined_at->diffInDays($this->left_at) + 1;
     }
 

@@ -5,8 +5,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -19,8 +18,12 @@ return new class extends Migration
             $table->timestamp('joined_at');
             $table->timestamp('left_at')->nullable();
             $table->string('status')->default(GroupMemberStatus::Active->value);
+            $table->decimal('discount_amount', 10, 2)->default(0); // مبلغ الخصم (لو فيه)
+            $table->decimal('total_cost', 10, 2); // السعر الإجمالي للطالب (بعد الخصم لو فيه)
+            $table->enum('payment_method', ['full', 'installments']); // طريقة السداد
+           
             $table->timestamps();
-            
+
             $table->foreign('student_id')->references('id')->on('students')->onDelete('cascade');
             $table->unique(['group_id', 'student_id']);
             $table->index(['student_id', 'status']);

@@ -26,7 +26,9 @@ class DatabaseSeeder extends Seeder
             GroupSeeder::class,
             LectureSeeder::class,
             PartnerSeeder::class,
-           
+            InstallmentSeeder::class,
+            PaymentSeeder::class,
+            ExpenseSeeder::class,
         ]);
     }
 }

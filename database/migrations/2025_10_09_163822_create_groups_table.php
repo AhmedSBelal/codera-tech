@@ -23,6 +23,8 @@ return new class extends Migration
             $table->date('end_date')->nullable();
             $table->string('status')->default(CourseStatus::Planned->value);
             $table->unsignedBigInteger('assigned_instructor_id')->nullable();
+            $table->string('instructor_payment_type')->nullable();
+            $table->decimal('instructor_payment_value', 10, 2)->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();

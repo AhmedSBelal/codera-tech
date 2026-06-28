@@ -453,8 +453,8 @@
                     
                     <!-- Pagination Navigation -->
                     <nav aria-label="{{ __('dashboard.users.index.pagination') }}" class="mb-2 mb-md-0">
-                        <ul class="pagination pagination-sm m-0 {{ $isRtl ? 'flex-row-reverse' : '' }}">
-                            {{-- First Page Link --}}
+                        <ul class="pagination pagination-sm m-0">
+                            <!-- First Page Link -->
                             @if($users->currentPage() > 3)
                                 <li class="page-item">
                                     <a class="page-link" href="{{ $users->url(1) }}" title="{{ __('dashboard.users.index.first_page') }}">
@@ -472,7 +472,7 @@
                                 </li>
                             @endif
 
-                            {{-- Previous Page Link --}}
+                            <!-- Previous Page Link -->
                             @if($users->onFirstPage())
                                 <li class="page-item disabled">
                                     <span class="page-link d-flex align-items-center gap-1">
@@ -511,15 +511,13 @@
                                 </li>
                             @endif
 
-                            {{-- Page Number Links (order reversed for RTL) --}}
                             @php
                                 $start = max(1, $users->currentPage() - 2);
                                 $end = min($users->lastPage(), $users->currentPage() + 2);
                                 $pages = range($start, $end);
-                                if($isRtl) $pages = array_reverse($pages);
                             @endphp
 
-                            @if($start > 1 && !$isRtl)
+                            @if($start > 1)
                                 <li class="page-item disabled">
                                     <span class="page-link">...</span>
                                 </li>
@@ -537,19 +535,13 @@
                                 @endif
                             @endforeach
 
-                            @if($end < $users->lastPage() && !$isRtl)
+                            @if($end < $users->lastPage())
                                 <li class="page-item disabled">
                                     <span class="page-link">...</span>
                                 </li>
                             @endif
 
-                            @if($start > 1 && $isRtl)
-                                <li class="page-item disabled">
-                                    <span class="page-link">...</span>
-                                </li>
-                            @endif
-
-                            {{-- Next Page Link --}}
+                            <!-- Next Page Link -->
                             @if($users->hasMorePages())
                                 <li class="page-item">
                                     <a class="page-link d-flex align-items-center gap-1" href="{{ $users->nextPageUrl() }}" title="{{ __('dashboard.users.index.next_page') }}">
@@ -588,13 +580,7 @@
                                 </li>
                             @endif
 
-                            @if($end < $users->lastPage() && $isRtl)
-                                <li class="page-item disabled">
-                                    <span class="page-link">...</span>
-                                </li>
-                            @endif
-
-                            {{-- Last Page Link --}}
+                            <!-- Last Page Link -->
                             @if($users->currentPage() < $users->lastPage() - 2)
                                 <li class="page-item">
                                     <a class="page-link" href="{{ $users->url($users->lastPage()) }}" title="{{ __('dashboard.users.index.last_page') }}">
@@ -649,7 +635,7 @@
                 </div>
             </div>
 
-            {{-- Additional Page Info (Mobile) --}}
+            <!-- Additional Page Info (Mobile) -->
             <div class="card-footer d-block d-md-none border-top-0 pt-0">
                 <div class="d-flex {{ $isRtl ? 'flex-row-reverse' : '' }} justify-content-between align-items-center small text-secondary">
                     <span>

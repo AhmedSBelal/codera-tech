@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Course extends Model
 {
-     use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'slug',
@@ -45,7 +45,7 @@ class Course extends Model
     public function getTranslation($field, $language = null)
     {
         $language = $language ?? app()->getLocale() ?? 'ar';
-        
+
         $translation = $this->translations()
             ->where('field_name', $field)
             ->where('language', $language)
@@ -84,5 +84,5 @@ class Course extends Model
     {
         return $this->getTranslation('content');
     }
-    
+
 }

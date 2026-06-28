@@ -8,13 +8,17 @@ use App\Http\Controllers\Dashboard\EmailController;
 use App\Http\Controllers\Dashboard\GroupController;
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
+use App\Http\Controllers\Dashboard\ReportController;
+use App\Http\Controllers\Dashboard\ExpenseController;
 use App\Http\Controllers\Dashboard\LectureController;
 use App\Http\Controllers\Dashboard\PartnerController;
+use App\Http\Controllers\Dashboard\PaymentController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\PermissionController;
 use App\Http\Controllers\Dashboard\GroupMemberController;
+use App\Http\Controllers\Dashboard\InstallmentController;
 use App\Http\Controllers\Dashboard\EmailTemplateController;
 use App\Http\Controllers\Dashboard\GroupScheduleController;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -44,7 +48,7 @@ Route::prefix('dashboard/profile')->name('dashboard.profile.')
         // the user routes below can handle this with authorization.
         Route::get('/staff-profile', [ProfileController::class, 'showStaffProfile'])->name('staff-profile.show');
         Route::put('/staff-profile', [ProfileController::class, 'updateStaffProfile'])->name('staff-profile.update');
-    
+
         // Two-Factor Authentication
         Route::prefix('two-factor')->name('two-factor.')->group(function () {
             Route::post('/enable', [ProfileController::class, 'enableTwoFactor'])->name('enable');
@@ -203,5 +207,46 @@ Route::prefix('dashboard')
         Route::resource('leads', LeadController::class);
         Route::post('leads/{lead}/convert', [LeadController::class, 'convertToStudent'])->name('leads.convert');
 
-        
+
+
+        // Installments routes
+        Route::prefix('installments')->name('installments.')->group(function () {
+            Route::get('/', [InstallmentController::class, 'index'])->name('index');
+            Route::get('/overdue', [InstallmentController::class, 'overdue'])->name('overdue');
+            // Route::get('/overdue', [InstallmentController::class, 'getOverdueInstallments'])->name('overdue');
+            Route::post('/mark-overdue', [InstallmentController::class, 'markAsOverdue'])->name('mark-overdue');
+            Route::get('/{installment}', [InstallmentController::class, 'show'])->name('show');
+            Route::patch('/{installment}/status', [InstallmentController::class, 'updateStatus'])->name('update-status');
+             Route::post('/send-reminder', [InstallmentController::class, 'sendReminder'])->name('send-reminder');
+        });
+
+        // Payments routes
+        Route::prefix('payments')->name('payments.')->group(function () {
+            Route::get('/', [PaymentController::class, 'index'])->name('index');
+            Route::get('/create', [PaymentController::class, 'create'])->name('create');
+            Route::post('/', [PaymentController::class, 'store'])->name('store');
+            Route::get('/{payment}', [PaymentController::class, 'show'])->name('show');
+            Route::put('/{payment}', [PaymentController::class, 'update'])->name('update');
+            Route::delete('/{payment}', [PaymentController::class, 'destroy'])->name('destroy');
+        });
+
+        // Expenses routes
+        Route::prefix('expenses')->name('expenses.')->group(function () {
+            Route::get('/', [ExpenseController::class, 'index'])->name('index');
+            Route::post('/', [ExpenseController::class, 'store'])->name('store');
+            Route::get('/{expense}', [ExpenseController::class, 'show'])->name('show');
+            Route::put('/{expense}', [ExpenseController::class, 'update'])->name('update');
+            Route::delete('/{expense}', [ExpenseController::class, 'destroy'])->name('destroy');
+        });
+
+        // Reports routes
+        Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('/member-payment-status', [ReportController::class, 'memberPaymentStatus'])->name('member-payment-status');
+            Route::get('/instructor-earnings/{group}', [ReportController::class, 'instructorEarnings'])->name('instructor-earnings');
+            Route::get('/group-profit/{group}', [ReportController::class, 'groupProfit'])->name('group-profit');
+            Route::get('/branch-financials/{branch}', [ReportController::class, 'branchFinancials'])->name('branch-financials');
+            Route::get('/monthly-collection', [ReportController::class, 'monthlyCollectionReport'])->name('monthly-collection');
+        });
+
+
     });

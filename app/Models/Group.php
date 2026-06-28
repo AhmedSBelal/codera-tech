@@ -85,10 +85,12 @@ class Group extends Model
         return $this->members()->where('status', GroupMember::STATUS_ACTIVE);
     }
 
-    public function enrollments()
+    public function payments()
     {
-        return $this->hasMany(Enrollment::class);
+        // عشان تجيب كل فلوس الجروب ده
+        return $this->hasManyThrough(Payment::class, GroupMember::class);
     }
+
 
     /**
      * Get all instructor evaluations for this group through its lectures.
@@ -158,13 +160,14 @@ class Group extends Model
 
     public function getDurationInDaysAttribute()
     {
-        if (!$this->end_date) return null;
+        if (!$this->end_date)
+            return null;
         return $this->start_date->diffInDays($this->end_date) + 1;
     }
 
     public function getDeliveryModeLabelAttribute()
     {
-        return match($this->delivery_mode) {
+        return match ($this->delivery_mode) {
             self::DELIVERY_ONLINE => __('groups.delivery_modes.online'),
             self::DELIVERY_OFFLINE => __('groups.delivery_modes.offline'),
             self::DELIVERY_HYBRID => __('groups.delivery_modes.hybrid'),
@@ -174,7 +177,7 @@ class Group extends Model
 
     public function getStatusLabelAttribute()
     {
-        return match($this->status) {
+        return match ($this->status) {
             self::STATUS_PLANNED => __('groups.statuses.planned'),
             self::STATUS_ACTIVE => __('groups.statuses.active'),
             self::STATUS_COMPLETED => __('groups.statuses.completed'),
@@ -273,7 +276,7 @@ class Group extends Model
     public function removeStudent($studentId): bool
     {
         $member = $this->members()->where('student_id', $studentId)->first();
-        
+
         if (!$member) {
             return false;
         }

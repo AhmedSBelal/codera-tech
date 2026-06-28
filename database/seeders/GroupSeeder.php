@@ -200,6 +200,7 @@ class GroupSeeder extends Seeder
                 ]),
                 'joined_at' => $this->getFaker()->dateTimeBetween($group->created_at, 'now'),
                 'left_at' => null, // Will be set if status is LEFT
+                'total_cost' => $this->getFaker()->randomFloat(2, 500, 5000),
             ]);
         }
     }
