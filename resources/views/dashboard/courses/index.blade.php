@@ -285,12 +285,9 @@
             </tbody>
         </table>
     </div>
-    <div class="card-footer d-flex align-items-center">
-        <p class="m-0 text-muted">{{ __('dashboard.courses.index.showing') }} <span>{{ $courses->firstItem() }}</span> {{ __('dashboard.courses.index.to') }} <span>{{ $courses->lastItem() }}</span> {{ __('dashboard.courses.index.of') }} <span>{{ $courses->total() }}</span> {{ __('dashboard.courses.index.entries') }}</p>
-        <ul class="pagination m-0 ms-auto">
-            {{ $courses->links() }}
-        </ul>
-    </div>
+    
+    <x-pagination :paginator="$courses" />
+
 </div>
 @endsection
 

@@ -42,9 +42,11 @@ class GroupScheduleController extends Controller
             }
         }
 
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $schedules = $query->orderBy('day_of_week')
             ->orderBy('start_time')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($perPage);
 
         // Return JSON for API requests, view for web requests
         if ($request->expectsJson() || $request->wantsJson()) {

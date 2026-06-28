@@ -3122,5 +3122,24 @@ return [
             'updated_successfully' => 'Lead updated successfully!',
             'deleted_successfully' => 'Lead deleted successfully!',
         ]
-    ]
+    ],
+    'pagination' => [
+        'showing'              => 'Showing',
+        'to'                   => 'to',
+        'of'                   => 'of',
+        'results'              => 'results',
+        'show'                 => 'Show',
+        'per_page'             => 'per page',
+        'pagination'           => 'Page navigation',
+        'first_page'           => 'First page',
+        'previous'             => 'Previous',
+        'previous_page'        => 'Previous page',
+        'next'                 => 'Next',
+        'next_page'            => 'Next page',
+        'last_page'            => 'Last page',
+        'go_to'                => 'Go to',
+        'page'                 => 'Page',
+        'invalid_page_number'  => 'Invalid page number',
+        'enter_page_number'    => 'Enter a number between 1 and',
+    ],
 ];

@@ -155,17 +155,9 @@
           </tbody>
         </table>
       </div>
-      
-      @if($branches->hasPages())
-        <div class="card-footer d-flex align-items-center">
-          <p class="m-0 text-muted">
-            {{ __('dashboard.branches.index.showing') }} <span>{{ $branches->firstItem() }}</span> {{ __('dashboard.branches.index.to') }} <span>{{ $branches->lastItem() }}</span> {{ __('dashboard.branches.index.of') }} <span>{{ $branches->total() }}</span> {{ __('dashboard.branches.index.entries') }}
-          </p>
-          <ul class="pagination m-0 ms-auto">
-            {{ $branches->links() }}
-          </ul>
-        </div>
-      @endif
+
+      <x-pagination :paginator="$branches" />
+
     </div>
   </div>
 </div>

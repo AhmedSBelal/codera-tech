@@ -72,8 +72,10 @@ class GroupController extends Controller
             });
         }
 
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $groups = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($request->get('per_page', $perPage));
 
         // Return JSON for API requests, view for web requests
         if ($request->expectsJson() || $request->wantsJson()) {

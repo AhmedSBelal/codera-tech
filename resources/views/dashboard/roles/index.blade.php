@@ -221,7 +221,7 @@
         </div>
 
         <!-- Pagination -->
-        @if($roles->hasPages())
+        {{-- @if($roles->hasPages())
           <div class="card-footer d-flex align-items-center">
             <p class="m-0 text-muted">
               {{ __('dashboard.roles.index.showing') }} 
@@ -236,7 +236,11 @@
               {{ $roles->links() }}
             </ul>
           </div>
-        @endif
+        @endif --}}
+
+        <x-pagination :paginator="$roles" />
+
+
       </div>
     </div>
   </div>

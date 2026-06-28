@@ -51,7 +51,8 @@ class RoleController extends Controller
         $query->orderBy($sortBy, $sortOrder);
 
         // Pagination
-        $perPage = $request->get('per_page', 15);
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $roles = $query->paginate($perPage)->appends($request->except('page'));
 
         // Get all permissions for the create/edit modals

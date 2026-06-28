@@ -419,22 +419,9 @@
                     </button>
                 </div>
             </div>
-            
-            <!-- Pagination -->
-            <div class="card-footer d-flex align-items-center">
-                <p class="m-0 text-muted">
-                    {{ __('dashboard.permissions.index.showing') }} 
-                    <span>{{ $permissions->firstItem() ?? 0 }}</span> 
-                    {{ __('dashboard.permissions.index.to') }} 
-                    <span>{{ $permissions->lastItem() ?? 0 }}</span> 
-                    {{ __('dashboard.permissions.index.of') }} 
-                    <span>{{ $permissions->total() }}</span> 
-                    {{ __('dashboard.permissions.index.entries') }}
-                </p>
-                <ul class="pagination m-0 ms-auto">
-                    {{ $permissions->appends(request()->query())->links() }}
-                </ul>
-            </div>
+
+            <x-pagination :paginator="$permissions" />
+
         @endif
     </div>
 

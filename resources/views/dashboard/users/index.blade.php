@@ -486,7 +486,7 @@
                 </div>
 
                 <!-- Pagination -->
-                @php
+                {{-- @php
                     use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
                     $isRtl = LaravelLocalization::getCurrentLocaleDirection() === 'rtl';
                 @endphp
@@ -801,7 +801,8 @@
                             }
                         });
                     </script>
-                @endif
+                @endif --}}
+                <x-pagination :paginator="$users" />
 
             </div>
         </div>

@@ -147,12 +147,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer d-flex align-items-center">
-                <p class="m-0 text-muted">{{ __('dashboard.groups.schedules.index.showing') }} <span>{{ $schedules->firstItem() }}</span> {{ __('dashboard.groups.schedules.index.to') }} <span>{{ $schedules->lastItem() }}</span> {{ __('dashboard.groups.schedules.index.of') }} <span>{{ $schedules->total() }}</span> {{ __('dashboard.groups.schedules.index.results') }}</p>
-                <ul class="pagination m-0 ms-auto">
-                    {{ $schedules->links() }}
-                </ul>
-            </div>
+            <x-pagination :paginator="$schedules" />
         </div>
     </div>
 </div>

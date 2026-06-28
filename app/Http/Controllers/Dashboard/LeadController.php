@@ -42,7 +42,9 @@ class LeadController extends Controller
             $query->where('source', $request->input('source'));
         }
         
-        $leads = $query->latest()->paginate(15);
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
+        $leads = $query->latest()->paginate($perPage);
 
         return view('dashboard.leads.index', compact('leads'));
     }

@@ -216,15 +216,9 @@
           </tbody>
         </table>
       </div>
-      
-      <div class="card-footer d-flex align-items-center">
-        <p class="m-0 text-muted">
-          {{ __('Showing') }} <span>{{ $installments->firstItem() }}</span> {{ __('to') }} <span>{{ $installments->lastItem() }}</span> {{ __('of') }} <span>{{ $installments->total() }}</span> {{ __('entries') }}
-        </p>
-        <ul class="pagination m-0 ms-auto">
-          {{ $installments->links() }}
-        </ul>
-      </div>
+    
+      <x-pagination :paginator="$installments" />
+
     </div>
   </div>
 </div>

@@ -33,8 +33,10 @@ class PartnerController extends Controller
             $query->where('is_active', $request->boolean('is_active'));
         }
 
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         // Get the paginated results, maintaining the order
-        $partners = $query->latest()->paginate(10);
+        $partners = $query->latest()->paginate($perPage);
 
         // Append current query parameters to pagination links
         $partners->appends($request->query());

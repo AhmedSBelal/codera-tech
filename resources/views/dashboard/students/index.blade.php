@@ -194,7 +194,9 @@
           </table>
         </div>
 
-        @if ($students->hasPages())
+        <x-pagination :paginator="$students" />
+
+        {{-- @if ($students->hasPages())
           <div class="card-footer d-flex align-items-center">
             <p class="m-0 text-muted">
               {{ __('dashboard.students.index.showing') }} <span>{{ $students->firstItem() }}</span>
@@ -206,7 +208,8 @@
               {{ $students->links() }}
             </ul>
           </div>
-        @endif
+        @endif --}}
+        
       </div>
     </div>
   </div>

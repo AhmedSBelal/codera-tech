@@ -145,10 +145,9 @@
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer d-flex align-items-center">
-                <p class="m-0 text-muted">{{ __('dashboard.leads.index.showing', ['from' => $leads->firstItem(), 'to' => $leads->lastItem(), 'total' => $leads->total()]) }}</p>
-                <ul class="pagination m-0 ms-auto">{{ $leads->links() }}</ul>
-            </div>
+
+            <x-pagination :paginator="$leads" />
+            
         </div>
     </div>
 </div>

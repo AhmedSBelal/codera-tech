@@ -66,9 +66,12 @@ class LectureController extends Controller
             $query->where('date', '<=', $validated['date_to']);
         }
 
+
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $lectures = $query->orderBy('date')
             ->orderBy('start_time')
-            ->paginate($request->get('per_page', 15));
+            ->paginate($perPage);
 
         // Return JSON for API requests, view for web requests
         if ($request->expectsJson() || $request->wantsJson()) {

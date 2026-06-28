@@ -33,7 +33,9 @@ class StudentController extends Controller
             $query->where('is_active', $request->status);
         }
 
-        $students = $query->latest()->paginate(10);
+        $perPage = $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
+        $students = $query->latest()->paginate($perPage);
 
         return view('dashboard.students.index', compact('students'));
     }

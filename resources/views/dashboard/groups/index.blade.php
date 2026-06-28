@@ -189,12 +189,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer d-flex align-items-center">
-                <p class="m-0 text-muted">{{ __('dashboard.groups.index.showing', ['from' => $groups->firstItem(), 'to' => $groups->lastItem(), 'total' => $groups->total()]) }}</p>
-                <ul class="pagination m-0 ms-auto">
-                    {{ $groups->links() }}
-                </ul>
-            </div>
+            <x-pagination :paginator="$groups" />
         </div>
     </div>
 </div>
