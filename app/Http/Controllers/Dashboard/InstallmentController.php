@@ -14,6 +14,9 @@ class InstallmentController extends Controller
 {
     public function index(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_INSTALLMENTS->value), 403);
+
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $installments = Installment::with(['groupMember', 'groupMember.group', 'payment'])

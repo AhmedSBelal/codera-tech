@@ -23,6 +23,7 @@ class UserController extends Controller
      */
     public function index(Request $request)
     {
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_USERS->value), 403);
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
 
@@ -69,6 +70,7 @@ class UserController extends Controller
 
     public function create()
     {
+        abort_unless(auth()->user()->can(\App\Enums\Permission::CREATE_USERS->value), 403);
         $roles = Role::all();
         $permissions = Permission::all();
         $branches = Branch::where('is_active', true)->get(); // Only active branches
@@ -79,6 +81,7 @@ class UserController extends Controller
 
     public function store(UserRequest $request)
     {
+        abort_unless(auth()->user()->can(\App\Enums\Permission::CREATE_USERS->value), 403);
         try {
             $data = $request->validated();
 
@@ -209,6 +212,9 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_USER_DETAILS->value), 403);
+
         $user->load([
             'creator',
             'updater',
@@ -224,6 +230,9 @@ class UserController extends Controller
 
     public function edit(User $user)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::EDIT_USERS->value), 403);
+
         $roles = Role::all();
         $permissions = Permission::all();
         $branches = Branch::all(); // All branches for editing
@@ -236,6 +245,9 @@ class UserController extends Controller
 
     public function update(UserRequest $request, User $user)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::EDIT_USERS->value), 403);
+
         try {
             $data = $request->validated();
             $avatarUpdated = false;
@@ -427,6 +439,9 @@ class UserController extends Controller
      */
     public function destroy(User $user)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::DELETE_USERS->value), 403);
+
         // Prevent users from deleting themselves
         if ($user->id === auth()->id()) {
             Swal::error([
@@ -540,6 +555,8 @@ class UserController extends Controller
      */
     public function toggleStatus(User $user)
     {
+        abort_unless(auth()->user()->can(\App\Enums\Permission::EDIT_USERS->value), 403);
+
         // Prevent deactivating self
         if ($user->id === auth()->id()) {
             return response()->json([
@@ -603,6 +620,9 @@ class UserController extends Controller
      */
     public function bulkDelete(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::DELETE_USERS->value), 403);
+
         // Validate the request
         $request->validate([
             'user_ids' => 'required|array|min:1',
@@ -736,6 +756,9 @@ class UserController extends Controller
      */
     public function bulkDeleteAjax(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::DELETE_USERS->value), 403);
+
         // Same validation as above
         $request->validate([
             'user_ids' => 'required|array|min:1',
@@ -811,6 +834,9 @@ class UserController extends Controller
      */
     public function resendVerification(User $user)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::RESEND_USER_VERIFICATION->value), 403);
+
         if ($user->hasVerifiedEmail()) {
             Swal::info([
                 'title' => __('dashboard.users.userController.resend_verification_already_verified_title'),
@@ -876,6 +902,9 @@ class UserController extends Controller
      */
     public function updateStaffProfile(Request $request, User $user)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::MANAGE_STAFF_PROFILES->value), 403);
+
         $request->validate([
             'job_title_ar' => 'required|string|max:255',
             'job_title_en' => 'nullable|string|max:255',

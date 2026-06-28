@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'sidebar' => [
+        'dashboard' => 'لوحة التحكم',
+        'users' => 'المستخدمون',
+        'roles' => 'الأدوار',
+        'permissions' => 'الصلاحيات',
+        'emails' => 'البريد الإلكتروني',
+        'email_templates' => 'قوالب البريد الإلكتروني',
+        'branches' => 'الفروع',
+        'academic_management' => 'إدارة الأكاديمية',
+        'communication' => 'التواصل',
+        'business_management' => 'إدارة الأعمال',
+        'partners' => 'الشركاء',
+        'leads' => 'العملاء المحتملون',
+        'installments' => 'الأقساط',
+        'students' => 'الطلاب',
+        'courses' => 'الدورات',
+        'groups' => 'المجموعات',
+        'group_schedules' => 'جداول المجموعات',
+        'lectures' => 'المحاضرات',
+        'all_emails' => 'جميع رسائل البريد الإلكتروني',
+        'send_email' => 'إرسال بريد إلكتروني',
+    ],
     'profile' => [
         'controller' => [
             'profile_updated_success' => 'تم تحديث الملف الشخصي بنجاح',

@@ -19,6 +19,8 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_ROLES->value), 403);
         
         $query = Role::with(['permissions'])
             ->withCount('permissions', 'users');
@@ -80,6 +82,9 @@ class RoleController extends Controller
      */
     public function store(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::CREATE_ROLES->value), 403);
+
         $validator = Validator::make($request->all(), [
             'label' => 'required|string|max:255',
             'description' => 'nullable|string|max:1000',
@@ -149,6 +154,9 @@ class RoleController extends Controller
 
     public function show(Role $role)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_ROLE_DETAILS->value), 403);
+
         $role->load(['permissions', 'users']);
         
         return response()->json([
@@ -189,6 +197,8 @@ class RoleController extends Controller
      */
     public function update(Request $request, Role $role)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::EDIT_ROLES->value), 403);
        
         $validator = Validator::make($request->all(), [
             'label' => 'required|string|max:255',
@@ -268,6 +278,9 @@ class RoleController extends Controller
      */
     public function toggleStatus(Role $role)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::EDIT_ROLES->value), 403);
+
         try {
             $role->update(['is_active' => !$role->is_active]);
 
@@ -289,6 +302,9 @@ class RoleController extends Controller
      */
     public function destroy(Role $role)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::DELETE_ROLES->value), 403);
+
         try {
             // Optional: Check if role has users assigned
             if ($role->users()->count() > 0) {
@@ -330,6 +346,9 @@ class RoleController extends Controller
      */
     public function bulkDelete(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::DELETE_ROLES->value), 403);
+
         $validator = Validator::make($request->all(), [
             'ids' => 'required|array|min:1',
             'ids.*' => 'exists:roles,id',

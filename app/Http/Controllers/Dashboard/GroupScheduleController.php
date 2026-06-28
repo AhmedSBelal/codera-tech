@@ -17,6 +17,9 @@ class GroupScheduleController extends Controller
      */
     public function index(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_GROUP_SCHEDULES->value), 403);
+
         // Eager load relationships to prevent N+1 queries
         $query = GroupSchedule::with(['group.course']);
 

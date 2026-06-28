@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PermissionController extends Controller
 {
@@ -16,6 +17,7 @@ class PermissionController extends Controller
      */
     public function index(Request $request)
     {
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_PERMISSIONS->value), 403);
         $query = Permission::query();
 
         // Search filter
@@ -76,11 +78,16 @@ class PermissionController extends Controller
      */
     public function store(Request $request)
     {
+        $availableGuards = $this->getAvailableGuards();
         $validator = Validator::make($request->all(), [
             'module' => 'required|string|max:255|regex:/^[a-z0-9-]+$/',
             'label' => 'required|string|max:255|unique:permissions,label',
             'description' => 'nullable|string|max:1000',
-            'guard_name' => 'required|string|exists_in_guards',
+            'guard_name' => [
+                'required',
+                'string',
+                Rule::in($availableGuards)
+            ],
             'is_active' => 'nullable',
         ], [
             'name.regex' => __('dashboard.permissions.controller.permission_name_regex'),
@@ -202,11 +209,13 @@ class PermissionController extends Controller
     public function destroy(Permission $permission)
     {
         try {
+
+        Log::info("Attempting to delete permission '{$permission->name}' (ID: {$permission->id})");
             // Check if permission is being used
             $usersCount = $permission->users()->count();
             $rolesCount = $permission->roles()->count();
 
-            if ($usersCount > 0 || $rolesCount > 0) {
+            if ($usersCount > 0 || $rolesCount > 0) {Log::warning("Attempted to delete permission '{$permission->name}' which is assigned to {$usersCount} users and {$rolesCount} roles.");
                 return response()->json([
                     'success' => false,
                     'message' => __('dashboard.permissions.controller.cannot_delete_permission_assigned', [
@@ -214,6 +223,7 @@ class PermissionController extends Controller
                         'roles' => $rolesCount
                     ])
                 ], 422);
+                
             }
 
             $permission->delete();

@@ -19,6 +19,9 @@ class GroupController extends Controller
      */
     public function index(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_GROUPS->value), 403);
+
         $query = Group::with(['course', 'branch', 'instructor']);
 
         // Filter by status

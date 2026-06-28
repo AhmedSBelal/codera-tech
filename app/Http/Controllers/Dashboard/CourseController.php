@@ -18,6 +18,9 @@ class CourseController extends Controller
      */
     public function index(Request $request)
     {
+
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_COURSES->value), 403);
+
         $query = Course::with([
             'translations' => function ($q) {
                 $q->whereIn('language', ['ar', 'en']);

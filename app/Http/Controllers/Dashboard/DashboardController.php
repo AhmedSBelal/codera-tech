@@ -8,16 +8,12 @@ use App\Models\CustomEmail;
 
 class DashboardController extends Controller
 {
-    // public function index()
-    // {
-    //     return view('dashboard.index');
-    // }
-
     /**
      * Show the dashboard overview.
      */
     public function index()
     {
+        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_DASHBOARD->value), 403);
         // Calculate statistics
         $totalUsers = User::count();
         $newUsersThisWeek = User::where('created_at', '>=', now()->startOfWeek())->count();

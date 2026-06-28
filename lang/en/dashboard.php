@@ -1,6 +1,28 @@
 <?php
 
 return [
+    'sidebar' => [
+        'dashboard' => 'Dashboard',
+        'users' => 'Users',
+        'roles' => 'Roles',
+        'permissions' => 'Permissions',
+        'emails' => 'Emails',
+        'email_templates' => 'Email Templates',
+        'branches' => 'Branches',
+        'academic_management' => 'Academic Management',
+        'communication' => 'Communication',
+        'business_management' => 'Business Management',
+        'partners' => 'Partners',
+        'leads' => 'Leads',
+        'installments' => 'Installments',
+        'students' => 'Students',
+        'courses' => 'Courses',
+        'groups' => 'Groups',
+        'group_schedules' => 'Group Schedules',
+        'lectures' => 'Lectures',
+        'all_emails' => 'All Emails',
+        'send_email' => 'Send Email',
+    ],
     'profile' => [
         'controller' => [
             'profile_updated_success' => 'Profile updated successfully',

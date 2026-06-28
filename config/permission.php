@@ -212,7 +212,7 @@ return [
     |
     */
     'modules' => [
-        'Dashboard',
+        'dashboard',
         'users',
         'roles',
         'permissions',
@@ -224,7 +224,8 @@ return [
         'leads',
         'partners',
         'email',
-        'branches'
+        'branches',
+        'installments',
     ],
 
     /*
