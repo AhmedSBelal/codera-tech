@@ -54,7 +54,8 @@
                         <i class="ti ti-world text-blue"></i>
                     </div>
                 </div>
-                <div class="h1 mb-3">{{ $courses->filter(function($course) { return in_array('online', json_decode($course->delivery_modes)); })->count() }}</div>
+                <!-- Updated to use relationship -->
+                <div class="h1 mb-3">{{ $courses->filter(fn($c) => $c->deliveryModes->contains('mode', 'online'))->count() }}</div>
                 <div class="d-flex mb-2">
                     <div>{{ __('dashboard.courses.index.delivery_mode') }}</div>
                     <div class="ms-auto">
@@ -74,7 +75,8 @@
                         <i class="ti ti-building text-orange"></i>
                     </div>
                 </div>
-                <div class="h1 mb-3">{{ $courses->filter(function($course) { return in_array('offline', json_decode($course->delivery_modes)); })->count() }}</div>
+                <!-- Updated to use relationship -->
+                <div class="h1 mb-3">{{ $courses->filter(fn($c) => $c->deliveryModes->contains('mode', 'offline'))->count() }}</div>
                 <div class="d-flex mb-2">
                     <div>{{ __('dashboard.courses.index.delivery_mode') }}</div>
                     <div class="ms-auto">
@@ -94,7 +96,8 @@
                         <i class="ti ti-device-laptop text-purple"></i>
                     </div>
                 </div>
-                <div class="h1 mb-3">{{ $courses->filter(function($course) { return in_array('hybrid', json_decode($course->delivery_modes)); })->count() }}</div>
+                <!-- Updated to use relationship -->
+                <div class="h1 mb-3">{{ $courses->filter(fn($c) => $c->deliveryModes->contains('mode', 'hybrid'))->count() }}</div>
                 <div class="d-flex mb-2">
                     <div>{{ __('dashboard.courses.index.delivery_mode') }}</div>
                     <div class="ms-auto">
@@ -128,6 +131,17 @@
                 <option value="">{{ __('dashboard.roles.index.all_status') }}</option>
                 <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.courses.index.active') }}</option>
                 <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.courses.index.inactive') }}</option>
+            </select>
+        </div>
+        
+        <!-- Delivery Mode Filter (NEW) -->
+        <div class="col-md-2">
+            <label for="delivery_mode" class="form-label">{{ __('dashboard.courses.index.delivery_mode') }}</label>
+            <select name="delivery_mode" class="form-select">
+                <option value="">{{ __('dashboard.courses.index.all') }}</option>
+                <option value="online" {{ request('delivery_mode') === 'online' ? 'selected' : '' }}>{{ __('dashboard.courses.index.online') }}</option>
+                <option value="offline" {{ request('delivery_mode') === 'offline' ? 'selected' : '' }}>{{ __('dashboard.courses.index.offline') }}</option>
+                <option value="hybrid" {{ request('delivery_mode') === 'hybrid' ? 'selected' : '' }}>{{ __('dashboard.courses.index.hybrid') }}</option>
             </select>
         </div>
         
@@ -193,16 +207,17 @@
         @foreach($courses as $course)
             <tr>
                 <!-- Checkbox: class="row-checkbox" + data-id are required by the component -->
-                <td>
+                {{-- <td>
                     <input type="checkbox"
                            class="form-check-input row-checkbox"
                            data-id="{{ $course->id }}">
-                </td>
+                </td> --}}
 
                 <!-- Title -->
                 <td>
                     <div class="d-flex py-1 align-items-center">
-                        <span class="avatar me-2" style="background-image: url({{ asset('defaults/images/course-placeholder.jpg') }})"></span>
+                        <span class="avatar me-2"
+                            style="background-image: url({{ $course->avatar ? Storage::url($course->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($course->title) . '&background=random' }})"></span>
                         <div class="flex-fill">
                             <div class="font-weight-medium">{{ $course->title }}</div>
                             <div class="text-muted">{{ Str::limit($course->description, 50) }}</div>
@@ -213,12 +228,20 @@
                 <!-- Slug -->
                 <td><span class="text-muted">{{ $course->slug }}</span></td>
 
-                <!-- Delivery Modes -->
+                <!-- Delivery Modes (UPDATED to use relationship) -->
                 <td>
-                    @foreach(json_decode($course->delivery_modes) as $mode)
-                        <span class="badge me-1 
-                            @if($mode == 'online') bg-blue @elseif($mode == 'offline') bg-orange @else bg-purple @endif">
-                            {{ __('dashboard.courses.index.' . $mode) }}
+                    @foreach($course->deliveryModes as $deliveryMode)
+                        @php
+                            $badgeClass = match($deliveryMode->mode) {
+                                'online' => 'bg-blue',
+                                'offline' => 'bg-orange',
+                                'hybrid' => 'bg-purple',
+                                'workshop' => 'bg-teal',
+                                default => 'bg-secondary',
+                            };
+                        @endphp
+                        <span class="badge me-1 {{ $badgeClass }}">
+                            {{ __('dashboard.courses.index.' . $deliveryMode->mode) }}
                         </span>
                     @endforeach
                 </td>

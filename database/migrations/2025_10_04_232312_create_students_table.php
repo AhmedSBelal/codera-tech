@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->unsignedBigInteger('lead_id')->nullable();
+            $table->foreignId('campaign_id')->nullable()->constrained('marketing_campaigns')->nullOnDelete(); // ✅ ربط الطالب بالحملة
             $table->timestamps();
             $table->softDeletes();
             
@@ -27,6 +28,7 @@ return new class extends Migration
             $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');
             $table->foreign('lead_id')->references('id')->on('leads')->onDelete('set null');
             $table->index(['email', 'is_active']);
+            $table->index(['campaign_id']);
         });
     }
 

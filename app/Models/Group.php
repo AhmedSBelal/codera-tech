@@ -108,6 +108,11 @@ class Group extends Model
         return $this->hasManyThrough(StudentEvaluation::class, Lecture::class);
     }
 
+    public function discounts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\GroupDiscount::class);
+    }
+
     // Translation helper methods
     public function getTranslation($field, $language = null)
     {

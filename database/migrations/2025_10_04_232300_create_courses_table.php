@@ -14,9 +14,11 @@ return new class extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->string('slug')->unique();
-            $table->json('delivery_modes'); // ['online', 'offline', 'hybrid']
+            // $table->json('delivery_modes'); // ['online', 'offline', 'hybrid']
             $table->decimal('default_price', 10, 2)->default(0);
+            $table->unsignedInteger('lectures_count')->nullable();
             $table->boolean('is_active')->default(true);
+           
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();

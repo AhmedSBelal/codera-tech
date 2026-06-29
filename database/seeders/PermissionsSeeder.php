@@ -941,8 +941,6 @@ class PermissionsSeeder extends Seeder
             'view-roles',
             'create-roles',
             'edit-roles',
-            'toggle-role-status',
-            'bulk-delete-roles',
 
             // Permissions
             'view-permissions',
@@ -1120,7 +1118,7 @@ class PermissionsSeeder extends Seeder
         ]);
 
         // Assign the super-admin role to the user
-        $superAdmin->assignRole('super-admin');
+        $superAdmin->assignRole(Str::slug('Super Administrator'));
 
         $this->command->info('✅ Permissions and roles created successfully!');
         $this->command->info('📧 Super Admin: admin@example.com / password');

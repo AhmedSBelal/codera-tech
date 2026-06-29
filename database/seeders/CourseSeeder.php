@@ -3,9 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\Course;
-use Illuminate\Database\Seeder;
+use App\Models\CourseDeliveryMode;
+use App\Models\CourseDiscount;
 use App\Models\CourseTranslation;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
 
 class CourseSeeder extends Seeder
 {
@@ -15,30 +17,38 @@ class CourseSeeder extends Seeder
     public function run(): void
     {
         $courses = [
+            // ==========================================
+            // 1. Programming Fundamentals C++
+            // ==========================================
             [
                 'slug' => 'programming-fundamentals-cpp',
-                'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
-                'default_price' => 299.99,
+                'lectures_count' => 15,
                 'is_active' => true,
+                'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
+                'default_price' => 349.99,
                 'translations' => [
                     'ar' => [
                         'title' => '🎓 أكاديمية كوديرا تك – أساسيات البرمجة بلغة C++',
                         'description' => 'هذا الدورة صديقة للمبتدئين وتقدم مفاهيم البرمجة باستخدام لغة C++ القوية. مصممة لبناء التفكير المنطقي ومهارات البرمجة من الصفر، بنهج عملي.',
                         'short_description' => 'دورة C++ للمبتدئين لبناء التفكير المنطقي ومهارات البرمجة من الصفر.',
                         'content' => 'أهداف الدورة:
-                            بنهاية هذه الدورة، سيكون الطلاب قادرين على:
-                            - فهم كيفية عمل البرمجة
-                            - كتابة كود C++ فعال باستخدام الصيغة والمنطق الصحيحين
-                            - حل المشكلات باستخدام التفكير المنظم
-                            - بناء تطبيق وحدة تحكم أساسي باستخدام C++ والتعامل مع الملفات
-                            - التعرف على مواضيع متقدمة مثل البرمجة الكائنية والخوارزميات
-                            - توجيههم إلى مسار التعلم التالي
+                        بنهاية هذه الدورة، سيكون الطلاب قادرين على:
+                        - فهم كيفية عمل البرمجة
+                        - كتابة كود C++ فعال باستخدام الصيغة والمنطق الصحيحين
+                        - حل المشكلات باستخدام التفكير المنظم
+                        - بناء تطبيق وحدة تحكم أساسي باستخدام C++ والتعامل مع الملفات
+                        - التعرف على مواضيع متقدمة مثل البرمجة الكائنية والخوارزميات
+                        - توجيههم إلى مسار التعلم التالي
 
-                            المشاريع والتقييم:
-                            - تمارين صغيرة في كل محاضرة
-                            - 3 اختبارات (بعد المحاضرة 5، 10، و13)
-                            - المشروع النهائي (تطبيق وحدة تحكم باستخدام الملفات والدوال والمصفوفات)',
-                                                'final_output' => 'مشروع تخرج تطبيق وحدة تحكم (ماكينة الصراف الآلي، نظام المكتبة، إلخ)',
+                        المشاريع والتقييم:
+                        - تمارين صغيرة في كل محاضرة
+                        - 3 اختبارات (بعد المحاضرة 5، 10، و13)
+                        - المشروع النهائي (تطبيق وحدة تحكم باستخدام الملفات والدوال والمصفوفات)',
+                        'final_output' => 'مشروع تخرج تطبيق وحدة تحكم (ماكينة الصراف الآلي، نظام المكتبة، إلخ)',
+                        'duration' => '3 أشهر - 45 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة. الدورة مصممة للمبتدئين تماماً.',
+                        'target_audience' => 'الطلاب الذين يرغبون في تعلم البرمجة من الصفر، والمهتمين بتطوير البرمجيات، والراغبين في بناء أساس قوي في علوم الحاسب.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد اجتياز المشروع النهائي بنجاح.',
                         'course_goals' => json_encode([
                             'فهم كيفية عمل البرمجة',
                             'كتابة كود C++ فعال باستخدام الصيغة والمنطق الصحيحين',
@@ -70,19 +80,23 @@ class CourseSeeder extends Seeder
                         'description' => 'This course is a beginner-friendly program that introduces programming concepts using the powerful C++ language. It\'s designed to build logical thinking and programming skills from scratch, with a hands-on approach.',
                         'short_description' => 'Beginner-friendly C++ programming course building logical thinking and programming skills from scratch.',
                         'content' => 'Course Goals:
-                        By the end of this course, students will:
-                        - Understand how programming works
-                        - Write functional C++ code using proper syntax and logic
-                        - Solve problems using structured thinking
-                        - Build a basic console application using C++ and file handling
-                        - Be introduced to advanced topics like OOP and Algorithms
-                        - Be guided to their next learning path
+                    By the end of this course, students will:
+                    - Understand how programming works
+                    - Write functional C++ code using proper syntax and logic
+                    - Solve problems using structured thinking
+                    - Build a basic console application using C++ and file handling
+                    - Be introduced to advanced topics like OOP and Algorithms
+                    - Be guided to their next learning path
 
-                        Assessment & Projects:
-                        - Small exercises every lecture
-                        - 3 Quizzes (after Lecture 5, 10, and 13)
-                        - Final project (console app using files, functions, arrays, etc.)',
+                    Assessment & Projects:
+                    - Small exercises every lecture
+                    - 3 Quizzes (after Lecture 5, 10, and 13)
+                    - Final project (console app using files, functions, arrays, etc.)',
                         'final_output' => 'Graduation Console App (ATM, Library System, etc.)',
+                        'duration' => '3 months - 45 training hours',
+                        'prerequisites' => 'No prerequisites. This course is designed for complete beginners.',
+                        'target_audience' => 'Students who want to learn programming from scratch, those interested in software development, and those who want to build a strong foundation in computer science.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully passing the final project.',
                         'course_goals' => json_encode([
                             'Understand how programming works',
                             'Write functional C++ code using proper syntax and logic',
@@ -116,28 +130,37 @@ class CourseSeeder extends Seeder
                     'hybrid' => 349.99
                 ]
             ],
+
+            // ==========================================
+            // 2. AI Track
+            // ==========================================
             [
                 'slug' => 'ai-track-codera-tech',
+                'lectures_count' => 39,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 899.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '🤖 مسار الذكاء الاصطناعي في أكاديمية كوديرا تك',
                         'description' => 'دورة شاملة في الذكاء الاصطناعي تغطي أساسيات بايثون، تعلم الآلة، التعلم العميق، ومعالجة اللغات الطبيعية. بناء تطبيقات ذكاء اصطناعي عملية بما في ذلك روبوتات المحادثة وأنظمة التعرف على الصور.',
                         'short_description' => 'مسار الذكاء الاصطناعي الكامل من أساسيات بايثون إلى تعلم الآلة المتقدم وتطبيقات معالجة اللغات الطبيعية.',
                         'content' => 'أهداف الدورة:
-                            بنهاية هذه الدورة، سيكون الطلاب قادرين على:
-                            - إتقان برمجة بايثون للذكاء الاصطناعي
-                            - تعلم تحليل البيانات باستخدام NumPy و Pandas
-                            - بناء نماذج تعلم الآلة
-                            - فهم مفاهيم التعلم العميق
-                            - إنشاء تطبيقات معالجة اللغات الطبيعية باستخدام Hugging Face
-                            - تطوير مشاريع الذكاء الاصطناعي في العالم الحقيقي
+                                بنهاية هذه الدورة، سيكون الطلاب قادرين على:
+                                - إتقان برمجة بايثون للذكاء الاصطناعي
+                                - تعلم تحليل البيانات باستخدام NumPy و Pandas
+                                - بناء نماذج تعلم الآلة
+                                - فهم مفاهيم التعلم العميق
+                                - إنشاء تطبيقات معالجة اللغات الطبيعية باستخدام Hugging Face
+                                - تطوير مشاريع الذكاء الاصطناعي في العالم الحقيقي
 
-                            المشروع النهائي:
-                            بناء روبوت محادثة فعال مع قدرات معالجة اللغات الطبيعية باستخدام جميع المهارات المكتسبة خلال الدورة.',
+                                المشروع النهائي:
+                                بناء روبوت محادثة فعال مع قدرات معالجة اللغات الطبيعية باستخدام جميع المهارات المكتسبة خلال الدورة.',
                         'final_output' => 'بناء روبوت محادثة فعال مع قدرات معالجة اللغات الطبيعية',
+                        'duration' => '5 أشهر - 75 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة. الدورة مصممة للمبتدئين تماماً، ولكن يُفضل معرفة أساسية باستخدام الكمبيوتر.',
+                        'target_audience' => 'الطلاب والمهتمين بمجال الذكاء الاصطناعي وتحليل البيانات، والمطورين الراغبين في الانتقال إلى مجال AI، وأي شخص يريد بناء تطبيقات ذكاء اصطناعي عملية.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد اجتياز المشروع النهائي بنجاح.',
                         'course_goals' => json_encode([
                             'إتقان برمجة بايثون للذكاء الاصطناعي',
                             'تعلم تحليل البيانات باستخدام NumPy و Pandas',
@@ -164,17 +187,21 @@ class CourseSeeder extends Seeder
                         'description' => 'Comprehensive AI course covering Python basics, machine learning, deep learning, and NLP. Build practical AI applications including chatbots and image recognition systems.',
                         'short_description' => 'Complete AI track from Python basics to advanced machine learning and NLP applications.',
                         'content' => 'Course Goals:
-                        By the end of this course, students will:
-                        - Master Python programming for AI
-                        - Learn data analysis with NumPy and Pandas
-                        - Build machine learning models
-                        - Understand deep learning concepts
-                        - Create NLP applications with Hugging Face
-                        - Develop real-world AI projects
+                            By the end of this course, students will:
+                            - Master Python programming for AI
+                            - Learn data analysis with NumPy and Pandas
+                            - Build machine learning models
+                            - Understand deep learning concepts
+                            - Create NLP applications with Hugging Face
+                            - Develop real-world AI projects
 
-                        Final Project:
-                        Build a functional Chatbot with NLP capabilities using all learned skills throughout the course.',
+                            Final Project:
+                            Build a functional Chatbot with NLP capabilities using all learned skills throughout the course.',
                         'final_output' => 'Build a functional Chatbot with NLP capabilities',
+                        'duration' => '5 months - 75 training hours',
+                        'prerequisites' => 'No prerequisites. This course is designed for complete beginners, though basic computer familiarity is recommended.',
+                        'target_audience' => 'Students and professionals interested in AI and data analysis, developers looking to transition into AI, and anyone who wants to build practical AI applications.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully passing the final project.',
                         'course_goals' => json_encode([
                             'Master Python programming for AI',
                             'Learn data analysis with NumPy and Pandas',
@@ -203,30 +230,39 @@ class CourseSeeder extends Seeder
                     'hybrid' => 1049.99
                 ]
             ],
+
+            // ==========================================
+            // 3. PHP & MySQL Backend Development
+            // ==========================================
             [
                 'slug' => 'php-mysql-backend-development',
+                'lectures_count' => 20,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 499.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '🎓 أكاديمية كوديرا تك – دورة تطوير الواجهة الخلفية الكاملة باستخدام PHP و MySQL',
                         'description' => 'هذه الدورة صديقة للمبتدئين وتقدم مفاهيم الواجهة الخلفية باستخدام لغة PHP. مصممة لبناء مهارات المشاريع البسيطة من الصفر، بنهج عملي.',
                         'short_description' => 'دورة تطوير الواجهة الخلفية الكاملة باستخدام PHP و MySQL، بناء تطبيقات العالم الحقيقي.',
                         'content' => 'أهداف الدورة:
-                        بنهاية هذه الدورة، سيكون الطلاب قادرين على:
-                        - بناء مواقع ويب مدعومة بالواجهة الخلفية الكاملة مع أنظمة المصادقة
-                        - تطوير واستهلاك واجهات برمجة التطبيقات
-                        - اكتساب فهم قوي لإدارة قواعد البيانات
-                        - توجيههم إلى مسار التعلم التالي
+                            بنهاية هذه الدورة، سيكون الطلاب قادرين على:
+                            - بناء مواقع ويب مدعومة بالواجهة الخلفية الكاملة مع أنظمة المصادقة
+                            - تطوير واستهلاك واجهات برمجة التطبيقات
+                            - اكتساب فهم قوي لإدارة قواعد البيانات
+                            - توجيههم إلى مسار التعلم التالي
 
-                        التقييم والمشاريع:
-                        تقييم مستمر:
-                        - تمارين صغيرة في كل محاضرة
-                        - 3 اختبارات مجدولة بعد المحاضرة 5، 12، و18
-                        - مشاريع رئيسية خلال الدورة
-                        - مشروع تخرج نهائي',
+                            التقييم والمشاريع:
+                            تقييم مستمر:
+                            - تمارين صغيرة في كل محاضرة
+                            - 3 اختبارات مجدولة بعد المحاضرة 5، 12، و18
+                            - مشاريع رئيسية خلال الدورة
+                            - مشروع تخرج نهائي',
                         'final_output' => 'موقع ويب مدعوم بالواجهة الخلفية الكاملة مع نظام مصادقة',
+                        'duration' => '4 أشهر - 60 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة. يُفضل معرفة أساسية بـ HTML و CSS ولكن ليس شرطاً.',
+                        'target_audience' => 'الطلاب الراغبون في تعلم تطوير الواجهة الخلفية، والمهتمون ببناء تطبيقات ويب كاملة، والمطورون الأماميون الراغبون في توسيع مهاراتهم.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد اجتياز مشروع التخرج النهائي بنجاح.',
                         'course_goals' => json_encode([
                             'بناء مواقع ويب مدعومة بالواجهة الخلفية الكاملة مع أنظمة المصادقة',
                             'تطوير واستهلاك واجهات برمجة التطبيقات',
@@ -261,19 +297,23 @@ class CourseSeeder extends Seeder
                         'description' => 'This course is a beginner-friendly program that introduces backend concepts using the PHP language. It\'s designed to build simple project skills from scratch, with a hands-on approach.',
                         'short_description' => 'Complete backend development course with PHP and MySQL, building real-world applications.',
                         'content' => 'Course Goals:
-                        By the end of this course, students will:
-                        - Build complete backend-powered websites with authentication systems
-                        - Develop and consume APIs
-                        - Gain strong understanding of database management
-                        - Be guided to their next learning path
+                            By the end of this course, students will:
+                            - Build complete backend-powered websites with authentication systems
+                            - Develop and consume APIs
+                            - Gain strong understanding of database management
+                            - Be guided to their next learning path
 
-                        Assessment & Projects:
-                        Continuous Assessment:
-                        - Small exercises every lecture
-                        - 3 Quizzes scheduled after Lecture 5, 12, and 18
-                        - Major Projects throughout the course
-                        - Final Graduation Project',
+                            Assessment & Projects:
+                            Continuous Assessment:
+                            - Small exercises every lecture
+                            - 3 Quizzes scheduled after Lecture 5, 12, and 18
+                            - Major Projects throughout the course
+                            - Final Graduation Project',
                         'final_output' => 'Complete backend-powered website with authentication system',
+                        'duration' => '4 months - 60 training hours',
+                        'prerequisites' => 'No prerequisites. Basic knowledge of HTML and CSS is recommended but not required.',
+                        'target_audience' => 'Students who want to learn backend development, those interested in building full web applications, and front-end developers looking to expand their skills.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully passing the final graduation project.',
                         'course_goals' => json_encode([
                             'Build complete backend-powered websites with authentication systems',
                             'Develop and consume APIs',
@@ -310,34 +350,43 @@ class CourseSeeder extends Seeder
                     'hybrid' => 574.99
                 ]
             ],
+
+            // ==========================================
+            // 4. Computer Basics
+            // ==========================================
             [
                 'slug' => 'computer-basics',
+                'lectures_count' => 6,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline']),
                 'default_price' => 149.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '🖥️ أكاديمية كوديرا تك – أساسيات الكمبيوتر',
                         'description' => 'هذه الدورة صديقة للمبتدئين وتقدم مفاهيم الكمبيوتر الأساسية للمبتدئين تماماً. مصممة لبناء المعرفة الرقمية ومهارات الكمبيوتر العملية من الصفر، بنهج عملي.',
                         'short_description' => 'دورة أساسيات الكمبيوتر للمبتدئين تماماً لبناء المهارات الرقمية.',
                         'content' => 'أهداف الدورة:
-                        بنهاية هذه الدورة، سيكون الطلاب قادرين على:
-                        - فهم كيفية عمل أجهزة الكمبيوتر وأهمتها في الحياة اليومية
-                        - تحديد والتمييز بين مكونات الكمبيوتر (ال hardware vs software)
-                        - التنقل في أنظمة التشغيل بثقة (أساسيات Windows/macOS)
-                        - إدارة الملفات والمجلدات واستخدام برامج الإنتاجية بفعالية
-                        - استخدام الإنترنت بأمان وكفاءة
-                        - أداء مهام الصيانة واستكشاف الأخطاء الأساسية
-                        - الاستعداد لدورات الكمبيوتر الأكثر تقدماً
+                            بنهاية هذه الدورة، سيكون الطلاب قادرين على:
+                            - فهم كيفية عمل أجهزة الكمبيوتر وأهميتها في الحياة اليومية
+                            - تحديد والتمييز بين مكونات الكمبيوتر (ال hardware vs software)
+                            - التنقل في أنظمة التشغيل بثقة (أساسيات Windows/macOS)
+                            - إدارة الملفات والمجلدات واستخدام برامج الإنتاجية بفعالية
+                            - استخدام الإنترنت بأمان وكفاءة
+                            - أداء مهام الصيانة واستكشاف الأخطاء الأساسية
+                            - الاستعداد لدورات الكمبيوتر الأكثر تقدماً
 
-                        التقييم:
-                        - تمارين عملية في كل محاضرة
-                        - اختباران (بعد المحاضرة 3 و5)
-                        - تقييم عملي نهائي: إعداد مساحة رقمية كاملة
-                        - درجة مشاركة للأنشطة العملية',
+                            التقييم:
+                            - تمارين عملية في كل محاضرة
+                            - اختباران (بعد المحاضرة 3 و5)
+                            - تقييم عملي نهائي: إعداد مساحة رقمية كاملة
+                            - درجة مشاركة للأنشطة العملية',
                         'final_output' => 'إعداد محفظة رقمية، مهارات استكشاف الأخطاء الأساسية، والطباعة السريعة',
+                        'duration' => 'شهر ونصف - 12 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة. الدورة مصممة للمبتدئين تماماً الذين ليس لديهم أي خبرة سابقة مع الكمبيوتر.',
+                        'target_audience' => 'المبتدئون تماماً في استخدام الكمبيوتر، كبار السن الراغبون في تعلم الأساسيات الرقمية، وأي شخص يريد بناء معرفة رقمية قوية.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد اجتياز التقييم العملي النهائي بنجاح.',
                         'course_goals' => json_encode([
-                            'فهم كيفية عمل أجهزة الكمبيوتر وأهمتها في الحياة اليومية',
+                            'فهم كيفية عمل أجهزة الكمبيوتر وأهميتها في الحياة اليومية',
                             'تحديد والتمييز بين مكونات الكمبيوتر (ال hardware vs software)',
                             'التنقل في أنظمة التشغيل بثقة (أساسيات Windows/macOS)',
                             'إدارة الملفات والمجلدات واستخدام برامج الإنتاجية بفعالية',
@@ -359,21 +408,25 @@ class CourseSeeder extends Seeder
                         'description' => 'This course is a beginner-friendly program that introduces fundamental computer concepts for complete beginners. It\'s designed to build digital literacy and practical computer skills from scratch, with a hands-on approach.',
                         'short_description' => 'Fundamental computer literacy course for complete beginners building digital skills.',
                         'content' => 'Course Goals:
-                        By the end of this course, students will:
-                        - Understand how computers work and their importance in daily life
-                        - Identify and differentiate computer components (hardware vs software)
-                        - Navigate operating systems confidently (Windows/macOS basics)
-                        - Manage files, folders, and use productivity software effectively
-                        - Use the internet safely and efficiently
-                        - Perform basic troubleshooting and maintenance tasks
-                        - Be prepared for more advanced computer courses
+                            By the end of this course, students will:
+                            - Understand how computers work and their importance in daily life
+                            - Identify and differentiate computer components (hardware vs software)
+                            - Navigate operating systems confidently (Windows/macOS basics)
+                            - Manage files, folders, and use productivity software effectively
+                            - Use the internet safely and efficiently
+                            - Perform basic troubleshooting and maintenance tasks
+                            - Be prepared for more advanced computer courses
 
-                        Assessment & Evaluation:
-                        - Practical exercises in every lecture
-                        - 2 Quizzes (after Lecture 3 and Lecture 5)
-                        - Final practical assessment: Set up complete digital workspace
-                        - Participation grade for hands-on activities',
+                            Assessment & Evaluation:
+                            - Practical exercises in every lecture
+                            - 2 Quizzes (after Lecture 3 and Lecture 5)
+                            - Final practical assessment: Set up complete digital workspace
+                            - Participation grade for hands-on activities',
                         'final_output' => 'Digital Portfolio Setup, Basic Troubleshooting Skills and Fast Typing',
+                        'duration' => '1.5 months - 12 training hours',
+                        'prerequisites' => 'No prerequisites. This course is designed for complete beginners with no prior computer experience.',
+                        'target_audience' => 'Complete beginners in computer usage, seniors looking to learn digital basics, and anyone who wants to build strong digital literacy.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully passing the final practical assessment.',
                         'course_goals' => json_encode([
                             'Understand how computers work and their importance in daily life',
                             'Identify and differentiate computer components (hardware vs software)',
@@ -399,24 +452,33 @@ class CourseSeeder extends Seeder
                     'hybrid' => 174.99
                 ]
             ],
+
+            // ==========================================
+            // 5. Data Analysis
+            // ==========================================
             [
                 'slug' => 'data-analysis-statistics-excel-sql-powerbi',
+                'lectures_count' => 34,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 699.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '📊 دورة تحليل البيانات: الإحصاء، Excel، SQL، و Power BI',
                         'description' => 'هذه الدورة مصممة للمبتدئين بدون خبرة سابقة في البرمجة أو تحليل البيانات. تبدأ من الأساسيات وتبني المهارات من خلال المشاريع والمهام العملية باستخدام مجموعات البيانات المجانية من Kaggle و Maven Analytics.',
                         'short_description' => 'دورة تحليل البيانات الشاملة تغطي الإحصاء، Excel، SQL، و Power BI مع مشاريع حقيقية.',
                         'content' => 'تركز الدورة على التعلم بالممارسة: 40% نظرية، 60% مشاريع/مهام. سيعمل الطلاب على مجموعات البيانات مثل:
-                            - مجموعة بيانات Titanic (Kaggle): تحليل البقاء على قيد الحياة، الإحصاء
-                            - مجموعة بيانات Iris (UCI/Kaggle): التصنيف، التصور
-                            - مجموعة بيانات مبيعات المتجر (Maven Analytics/Kaggle): مشاريع Excel، SQL، Power BI
-                            - مجموعة بيانات churn العملاء (Kaggle): رؤى تنبؤية
-                            - مجموعة بيانات COVID-19 (Kaggle): تحليل السلاسل الزمنية
-                            - مجموعة بيانات مبيعات مقهى القهوة (Maven Analytics): مقاييس الأعمال',
+                                - مجموعة بيانات Titanic (Kaggle): تحليل البقاء على قيد الحياة، الإحصاء
+                                - مجموعة بيانات Iris (UCI/Kaggle): التصنيف، التصور
+                                - مجموعة بيانات مبيعات المتجر (Maven Analytics/Kaggle): مشاريع Excel، SQL، Power BI
+                                - مجموعة بيانات churn العملاء (Kaggle): رؤى تنبؤية
+                                - مجموعة بيانات COVID-19 (Kaggle): تحليل السلاسل الزمنية
+                                - مجموعة بيانات مبيعات مقهى القهوة (Maven Analytics): مقاييس الأعمال',
                         'final_output' => 'محفظة تحليل بيانات كاملة مع مشاريع متعددة',
+                        'duration' => '4 أشهر - 68 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة في البرمجة أو تحليل البيانات. يُفضل معرفة أساسية بـ Excel ولكن ليس شرطاً.',
+                        'target_audience' => 'المبتدئون الراغبون في دخول مجال تحليل البيانات، المحترفون الراغبون في تطوير مهاراتهم التحليلية، وطلاب الأعمال والعلوم الراغبون في إتقان أدوات البيانات.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد اجتياز المشاريع التكاملية بنجاح.',
                         'course_goals' => json_encode([
                             'إتقان المفاهيم الإحصائية لتفسير البيانات',
                             'كفاءة Excel لتنظيف البيانات والتحليل',
@@ -439,13 +501,17 @@ class CourseSeeder extends Seeder
                         'description' => 'This course is designed for beginners with no prior coding or data analysis experience. It starts from fundamentals and builds skills through hands-on projects and tasks using free datasets from Kaggle, Maven Analytics, Data.gov, and other public sources.',
                         'short_description' => 'Comprehensive data analysis course covering statistics, Excel, SQL, and Power BI with real projects.',
                         'content' => 'The course emphasizes learning by doing: 40% theory, 60% projects/tasks. Students will work on datasets like:
-                        - Titanic Dataset (Kaggle): Survival analysis, statistics
-                        - Iris Dataset (UCI/Kaggle): Classification, visualization
-                        - Superstore Sales Data (Maven Analytics/Kaggle): Excel, SQL, Power BI projects
-                        - Customer Churn Data (Kaggle): Predictive insights
-                        - COVID-19 Data (Kaggle): Time-series analysis
-                        - Coffee Shop Sales (Maven Analytics): Business metrics',
+                            - Titanic Dataset (Kaggle): Survival analysis, statistics
+                            - Iris Dataset (UCI/Kaggle): Classification, visualization
+                            - Superstore Sales Data (Maven Analytics/Kaggle): Excel, SQL, Power BI projects
+                            - Customer Churn Data (Kaggle): Predictive insights
+                            - COVID-19 Data (Kaggle): Time-series analysis
+                            - Coffee Shop Sales (Maven Analytics): Business metrics',
                         'final_output' => 'Complete data analysis portfolio with multiple projects',
+                        'duration' => '4 months - 68 training hours',
+                        'prerequisites' => 'No prerequisites in coding or data analysis. Basic Excel knowledge is recommended but not required.',
+                        'target_audience' => 'Beginners looking to enter the data analysis field, professionals wanting to develop their analytical skills, and business/science students wanting to master data tools.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully completing the capstone projects.',
                         'course_goals' => json_encode([
                             'Master statistical concepts for data interpretation',
                             'Excel proficiency for data cleaning and analysis',
@@ -470,34 +536,43 @@ class CourseSeeder extends Seeder
                     'hybrid' => 799.99
                 ]
             ],
+
+            // ==========================================
+            // 6. Everyday AI Workshop
+            // ==========================================
             [
                 'slug' => 'everyday-ai-learn-create-build',
+                'lectures_count' => 3,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['workshop']),
                 'default_price' => 199.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '🚀 الذكاء الاصطناعي اليومي: تعلم، ابتكر، ابنِ',
                         'description' => 'ورشة عمل شاملة مدتها 3 أيام مصممة لجعل الذكاء الاصطناعي متاحاً للجميع. تعلم هندسة الأوامر، أدوات الإبداع بالذكاء الاصطناعي، وابنِ موقعك الخاص بمساعدة الذكاء الاصطناعي.',
                         'short_description' => 'ورشة عمل مكثفة مدتها 3 أيام تغطي هندسة الأوامر، الأدوات الإبداعية، وبناء المواقع.',
                         'content' => 'ما ستتعلمه:
-                        **اليوم 1: إتقان الأوامر واستكشاف نماذج اللغة الكبيرة**
-                        - الأوامر القائمة على الأدوار والتعليمات خطوة بخطوة
-                        - أفضل نماذج اللغة الكبيرة المجانية: ChatGPT، Claude، Grok، Gemini، Mistral
-                        - أفضل الممارسات للتواصل الفعال مع الذكاء الاصطناعي
+                            **اليوم 1: إتقان الأوامر واستكشاف نماذج اللغة الكبيرة**
+                            - الأوامر القائمة على الأدوار والتعليمات خطوة بخطوة
+                            - أفضل نماذج اللغة الكبيرة المجانية: ChatGPT، Claude، Grok، Gemini، Mistral
+                            - أفضل الممارسات للتواصل الفعال مع الذكاء الاصطناعي
 
-                        **اليوم 2: الذكاء الاصطناعي للإبداع والتعلم وبناء المواقع**
-                        - توليد الصور: Ideogram، Flux.1، Kling AI
-                        - توليد الفيديو: Luma Dream Machine، Runway Gen-3
-                        - الذكاء الاصطناعي للتعلم: NotebookLM، مولدات البطاقات التعليمية
-                        - أدوات تطوير الويب المدعومة بالذكاء الاصطناعي
+                            **اليوم 2: الذكاء الاصطناعي للإبداع والتعلم وبناء المواقع**
+                            - توليد الصور: Ideogram، Flux.1، Kling AI
+                            - توليد الفيديو: Luma Dream Machine، Runway Gen-3
+                            - الذكاء الاصطناعي للتعلم: NotebookLM، مولدات البطاقات التعليمية
+                            - أدوات تطوير الويب المدعومة بالذكاء الاصطناعي
 
-                        **اليوم 3: ابنِ موقعك الخاص + وكلاء الذكاء الاصطناعي**
-                        - بناء المواقع العملية بمساعدة الذكاء الاصطناعي
-                        - وكلاء الذكاء الاصطناعي: ما هم وكيفية استخدامهم
-                        - أدوات وكلاء الذكاء الاصطناعي المجانية: SuperAGI، AgentGPT، LangGraph
-                        - مهارات إدارة المشاريع والاستقلالية',
+                            **اليوم 3: ابنِ موقعك الخاص + وكلاء الذكاء الاصطناعي**
+                            - بناء المواقع العملية بمساعدة الذكاء الاصطناعي
+                            - وكلاء الذكاء الاصطناعي: ما هم وكيفية استخدامهم
+                            - أدوات وكلاء الذكاء الاصطناعي المجانية: SuperAGI، AgentGPT، LangGraph
+                            - مهارات إدارة المشاريع والاستقلالية',
                         'final_output' => 'موقع شخصي مع تكامل الذكاء الاصطناعي وإعداد وكلاء الذكاء الاصطناعي',
+                        'duration' => '3 أيام - 10.5 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة. فقط تحتاج إلى جهاز كمبيوتر واتصال بالإنترنت ورغبة في التعلم.',
+                        'target_audience' => 'أي شخص يريد استخدام الذكاء الاصطناعي في حياته اليومية وعمله، المبدعون والطلاب والمهنيون الراغبون في تعزيز إنتاجيتهم باستخدام أدوات الذكاء الاصطناعي.',
+                        'certificate' => 'شهادة حضور معتمدة من أكاديمية كوديرا تك بعد إكمال الورشة بنجاح.',
                         'course_goals' => json_encode([
                             'إتقان تقنيات هندسة الأوامر',
                             'إنشاء صور ومقاطع فيديو مولدة بالذكاء الاصطناعي',
@@ -516,23 +591,27 @@ class CourseSeeder extends Seeder
                         'description' => 'A comprehensive 3-day workshop designed to make AI accessible to everyone. Learn prompt engineering, AI creativity tools, and build your own website with AI assistance.',
                         'short_description' => '3-day intensive AI workshop covering prompt engineering, creative tools, and website building.',
                         'content' => 'What You\'ll Learn:
-                        **Day 1: Mastering Prompts & Exploring LLMs**
-                        - Role-based prompts and step-by-step instructions
-                        - Top Free LLMs: ChatGPT, Claude, Grok, Gemini, Mistral
-                        - Best practices for effective AI communication
+                            **Day 1: Mastering Prompts & Exploring LLMs**
+                            - Role-based prompts and step-by-step instructions
+                            - Top Free LLMs: ChatGPT, Claude, Grok, Gemini, Mistral
+                            - Best practices for effective AI communication
 
-                        **Day 2: AI for Creativity, Learning & Website Building**
-                        - Image Generation: Ideogram, Flux.1, Kling AI
-                        - Video Generation: Luma Dream Machine, Runway Gen-3
-                        - AI for Learning: NotebookLM, Flashcard generators
-                        - AI-Powered Web Development tools
+                            **Day 2: AI for Creativity, Learning & Website Building**
+                            - Image Generation: Ideogram, Flux.1, Kling AI
+                            - Video Generation: Luma Dream Machine, Runway Gen-3
+                            - AI for Learning: NotebookLM, Flashcard generators
+                            - AI-Powered Web Development tools
 
-                        **Day 3: Build Your Own Website + AI Agents**
-                        - Hands-on website building with AI assistance
-                        - AI Agents: What they are and how to use them
-                        - Free AI Agent tools: SuperAGI, AgentGPT, LangGraph
-                        - Project management and autonomy skills',
+                            **Day 3: Build Your Own Website + AI Agents**
+                            - Hands-on website building with AI assistance
+                            - AI Agents: What they are and how to use them
+                            - Free AI Agent tools: SuperAGI, AgentGPT, LangGraph
+                            - Project management and autonomy skills',
                         'final_output' => 'Personal website with AI integration and AI agent setup',
+                        'duration' => '3 days - 10.5 training hours',
+                        'prerequisites' => 'No prerequisites. You only need a computer, internet connection, and a willingness to learn.',
+                        'target_audience' => 'Anyone who wants to use AI in their daily life and work, creators, students, and professionals looking to boost their productivity with AI tools.',
+                        'certificate' => 'Certificate of attendance from Codera Tech Academy after successfully completing the workshop.',
                         'course_goals' => json_encode([
                             'Master prompt engineering techniques',
                             'Create AI-generated images and videos',
@@ -553,39 +632,48 @@ class CourseSeeder extends Seeder
                     'hybrid' => 249.99
                 ]
             ],
+
+            // ==========================================
+            // 7. Front-End Development
+            // ==========================================
             [
                 'slug' => 'front-end-development-course',
+                'lectures_count' => 20,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 599.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '🎨 دورة تطوير الواجهة الأمامية',
                         'description' => 'دورة تطوير الواجهة الأمامية الشاملة مع 20 جلسة تغطي Tailwind CSS، JavaScript، التلاعب بـ DOM، واجهات برمجة التطبيقات، وممارسات تطوير الويب الحديثة. بناء تطبيق إدارة المهام الكامل خلال الدورة.',
                         'short_description' => 'دورة تطوير الواجهة الأمامية الكاملة من Tailwind CSS إلى JavaScript المتقدم وواجهات برمجة التطبيقات.',
                         'content' => 'المشروع قيد التشغيل: "TaskFlow Pro" - تطبيق إدارة المهام الكامل
-                            سيقوم الطلاب ببناء تطبيق إدارة مهام حديث ومتجاوب يتطور خلال الدورة، ويتضمن جميع المفاهيم المكتسبة.
+                                سيقوم الطلاب ببناء تطبيق إدارة مهام حديث ومتجاوب يتطور خلال الدورة، ويتضمن جميع المفاهيم المكتسبة.
 
-                            النظرة العامة للجلسات:
-                            **قسم Tailwind CSS (الجلسات 1-5)**
-                            - الجلسة 1: أساسيات Tailwind CSS والإعداد
-                            - الجلسة 2: أساسيات التخطيط - الحاوية، التباعد، والطباعة
-                            - الجلسة 3: التخطيط المتقدم - Flexbox، Grid، والتحديد
-                            - الجلسة 4: التصميم المرئي - الخلفيات، الحدود، الظلال، والتأثيرات
-                            - الجلسة 5: الاستجابة، التفاعلية، والتخصيص
+                                النظرة العامة للجلسات:
+                                **قسم Tailwind CSS (الجلسات 1-5)**
+                                - الجلسة 1: أساسيات Tailwind CSS والإعداد
+                                - الجلسة 2: أساسيات التخطيط - الحاوية، التباعد، والطباعة
+                                - الجلسة 3: التخطيط المتقدم - Flexbox، Grid، والتحديد
+                                - الجلسة 4: التصميم المرئي - الخلفيات، الحدود، الظلال، والتأثيرات
+                                - الجلسة 5: الاستجابة، التفاعلية، والتخصيص
 
-                            **قسم JavaScript (الجلسات 7-19)**
-                            - الجلسة 6: تصميم واجهة المستخدم مع Figma
-                            - الجلسات 7-19: تغطية JavaScript الشاملة
-                            - الجلسة 20: النشر، المراجعة، ومشروع التخرج
+                                **قسم JavaScript (الجلسات 7-19)**
+                                - الجلسة 6: تصميم واجهة المستخدم مع Figma
+                                - الجلسات 7-19: تغطية JavaScript الشاملة
+                                - الجلسة 20: النشر، المراجعة، ومشروع التخرج
 
-                            مشروع التخرج:
-                            "موقع المحفظة والمدونة الشخصية"
-                            - تصميم متجاوب بالكامل باستخدام Tailwind CSS
-                            - التلاعب المتقدم بـ DOM والتفاعلية
-                            - تكامل واجهات برمجة التطبيقات والميزات في الوقت الفعلي
-                            - الاستخدام الكامل لـ BOM ونظام المصادقة',
+                                مشروع التخرج:
+                                "موقع المحفظة والمدونة الشخصية"
+                                - تصميم متجاوب بالكامل باستخدام Tailwind CSS
+                                - التلاعب المتقدم بـ DOM والتفاعلية
+                                - تكامل واجهات برمجة التطبيقات والميزات في الوقت الفعلي
+                                - الاستخدام الكامل لـ BOM ونظام المصادقة',
                         'final_output' => 'موقع المحفظة والمدونة الشخصية مع ميزات متقدمة',
+                        'duration' => '4 أشهر - 60 ساعة تدريبية',
+                        'prerequisites' => 'يُفضل إتمام دورة HTML و CSS أو معرفة مكافئة. إذا لم تكن قد درستها، نوصي بالبدء بدورة HTML و CSS أولاً.',
+                        'target_audience' => 'الطلاب الراغبون في أن يصبحوا مطوري واجهة أمامية، المصممون الراغبون في تحويل تصاميمهم إلى مواقع حية، والمطورون الراغبون في إتقان JavaScript الحديث.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد اجتياز مشروع التخرج بنجاح.',
                         'course_goals' => json_encode([
                             'بناء واجهات متجاوبة باستخدام Tailwind CSS بكفاءة',
                             'إتقان التلاعب بـ DOM لواجهات المستخدم الديناميكية',
@@ -606,29 +694,33 @@ class CourseSeeder extends Seeder
                         'title' => '🎨 Front-End Development Course',
                         'description' => 'Comprehensive front-end development course with 20 sessions covering Tailwind CSS, JavaScript, DOM manipulation, APIs, and modern web development practices. Build a complete task management application throughout the course.',
                         'short_description' => 'Complete front-end development course from Tailwind CSS to advanced JavaScript and APIs.',
-                        'content' => 'Running Project: \"TaskFlow Pro\" - A Complete Task Management Application
-                            Students will build a modern, responsive task management application that evolves throughout the course, incorporating all learned concepts.
+                        'content' => 'Running Project: "TaskFlow Pro" - A Complete Task Management Application
+                                Students will build a modern, responsive task management application that evolves throughout the course, incorporating all learned concepts.
 
-                            Session-by-Session Breakdown:
-                            **🎨 TAILWIND CSS SECTION (Sessions 1-5)**
-                            - Session 1: Tailwind CSS Fundamentals & Setup
-                            - Session 2: Layout Foundation - Container, Spacing & Typography
-                            - Session 3: Advanced Layout - Flexbox, Grid & Positioning
-                            - Session 4: Visual Design - Backgrounds, Borders, Shadows & Effects
-                            - Session 5: Responsiveness, Interactivity & Customization
+                                Session-by-Session Breakdown:
+                                **🎨 TAILWIND CSS SECTION (Sessions 1-5)**
+                                - Session 1: Tailwind CSS Fundamentals & Setup
+                                - Session 2: Layout Foundation - Container, Spacing & Typography
+                                - Session 3: Advanced Layout - Flexbox, Grid & Positioning
+                                - Session 4: Visual Design - Backgrounds, Borders, Shadows & Effects
+                                - Session 5: Responsiveness, Interactivity & Customization
 
-                            **🚀 JAVASCRIPT SECTION (Sessions 7-19)**
-                            - Session 6: UI Design with Figma
-                            - Sessions 7-19: Comprehensive JavaScript coverage
-                            - Session 20: Deployment, Review & Graduation Project
+                                **🚀 JAVASCRIPT SECTION (Sessions 7-19)**
+                                - Session 6: UI Design with Figma
+                                - Sessions 7-19: Comprehensive JavaScript coverage
+                                - Session 20: Deployment, Review & Graduation Project
 
-                            Final Project Assignment:
-                            Graduation Project: \"Personal Portfolio & Blog Website\"
-                            - Fully responsive design using Tailwind CSS
-                            - Advanced DOM manipulation and interactivity
-                            - API integration and real-time features
-                            - Complete BOM utilization and authentication system',
+                                Final Project Assignment:
+                                Graduation Project: "Personal Portfolio & Blog Website"
+                                - Fully responsive design using Tailwind CSS
+                                - Advanced DOM manipulation and interactivity
+                                - API integration and real-time features
+                                - Complete BOM utilization and authentication system',
                         'final_output' => 'Personal Portfolio & Blog Website with advanced features',
+                        'duration' => '4 months - 60 training hours',
+                        'prerequisites' => 'It is recommended to complete the HTML & CSS course or have equivalent knowledge. If you haven\'t studied it, we recommend starting with the HTML & CSS course first.',
+                        'target_audience' => 'Students who want to become front-end developers, designers looking to turn their designs into live websites, and developers wanting to master modern JavaScript.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully passing the graduation project.',
                         'course_goals' => json_encode([
                             'Build responsive interfaces using Tailwind CSS efficiently',
                             'Master DOM manipulation for dynamic user interfaces',
@@ -652,39 +744,48 @@ class CourseSeeder extends Seeder
                     'hybrid' => 699.99
                 ]
             ],
+
+            // ==========================================
+            // 8. Scratch Programming
+            // ==========================================
             [
                 'slug' => 'scratch-programming-course',
+                'lectures_count' => 10,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline']),
                 'default_price' => 199.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '🎓 أكاديمية كوديرا تك – دورة برمجة Scratch',
                         'description' => 'هذه الدورة صديقة للمبتدئين وتقدم أساسيات البرمجة باستخدام Scratch، لغة البرمجة المرئية. مصممة لبناء التفكير الحاسوبي ومهارات البرمجة الأساسية من الصفر من خلال المشاريع والألعاب التفاعلية.',
                         'short_description' => 'دورة البرمجة المرئية باستخدام Scratch لبناء التفكير الحاسوبي والإبداع.',
                         'content' => 'أهداف الدورة:
-                        بنهاية هذه الدورة، سيكون الطلاب قادرين على:
-                        **أساسيات البرمجة:**
-                        - فهم مفاهيم البرمجة الأساسية: الحلقات، الشروط، المتغيرات، الأحداث
-                        - كتابة تسلسلات منطقية من التعليمات لحل المشكلات
-                        - تصحيح واستكشاف مشكلات البرمجة بشكل مستقل
+                                    بنهاية هذه الدورة، سيكون الطلاب قادرين على:
+                                    **أساسيات البرمجة:**
+                                    - فهم مفاهيم البرمجة الأساسية: الحلقات، الشروط، المتغيرات، الأحداث
+                                    - كتابة تسلسلات منطقية من التعليمات لحل المشكلات
+                                    - تصحيح واستكشاف مشكلات البرمجة بشكل مستقل
 
-                        **التفكير الحاسوبي:**
-                        - تقسيم المشكلات المعقدة إلى أجزاء أصغر قابلة للإدارة
-                        - التعرف على الأنماط وإنشاء حلول قابلة لإعادة الاستخدام
-                        - التفكير الخوارزمي في حل المشكلات
+                                    **التفكير الحاسوبي:**
+                                    - تقسيم المشكلات المعقدة إلى أجزاء أصغر قابلة للإدارة
+                                    - التعرف على الأنماط وإنشاء حلول قابلة لإعادة الاستخدام
+                                    - التفكير الخوارزمي في حل المشكلات
 
-                        **التعبير الإبداعي:**
-                        - تصميم وإنشاء قصص رقمية تفاعلية وألعاب
-                        - دمج منطق البرمجة بالإبداع الفني
-                        - التعبير عن الأفكار من خلال مشاريع الوسائط المتعددة
+                                    **التعبير الإبداعي:**
+                                    - تصميم وإنشاء قصص رقمية تفاعلية وألعاب
+                                    - دمج منطق البرمجة بالإبداع الفني
+                                    - التعبير عن الأفكار من خلال مشاريع الوسائط المتعددة
 
-                        التقييم والمشاريع:
-                        - تمارين عملية في كل محاضرة
-                        - التعاون بين الأقران ومشاركة الكود
-                        - تحديات إبداعية ومشاريع مصغرة
-                        - اختباران ومشاريع رئيسية خلال الدورة',
+                                    التقييم والمشاريع:
+                                    - تمارين عملية في كل محاضرة
+                                    - التعاون بين الأقران ومشاركة الكود
+                                    - تحديات إبداعية ومشاريع مصغرة
+                                    - اختباران ومشاريع رئيسية خلال الدورة',
                         'final_output' => 'مشروع لعبة أو رسوم متحركة تفاعلية',
+                        'duration' => 'شهرين - 20 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة. الدورة مصممة للأطفال والمبتدئين من سن 7 سنوات فما فوق.',
+                        'target_audience' => 'الأطفال والمراهقون المهتمون بالبرمجة والألعاب، والآباء الراغبون في تعليم أبنائهم أساسيات البرمجة بطريقة ممتعة.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد عرض المشروع النهائي بنجاح.',
                         'course_goals' => json_encode([
                             'فهم مفاهيم البرمجة الأساسية من خلال الكتل المرئية',
                             'إنشاء ألعاب ورسوم متحركة وقصص تفاعلية',
@@ -710,28 +811,32 @@ class CourseSeeder extends Seeder
                         'description' => 'This course is a beginner-friendly program that introduces programming fundamentals using Scratch, a visual programming language. It\'s designed to build computational thinking and basic programming skills from scratch through interactive projects and games.',
                         'short_description' => 'Visual programming course using Scratch to build computational thinking and creativity.',
                         'content' => 'Course Goals:
-                            By the end of this course, students will be able to:
-                            **Programming Fundamentals:**
-                            - Understand core programming concepts: loops, conditions, variables, events
-                            - Write logical sequences of instructions to solve problems
-                            - Debug and troubleshoot programming issues independently
+                                        By the end of this course, students will be able to:
+                                        **Programming Fundamentals:**
+                                        - Understand core programming concepts: loops, conditions, variables, events
+                                        - Write logical sequences of instructions to solve problems
+                                        - Debug and troubleshoot programming issues independently
 
-                            **Computational Thinking:**
-                            - Break down complex problems into smaller, manageable parts
-                            - Recognize patterns and create reusable solutions
-                            - Think algorithmically about problem-solving
+                                        **Computational Thinking:**
+                                        - Break down complex problems into smaller, manageable parts
+                                        - Recognize patterns and create reusable solutions
+                                        - Think algorithmically about problem-solving
 
-                            **Creative Expression:**
-                            - Design and create interactive digital stories and games
-                            - Combine programming logic with artistic creativity
-                            - Express ideas through multimedia programming projects
+                                        **Creative Expression:**
+                                        - Design and create interactive digital stories and games
+                                        - Combine programming logic with artistic creativity
+                                        - Express ideas through multimedia programming projects
 
-                            Assessment & Projects:
-                            - Hands-on exercises in every lecture
-                            - Peer collaboration and code sharing
-                            - Creative challenges and mini-projects
-                            - 2 Quizzes and Major Projects throughout the course',
+                                        Assessment & Projects:
+                                        - Hands-on exercises in every lecture
+                                        - Peer collaboration and code sharing
+                                        - Creative challenges and mini-projects
+                                        - 2 Quizzes and Major Projects throughout the course',
                         'final_output' => 'Interactive game or animation project',
+                        'duration' => '2 months - 20 training hours',
+                        'prerequisites' => 'No prerequisites. This course is designed for kids and beginners aged 7 and above.',
+                        'target_audience' => 'Kids and teens interested in programming and games, and parents who want to teach their children programming basics in a fun way.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully presenting the final project.',
                         'course_goals' => json_encode([
                             'Understand fundamental programming concepts through visual blocks',
                             'Create interactive games, stories, and animations',
@@ -759,38 +864,47 @@ class CourseSeeder extends Seeder
                     'hybrid' => 224.99
                 ]
             ],
+
+            // ==========================================
+            // 9. HTML & CSS
+            // ==========================================
             [
                 'slug' => 'html-css-course',
+                'lectures_count' => 15,
+                'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 349.99,
-                'is_active' => true,
                 'translations' => [
                     'ar' => [
                         'title' => '🌐 أكاديمية كوديرا تك – دورة HTML و CSS',
                         'description' => 'هذه الدورة برنامج شامل صديق للمبتدئين يقدم تطوير الواجهة الأمامية للويب باستخدام HTML و CSS. مصممة لبناء مهارات تطوير الويب الأساسية من الصفر من خلال المشاريع العملية والتمارين العملية.',
                         'short_description' => 'دورة HTML و CSS الكاملة لبناء مواقع الويب المتجاوبة من الصفر.',
                         'content' => 'أهداف الدورة:
-                        بنهاية هذه الدورة، سيكون الطلاب قادرين على:
-                        **بناء مواقع الويب الحديثة:**
-                        - إنشاء هياكل HTML دلالية قابلة للوصول مع تنسيق CSS حديث
-                        - تطوير مواقع تعمل بسلاسة عبر جميع الأجهزة وأحجام الشاشات
-                        - تطبيق مبادئ الطباعة ونظرية الألوان والتسلسل الهرمي المرئي
+                                    بنهاية هذه الدورة، سيكون الطلاب قادرين على:
+                                    **بناء مواقع الويب الحديثة:**
+                                    - إنشاء هياكل HTML دلالية قابلة للوصول مع تنسيق CSS حديث
+                                    - تطوير مواقع تعمل بسلاسة عبر جميع الأجهزة وأحجام الشاشات
+                                    - تطبيق مبادئ الطباعة ونظرية الألوان والتسلسل الهرمي المرئي
 
-                        **الإتقان التقني:**
-                        - إتقان تقنيات تخطيط CSS بما في ذلك Flexbox و CSS Grid
-                        - كتابة CSS فعال وتحسين المواقع للتحميل السريع
-                        - اتباع معايير الويب الحديثة وإرشادات الوصول ومبادئ تحسين محركات البحث
+                                    **الإتقان التقني:**
+                                    - إتقان تقنيات تخطيط CSS بما في ذلك Flexbox و CSS Grid
+                                    - كتابة CSS فعال وتحسين المواقع للتحميل السريع
+                                    - اتباع معايير الويب الحديثة وإرشادات الوصول ومبادئ تحسين محركات البحث
 
-                        **المهارات الاحترافية:**
-                        - تصحيح مشكلات التخطيط ومشكلات توافق المتصفح
-                        - تخطيط وبناء ونشر مشاريع الويب الكاملة من المفهوم إلى الإنتاج
+                                    **المهارات الاحترافية:**
+                                    - تصحيح مشكلات التخطيط ومشكلات توافق المتصفح
+                                    - تخطيط وبناء ونشر مشاريع الويب الكاملة من المفهوم إلى الإنتاج
 
-                        التقييم والمشاريع:
-                        - تمارين برمجية صغيرة بعد كل محاضرة
-                        - 3 اختبارات تقدمية مجدولة بعد المحاضرات 5، 10، و14
-                        - مشاريع رئيسية تبنى تدريجياً خلال الدورة
-                        - المحفظة الاحترافية النهائية المنشورة والمقدمة',
+                                    التقييم والمشاريع:
+                                    - تمارين برمجية صغيرة بعد كل محاضرة
+                                    - 3 اختبارات تقدمية مجدولة بعد المحاضرات 5، 10، و14
+                                    - مشاريع رئيسية تبنى تدريجياً خلال الدورة
+                                    - المحفظة الاحترافية النهائية المنشورة والمقدمة',
                         'final_output' => 'موقع محفظة متجاوب كامل + مشروع التخرج',
+                        'duration' => '3 أشهر - 45 ساعة تدريبية',
+                        'prerequisites' => 'لا توجد متطلبات سابقة. الدورة مصممة للمبتدئين تماماً في تطوير الويب.',
+                        'target_audience' => 'المبتدئون الراغبون في تعلم تطوير الويب، المصممون الراغبون في تعلم كيفية تحويل تصاميمهم إلى كود، وأي شخص يريد بناء مواقع ويب من الصفر.',
+                        'certificate' => 'شهادة إتمام معتمدة من أكاديمية كوديرا تك بعد نشر موقع المحفظة النهائي بنجاح.',
                         'course_goals' => json_encode([
                             'بناء مواقع ويب متجاوبة كاملة باستخدام HTML الدلالي و CSS الحديث',
                             'إتقان تقنيات تخطيط CSS بما في ذلك Flexbox و Grid',
@@ -822,27 +936,31 @@ class CourseSeeder extends Seeder
                         'description' => 'This course is a comprehensive beginner-friendly program that introduces frontend web development using HTML and CSS. It\'s designed to build foundational web development skills from scratch through hands-on projects and practical exercises.',
                         'short_description' => 'Complete HTML and CSS course building responsive websites from scratch.',
                         'content' => 'Course Goals:
-                            By the end of this course, students will be able to:
-                            **Build Modern Websites:**
-                            - Create semantic, accessible HTML structures with modern CSS styling
-                            - Develop websites that work seamlessly across all devices and screen sizes
-                            - Apply typography, color theory, and visual hierarchy principles
+                                        By the end of this course, students will be able to:
+                                        **Build Modern Websites:**
+                                        - Create semantic, accessible HTML structures with modern CSS styling
+                                        - Develop websites that work seamlessly across all devices and screen sizes
+                                        - Apply typography, color theory, and visual hierarchy principles
 
-                            **Technical Mastery:**
-                            - Master CSS layout techniques including Flexbox and CSS Grid
-                            - Write efficient CSS and optimize websites for fast loading
-                            - Follow modern web standards, accessibility guidelines, and SEO principles
+                                        **Technical Mastery:**
+                                        - Master CSS layout techniques including Flexbox and CSS Grid
+                                        - Write efficient CSS and optimize websites for fast loading
+                                        - Follow modern web standards, accessibility guidelines, and SEO principles
 
-                            **Professional Skills:**
-                            - Debug layout issues and browser compatibility problems
-                            - Plan, build, and deploy complete web projects from concept to production
+                                        **Professional Skills:**
+                                        - Debug layout issues and browser compatibility problems
+                                        - Plan, build, and deploy complete web projects from concept to production
 
-                            Assessment & Projects:
-                            - Small coding exercises after every lecture
-                            - 3 Progressive Quizzes scheduled after Lectures 5, 10, and 14
-                            - Major Projects building progressively throughout the course
-                            - Final Professional Portfolio deployed and presented',
+                                        Assessment & Projects:
+                                        - Small coding exercises after every lecture
+                                        - 3 Progressive Quizzes scheduled after Lectures 5, 10, and 14
+                                        - Major Projects building progressively throughout the course
+                                        - Final Professional Portfolio deployed and presented',
                         'final_output' => 'Complete responsive portfolio website + Graduation project',
+                        'duration' => '3 months - 45 training hours',
+                        'prerequisites' => 'No prerequisites. This course is designed for complete beginners in web development.',
+                        'target_audience' => 'Beginners who want to learn web development, designers who want to learn how to turn their designs into code, and anyone who wants to build websites from scratch.',
+                        'certificate' => 'Certificate of completion from Codera Tech Academy after successfully deploying the final portfolio website.',
                         'course_goals' => json_encode([
                             'Build complete, responsive websites using semantic HTML and modern CSS',
                             'Master CSS layout techniques including Flexbox and Grid',
@@ -879,17 +997,16 @@ class CourseSeeder extends Seeder
         ];
 
         foreach ($courses as $courseData) {
-            // Create the course
+            // 1. Create the course (Removed delivery_modes)
             $course = Course::create([
                 'slug' => $courseData['slug'],
-                'delivery_modes' => $courseData['delivery_modes'],
                 'default_price' => $courseData['default_price'],
                 'is_active' => $courseData['is_active'],
-                'created_by' => null, // You can set this to a user ID if needed
-                'updated_by' => null, // You can set this to a user ID if needed
+                'created_by' => null,
+                'updated_by' => null,
             ]);
 
-            // Create translations for each language
+            // 2. Create translations for each language (Unchanged)
             foreach ($courseData['translations'] as $language => $translations) {
                 foreach ($translations as $field => $value) {
                     CourseTranslation::create([
@@ -899,6 +1016,41 @@ class CourseSeeder extends Seeder
                         'field_value' => $value,
                     ]);
                 }
+            }
+
+            // 3. Create Delivery Modes (Mapped from the old 'pricing' array)
+            foreach ($courseData['pricing'] as $mode => $price) {
+                CourseDeliveryMode::create([
+                    'course_id' => $course->id,
+                    'mode' => $mode, // 'online', 'offline', 'hybrid'
+                    'price' => $price,
+                    // Dummy logic for installments: 1 for online, 2 for hybrid, 3 for offline
+                    'installments_count' => $mode === 'online' ? 1 : ($mode === 'hybrid' ? 2 : 3),
+
+                    // Dummy logic for default built-in discount: 5% off for online mode
+                    'default_discount_type' => $mode === 'online' ? 'percentage' : null,
+                    'default_discount_value' => $mode === 'online' ? 5.00 : null,
+
+                    'is_active' => true,
+                    'created_by' => null,
+                    'updated_by' => null,
+                ]);
+            }
+
+            // 4. Create Promotional Course Discounts (New Feature)
+            // Adding dummy promotional discounts for specific courses as an example
+            if (in_array($courseData['slug'], ['programming-fundamentals-cpp', 'ai-track-codera-tech'])) {
+                CourseDiscount::create([
+                    'course_id' => $course->id,
+                    'type' => 'percentage',
+                    'value' => 15.00, // 15% promotional discount
+                    'reason' => 'Early Bird Campaign',
+                    'valid_from' => now(),
+                    'valid_to' => now()->addDays(30),
+                    'is_active' => true,
+                    'created_by' => null,
+                    'updated_by' => null,
+                ]);
             }
 
             $this->command->info("\✅ Created course: {$courseData['slug']}");

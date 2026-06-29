@@ -12,8 +12,8 @@ class Course extends Model
 
     protected $fillable = [
         'slug',
-        'delivery_modes',
         'default_price',
+        'lectures_count',
         'is_active',
         'created_by',
         'updated_by',
@@ -34,6 +34,16 @@ class Course extends Model
     public function groups()
     {
         return $this->hasMany(Group::class);
+    }
+
+    public function deliveryModes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\CourseDeliveryMode::class);
+    }
+
+    public function discounts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(\App\Models\CourseDiscount::class);
     }
 
     public function leads()
@@ -83,6 +93,48 @@ class Course extends Model
     public function getContentAttribute()
     {
         return $this->getTranslation('content');
+    }
+
+    public function getShortDescriptionAttribute()
+    {
+        return $this->getTranslation('short_description');
+    }
+
+    public function getFinalOutputAttribute()
+    {
+        return $this->getTranslation('final_output');
+    }
+
+    public function getCourseGoalsAttribute()
+    {
+        $goals = $this->getTranslation('course_goals');
+        return $goals ? json_decode($goals, true) : [];
+    }
+
+    public function getCourseOutlineAttribute()
+    {
+        $outline = $this->getTranslation('course_outline');
+        return $outline ? json_decode($outline, true) : [];
+    }
+
+    public function getDurationAttribute()
+    {
+        return $this->getTranslation('duration');
+    }
+
+    public function getPrerequisitesAttribute()
+    {
+        return $this->getTranslation('prerequisites');
+    }
+
+    public function getTargetAudienceAttribute()
+    {
+        return $this->getTranslation('target_audience');
+    }
+
+    public function getCertificateAttribute()
+    {
+        return $this->getTranslation('certificate');
     }
 
 }
