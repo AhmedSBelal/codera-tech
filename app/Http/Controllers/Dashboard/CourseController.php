@@ -28,14 +28,34 @@ class CourseController extends Controller
         ]);
 
         // Filter by active status
-        if ($request->has('is_active')) {
-            $query->where('is_active', $request->boolean('is_active'));
+        if ($request->filled('status') && $request->status !== '') {
+            $status = $request->status == '1' ? true : false;
+            $query->where('is_active', $status);
         }
 
         // Filter by delivery mode
-        if ($request->has('delivery_mode')) {
-            $query->whereJsonContains('delivery_modes', $request->delivery_mode);
-        }
+        // if ($request->filled('delivery_mode') && $request->delivery_mode !== '') {
+        //     $mode = trim($request->delivery_mode);
+        //     $query->whereJsonContains('delivery_modes', $mode);
+        // }
+
+        // if ($request->filled('delivery_mode') && $request->delivery_mode !== '') {
+            
+        //     $mode = trim($request->delivery_mode);
+            
+        //     \Log::info('Searching for mode: ' . $mode);
+            
+        //     $query->where(function ($q) use ($mode) {
+        //         $q->where('delivery_modes', 'LIKE', '%"' . $mode . '"%')           // الأكثر شيوعاً
+        //         ->orWhere('delivery_modes', 'LIKE', '%"' . strtolower($mode) . '"%')
+        //         ->orWhere('delivery_modes', 'LIKE', '%"' . strtoupper($mode) . '"%')
+        //         ->orWhereRaw("JSON_CONTAINS(delivery_modes, '\"{$mode}\"')"); 
+        //     });
+        // }
+
+        // ****** still search by delivery_mode not work i will keep it for next vacation
+
+
 
         // Search by title
         if ($request->has('search')) {

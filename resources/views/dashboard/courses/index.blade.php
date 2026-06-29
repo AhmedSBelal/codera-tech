@@ -106,37 +106,33 @@
         </div>
     </div>
 </div>
+<br>
 
-<!-- Filters Card -->
+<!-- Courses Table -->
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">{{ __('dashboard.courses.index.filters') }}</h3>
+        <h3 class="card-title">{{ __('dashboard.courses.index.courses_list') }}</h3>
+        <div class="card-actions">
+            <span class="badge bg-primary">{{ $courses->total() }} {{ __('dashboard.courses.index.courses') }}</span>
+        </div>
     </div>
-    <div class="card-body">
-        <form method="GET" action="{{ route('dashboard.courses.index') }}" class="row g-3">
-            <!-- Search -->
-            <div class="col-md-4">
-                <label for="search" class="form-label">{{ __('dashboard.courses.index.search') }}</label>
-                <div class="input-icon">
-                    <span class="input-icon-addon">
-                        <i class="ti ti-search"></i>
-                    </span>
-                    <input type="text" class="form-control" id="search" name="search" 
-                           value="{{ request('search') }}" placeholder="{{ __('dashboard.courses.index.search_by_title') }}">
-                </div>
-            </div>
-            
-            <!-- Status Filter -->
+    <div class="card-body border-bottom py-3">
+        <!-- Filters Card -->
+        <x-table-filter
+            :action="route('dashboard.courses.index')"
+            :search-placeholder="__('dashboard.users.index.search_users')"
+        >
+            {{-- Status --}}
             <div class="col-md-2">
-                <label for="is_active" class="form-label">{{ __('dashboard.courses.index.status') }}</label>
-                <select class="form-select" id="is_active" name="is_active">
-                    <option value="">{{ __('dashboard.courses.index.all') }}</option>
-                    <option value="1" {{ request('is_active') == '1' ? 'selected' : '' }}>{{ __('dashboard.courses.index.active') }}</option>
-                    <option value="0" {{ request('is_active') == '0' ? 'selected' : '' }}>{{ __('dashboard.courses.index.inactive') }}</option>
+                <label for="status" class="form-label">{{ __('dashboard.courses.index.status') }}</label>
+                <select name="status" class="form-select">
+                    <option value="">{{ __('dashboard.users.index.all_status') }}</option>
+                    <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.active') }}</option>
+                    <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.inactive') }}</option>
                 </select>
             </div>
-            
-            <!-- Delivery Mode Filter -->
+                
+            <!-- Delivery Mode Filter 
             <div class="col-md-2">
                 <label for="delivery_mode" class="form-label">{{ __('dashboard.courses.index.delivery_mode') }}</label>
                 <select class="form-select" id="delivery_mode" name="delivery_mode">
@@ -145,7 +141,7 @@
                     <option value="offline" {{ request('delivery_mode') == 'offline' ? 'selected' : '' }}>{{ __('dashboard.courses.index.offline') }}</option>
                     <option value="hybrid" {{ request('delivery_mode') == 'hybrid' ? 'selected' : '' }}>{{ __('dashboard.courses.index.hybrid') }}</option>
                 </select>
-            </div>
+            </div> -->
             
             <!-- Sort By -->
             <div class="col-md-2">
@@ -165,39 +161,8 @@
                     <option value="asc" {{ request('sort_order') == 'asc' ? 'selected' : '' }}>{{ __('dashboard.courses.index.ascending') }}</option>
                 </select>
             </div>
-            
-            <div class="col-12">
-                <button type="submit" class="btn btn-primary">
-                    <i class="ti ti-search me-2"></i>{{ __('dashboard.courses.index.search') }}
-                </button>
-                <a href="{{ route('dashboard.courses.index') }}" class="btn btn-secondary">
-                    <i class="ti ti-x me-2"></i>{{ __('dashboard.courses.index.clear') }}
-                </a>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Courses Table -->
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title">{{ __('dashboard.courses.index.courses_list') }}</h3>
-        <div class="card-actions">
-            <span class="badge bg-primary">{{ $courses->total() }} {{ __('dashboard.courses.index.courses') }}</span>
-        </div>
-    </div>
-    <div class="card-body border-bottom py-3">
-        <div class="d-flex">
-            <div class="text-muted">
-                {{ __('dashboard.courses.index.showing') }} {{ $courses->firstItem() }} {{ __('dashboard.courses.index.to') }} {{ $courses->lastItem() }} {{ __('dashboard.courses.index.of') }} {{ $courses->total() }} {{ __('dashboard.courses.index.entries') }}
-            </div>
-            <div class="ms-auto text-muted">
-                {{ __('dashboard.courses.index.search') }}: 
-                <div class="ms-2 d-inline-block">
-                    <input type="text" class="form-control form-control-sm" id="table-search" placeholder="{{ __('dashboard.courses.index.search') }}...">
-                </div>
-            </div>
-        </div>
+                
+        </x-table-filter>
     </div>
     <div class="table-responsive">
         <table class="table card-table table-vcenter text-nowrap datatable">

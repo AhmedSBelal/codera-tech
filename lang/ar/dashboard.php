@@ -2370,6 +2370,11 @@ return [
                 'saturday' => 'السبت',
                 'unknown' => 'غير معروف',
             ],
+            'index' => [
+                'group'          => 'المجموعة',
+                'day_of_week'    => 'يوم الأسبوع',
+                'delivery_mode'  => 'طريقة التوصيل',
+            ],
         ],
         'schedules' => [
             'group_schedules' => 'جداول المجموعات',
@@ -3149,4 +3154,13 @@ return [
         'invalid_page_number'  => 'رقم صفحة غير صحيح',
         'enter_page_number'    => 'أدخل رقماً بين 1 و',
     ],
+    'filter' => [
+        'search'        => 'بحث...',
+        'clear_filters' => 'مسح الفلاتر',
+        'all_status'    => 'كل الحالات',
+        'active'        => 'نشط',
+        'inactive'      => 'غير نشط',
+        'reset'         => 'إعادة تعيين'
+    ],
+ 
 ];

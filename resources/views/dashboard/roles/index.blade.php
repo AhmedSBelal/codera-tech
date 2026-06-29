@@ -48,59 +48,21 @@
         </div>
 
         <!-- Filters -->
-        <div class="card-body border-bottom">
-          <form method="GET" action="{{ route('dashboard.roles.index') }}" id="filterForm">
-            <div class="row g-3">
-              <div class="col-md-4">
-                <div class="input-group">
-                  <span class="input-group-text">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                      <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
-                      <path d="M21 21l-6 -6" />
-                    </svg>
-                  </span>
-                  <input type="text" name="search" class="form-control" placeholder="{{ __('dashboard.roles.index.search_placeholder') }}" value="{{ request('search') }}">
-                </div>
-              </div>
+
+        <x-table-filter
+          :action="route('dashboard.roles.index')"
+          :search-placeholder="__('dashboard.users.index.search_users')"
+        >
+          {{-- Status --}}
+          <div class="col-md-2">
+            <select name="status" class="form-select">
+                <option value="">{{ __('dashboard.users.index.all_status') }}</option>
+                <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.active') }}</option>
+                <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.inactive') }}</option>
+            </select>
+          </div>
               
-              <div class="col-md-3">
-                <select name="status" class="form-select">
-                  <option value="">{{ __('dashboard.roles.index.all_statuses') }}</option>
-                  <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.roles.index.active') }}</option>
-                  <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.roles.index.inactive') }}</option>
-                </select>
-              </div>
-
-              <div class="col-md-3">
-                <select name="guard" class="form-select">
-                  <option value="">{{ __('dashboard.roles.index.all_guards') }}</option>
-                  @foreach($guards as $guard)
-                    <option value="{{ $guard }}" {{ request('guard') === $guard ? 'selected' : '' }}>{{ ucfirst($guard) }}</option>
-                  @endforeach
-                </select>
-              </div>
-
-              <div class="col-md-2">
-                <div class="btn-list w-100">
-                  <button type="submit" class="btn btn-primary w-50">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                      <path d="M5 12l5 5l10 -10" />
-                    </svg>
-                  </button>
-                  <a href="{{ route('dashboard.roles.index') }}" class="btn btn-outline-secondary w-50">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                      <path d="M18 6l-12 12" />
-                      <path d="M6 6l12 12" />
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            </div>
-          </form>
-        </div>
+        </x-table-filter>
 
         <!-- Table -->
         <div class="table-responsive">
@@ -221,25 +183,7 @@
         </div>
 
         <!-- Pagination -->
-        {{-- @if($roles->hasPages())
-          <div class="card-footer d-flex align-items-center">
-            <p class="m-0 text-muted">
-              {{ __('dashboard.roles.index.showing') }} 
-              <span>{{ $roles->firstItem() }}</span> 
-              {{ __('dashboard.roles.index.to') }} 
-              <span>{{ $roles->lastItem() }}</span> 
-              {{ __('dashboard.roles.index.of') }} 
-              <span>{{ $roles->total() }}</span> 
-              {{ __('dashboard.roles.index.entries') }}
-            </p>
-            <ul class="pagination m-0 ms-auto">
-              {{ $roles->links() }}
-            </ul>
-          </div>
-        @endif --}}
-
         <x-pagination :paginator="$roles" />
-
 
       </div>
     </div>

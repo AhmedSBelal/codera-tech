@@ -36,8 +36,9 @@ class RoleController extends Controller
         }
 
         // Filter by status
-        if ($request->has('status') && !empty($request->status)) {
-            $query->where('is_active', $request->status);
+        if ($request->filled('status') && $request->status !== '') {
+            $isActive = $request->status === '1' ? true : false;
+            $query->where('is_active', $isActive);
         }
 
         // Filter by guard

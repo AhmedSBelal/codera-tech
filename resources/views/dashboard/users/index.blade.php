@@ -79,87 +79,42 @@
                 </div>
 
                 <!-- Filters -->
-                <div class="card-body border-bottom py-3">
-                    <form method="GET" action="{{ route('dashboard.users.index') }}" id="filters-form">
-                        <div class="row g-3">
-                            <!-- Search -->
-                            <div class="col-md-4">
-                                <div class="input-group">
-                                    <input type="text" name="search" class="form-control"
-                                        placeholder="{{ __('dashboard.users.index.search_users') }}"
-                                        value="{{ request('search') }}">
-                                    <button type="submit" class="btn btn-outline-primary">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                            stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
-                                            <path d="M21 21l-6 -6" />
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Status Filter -->
-                            <div class="col-md-2">
-                                <select name="status" class="form-select">
-                                    <option value="">{{ __('dashboard.users.index.all_status') }}</option>
-                                    <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>
-                                        {{ __('dashboard.users.index.active') }}</option>
-                                    <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>
-                                        {{ __('dashboard.users.index.inactive') }}</option>
-                                </select>
-                            </div>
-
-                            <!-- Verification Filter -->
-                            <div class="col-md-2">
-                                <select name="verified" class="form-select">
-                                    <option value="">{{ __('dashboard.users.index.all_verification') }}</option>
-                                    <option value="1" {{ request('verified') === '1' ? 'selected' : '' }}>
-                                        {{ __('dashboard.users.index.verified') }}</option>
-                                    <option value="0" {{ request('verified') === '0' ? 'selected' : '' }}>
-                                        {{ __('dashboard.users.index.unverified') }}</option>
-                                </select>
-                            </div>
-
-                            <!-- Role Filter -->
-                            <div class="col-md-2">
-                                <select name="role" class="form-select">
-                                    <option value="">{{ __('dashboard.users.index.all_roles') }}</option>
-                                    @foreach($roles as $role)
-                                        <option value="{{ $role->name }}" {{ request('role') === $role->name ? 'selected' : '' }}>
-                                            {{ $role->label ?? $role->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Per Page -->
-                            <div class="col-md-1">
-                                <select name="per_page" class="form-select">
-                                    <option value="10" {{ request('per_page') == 10 ? 'selected' : '' }}>10</option>
-                                    <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25</option>
-                                    <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
-                                    <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
-                                </select>
-                            </div>
-
-                            <!-- Clear Filters -->
-                            <div class="col-md-1">
-                                <a href="{{ route('dashboard.users.index') }}" class="btn btn-outline-secondary w-100"
-                                    title="{{ __('dashboard.users.index.clear_filters') }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                        stroke-linecap="round" stroke-linejoin="round">
-                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                        <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-                                        <path d="M9 12l6 0" />
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+                <x-table-filter
+                    :action="route('dashboard.users.index')"
+                    :search-placeholder="__('dashboard.users.index.search_users')"
+                >
+                    {{-- Status --}}
+                    <div class="col-md-2">
+                        <label for="status" class="form-label">{{ __('dashboard.users.index.status') }}</label>
+                        <select name="status" class="form-select">
+                            <option value="">{{ __('dashboard.users.index.all_status') }}</option>
+                            <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.active') }}</option>
+                            <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.inactive') }}</option>
+                        </select>
+                    </div>
+                
+                    {{-- Verification --}}
+                    <div class="col-md-2">
+                        <label for="verified" class="form-label">{{ __('dashboard.users.index.verified') }}</label>
+                        <select name="verified" class="form-select">
+                            <option value="">{{ __('dashboard.users.index.all_verification') }}</option>
+                            <option value="1" {{ request('verified') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.verified') }}</option>
+                            <option value="0" {{ request('verified') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.unverified') }}</option>
+                        </select>
+                    </div>
+                
+                    {{-- Role --}}
+                    <div class="col-md-2">
+                        <select name="role" class="form-select">
+                            <option value="">{{ __('dashboard.users.index.all_roles') }}</option>
+                            @foreach($roles as $role)
+                                <option value="{{ $role->name }}" {{ request('role') === $role->name ? 'selected' : '' }}>
+                                    {{ $role->label ?? $role->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </x-table-filter>
 
                 <!-- Users Table -->
                 <div class="table-responsive">
@@ -486,322 +441,6 @@
                 </div>
 
                 <!-- Pagination -->
-                {{-- @php
-                    use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-                    $isRtl = LaravelLocalization::getCurrentLocaleDirection() === 'rtl';
-                @endphp
-
-                @if($users->hasPages())
-                    <div class="card-footer d-flex align-items-center {{ $isRtl ? 'flex-row-reverse' : '' }} flex-wrap">
-                        <!-- Results Info -->
-                        <div
-                            class="d-flex align-items-center text-secondary {{ $isRtl ? 'order-2 text-end mb-2 mb-md-0' : 'text-start' }} w-100 w-md-auto">
-                            <span class="navbar-text">
-                                {{ __('dashboard.users.index.showing') }}
-                                <span class="fw-semibold text-body">{{ $users->firstItem() ?? 0 }}</span>
-                                {{ __('dashboard.users.index.to') }}
-                                <span class="fw-semibold text-body">{{ $users->lastItem() ?? 0 }}</span>
-                                {{ __('dashboard.users.index.of') }}
-                                <span class="fw-semibold text-body">{{ number_format($users->total()) }}</span>
-                                {{ __('dashboard.users.index.results') }}
-                            </span>
-                        </div>
-
-                        <!-- Pagination Controls -->
-                        <div
-                            class="{{ $isRtl ? 'me-auto order-1' : 'ms-auto' }} d-flex align-items-center flex-wrap justify-content-end w-100 w-md-auto">
-                            <!-- Per Page Selector -->
-                            <div class="{{ $isRtl ? 'ms-3 order-3' : 'me-3' }} mb-2 mb-md-0">
-                                <div class="input-group input-group-sm {{ $isRtl ? 'flex-row-reverse' : '' }}">
-                                    @if($isRtl)
-                                        <span class="input-group-text">{{ __('dashboard.users.index.per_page') }}</span>
-                                        <select class="form-select" id="per-page-select" onchange="changePerPage(this.value)">
-                                            <option value="10" {{ request('per_page', 10) == 10 ? 'selected' : '' }}>10</option>
-                                            <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25</option>
-                                            <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
-                                            <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
-                                        </select>
-                                        <span class="input-group-text">{{ __('dashboard.users.index.show') }}</span>
-                                    @else
-                                        <span class="input-group-text">{{ __('dashboard.users.index.show') }}</span>
-                                        <select class="form-select" id="per-page-select" onchange="changePerPage(this.value)">
-                                            <option value="10" {{ request('per_page', 10) == 10 ? 'selected' : '' }}>10</option>
-                                            <option value="25" {{ request('per_page') == 25 ? 'selected' : '' }}>25</option>
-                                            <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
-                                            <option value="100" {{ request('per_page') == 100 ? 'selected' : '' }}>100</option>
-                                        </select>
-                                        <span class="input-group-text">{{ __('dashboard.users.index.per_page') }}</span>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <!-- Pagination Navigation -->
-                            <nav aria-label="{{ __('dashboard.users.index.pagination') }}" class="mb-2 mb-md-0">
-                                <ul class="pagination pagination-sm m-0">
-                                    <!-- First Page Link -->
-                                    @if($users->currentPage() > 3)
-                                        <li class="page-item">
-                                            <a class="page-link" href="{{ $users->url(1) }}"
-                                                title="{{ __('dashboard.users.index.first_page') }}">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    @if($isRtl)
-                                                        <polyline points="13,17 18,12 13,7" />
-                                                        <polyline points="6,17 11,12 6,7" />
-                                                    @else
-                                                        <polyline points="11,17 6,12 11,7" />
-                                                        <polyline points="18,17 13,12 18,7" />
-                                                    @endif
-                                                </svg>
-                                            </a>
-                                        </li>
-                                    @endif
-
-                                    <!-- Previous Page Link -->
-                                    @if($users->onFirstPage())
-                                        <li class="page-item disabled">
-                                            <span class="page-link d-flex align-items-center gap-1">
-                                                @if($isRtl)
-                                                    {{ __('dashboard.users.index.previous') }}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="9,18 15,12 9,6" /> <!-- Right arrow for RTL Previous -->
-                                                    </svg>
-                                                @else
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="15,18 9,12 15,6" /> <!-- Left arrow for LTR Previous -->
-                                                    </svg>
-                                                    {{ __('dashboard.users.index.previous') }}
-                                                @endif
-                                            </span>
-                                        </li>
-                                    @else
-                                        <li class="page-item">
-                                            <a class="page-link d-flex align-items-center gap-1"
-                                                href="{{ $users->previousPageUrl() }}"
-                                                title="{{ __('dashboard.users.index.previous_page') }}">
-                                                @if($isRtl)
-                                                    {{ __('dashboard.users.index.previous') }}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="9,18 15,12 9,6" /> <!-- Right arrow for RTL Previous -->
-                                                    </svg>
-                                                @else
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="15,18 9,12 15,6" /> <!-- Left arrow for LTR Previous -->
-                                                    </svg>
-                                                    {{ __('dashboard.users.index.previous') }}
-                                                @endif
-                                            </a>
-                                        </li>
-                                    @endif
-
-                                    @php
-                                        $start = max(1, $users->currentPage() - 2);
-                                        $end = min($users->lastPage(), $users->currentPage() + 2);
-                                        $pages = range($start, $end);
-                                    @endphp
-
-                                    @if($start > 1)
-                                        <li class="page-item disabled">
-                                            <span class="page-link">...</span>
-                                        </li>
-                                    @endif
-
-                                    @foreach($pages as $i)
-                                        @if($i == $users->currentPage())
-                                            <li class="page-item active">
-                                                <span class="page-link">{{ $i }}</span>
-                                            </li>
-                                        @else
-                                            <li class="page-item">
-                                                <a class="page-link" href="{{ $users->url($i) }}">{{ $i }}</a>
-                                            </li>
-                                        @endif
-                                    @endforeach
-
-                                    @if($end < $users->lastPage())
-                                        <li class="page-item disabled">
-                                            <span class="page-link">...</span>
-                                        </li>
-                                    @endif
-
-                                    <!-- Next Page Link -->
-                                    @if($users->hasMorePages())
-                                        <li class="page-item">
-                                            <a class="page-link d-flex align-items-center gap-1" href="{{ $users->nextPageUrl() }}"
-                                                title="{{ __('dashboard.users.index.next_page') }}">
-                                                @if($isRtl)
-                                                    {{ __('dashboard.users.index.next') }}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="15,18 9,12 15,6" /> <!-- Left arrow for RTL Next -->
-                                                    </svg>
-                                                @else
-                                                    {{ __('dashboard.users.index.next') }}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="9,18 15,12 9,6" /> <!-- Right arrow for LTR Next -->
-                                                    </svg>
-                                                @endif
-                                            </a>
-                                        </li>
-                                    @else
-                                        <li class="page-item disabled">
-                                            <span class="page-link d-flex align-items-center gap-1">
-                                                @if($isRtl)
-                                                    {{ __('dashboard.users.index.next') }}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="15,18 9,12 15,6" /> <!-- Left arrow for RTL Next -->
-                                                    </svg>
-                                                @else
-                                                    {{ __('dashboard.users.index.next') }}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <polyline points="9,18 15,12 9,6" /> <!-- Right arrow for LTR Next -->
-                                                    </svg>
-                                                @endif
-                                            </span>
-                                        </li>
-                                    @endif
-
-                                    <!-- Last Page Link -->
-                                    @if($users->currentPage() < $users->lastPage() - 2)
-                                        <li class="page-item">
-                                            <a class="page-link" href="{{ $users->url($users->lastPage()) }}"
-                                                title="{{ __('dashboard.users.index.last_page') }}">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    @if($isRtl)
-                                                        <polyline points="11,17 6,12 11,7" />
-                                                        <polyline points="18,17 13,12 18,7" />
-                                                    @else
-                                                        <polyline points="13,17 18,12 13,7" />
-                                                        <polyline points="6,17 11,12 6,7" />
-                                                    @endif
-                                                </svg>
-                                            </a>
-                                        </li>
-                                    @endif
-                                </ul>
-                            </nav>
-
-                            <!-- Quick Jump -->
-                            @if($users->lastPage() > 10)
-                                <div class="{{ $isRtl ? 'me-3 order-1' : 'ms-3' }} mb-2 mb-md-0">
-                                    <div class="input-group input-group-sm {{ $isRtl ? 'flex-row-reverse' : '' }}">
-                                        @if($isRtl)
-                                            <button class="btn btn-outline-secondary" type="button" onclick="jumpToPage()">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <polyline points="15,18 9,12 15,6" />
-                                                </svg>
-                                            </button>
-                                            <input type="number" class="form-control" id="page-jump" min="1"
-                                                max="{{ $users->lastPage() }}" placeholder="{{ $users->currentPage() }}"
-                                                style="width: 70px;">
-                                            <span class="input-group-text">{{ __('dashboard.users.index.go_to') }}</span>
-                                        @else
-                                            <span class="input-group-text">{{ __('dashboard.users.index.go_to') }}</span>
-                                            <input type="number" class="form-control" id="page-jump" min="1"
-                                                max="{{ $users->lastPage() }}" placeholder="{{ $users->currentPage() }}"
-                                                style="width: 70px;">
-                                            <button class="btn btn-outline-secondary" type="button" onclick="jumpToPage()">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <polyline points="9,18 15,12 9,6" />
-                                                </svg>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-
-                    <!-- Additional Page Info (Mobile) -->
-                    <div class="card-footer d-block d-md-none border-top-0 pt-0">
-                        <div
-                            class="d-flex {{ $isRtl ? 'flex-row-reverse' : '' }} justify-content-between align-items-center small text-secondary">
-                            <span>
-                                {{ __('dashboard.users.index.page') }} {{ $users->currentPage() }}
-                                {{ __('dashboard.users.index.of') }} {{ $users->lastPage() }}
-                            </span>
-                            <span>
-                                {{ number_format($users->total()) }} {{ __('dashboard.users.index.results') }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <script>
-                        function changePerPage(perPage) {
-                            const url = new URL(window.location);
-                            url.searchParams.set('per_page', perPage);
-                            url.searchParams.delete('page'); // Reset to first page
-                            window.location.href = url.toString();
-                        }
-
-                        function jumpToPage() {
-                            const pageInput = document.getElementById('page-jump');
-                            const pageNum = parseInt(pageInput.value);
-                            const maxPage = {{ $users->lastPage() }};
-
-                            if (pageNum && pageNum >= 1 && pageNum <= maxPage) {
-                                const url = new URL(window.location);
-                                url.searchParams.set('page', pageNum);
-                                window.location.href = url.toString();
-                            } else {
-                                pageInput.value = '';
-                                pageInput.placeholder = '{{ $users->currentPage() }}';
-
-                                if (typeof Swal !== 'undefined') {
-                                    Swal.fire({
-                                        toast: true,
-                                        position: 'top-end',
-                                        showConfirmButton: false,
-                                        timer: 2000,
-                                        icon: 'warning',
-                                        title: '{{ __('dashboard.users.index.invalid_page_number') }}',
-                                        text: '{{ __('dashboard.users.index.enter_page_number') }} ' + maxPage
-                                    });
-                                }
-                            }
-                        }
-
-                        document.getElementById('page-jump')?.addEventListener('keypress', function (e) {
-                            if (e.key === 'Enter') {
-                                jumpToPage();
-                            }
-                        });
-                    </script>
-                @endif --}}
                 <x-pagination :paginator="$users" />
 
             </div>
@@ -951,13 +590,13 @@
         document.addEventListener('DOMContentLoaded', function () {
             // Auto-submit filters on change
             const filterForm = document.getElementById('filters-form');
-            const filterSelects = filterForm.querySelectorAll('select[name="status"], select[name="verified"], select[name="role"], select[name="per_page"]');
+            // const filterSelects = filterForm.querySelectorAll('select[name="status"], select[name="verified"], select[name="role"], select[name="per_page"]');
 
-            filterSelects.forEach(select => {
-                select.addEventListener('change', () => {
-                    filterForm.submit();
-                });
-            });
+            // filterSelects.forEach(select => {
+            //     select.addEventListener('change', () => {
+            //         filterForm.submit();
+            //     });
+            // });
 
             // Checkbox functionality
             const selectAllCheckbox = document.getElementById('select-all');

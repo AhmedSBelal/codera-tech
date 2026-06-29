@@ -18,11 +18,16 @@
     <div class="row row-deck row-cards">
         <div class="col-12">
             <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{{ __('dashboard.lectures.index.list') }}</h3>
-                    <div class="card-actions">
-                        <form method="GET" action="{{ route('dashboard.lectures.index') }}" class="d-flex">
-                            <select name="group_id" class="form-select me-2" onchange="this.form.submit()">
+
+                <!-- Filters -->
+                <x-table-filter
+                    :action="route('dashboard.lectures.index')"
+                    :search-placeholder="__('dashboard.users.index.search_users')"
+                >
+                    
+                    <div class="col-md-2">
+                        <label for="group_id" class="form-label">{{ __('dashboard.lectures.index.group') }}</label>
+                        <select name="group_id" class="form-select me-2" onchange="this.form.submit()">
                                 <option value="">{{ __('dashboard.lectures.index.all_groups') }}</option>
                                 @foreach($groups as $group)
                                     <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
@@ -30,37 +35,51 @@
                                     </option>
                                 @endforeach
                             </select>
-
-                            <select name="instructor_id" class="form-select me-2" onchange="this.form.submit()">
-                                <option value="">{{ __('dashboard.lectures.index.all_instructors') }}</option>
-                                @foreach($instructors as $instructor)
-                                    <option value="{{ $instructor->id }}" {{ request('instructor_id') == $instructor->id ? 'selected' : '' }}>
-                                        {{ $instructor->name }}
-                                    </option>
-                                @endforeach
-                            </select>
-
-                            <select name="status" class="form-select me-2" onchange="this.form.submit()">
-                                <option value="">{{ __('dashboard.lectures.index.all_status') }}</option>
-                                <option value="upcoming" {{ request('status') == 'upcoming' ? 'selected' : '' }}>
-                                    {{ __('dashboard.lectures.index.upcoming') }}
-                                </option>
-                                <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>
-                                    {{ __('dashboard.lectures.index.delivered') }}
-                                </option>
-                                <option value="past" {{ request('status') == 'past' ? 'selected' : '' }}>
-                                    {{ __('dashboard.lectures.index.past') }}
-                                </option>
-                            </select>
-
-                            <input type="date" name="date_from" class="form-control me-2" value="{{ request('date_from') }}"
-                                placeholder="{{ __('dashboard.lectures.index.date_from') }}" onchange="this.form.submit()">
-
-                            <input type="date" name="date_to" class="form-control me-2" value="{{ request('date_to') }}"
-                                placeholder="{{ __('dashboard.lectures.index.date_to') }}" onchange="this.form.submit()">
-                        </form>
                     </div>
-                </div>
+                
+                    
+                    <div class="col-md-2">
+                        <label for="instructor_id" class="form-label">{{ __('dashboard.lectures.index.instructor') }}</label>
+                        <select name="instructor_id" class="form-select me-2" onchange="this.form.submit()">
+                        <option value="">{{ __('dashboard.lectures.index.all_instructors') }}</option>
+                            @foreach($instructors as $instructor)
+                                <option value="{{ $instructor->id }}" {{ request('instructor_id') == $instructor->id ? 'selected' : '' }}>
+                                    {{ $instructor->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                
+
+                    <div class="col-md-2">
+                        <label for="status" class="form-label">{{ __('dashboard.lectures.index.status') }}</label>
+                        <select name="status" class="form-select me-2" onchange="this.form.submit()">
+                            <option value="">{{ __('dashboard.lectures.index.all_status') }}</option>
+                            <option value="upcoming" {{ request('status') == 'upcoming' ? 'selected' : '' }}>
+                                {{ __('dashboard.lectures.index.upcoming') }}
+                            </option>
+                            <option value="delivered" {{ request('status') == 'delivered' ? 'selected' : '' }}>
+                                {{ __('dashboard.lectures.index.delivered') }}
+                            </option>
+                            <option value="past" {{ request('status') == 'past' ? 'selected' : '' }}>
+                                {{ __('dashboard.lectures.index.past') }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="date_from" class="form-label">{{ __('dashboard.lectures.index.date_from') }}</label>
+                        <input type="date" name="date_from" class="form-control me-2" value="{{ request('date_from') }}"
+                        placeholder="{{ __('dashboard.lectures.index.date_from') }}" onchange="this.form.submit()">
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="date_to" class="form-label">{{ __('dashboard.lectures.index.date_to') }}</label>
+                        <input type="date" name="date_to" class="form-control me-2" value="{{ request('date_to') }}"
+                        placeholder="{{ __('dashboard.lectures.index.date_to') }}" onchange="this.form.submit()">
+                    </div>
+
+                </x-table-filter>
 
                 <div class="card-body border-bottom py-3">
                     <div class="d-flex">

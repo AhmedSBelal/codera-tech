@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('courses', function (Blueprint $table) {
-             $table->id();
+            $table->id();
             $table->string('slug')->unique();
             $table->json('delivery_modes'); // ['online', 'offline', 'hybrid']
             $table->decimal('default_price', 10, 2)->default(0);

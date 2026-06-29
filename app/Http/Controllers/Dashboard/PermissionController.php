@@ -36,9 +36,12 @@ class PermissionController extends Controller
             $query->where('module', $request->module);
         }
 
+        // dd($request->status);
+
         // Status filter
-        if ($request->filled('status')) {
-            $query->where('is_active', $request->status === 'active');
+        if ($request->filled('status') && $request->status !== '') {
+            $isActive = $request->status === '1' ? true : false;
+            $query->where('is_active', $isActive);
         }
 
         // Handle export before pagination

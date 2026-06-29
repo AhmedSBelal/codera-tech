@@ -43,32 +43,33 @@
 <div class="row row-deck row-cards">
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">{{ __('dashboard.leads.index.list') }}</h3>
-                
-                <!-- FILTER FORM -->
-                <div class="card-actions">
-                    <form method="GET" action="{{ route('dashboard.leads.index') }}" class="d-flex">
-                        <div class="input-icon me-2">
-                            <span class="input-icon-addon"><i class="ti ti-search"></i></span>
-                            <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('dashboard.leads.index.search_placeholder') }}">
-                        </div>
-                        <select name="status" class="form-select me-2" onchange="this.form.submit()">
-                            <option value="">{{ __('dashboard.leads.index.all_status') }}</option>
-                            @foreach(App\Enums\LeadStatus::labels() as $value => $label)
-                                <option value="{{ $value }}" {{ request('status') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        <select name="source" class="form-select me-2" onchange="this.form.submit()">
-                            <option value="">{{ __('dashboard.leads.index.all_sources') }}</option>
-                            @foreach(App\Enums\LeadSource::labels() as $value => $label)
-                                <option value="{{ $value }}" {{ request('source') == $value ? 'selected' : '' }}>{{ $label }}</option>
-                            @endforeach
-                        </select>
-                        <a href="{{ route('dashboard.leads.index') }}" class="btn btn-outline-secondary">{{ __('dashboard.leads.index.reset') }}</a>
-                    </form>
+
+            <!-- Filters -->
+            <x-table-filter
+                :action="route('dashboard.leads.index')"
+                :search-placeholder="__('dashboard.users.index.search_users')"
+            >
+                <div class="col-md-2">
+                    <label for="status" class="form-label">{{ __('dashboard.users.index.status') }}</label>
+                    <select name="status" class="form-select me-2" onchange="this.form.submit()">
+                        <option value="">{{ __('dashboard.leads.index.all_status') }}</option>
+                        @foreach(App\Enums\LeadStatus::labels() as $value => $label)
+                            <option value="{{ $value }}" {{ request('status') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
                 </div>
-            </div>
+            
+                <div class="col-md-2">
+                    <label for="source" class="form-label">{{ __('dashboard.leads.index.source') }}</label>
+                    <select name="source" class="form-select me-2" onchange="this.form.submit()">
+                        <option value="">{{ __('dashboard.leads.index.all_sources') }}</option>
+                        @foreach(App\Enums\LeadSource::labels() as $value => $label)
+                            <option value="{{ $value }}" {{ request('source') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                
+            </x-table-filter>
             
             @if (session('success'))
                 <div class="alert alert-success m-3" role="alert">{{ session('success') }}</div>

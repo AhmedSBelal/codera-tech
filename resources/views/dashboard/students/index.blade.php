@@ -29,7 +29,7 @@
         </div>
 
         <!-- Search and Filter -->
-        <div class="card-body border-bottom py-3">
+        {{-- <div class="card-body border-bottom py-3">
           <form action="{{ route('dashboard.students.index') }}" method="GET">
             <div class="row g-2">
               <div class="col-md-4">
@@ -67,7 +67,22 @@
               </div>
             </div>
           </form>
-        </div>
+        </div> --}}
+
+        <x-table-filter
+          :action="route('dashboard.students.index')"
+          :search-placeholder="__('dashboard.users.index.search_users')"
+        >
+          {{-- Status --}}
+          <div class="col-md-2">
+              <select name="status" class="form-select">
+                  <option value="">{{ __('dashboard.users.index.all_status') }}</option>
+                  <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.active') }}</option>
+                  <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.inactive') }}</option>
+              </select>
+          </div>
+                
+        </x-table-filter>
 
         <div class="table-responsive">
           <table class="table card-table table-vcenter text-nowrap datatable">
@@ -195,20 +210,6 @@
         </div>
 
         <x-pagination :paginator="$students" />
-
-        {{-- @if ($students->hasPages())
-          <div class="card-footer d-flex align-items-center">
-            <p class="m-0 text-muted">
-              {{ __('dashboard.students.index.showing') }} <span>{{ $students->firstItem() }}</span>
-              {{ __('dashboard.students.index.to') }} <span>{{ $students->lastItem() }}</span>
-              {{ __('dashboard.students.index.of') }} <span>{{ $students->total() }}</span>
-              {{ __('dashboard.students.index.entries') }}
-            </p>
-            <ul class="pagination m-0 ms-auto">
-              {{ $students->links() }}
-            </ul>
-          </div>
-        @endif --}}
         
       </div>
     </div>

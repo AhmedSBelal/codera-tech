@@ -51,15 +51,15 @@ class Branch extends Model
         return $this->hasMany(Lead::class);
     }
 
-    public function enrollments()
-    {
-        return $this->hasMany(Enrollment::class);
-    }
+    // public function enrollments()
+    // {
+    //     return $this->hasMany(Enrollment::class);
+    // }
 
-    public function paymentTransactions()
-    {
-        return $this->hasMany(PaymentTransaction::class);
-    }
+    // public function paymentTransactions()
+    // {
+    //     return $this->hasMany(PaymentTransaction::class);
+    // }
 
     public function expenses()
     {

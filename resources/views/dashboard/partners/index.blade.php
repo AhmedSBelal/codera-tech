@@ -98,23 +98,15 @@
 <div class="row row-deck row-cards">
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">{{ __('dashboard.partners.index.list') }}</h3>
-                
-                <!-- FILTER FORM -->
-                <div class="card-actions">
-                    <form method="GET" action="{{ route('dashboard.partners.index') }}" class="d-flex">
-                        <div class="input-icon me-2">
-                            <span class="input-icon-addon">
-                                <i class="ti ti-search"></i>
-                            </span>
-                            <input type="text" 
-                                   name="search" 
-                                   value="{{ request('search') }}" 
-                                   class="form-control" 
-                                   placeholder="{{ __('dashboard.partners.index.search_name') }}">
-                        </div>
 
+            <!-- Filters -->
+            <x-table-filter
+                    :action="route('dashboard.partners.index')"
+                    :search-placeholder="__('dashboard.users.index.search_users')"
+                >
+                    {{-- Status --}}
+                    <div class="col-md-2">
+                        <label for="status" class="form-label">{{ __('dashboard.users.index.status') }}</label>
                         <select name="type" class="form-select me-2" onchange="this.form.submit()">
                             <option value="">{{ __('dashboard.partners.index.all_types') }}</option>
                             @foreach(\App\Enums\PartnerType::labels() as $value => $label)
@@ -123,7 +115,11 @@
                                 </option>
                             @endforeach
                         </select>
-                        
+                    </div>
+                
+                    {{-- Verification --}}
+                    <div class="col-md-2">
+                        <label for="verified" class="form-label">{{ __('dashboard.users.index.verified') }}</label>
                         <select name="is_active" class="form-select me-2" onchange="this.form.submit()">
                             <option value="">{{ __('dashboard.partners.index.all_status') }}</option>
                             <option value="1" {{ request('is_active') == '1' ? 'selected' : '' }}>
@@ -133,13 +129,13 @@
                                 {{ __('dashboard.partners.index.inactive') }}
                             </option>
                         </select>
-
-                        <a href="{{ route('dashboard.partners.index') }}" class="btn btn-outline-secondary">
-                            {{ __('dashboard.partners.index.reset') }}
-                        </a>
-                    </form>
-                </div>
-            </div>
+                    </div>
+                
+                    {{-- Role --}}
+                    <div class="col-md-2">
+                        
+                    </div>
+                </x-table-filter>
             
             @if (session('success'))
                 <div class="alert alert-success m-3" role="alert">

@@ -190,7 +190,7 @@
     </div>
 
     <!-- Filters & Search -->
-    <div class="card mb-3">
+    {{-- <div class="card mb-3">
         <div class="card-body">
             <form method="GET" action="{{ route('dashboard.permissions.index') }}" id="filterForm">
                 <div class="row g-3">
@@ -247,7 +247,7 @@
                 </div>
             </form>
         </div>
-    </div>
+    </div> --}}
 
     <!-- Permissions Table -->
     <div class="card">
@@ -265,6 +265,21 @@
                 </button>
             </div>
         </div>
+
+        <x-table-filter
+            :action="route('dashboard.permissions.index')"
+            :search-placeholder="__('dashboard.users.index.search_users')"
+        >
+            {{-- Status --}}
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">{{ __('dashboard.users.index.all_status') }}</option>
+                    <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.active') }}</option>
+                    <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.inactive') }}</option>
+                </select>
+            </div>
+
+        </x-table-filter>
         
         @if($permissions->isEmpty())
             <div class="empty">

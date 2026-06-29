@@ -37,7 +37,9 @@
                     </div>
                 </div>
             </div>
-            <div class="card-body border-bottom py-3">
+
+            {{-- <div class="card-body border-bottom py-3">
+
                 <div class="d-flex">
                     <div class="text-muted">
                         {{ __('dashboard.groups.index.show') }}
@@ -58,7 +60,16 @@
                         </div>
                     </div>
                 </div>
-            </div>
+
+            </div> --}}
+
+            <x-table-filter
+                    :action="route('dashboard.groups.index')"
+                    :search-placeholder="__('dashboard.users.index.search_users')"
+                >
+                
+                </x-table-filter>
+
             <div class="table-responsive">
                 <table class="table card-table table-vcenter text-nowrap datatable">
                     <thead>

@@ -2365,6 +2365,11 @@ return [
                 'saturday' => 'Saturday',
                 'unknown' => 'Unknown',
             ],
+            'index' => [
+                'group'          => 'Group',
+                'day_of_week'    => 'Day of Week',
+                'delivery_mode'  => 'Delivery Mode',
+            ],
         ],
         'schedules' => [
             'group_schedules' => 'Group Schedules',
@@ -3141,5 +3146,13 @@ return [
         'page'                 => 'Page',
         'invalid_page_number'  => 'Invalid page number',
         'enter_page_number'    => 'Enter a number between 1 and',
+    ],
+    'filter' => [
+        'search'        => 'Search...',
+        'clear_filters' => 'Clear Filters',
+        'all_status'    => 'All Status',
+        'active'        => 'Active',
+        'inactive'      => 'Inactive',
+        'reset' => 'Reset',
     ],
 ];
