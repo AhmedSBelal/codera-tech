@@ -2981,30 +2981,37 @@ return [
         ],
         'create' => [
             // Page Headers
-            'page_title' => 'Create Lead',
-            'page_pretitle' => 'Lead Management',
-            'card_title' => 'Create New Lead',
+            'page_title'        => 'Create Lead',
+            'page_pretitle'     => 'Lead Management',
+            'card_title'        => 'Create New Lead',
+            'create_title'      => 'Add Lead',
+            'management'        => 'Lead Management',
 
-            // Form Labels
-            'full_name' => 'Full Name',
-            'email' => 'Email',
-            'phone' => 'Phone',
-            'branch' => 'Branch',
+            // Form Labels & Fields
+            'full_name'         => 'Full Name',
+            'email'             => 'Email',
+            'phone'             => 'Phone',
+            'branch'            => 'Branch',
             'interested_course' => 'Interested Course',
-            'assigned_to' => 'Assigned To',
-            'source' => 'Source',
-            'status' => 'Status',
-            'message' => 'Message',
+            'assigned_to'       => 'Assigned To',
+            'preferred_mode'    => 'Preferred Mode',
+            'source'            => 'Source',
+            'status'            => 'Status',
+            'message'           => 'Message',
+            'message_placeholder' => 'Type any extra details or notes here...',
 
             // Select Options
-            'select_branch' => 'Select Branch',
-            'select_course' => 'Select Course',
-            'select_student' => 'Select Student',
-            'select_source' => 'Select Source',
+            'select_branch'     => 'Select Branch',
+            'select_course'     => 'Select Course',
+            'select_student'    => 'Select Student',
+            'select_source'     => 'Select Source',
+            'select_mode'       => 'Select Mode',
 
             // Actions
-            'save' => 'Save',
-            'cancel' => 'Cancel',
+            'create_new'        => 'Create New',
+            'view_all'          => 'View All',
+            'save'              => 'Save',
+            'cancel'            => 'Cancel',
         ],
         'edit' => [
             // Page Headers

@@ -19,7 +19,7 @@ return new class extends Migration {
             $table->decimal('due_amount', 10, 2);
             $table->integer('due_on_lecture_number')->nullable();
 
-            $table->string('status')->default(InstallmentStatus::PENDING->value); // تم التغيير إلى string
+            $table->string('status')->default(InstallmentStatus::PENDING->value);
             $table->timestamp('paid_at')->nullable();
 
             $table->timestamps();

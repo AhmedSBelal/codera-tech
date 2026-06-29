@@ -72,7 +72,6 @@
                                         <option value="Online" {{ old('preferred_mode') == 'Online' ? 'selected' : '' }}>Online</option>
                                         <option value="On-site" {{ old('preferred_mode') == 'On-site' ? 'selected' : '' }}>On-site</option>
                                         <option value="Hybrid" {{ old('preferred_mode') == 'Hybrid' ? 'selected' : '' }}>Hybrid</option>
-                                        <option value="Phone Call" {{ old('preferred_mode') == 'Phone Call' ? 'selected' : '' }}>Phone Call</option>
                                     </select>
                                     @error('preferred_mode')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror
                                 </div>

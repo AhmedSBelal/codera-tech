@@ -2988,30 +2988,37 @@ return [
         ],
         'create' => [
             // Page Headers
-            'page_title' => 'إنشاء عميل محتمل',
-            'page_pretitle' => 'إدارة العملاء المحتملين',
-            'card_title' => 'إنشاء عميل محتمل جديد',
+            'page_title'        => 'إنشاء مهتم جديد',
+            'page_pretitle'     => 'إدارة المهتمين (Leads)',
+            'card_title'        => 'إنشاء مهتم جديد',
+            'create_title'      => 'إضافة مهتم',
+            'management'        => 'إدارة المهتمين',
 
-            // Form Labels
-            'full_name' => 'الاسم الكامل',
-            'email' => 'البريد الإلكتروني',
-            'phone' => 'الهاتف',
-            'branch' => 'الفرع',
+            // Form Labels & Fields
+            'full_name'         => 'الاسم الكامل',
+            'email'             => 'البريد الإلكتروني',
+            'phone'             => 'رقم الهاتف',
+            'branch'            => 'الفرع',
             'interested_course' => 'الدورة المهتم بها',
-            'assigned_to' => 'مُعيّن إلى',
-            'source' => 'المصدر',
-            'status' => 'الحالة',
-            'message' => 'الرسالة',
+            'assigned_to'       => 'مكلف إلى',
+            'preferred_mode'    => 'نظام الدراسة المفضل',
+            'source'            => 'المصدر',
+            'status'            => 'الحالة',
+            'message'           => 'الرسالة',
+            'message_placeholder' => 'اكتب أي تفاصيل أو ملاحظات إضافية هنا...',
 
             // Select Options
-            'select_branch' => 'اختر الفرع',
-            'select_course' => 'اختر الدورة',
-            'select_student' => 'اختر الطالب',
-            'select_source' => 'اختر المصدر',
+            'select_branch'     => 'اختر الفرع',
+            'select_course'     => 'اختر الدورة',
+            'select_student'    => 'اختر الطالب',
+            'select_source'     => 'اختر المصدر',
+            'select_mode'       => 'اختر النظام',
 
             // Actions
-            'save' => 'حفظ',
-            'cancel' => 'إلغاء',
+            'create_new'        => 'إنشاء جديد',
+            'view_all'          => 'عرض الكل',
+            'save'              => 'حفظ',
+            'cancel'            => 'إلغاء',
         ],
         'edit' => [
             // Page Headers
