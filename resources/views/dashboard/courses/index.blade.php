@@ -3,7 +3,6 @@
 
 @section('page-title', __('dashboard.courses.index.courses'))
 @section('page-pretitle', __('dashboard.courses.index.management'))
-@section('page-title', __('dashboard.courses.index.courses'))
 
 @section('page-header')
     <!-- This ensures the section has content -->
@@ -116,159 +115,166 @@
             <span class="badge bg-primary">{{ $courses->total() }} {{ __('dashboard.courses.index.courses') }}</span>
         </div>
     </div>
-    <div class="card-body border-bottom py-3">
-        <!-- Filters Card -->
-        <x-table-filter
-            :action="route('dashboard.courses.index')"
-            :search-placeholder="__('dashboard.users.index.search_users')"
-        >
-            {{-- Status --}}
-            <div class="col-md-2">
-                <label for="status" class="form-label">{{ __('dashboard.courses.index.status') }}</label>
-                <select name="status" class="form-select">
-                    <option value="">{{ __('dashboard.users.index.all_status') }}</option>
-                    <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.active') }}</option>
-                    <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.inactive') }}</option>
-                </select>
-            </div>
-                
-            <!-- Delivery Mode Filter 
-            <div class="col-md-2">
-                <label for="delivery_mode" class="form-label">{{ __('dashboard.courses.index.delivery_mode') }}</label>
-                <select class="form-select" id="delivery_mode" name="delivery_mode">
-                    <option value="">{{ __('dashboard.courses.index.all') }}</option>
-                    <option value="online" {{ request('delivery_mode') == 'online' ? 'selected' : '' }}>{{ __('dashboard.courses.index.online') }}</option>
-                    <option value="offline" {{ request('delivery_mode') == 'offline' ? 'selected' : '' }}>{{ __('dashboard.courses.index.offline') }}</option>
-                    <option value="hybrid" {{ request('delivery_mode') == 'hybrid' ? 'selected' : '' }}>{{ __('dashboard.courses.index.hybrid') }}</option>
-                </select>
-            </div> -->
-            
-            <!-- Sort By -->
-            <div class="col-md-2">
-                <label for="sort_by" class="form-label">{{ __('dashboard.courses.index.sort_by') }}</label>
-                <select class="form-select" id="sort_by" name="sort_by">
-                    <option value="created_at" {{ request('sort_by') == 'created_at' ? 'selected' : '' }}>{{ __('dashboard.courses.index.created_at') }}</option>
-                    <option value="updated_at" {{ request('sort_by') == 'updated_at' ? 'selected' : '' }}>{{ __('dashboard.courses.index.updated_at') }}</option>
-                    <option value="default_price" {{ request('sort_by') == 'default_price' ? 'selected' : '' }}>{{ __('dashboard.courses.index.price') }}</option>
-                </select>
-            </div>
-            
-            <!-- Sort Order -->
-            <div class="col-md-2">
-                <label for="sort_order" class="form-label">{{ __('dashboard.courses.index.order') }}</label>
-                <select class="form-select" id="sort_order" name="sort_order">
-                    <option value="desc" {{ request('sort_order') == 'desc' ? 'selected' : '' }}>{{ __('dashboard.courses.index.descending') }}</option>
-                    <option value="asc" {{ request('sort_order') == 'asc' ? 'selected' : '' }}>{{ __('dashboard.courses.index.ascending') }}</option>
-                </select>
-            </div>
-                
-        </x-table-filter>
-    </div>
-    <div class="table-responsive">
-        <table class="table card-table table-vcenter text-nowrap datatable">
-            <thead>
-                <tr>
-                    <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select all"></th>
-                    <th>{{ __('dashboard.courses.index.title') }}</th>
-                    <th>{{ __('dashboard.courses.index.slug') }}</th>
-                    <th>{{ __('dashboard.courses.index.delivery_modes') }}</th>
-                    <th>{{ __('dashboard.courses.index.price') }}</th>
-                    <th>{{ __('dashboard.courses.index.status') }}</th>
-                    <th>{{ __('dashboard.courses.index.created_at') }}</th>
-                    <th class="w-1"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($courses as $course)
-                    <tr>
-                        <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select course"></td>
-                        <td>
-                            <div class="d-flex py-1 align-items-center">
-                                <span class="avatar me-2" style="background-image: url({{ asset('defaults/images/course-placeholder.jpg') }})"></span>
-                                <div class="flex-fill">
-                                    <div class="font-weight-medium">{{ $course->title }}</div>
-                                    <div class="text-muted">{{ Str::limit($course->description, 50) }}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td><span class="text-muted">{{ $course->slug }}</span></td>
-                        <td>
-                            @foreach(json_decode($course->delivery_modes) as $mode)
-                                <span class="badge me-1 
-                                    @if($mode == 'online') bg-blue @elseif($mode == 'offline') bg-orange @else bg-purple @endif">
-                                    {{ __('dashboard.courses.index.' . $mode) }}
-                                </span>
-                            @endforeach
-                        </td>
-                        <td>{{ number_format($course->default_price, 2) }}</td>
-                        <td>
-                            @if($course->is_active)
-                                <span class="badge bg-success">{{ __('dashboard.courses.index.active') }}</span>
-                            @else
-                                <span class="badge bg-secondary">{{ __('dashboard.courses.index.inactive') }}</span>
-                            @endif
-                        </td>
-                        <td>{{ $course->created_at->format('Y-m-d') }}</td>
-                        <td>
-                            <div class="btn-list flex-nowrap">
-                                <div class="dropdown">
-                                    <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown">{{ __('dashboard.courses.index.actions') }}</button>
-                                    <div class="dropdown-menu">
-                                        <a class="dropdown-item" href="{{ route('dashboard.courses.show', $course->id) }}">
-                                            <i class="ti ti-eye me-2"></i>{{ __('dashboard.courses.index.view') }}
-                                        </a>
-                                        <a class="dropdown-item" href="{{ route('dashboard.courses.edit', $course->id) }}">
-                                            <i class="ti ti-edit me-2"></i>{{ __('dashboard.courses.index.edit') }}
-                                        </a>
-                                        <form action="{{ route('dashboard.courses.toggle-status', $course->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            <button type="submit" class="dropdown-item">
-                                                <i class="ti ti-toggle-{{ $course->is_active ? 'off' : 'on' }} me-2"></i>
-                                                {{ $course->is_active ? __('dashboard.courses.index.deactivate') : __('dashboard.courses.index.activate') }}
-                                            </button>
-                                        </form>
-                                        <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item text-danger" href="#" onclick="confirmDelete('{{ route('dashboard.courses.destroy', $course->id) }}')">
-                                            <i class="ti ti-trash me-2"></i>{{ __('dashboard.courses.index.delete') }}
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="text-center py-4">
-                            <i class="ti ti-mood-sad display-4 text-muted"></i>
-                            <p class="mt-2 text-muted">{{ __('dashboard.courses.index.no_courses_found') }}</p>
-                            <a href="{{ route('dashboard.courses.create') }}" class="btn btn-primary">
-                                <i class="ti ti-plus me-2"></i>{{ __('dashboard.courses.index.create_first_course') }}
-                            </a>
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    
-    <x-pagination :paginator="$courses" />
 
+    <!-- Filters -->
+    <x-table-filter
+        :action="route('dashboard.courses.index')"
+        :search-placeholder="__('dashboard.courses.index.search_courses')"
+    >
+        <!-- Status -->
+        <div class="col-md-2">
+            <label for="status" class="form-label">{{ __('dashboard.courses.index.status') }}</label>
+            <select name="status" class="form-select">
+                <option value="">{{ __('dashboard.roles.index.all_status') }}</option>
+                <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.courses.index.active') }}</option>
+                <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.courses.index.inactive') }}</option>
+            </select>
+        </div>
+        
+        <!-- Sort By -->
+        <div class="col-md-2">
+            <label for="sort_by" class="form-label">{{ __('dashboard.courses.index.sort_by') }}</label>
+            <select class="form-select" id="sort_by" name="sort_by">
+                <option value="created_at" {{ request('sort_by') == 'created_at' ? 'selected' : '' }}>{{ __('dashboard.courses.index.created_at') }}</option>
+                <option value="updated_at" {{ request('sort_by') == 'updated_at' ? 'selected' : '' }}>{{ __('dashboard.courses.index.updated_at') }}</option>
+                <option value="default_price" {{ request('sort_by') == 'default_price' ? 'selected' : '' }}>{{ __('dashboard.courses.index.price') }}</option>
+            </select>
+        </div>
+        
+        <!-- Sort Order -->
+        <div class="col-md-2">
+            <label for="sort_order" class="form-label">{{ __('dashboard.courses.index.order') }}</label>
+            <select class="form-select" id="sort_order" name="sort_order">
+                <option value="desc" {{ request('sort_order') == 'desc' ? 'selected' : '' }}>{{ __('dashboard.courses.index.descending') }}</option>
+                <option value="asc" {{ request('sort_order') == 'asc' ? 'selected' : '' }}>{{ __('dashboard.courses.index.ascending') }}</option>
+            </select>
+        </div>
+    </x-table-filter>
+
+    <!-- ════════════════════════════════════════════════════
+         DATA TABLE
+         · id              → used by JS to target this table
+         · has-rows        → false triggers the empty state
+         · empty-colspan   → must equal total column count
+                             (checkbox col + 7 data cols = 8)
+    ════════════════════════════════════════════════════ -->
+    <x-data-table
+        id="courses-table"
+        :has-rows="$courses->isNotEmpty()"
+        :empty-title="__('dashboard.courses.index.no_courses_found')"
+        :empty-colspan="8"
+        :showCheckboxes="false"
+        :selected-text="__('dashboard.courses.index.selected')"
+    >
+        <!-- ── Header ──────────────────────────────────── -->
+        <x-slot:header>
+            <th>{{ __('dashboard.courses.index.title') }}</th>
+            <th>{{ __('dashboard.courses.index.slug') }}</th>
+            <th>{{ __('dashboard.courses.index.delivery_modes') }}</th>
+            <th>{{ __('dashboard.courses.index.price') }}</th>
+            <th>{{ __('dashboard.courses.index.status') }}</th>
+            <th>{{ __('dashboard.courses.index.created_at') }}</th>
+            <th class="w-1">{{ __('dashboard.courses.index.actions') }}</th>
+        </x-slot:header>
+
+        <!-- ── Empty-state icon ────────────────────────── -->
+        <x-slot:emptyIcon>
+            <i class="ti ti-mood-sad display-4 text-muted"></i>
+        </x-slot:emptyIcon>
+
+        <!-- ── Empty-state action ──────────────────────── -->
+        <x-slot:emptyAction>
+            <a href="{{ route('dashboard.courses.create') }}" class="btn btn-primary">
+                <i class="ti ti-plus me-2"></i>{{ __('dashboard.courses.index.create_first_course') }}
+            </a>
+        </x-slot:emptyAction>
+
+        <!-- ── Rows ────────────────────────────────────── -->
+        @foreach($courses as $course)
+            <tr>
+                <!-- Checkbox: class="row-checkbox" + data-id are required by the component -->
+                <td>
+                    <input type="checkbox"
+                           class="form-check-input row-checkbox"
+                           data-id="{{ $course->id }}">
+                </td>
+
+                <!-- Title -->
+                <td>
+                    <div class="d-flex py-1 align-items-center">
+                        <span class="avatar me-2" style="background-image: url({{ asset('defaults/images/course-placeholder.jpg') }})"></span>
+                        <div class="flex-fill">
+                            <div class="font-weight-medium">{{ $course->title }}</div>
+                            <div class="text-muted">{{ Str::limit($course->description, 50) }}</div>
+                        </div>
+                    </div>
+                </td>
+
+                <!-- Slug -->
+                <td><span class="text-muted">{{ $course->slug }}</span></td>
+
+                <!-- Delivery Modes -->
+                <td>
+                    @foreach(json_decode($course->delivery_modes) as $mode)
+                        <span class="badge me-1 
+                            @if($mode == 'online') bg-blue @elseif($mode == 'offline') bg-orange @else bg-purple @endif">
+                            {{ __('dashboard.courses.index.' . $mode) }}
+                        </span>
+                    @endforeach
+                </td>
+
+                <!-- Price -->
+                <td>{{ number_format($course->default_price, 2) }}</td>
+
+                <!-- Status -->
+                <td>
+                    @if($course->is_active)
+                        <span class="badge bg-success">{{ __('dashboard.courses.index.active') }}</span>
+                    @else
+                        <span class="badge bg-secondary">{{ __('dashboard.courses.index.inactive') }}</span>
+                    @endif
+                </td>
+
+                <!-- Created At -->
+                <td>{{ $course->created_at->format('Y-m-d') }}</td>
+
+                <!-- Actions -->
+                <td>
+                    <div class="btn-list flex-nowrap">
+                        <div class="dropdown">
+                            <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown">{{ __('dashboard.courses.index.actions') }}</button>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{{ route('dashboard.courses.show', $course->id) }}">
+                                    <i class="ti ti-eye me-2"></i>{{ __('dashboard.courses.index.view') }}
+                                </a>
+                                <a class="dropdown-item" href="{{ route('dashboard.courses.edit', $course->id) }}">
+                                    <i class="ti ti-edit me-2"></i>{{ __('dashboard.courses.index.edit') }}
+                                </a>
+                                <form action="{{ route('dashboard.courses.toggle-status', $course->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="ti ti-toggle-{{ $course->is_active ? 'off' : 'on' }} me-2"></i>
+                                        {{ $course->is_active ? __('dashboard.courses.index.deactivate') : __('dashboard.courses.index.activate') }}
+                                    </button>
+                                </form>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" href="#" onclick="confirmDelete('{{ route('dashboard.courses.destroy', $course->id) }}'); return false;">
+                                    <i class="ti ti-trash me-2"></i>{{ __('dashboard.courses.index.delete') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        @endforeach
+    </x-data-table>
+
+    <x-pagination :paginator="$courses" />
 </div>
 @endsection
 
 @push('js')
 <script>
-// Table search functionality
-document.getElementById('table-search')?.addEventListener('input', function(e) {
-    const searchTerm = e.target.value.toLowerCase();
-    const rows = document.querySelectorAll('tbody tr');
-    
-    rows.forEach(row => {
-        const text = row.textContent.toLowerCase();
-        row.style.display = text.includes(searchTerm) ? '' : 'none';
-    });
-});
-
 // Delete confirmation
 function confirmDelete(url) {
     Swal.fire({
@@ -304,13 +310,5 @@ function confirmDelete(url) {
         }
     });
 }
-
-// Select all functionality
-document.querySelector('thead input[type="checkbox"]')?.addEventListener('change', function(e) {
-    const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
-    checkboxes.forEach(checkbox => {
-        checkbox.checked = e.target.checked;
-    });
-});
 </script>
 @endpush

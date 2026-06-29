@@ -20,7 +20,7 @@
             <div class="card">
 
                 <x-table-filter :action="route('dashboard.group-schedules.index')"
-                    :search-placeholder="__('dashboard.users.index.search_users')">
+                    :search-placeholder="__('dashboard.groups.schedules.index.search_schedules')">
 
                     <div class="col-md-2">
                         <label for="group_id" class="form-label">{{ __('dashboard.groups.group-schedule.index.group') }}</label>
@@ -33,7 +33,6 @@
                             @endforeach
                         </select>
                     </div>
-
 
                     <div class="col-md-2">
                         <label for="day_of_week" class="form-label">{{ __('dashboard.groups.group-schedule.index.day_of_week') }}</label>
@@ -68,101 +67,109 @@
                             </option>
                         </select>  
                     </div>
-                    
-
                 </x-table-filter>
 
-                <div class="table-responsive">
-                    <table class="table card-table table-vcenter text-nowrap datatable">
-                        <thead>
-                            <tr>
-                                <th>{{ __('dashboard.groups.schedules.index.group') }}</th>
-                                <th>{{ __('dashboard.groups.schedules.index.day') }}</th>
-                                <th>{{ __('dashboard.groups.schedules.index.time') }}</th>
-                                <th>{{ __('dashboard.groups.schedules.index.duration') }}</th>
-                                <th>{{ __('dashboard.groups.schedules.index.location') }}</th>
-                                <th class="w-1"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($schedules as $schedule)
-                                <tr>
-                                    <td>
-                                        <div>
-                                            <div class="font-weight-medium">
-                                                {{ $schedule->group->name ?: $schedule->group->code }}</div>
-                                            <div class="text-muted">{{ $schedule->group->course->title ?? '' }}</div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        {{ __('dashboard.groups.schedules.index.day_' . $schedule->day_of_week) }}
-                                    </td>
-                                    <td>
-                                        {{ $schedule->start_time }} - {{ $schedule->end_time }}
-                                    </td>
-                                    <td>
-                                        {{ $schedule->duration_in_minutes }}
-                                        {{ __('dashboard.groups.schedules.index.minutes') }}
-                                    </td>
-                                    <td>
-                                        @if($schedule->room)
-                                            <div class="d-flex align-items-center">
-                                                <i class="ti ti-building me-2 text-muted"></i>
-                                                <span>{{ $schedule->room }}</span>
-                                            </div>
-                                        @endif
-                                        @if($schedule->online_link)
-                                            <div class="d-flex align-items-center">
-                                                <i class="ti ti-world me-2 text-muted"></i>
-                                                <a href="{{ $schedule->online_link }}"
-                                                    target="_blank">{{ __('dashboard.groups.schedules.index.online') }}</a>
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <div class="btn-list flex-nowrap">
-                                            <a href="{{ route('dashboard.group-schedules.show', $schedule->id) }}"
-                                                class="btn btn-sm btn-outline-primary"
-                                                title="{{ __('dashboard.groups.schedules.index.view') }}">
-                                                <i class="ti ti-eye me-1"></i>
-                                                <span>{{ __('dashboard.groups.schedules.index.view') }}</span>
-                                            </a>
-                                            <a href="{{ route('dashboard.group-schedules.edit', $schedule->id) }}"
-                                                class="btn btn-sm btn-outline-secondary"
-                                                title="{{ __('dashboard.groups.schedules.index.edit') }}">
-                                                <i class="ti ti-edit me-1"></i>
-                                                <span>{{ __('dashboard.groups.schedules.index.edit') }}</span>
-                                            </a>
-                                            <form action="{{ route('dashboard.group-schedules.destroy', $schedule->id) }}"
-                                                method="POST" class="d-inline" id="delete-form-{{ $schedule->id }}">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                                    title="{{ __('dashboard.groups.schedules.index.delete') }}"
-                                                    onclick="confirmDelete(event, '{{ $schedule->id }}')">
-                                                    <i class="ti ti-trash me-1"></i>
-                                                    <span>{{ __('dashboard.groups.schedules.index.delete') }}</span>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="6" class="text-center py-4">
-                                        <i class="ti ti-calendar-off display-4 text-muted"></i>
-                                        <p class="mt-2 text-muted">
-                                            {{ __('dashboard.groups.schedules.index.no_schedules_found') }}</p>
-                                        <a href="{{ route('dashboard.group-schedules.create') }}" class="btn btn-primary">
-                                            <i
-                                                class="ti ti-plus me-2"></i>{{ __('dashboard.groups.schedules.index.add_first_schedule') }}
-                                        </a>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                <!-- ════════════════════════════════════════════════════
+                     DATA TABLE
+                     · id              → used by JS to target this table
+                     · show-checkboxes → false (no bulk actions needed)
+                     · has-rows        → false triggers the empty state
+                     · empty-colspan   → must equal total column count (6)
+                ════════════════════════════════════════════════════ -->
+                <x-data-table
+                    id="schedules-table"
+                    :show-checkboxes="false"
+                    :has-rows="$schedules->isNotEmpty()"
+                    :empty-title="__('dashboard.groups.schedules.index.no_schedules_found')"
+                    :empty-colspan="6"
+                >
+                    <!-- ── Header ──────────────────────────────────── -->
+                    <x-slot:header>
+                        <th>{{ __('dashboard.groups.schedules.index.group') }}</th>
+                        <th>{{ __('dashboard.groups.schedules.index.day') }}</th>
+                        <th>{{ __('dashboard.groups.schedules.index.time') }}</th>
+                        <th>{{ __('dashboard.groups.schedules.index.duration') }}</th>
+                        <th>{{ __('dashboard.groups.schedules.index.location') }}</th>
+                        <th class="w-1">{{ __('dashboard.groups.index.actions') }}</th>
+                    </x-slot:header>
+
+                    <!-- ── Empty-state icon ────────────────────────── -->
+                    <x-slot:emptyIcon>
+                        <i class="ti ti-calendar-off display-4 text-muted"></i>
+                    </x-slot:emptyIcon>
+
+                    <!-- ── Empty-state action ──────────────────────── -->
+                    <x-slot:emptyAction>
+                        <a href="{{ route('dashboard.group-schedules.create') }}" class="btn btn-primary">
+                            <i class="ti ti-plus me-2"></i>{{ __('dashboard.groups.schedules.index.add_first_schedule') }}
+                        </a>
+                    </x-slot:emptyAction>
+
+                    <!-- ── Rows ────────────────────────────────────── -->
+                    @foreach($schedules as $schedule)
+                        <tr>
+                            <td>
+                                <div>
+                                    <div class="font-weight-medium">
+                                        {{ $schedule->group->name ?: $schedule->group->code }}
+                                    </div>
+                                    <div class="text-muted">{{ $schedule->group->course->title ?? '' }}</div>
+                                </div>
+                            </td>
+                            <td>
+                                {{ __('dashboard.groups.schedules.index.day_' . $schedule->day_of_week) }}
+                            </td>
+                            <td>
+                                {{ $schedule->start_time }} - {{ $schedule->end_time }}
+                            </td>
+                            <td>
+                                {{ $schedule->duration_in_minutes }}
+                                {{ __('dashboard.groups.schedules.index.minutes') }}
+                            </td>
+                            <td>
+                                @if($schedule->room)
+                                    <div class="d-flex align-items-center">
+                                        <i class="ti ti-building me-2 text-muted"></i>
+                                        <span>{{ $schedule->room }}</span>
+                                    </div>
+                                @endif
+                                @if($schedule->online_link)
+                                    <div class="d-flex align-items-center">
+                                        <i class="ti ti-world me-2 text-muted"></i>
+                                        <a href="{{ $schedule->online_link }}"
+                                            target="_blank">{{ __('dashboard.groups.schedules.index.online') }}</a>
+                                    </div>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="btn-list flex-nowrap">
+                                    <a href="{{ route('dashboard.group-schedules.show', $schedule->id) }}"
+                                        class="btn btn-sm btn-outline-primary"
+                                        title="{{ __('dashboard.groups.schedules.index.view') }}">
+                                        <i class="ti ti-eye me-1"></i>
+                                        <span>{{ __('dashboard.groups.schedules.index.view') }}</span>
+                                    </a>
+                                    <a href="{{ route('dashboard.group-schedules.edit', $schedule->id) }}"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        title="{{ __('dashboard.groups.schedules.index.edit') }}">
+                                        <i class="ti ti-edit me-1"></i>
+                                        <span>{{ __('dashboard.groups.schedules.index.edit') }}</span>
+                                    </a>
+                                    <form action="{{ route('dashboard.group-schedules.destroy', $schedule->id) }}"
+                                        method="POST" class="d-inline delete-form" data-id="{{ $schedule->id }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            title="{{ __('dashboard.groups.schedules.index.delete') }}">
+                                            <i class="ti ti-trash me-1"></i>
+                                            <span>{{ __('dashboard.groups.schedules.index.delete') }}</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-data-table>
 
                 <x-pagination :paginator="$schedules" />
 
@@ -172,33 +179,9 @@
 @endsection
 
 @push('js')
-    <!-- Make sure SweetAlert2 is loaded -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        // Delete confirmation with SweetAlert2
-        function confirmDelete(event, scheduleId) {
-            event.preventDefault();
-
-            Swal.fire({
-                title: '{{ __("dashboard.groups.schedules.index.delete_confirm_title") }}',
-                text: '{{ __("dashboard.groups.schedules.index.delete_confirm") }}',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: '{{ __("dashboard.groups.schedules.index.delete_confirm_button") }}',
-                cancelButtonText: '{{ __("dashboard.groups.schedules.index.cancel") }}'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Submit the form
-                    document.getElementById('delete-form-' + scheduleId).submit();
-                }
-            });
-        }
-
-        // Add AJAX delete functionality for better UX
         document.addEventListener('DOMContentLoaded', function () {
-            // Check if we have a success message in the URL
+            // Check if we have a success/error message in the URL
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.get('success')) {
                 Swal.fire({
@@ -219,6 +202,28 @@
                     showConfirmButton: false
                 });
             }
+
+            // Delete confirmation with SweetAlert2
+            document.querySelectorAll('.delete-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    Swal.fire({
+                        title: '{{ __("dashboard.groups.schedules.index.delete_confirm_title") }}',
+                        text: '{{ __("dashboard.groups.schedules.index.delete_confirm") }}',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: '{{ __("dashboard.groups.schedules.index.delete_confirm_button") }}',
+                        cancelButtonText: '{{ __("dashboard.groups.schedules.index.cancel") }}'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            });
         });
     </script>
 @endpush

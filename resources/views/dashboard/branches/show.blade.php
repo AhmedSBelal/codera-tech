@@ -123,7 +123,7 @@
             <div class="d-flex align-items-center">
               <div class="subheader">{{ __('dashboard.branches.show.total_enrollments') }}</div>
               <div class="ms-auto">
-                <span class="badge badge-outline text-purple">{{ $branch->enrollments->count() }}</span>
+                <span class="badge badge-outline text-purple">{{ $branch->enrollments ? $branch->enrollments->count() : '' }}</span>
               </div>
             </div>
           </div>

@@ -1542,6 +1542,7 @@ return [
             'confirm_delete_text' => 'هل أنت متأكد من حذف هذا الدور؟ هذا الإجراء لا يمكن التراجع عنه.',
             'permissions' => 'صلاحيات',
             'users' => 'مستخدمين',
+            'all_status' => 'جميع الحالات',
         ],
         'create' => [
             'modal_title' => 'إنشاء دور جديد',
@@ -2175,6 +2176,8 @@ return [
             'create_first_group' => 'إنشاء أول مجموعة',
             'showing' => 'عرض :from إلى :to من :total مدخلات',
             'delete_confirm' => 'هل أنت متأكد من حذف هذه المجموعة؟',
+            'yes_delete' => 'نعم، احذف',
+            'cancel' => 'إلغاء',
         ],
         'create' => [
             'create_group' => 'إنشاء مجموعة',

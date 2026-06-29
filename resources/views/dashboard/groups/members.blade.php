@@ -60,8 +60,8 @@
                                     <div class="d-flex py-1 align-items-center">
                                         <span class="avatar me-2" style="background-image: url({{ asset('defaults/images/student-placeholder.jpg') }})"></span>
                                         <div class="flex-fill">
-                                            <div class="font-weight-medium">{{ $member->student->name }}</div>
-                                            <div class="text-muted">{{ $member->student->email }}</div>
+                                            <div class="font-weight-medium">{{ $member->student->name ?? '' }}</div>
+                                            <div class="text-muted">{{ $member->student->email ?? '' }}</div>
                                         </div>
                                     </div>
                                 </td>

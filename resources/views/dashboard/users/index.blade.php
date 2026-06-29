@@ -1,81 +1,47 @@
-{{-- resources/views/dashboard/users/index.blade.php --}}
+<!-- resources/views/dashboard/users/index.blade.php -->
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.users.index.users_management'))
 @section('page-pretitle', __('dashboard.users.index.dashboard'))
 
 @section('page-header')
-    <!-- This ensures the section has content -->
+     <!-- This ensures the section has content -->
 @endsection
 
 @section('page-actions')
     <div class="btn-list">
-        <!-- Quick Stats -->
         <div class="d-none d-md-flex align-items-center text-secondary me-3">
             <small>{{ __('dashboard.users.index.total_users', ['count' => $users->total()]) }}</small>
         </div>
-        <!-- <div class="d-none d-md-flex align-items-center text-secondary me-3">
-            <small>{{ __('dashboard.users.index.with_profiles', ['count' => $users->filter(fn($u) => $u->staffProfile)->count()]) }}</small>
-        </div> -->
-        <!-- Create New User -->
+
         @can(\App\Enums\Permission::CREATE_USERS->value)
             <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary d-none d-sm-inline-block">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                    <path d="M12 5l0 14" />
-                    <path d="M5 12l14 0" />
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
                 </svg>
                 {{ __('dashboard.users.index.add_user') }}
             </a>
             <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary d-sm-none btn-icon"
-                aria-label="{{ __('dashboard.users.index.add_user') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                    <path d="M12 5l0 14" />
-                    <path d="M5 12l14 0" />
+               aria-label="{{ __('dashboard.users.index.add_user') }}">
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                    <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
                 </svg>
             </a>
         @endcan
     </div>
 @endsection
 
+
 @section('content')
     <div class="row">
         <div class="col-12">
             <div class="card">
+
+                <!-- Card header — no more manual bulk-actions here -->
                 <div class="card-header">
                     <h3 class="card-title">{{ __('dashboard.users.index.users_list') }}</h3>
-                    <div class="card-actions">
-                        <!-- Bulk Actions -->
-                        @can(App\Enums\Permission::DELETE_USERS->value)
-                            <div class="dropdown" id="bulk-actions" style="display: none;">
-                                <button class="btn btn-outline-danger btn-sm dropdown-toggle" type="button"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <span id="selected-count">0</span> {{ __('dashboard.users.index.selected') }}
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a class="dropdown-item text-danger" href="#" id="bulk-delete-btn">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path d="M4 7l16 0" />
-                                                <path d="M10 11l0 6" />
-                                                <path d="M14 11l0 6" />
-                                                <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                                                <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-                                            </svg>
-                                            {{ __('dashboard.users.index.delete_selected') }}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                        @endcan
-
-                    </div>
                 </div>
 
                 <!-- Filters -->
@@ -83,32 +49,30 @@
                     :action="route('dashboard.users.index')"
                     :search-placeholder="__('dashboard.users.index.search_users')"
                 >
-                    {{-- Status --}}
                     <div class="col-md-2">
-                        <label for="status" class="form-label">{{ __('dashboard.users.index.status') }}</label>
+                        <label class="form-label">{{ __('dashboard.users.index.status') }}</label>
                         <select name="status" class="form-select">
                             <option value="">{{ __('dashboard.users.index.all_status') }}</option>
-                            <option value="1" {{ request('status') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.active') }}</option>
-                            <option value="0" {{ request('status') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.inactive') }}</option>
+                            <option value="1" @selected(request('status') === '1')>{{ __('dashboard.users.index.active') }}</option>
+                            <option value="0" @selected(request('status') === '0')>{{ __('dashboard.users.index.inactive') }}</option>
                         </select>
                     </div>
-                
-                    {{-- Verification --}}
+
                     <div class="col-md-2">
-                        <label for="verified" class="form-label">{{ __('dashboard.users.index.verified') }}</label>
+                        <label class="form-label">{{ __('dashboard.users.index.verified') }}</label>
                         <select name="verified" class="form-select">
                             <option value="">{{ __('dashboard.users.index.all_verification') }}</option>
-                            <option value="1" {{ request('verified') === '1' ? 'selected' : '' }}>{{ __('dashboard.users.index.verified') }}</option>
-                            <option value="0" {{ request('verified') === '0' ? 'selected' : '' }}>{{ __('dashboard.users.index.unverified') }}</option>
+                            <option value="1" @selected(request('verified') === '1')>{{ __('dashboard.users.index.verified') }}</option>
+                            <option value="0" @selected(request('verified') === '0')>{{ __('dashboard.users.index.unverified') }}</option>
                         </select>
                     </div>
-                
-                    {{-- Role --}}
+
                     <div class="col-md-2">
+                        <label class="form-label">{{ __('dashboard.users.index.roles') }}</label>
                         <select name="role" class="form-select">
                             <option value="">{{ __('dashboard.users.index.all_roles') }}</option>
                             @foreach($roles as $role)
-                                <option value="{{ $role->name }}" {{ request('role') === $role->name ? 'selected' : '' }}>
+                                <option value="{{ $role->name }}" @selected(request('role') === $role->name)>
                                     {{ $role->label ?? $role->name }}
                                 </option>
                             @endforeach
@@ -116,329 +80,306 @@
                     </div>
                 </x-table-filter>
 
-                <!-- Users Table -->
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table">
-                        <thead>
-                            <tr>
-                                <th class="w-1">
-                                    <input type="checkbox" class="form-check-input" id="select-all">
-                                </th>
-                                <th>{{ __('dashboard.users.index.user') }}</th>
-                                <th>{{ __('dashboard.users.index.contact') }}</th>
-                                <th>{{ __('dashboard.users.index.status') }}</th>
-                                <th>{{ __('dashboard.users.index.roles') }}</th>
-                                <th>{{ __('dashboard.users.index.staff_profile') }}</th>
-                                <th>{{ __('dashboard.users.index.branches') }}</th>
-                                <th>{{ __('dashboard.users.index.created') }}</th>
-                                <th class="w-1">{{ __('dashboard.users.index.actions') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($users as $user)
-                                <tr>
-                                    <td>
-                                        <input type="checkbox" class="form-check-input user-checkbox"
-                                            data-user-id="{{ $user->id }}">
-                                    </td>
-                                    <td>
-                                        <div class="d-flex py-1 align-items-center">
-                                            <span class="avatar me-2"
-                                                style="background-image: url({{ $user->avatar ? Storage::url($user->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random' }})"></span>
-                                            <div class="flex-fill">
-                                                <div class="font-weight-medium">{{ $user->name }}</div>
-                                                <div class="text-secondary">
-                                                    <a href="#" class="text-reset">{{ $user->email }}</a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div>
-                                            @if($user->phone)
-                                                <div class="text-secondary">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                                        fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path
-                                                            d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" />
-                                                    </svg>
-                                                    {{ $user->phone }}
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex flex-column gap-1">
-                                            <!-- Active Status -->
-                                            <span class="badge badge-sm {{ $user->is_active ? 'bg-green-lt' : 'bg-red-lt' }}">
-                                                {{ $user->is_active ? __('dashboard.users.index.active') : __('dashboard.users.index.inactive') }}
-                                            </span>
-                                            <!-- Email Verification -->
-                                            @if($user->email_verified_at)
-                                                <span
-                                                    class="badge badge-sm bg-blue-lt">{{ __('dashboard.users.index.verified') }}</span>
-                                            @else
-                                                <span
-                                                    class="badge badge-sm bg-yellow-lt">{{ __('dashboard.users.index.unverified') }}</span>
-                                            @endif
-                                        </div>
-                                    </td>
-                                    <td>
-                                        @if($user->roles->count() > 0)
-                                            <div class="d-flex flex-wrap gap-1">
-                                                @foreach($user->roles->take(2) as $role)
-                                                    <span class="badge bg-primary-lt">{{ $role->label ?? $role->name }}</span>
-                                                @endforeach
-                                                @if($user->roles->count() > 2)
-                                                    <span class="badge bg-secondary-lt">+{{ $user->roles->count() - 2 }}</span>
-                                                @endif
-                                            </div>
-                                        @else
-                                            <span class="text-secondary">{{ __('dashboard.users.index.no_roles') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="staff-profile-col">
-                                        @if($user->staffProfile)
-                                            <div class="d-flex flex-column gap-1">
-                                                <!-- Job Title -->
-                                                @if($user->staffProfile->job_title)
-                                                    <div class="small">
-                                                        <strong>{{ $user->staffProfile->job_title }}</strong>
-                                                    </div>
-                                                @endif
+                <!-- ════════════════════════════════════════════════════
+                     DATA TABLE
+                     · id            → used by JS to target this table
+                     · has-rows      → false triggers the empty state
+                     · empty-colspan → must equal total column count
+                                       (checkbox col + 8 data cols = 9)
+                ════════════════════════════════════════════════════ -->
+                <x-data-table
+                    id="users-table"
+                    :has-rows="$users->isNotEmpty()"
+                    :empty-title="__('dashboard.users.index.no_users_found')"
+                    :empty-subtitle="__('dashboard.users.index.no_users_subtitle')"
+                    :empty-colspan="9"
+                    :selected-text="__('dashboard.users.index.selected')"
+                >
 
-                                                <!-- Status Badges -->
-                                                <div class="d-flex flex-wrap gap-1">
-                                                    <!-- Public Status -->
-                                                    <span
-                                                        class="badge badge-sm {{ $user->staffProfile->is_public ? 'bg-success-lt' : 'bg-secondary-lt' }}">
-                                                        {{ $user->staffProfile->is_public ? __('dashboard.users.index.public') : __('dashboard.users.index.private') }}
-                                                    </span>
+                    <!-- ── Header ──────────────────────────────────── -->
+                    <x-slot:header>
+                        <th>{{ __('dashboard.users.index.user') }}</th>
+                        <th>{{ __('dashboard.users.index.contact') }}</th>
+                        <th>{{ __('dashboard.users.index.status') }}</th>
+                        <th>{{ __('dashboard.users.index.roles') }}</th>
+                        <th>{{ __('dashboard.users.index.staff_profile') }}</th>
+                        <th>{{ __('dashboard.users.index.branches') }}</th>
+                        <th>{{ __('dashboard.users.index.created') }}</th>
+                        <th class="w-1">{{ __('dashboard.users.index.actions') }}</th>
+                    </x-slot:header>
 
-                                                    <!-- Skills Count -->
-                                                    @if($user->staffProfile->skills && count($user->staffProfile->skills) > 0)
-                                                        <span class="badge badge-sm bg-info-lt"
-                                                            title="{{ implode(', ', $user->staffProfile->skills) }}">
-                                                            {{ count($user->staffProfile->skills) }}
-                                                            {{ __('dashboard.users.index.skills') }}
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        @else
-                                            <span class="text-secondary">{{ __('dashboard.users.index.no_profile') }}</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($user->branches->isNotEmpty())
-                                            <div class="d-flex flex-wrap gap-1">
-                                                @foreach($user->branches->take(2) as $branch)
-                                                    <span class="badge bg-success-lt">{{ $branch->name }}</span>
-                                                @endforeach
-                                                @if($user->branches->count() > 2)
-                                                    <span class="badge bg-secondary-lt">+{{ $user->branches->count() - 2 }}</span>
-                                                @endif
-                                            </div>
-                                        @else
-                                            <span class="text-secondary">{{ __('dashboard.users.index.no_branches') }}</span>
-                                        @endif
-                                    </td>
-                                    <td>
+                    <!-- ── Bulk-actions slot ───────────────────────── -->
+                    <x-slot:bulkActions>
+                        @can(App\Enums\Permission::DELETE_USERS->value)
+                            <button type="button" class="btn btn-danger btn-sm" id="bulk-delete-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                    <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
+                                    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                                </svg>
+                                {{ __('dashboard.users.index.delete_selected') }}
+                            </button>
+                        @endcan
+                    </x-slot:bulkActions>
+
+                    <!-- ── Empty-state action ──────────────────────── -->
+                    <x-slot:emptyAction>
+                        @can(\App\Enums\Permission::CREATE_USERS->value)
+                            <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                    <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
+                                </svg>
+                                {{ __('dashboard.users.index.add_first_user') }}
+                            </a>
+                        @endcan
+                    </x-slot:emptyAction>
+
+                    <!-- ── Rows ────────────────────────────────────── -->
+                    @foreach($users as $user)
+                        <tr>
+                            <!-- Checkbox: class="row-checkbox" + data-id are required by the component -->
+                            <td>
+                                <input type="checkbox"
+                                       class="form-check-input row-checkbox"
+                                       data-id="{{ $user->id }}">
+                            </td>
+
+                            <!-- User -->
+                            <td>
+                                <div class="d-flex py-1 align-items-center">
+                                    <span class="avatar me-2"
+                                          style="background-image: url({{ $user->avatar ? Storage::url($user->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random' }})"></span>
+                                    <div class="flex-fill">
+                                        <div class="font-weight-medium">{{ $user->name }}</div>
                                         <div class="text-secondary">
-                                            {{ $user->created_at->format('M d, Y') }}
+                                            <a href="#" class="text-reset">{{ $user->email }}</a>
                                         </div>
-                                        <div class="small text-muted">
-                                            @if($user->creator)
-                                                {{ __('dashboard.users.index.created_by', ['name' => $user->creator->name]) }}
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- Contact -->
+                            <td>
+                                @if($user->phone)
+                                    <div class="text-secondary">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                            <path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/>
+                                        </svg>
+                                        {{ $user->phone }}
+                                    </div>
+                                @else
+                                    <span class="text-muted">—</span>
+                                @endif
+                            </td>
+
+                            <!-- Status -->
+                            <td>
+                                <div class="d-flex flex-column gap-1">
+                                    <span class="badge badge-sm {{ $user->is_active ? 'bg-green-lt' : 'bg-red-lt' }}">
+                                        {{ $user->is_active ? __('dashboard.users.index.active') : __('dashboard.users.index.inactive') }}
+                                    </span>
+                                    @if($user->email_verified_at)
+                                        <span class="badge badge-sm bg-blue-lt">{{ __('dashboard.users.index.verified') }}</span>
+                                    @else
+                                        <span class="badge badge-sm bg-yellow-lt">{{ __('dashboard.users.index.unverified') }}</span>
+                                    @endif
+                                </div>
+                            </td>
+
+                            <!-- Roles -->
+                            <td>
+                                @if($user->roles->count() > 0)
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach($user->roles->take(2) as $role)
+                                            <span class="badge bg-primary-lt">{{ $role->label ?? $role->name }}</span>
+                                        @endforeach
+                                        @if($user->roles->count() > 2)
+                                            <span class="badge bg-secondary-lt">+{{ $user->roles->count() - 2 }}</span>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-secondary">{{ __('dashboard.users.index.no_roles') }}</span>
+                                @endif
+                            </td>
+
+                            <!-- Staff Profile -->
+                            <td class="staff-profile-col">
+                                @if($user->staffProfile)
+                                    <div class="d-flex flex-column gap-1">
+                                        @if($user->staffProfile->job_title)
+                                            <div class="small">
+                                                <strong>{{ $user->staffProfile->job_title }}</strong>
+                                            </div>
+                                        @endif
+                                        <div class="d-flex flex-wrap gap-1">
+                                            <span class="badge badge-sm {{ $user->staffProfile->is_public ? 'bg-success-lt' : 'bg-secondary-lt' }}">
+                                                {{ $user->staffProfile->is_public ? __('dashboard.users.index.public') : __('dashboard.users.index.private') }}
+                                            </span>
+                                            @if($user->staffProfile->skills && count($user->staffProfile->skills) > 0)
+                                                <span class="badge badge-sm bg-info-lt"
+                                                      title="{{ implode(', ', $user->staffProfile->skills) }}">
+                                                    {{ count($user->staffProfile->skills) }} {{ __('dashboard.users.index.skills') }}
+                                                </span>
                                             @endif
                                         </div>
-                                    </td>
-                                    <td>
-                                        <div class="btn-list flex-nowrap">
-                                            <!-- View -->
-                                            @can(App\Enums\Permission::VIEW_USER_DETAILS->value)
+                                    </div>
+                                @else
+                                    <span class="text-secondary">{{ __('dashboard.users.index.no_profile') }}</span>
+                                @endif
+                            </td>
 
-                                                <a href="{{ route('dashboard.users.show', $user) }}"
-                                                class="btn btn-sm btn-icon btn-primary"
-                                                title="{{ __('dashboard.users.index.view') }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                        <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                                                        <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
-                                                    </svg>
-                                                </a>
+                            <!-- Branches -->
+                            <td>
+                                @if($user->branches->isNotEmpty())
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach($user->branches->take(2) as $branch)
+                                            <span class="badge bg-success-lt">{{ $branch->name }}</span>
+                                        @endforeach
+                                        @if($user->branches->count() > 2)
+                                            <span class="badge bg-secondary-lt">+{{ $user->branches->count() - 2 }}</span>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-secondary">{{ __('dashboard.users.index.no_branches') }}</span>
+                                @endif
+                            </td>
 
-                                            @endcan
+                            <!-- Created -->
+                            <td>
+                                <div class="text-secondary">{{ $user->created_at->format('M d, Y') }}</div>
+                                @if($user->creator)
+                                    <div class="small text-muted">
+                                        {{ __('dashboard.users.index.created_by', ['name' => $user->creator->name]) }}
+                                    </div>
+                                @endif
+                            </td>
 
-                                            <!-- Toggle Status -->
-                                            @can(App\Enums\Permission::EDIT_USERS->value)
-                                                <button type="button"
-                                                    class="btn btn-sm btn-icon btn-{{ $user->is_active ? 'warning' : 'success' }} toggle-status"
-                                                    data-user-id="{{ $user->id }}"
-                                                    data-current-status="{{ $user->is_active ? 'true' : 'false' }}"
-                                                    title="{{ $user->is_active ? __('dashboard.users.index.deactivate') : __('dashboard.users.index.activate') }}">
-                                                    @if($user->is_active)
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                            stroke-linecap="round" stroke-linejoin="round">
-                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                            <path d="M6 19a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2" />
-                                                            <path d="M9 13v-7a3 3 0 0 1 6 0v7" />
-                                                        </svg>
-                                                    @else
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                            stroke-linecap="round" stroke-linejoin="round">
-                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                            <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-4z" />
-                                                            <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" />
-                                                            <path d="M8 11v-5a4 4 0 0 1 8 0" />
-                                                        </svg>
-                                                    @endif
-                                                </button>
-                                            @endcan
+                            <!-- Actions -->
+                            <td>
+                                <div class="btn-list flex-nowrap">
 
-                                            <!-- Dropdown Menu -->
-                                            <div class="dropdown">
-                                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
-                                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                        <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                        <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                    </svg>
-                                                </button>
-                                                <div class="dropdown-menu">
-                                                    @can(App\Enums\Permission::EDIT_USERS->value)
-                                                        <a class="dropdown-item" href="{{ route('dashboard.users.edit', $user) }}">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24"
-                                                                height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                                stroke="currentColor" fill="none" stroke-linecap="round"
-                                                                stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                <path
-                                                                    d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
-                                                                <path
-                                                                    d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
-                                                                <path d="M16 5l3 3" />
-                                                            </svg>
-                                                            {{ __('dashboard.users.index.edit') }}
-                                                        </a>
-                                                    @endcan
+                                    @can(App\Enums\Permission::VIEW_USER_DETAILS->value)
+                                        <a href="{{ route('dashboard.users.show', $user) }}"
+                                           class="btn btn-sm btn-icon btn-primary"
+                                           title="{{ __('dashboard.users.index.view') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                                <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
+                                            </svg>
+                                        </a>
+                                    @endcan
 
-                                                    <!-- Staff Profile Actions -->
-                                                    @can(App\Enums\Permission::MANAGE_STAFF_PROFILES->value)
-                                                        <a class="dropdown-item"
-                                                            href="{{ route('dashboard.users.staff-profile.show', $user) }}">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24"
-                                                                height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                                stroke="currentColor" fill="none" stroke-linecap="round"
-                                                                stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4" />
-                                                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                                                                <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z" />
-                                                                <path d="M21 21v-4a4 4 0 0 0 -3 -3.85" />
-                                                            </svg>
-                                                            {{ $user->staffProfile ? __('dashboard.users.index.edit_staff_profile') : __('dashboard.users.index.create_staff_profile') }}
-                                                        </a>
-                                                    @endcan
-
-                                                    @unless($user->email_verified_at)
-                                                        @can(App\Enums\Permission::EDIT_USERS->value)
-                                                            <form method="POST"
-                                                                action="{{ route('dashboard.users.resend-verification', $user) }}"
-                                                                class="d-inline">
-                                                                @csrf
-                                                                <button type="submit" class="dropdown-item">
-                                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24"
-                                                                        height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                                        stroke="currentColor" fill="none" stroke-linecap="round"
-                                                                        stroke-linejoin="round">
-                                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                        <path
-                                                                            d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" />
-                                                                        <path d="M3 7l9 6l9 -6" />
-                                                                    </svg>
-                                                                    {{ __('dashboard.users.index.resend_verification') }}
-                                                                </button>
-                                                            </form>
-                                                        @endcan
-                                                    @endunless
-
-                                                    <div class="dropdown-divider"></div>
-
-                                                    @can(App\Enums\Permission::DELETE_USERS->value)
-                                                        <form method="POST" action="{{ route('dashboard.users.destroy', $user) }}"
-                                                            class="d-inline delete-user-form">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="dropdown-item text-danger">
-                                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24"
-                                                                    height="24" viewBox="0 0 24 24" stroke-width="2"
-                                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                                    stroke-linejoin="round">
-                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                    <path d="M4 7l16 0" />
-                                                                    <path d="M10 11l0 6" />
-                                                                    <path d="M14 11l0 6" />
-                                                                    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                                                                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-                                                                </svg>
-                                                                {{ __('dashboard.users.index.delete') }}
-                                                            </button>
-                                                        </form>
-                                                    @endcan
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="8" class="text-center py-4">
-                                        <div class="empty">
-                                            <div class="empty-img">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-4x text-muted"
-                                                    width="128" height="128" viewBox="0 0 24 24" stroke-width="1.5"
-                                                    stroke="currentColor" fill="none" stroke-linecap="round"
-                                                    stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <circle cx="9" cy="7" r="4" />
-                                                    <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
-                                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                                                    <path d="M21 21v-2a4 4 0 0 0 -3 -3.85" />
+                                    @can(App\Enums\Permission::EDIT_USERS->value)
+                                        <button type="button"
+                                                class="btn btn-sm btn-icon btn-{{ $user->is_active ? 'warning' : 'success' }} toggle-status"
+                                                data-user-id="{{ $user->id }}"
+                                                data-current-status="{{ $user->is_active ? 'true' : 'false' }}"
+                                                title="{{ $user->is_active ? __('dashboard.users.index.deactivate') : __('dashboard.users.index.activate') }}">
+                                            @if($user->is_active)
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M6 19a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2"/>
+                                                    <path d="M9 13v-7a3 3 0 0 1 6 0v7"/>
                                                 </svg>
-                                            </div>
-                                            <p class="empty-title">{{ __('dashboard.users.index.no_users_found') }}</p>
-                                            <p class="empty-subtitle text-secondary">
-                                                {{ __('dashboard.users.index.no_users_subtitle') }}</p>
-                                            <div class="empty-action">
-                                                @can(\App\Enums\Permission::CREATE_USERS->value)
-                                                    <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                            stroke-linecap="round" stroke-linejoin="round">
-                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                            <path d="M12 5l0 14" />
-                                                            <path d="M5 12l14 0" />
-                                                        </svg>
-                                                        {{ __('dashboard.users.index.add_first_user') }}
-                                                    </a>
+                                            @else
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-4z"/>
+                                                    <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/>
+                                                    <path d="M8 11v-5a4 4 0 0 1 8 0"/>
+                                                </svg>
+                                            @endif
+                                        </button>
+                                    @endcan
+
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu">
+                                            @can(App\Enums\Permission::EDIT_USERS->value)
+                                                <a class="dropdown-item" href="{{ route('dashboard.users.edit', $user) }}">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
+                                                        <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
+                                                        <path d="M16 5l3 3"/>
+                                                    </svg>
+                                                    {{ __('dashboard.users.index.edit') }}
+                                                </a>
+                                            @endcan
+
+                                            @can(App\Enums\Permission::MANAGE_STAFF_PROFILES->value)
+                                                <a class="dropdown-item" href="{{ route('dashboard.users.staff-profile.show', $user) }}">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                        <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4"/>
+                                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                                        <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/>
+                                                        <path d="M21 21v-4a4 4 0 0 0 -3 -3.85"/>
+                                                    </svg>
+                                                    {{ $user->staffProfile
+                                                        ? __('dashboard.users.index.edit_staff_profile')
+                                                        : __('dashboard.users.index.create_staff_profile') }}
+                                                </a>
+                                            @endcan
+
+                                            @unless($user->email_verified_at)
+                                                @can(App\Enums\Permission::EDIT_USERS->value)
+                                                    <form method="POST"
+                                                          action="{{ route('dashboard.users.resend-verification', $user) }}"
+                                                          class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="dropdown-item">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                                <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/>
+                                                                <path d="M3 7l9 6l9 -6"/>
+                                                            </svg>
+                                                            {{ __('dashboard.users.index.resend_verification') }}
+                                                        </button>
+                                                    </form>
                                                 @endcan
-                                            </div>
+                                            @endunless
+
+                                            <div class="dropdown-divider"></div>
+
+                                            @can(App\Enums\Permission::DELETE_USERS->value)
+                                                <form method="POST"
+                                                      action="{{ route('dashboard.users.destroy', $user) }}"
+                                                      class="d-inline delete-user-form">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="dropdown-item text-danger">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                            <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
+                                                            <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                                            <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                                                        </svg>
+                                                        {{ __('dashboard.users.index.delete') }}
+                                                    </button>
+                                                </form>
+                                            @endcan
                                         </div>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                                    </div>
+
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+
+                </x-data-table>
 
                 <!-- Pagination -->
                 <x-pagination :paginator="$users" />
@@ -447,334 +388,158 @@
         </div>
     </div>
 
-    <!-- Bulk Delete Form -->
+    <!-- Hidden bulk-delete form (populated by JS) -->
     @can(App\Enums\Permission::DELETE_USERS->value)
-        <form id="bulk-delete-form" method="POST" action="{{ route('dashboard.users.bulk-delete') }}" style="display: none;">
+        <form id="bulk-delete-form"
+              method="POST"
+              action="{{ route('dashboard.users.bulk-delete') }}"
+              style="display:none;">
             @csrf
             <div id="bulk-user-ids-container"></div>
         </form>
     @endcan
 @endsection
 
+<!-- ════════════════════════════════════════════════════════════════════════
+     PAGE-SPECIFIC STYLES  (generic RTL + table styles are in x-data-table)
+════════════════════════════════════════════════════════════════════════ -->
 @push('css')
-    <style>
-        [dir="rtl"] {
-            direction: rtl;
-            text-align: right;
-        }
+<style>
+    /* Staff Profile column responsive */
+    @media (max-width: 991.98px) { .staff-profile-col { min-width: 150px; } }
+    @media (max-width: 767.98px) {
+        .staff-profile-col             { min-width: 120px; }
+        .staff-profile-col .badge      { font-size: .65rem; padding: .15rem .35rem; }
+    }
+    [dir="rtl"] .staff-profile-col        { text-align: right; }
+    [dir="rtl"] .staff-profile-col .d-flex { flex-direction: column; align-items: flex-start; }
 
-        [dir="rtl"] .ms-auto {
-            margin-left: auto !important;
-            margin-right: unset !important;
-        }
-
-        [dir="rtl"] .me-auto {
-            margin-right: auto !important;
-            margin-left: unset !important;
-        }
-
-        [dir="rtl"] .ms-3 {
-            margin-left: 1rem !important;
-            margin-right: unset !important;
-        }
-
-        [dir="rtl"] .me-3 {
-            margin-right: 1rem !important;
-            margin-left: unset !important;
-        }
-
-        [dir="rtl"] .pagination {
-            direction: rtl;
-        }
-
-        [dir="rtl"] .pagination .page-link {
-            margin-left: 0.25rem;
-            margin-right: 0;
-        }
-
-        [dir="rtl"] .input-group {
-            flex-direction: row-reverse;
-        }
-
-        [dir="rtl"] .input-group .form-control {
-            text-align: right;
-        }
-
-        [dir="rtl"] .input-group-text {
-            border-radius: 0 !important;
-        }
-
-        [dir="rtl"] .input-group .form-select,
-        [dir="rtl"] .input-group .form-control[type="number"] {
-            border-radius: 0 !important;
-        }
-
-        [dir="rtl"] .input-group .btn {
-            border-radius: 0 !important;
-        }
-
-        /* Ensure pagination icons and text align correctly */
-        [dir="rtl"] .page-link {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        [dir="rtl"] .page-link .icon {
-            margin-left: 0.25rem;
-            margin-right: 0;
-        }
-
-        /* Small screen adjustments */
-        @media (max-width: 767.98px) {
-            .card-footer .d-flex {
-                flex-direction: column;
-                align-items: stretch !important;
-            }
-
-            .card-footer .d-flex>div {
-                width: 100% !important;
-                margin: 0.5rem 0 !important;
-            }
-
-            .card-footer .input-group {
-                width: 100%;
-            }
-
-            .card-footer .pagination {
-                justify-content: center;
-            }
-
-            .card-footer .navbar-text {
-                text-align: center;
-            }
-        }
-
-        /* Staff Profile Column Responsive */
-        @media (max-width: 991.98px) {
-            .staff-profile-col {
-                min-width: 150px;
-            }
-        }
-
-        @media (max-width: 767.98px) {
-            .staff-profile-col {
-                min-width: 120px;
-            }
-
-            .staff-profile-col .badge {
-                font-size: 0.65rem;
-                padding: 0.15rem 0.35rem;
-            }
-        }
-
-        /* Skills tooltip styling */
-        .badge[title] {
-            cursor: help;
-        }
-
-        /* RTL Support for Staff Profile Column */
-        [dir="rtl"] .staff-profile-col {
-            text-align: right;
-        }
-
-        [dir="rtl"] .staff-profile-col .d-flex {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-    </style>
+    /* Tooltip cursor on skill badges */
+    .badge[title] { cursor: help; }
+</style>
 @endpush
 
+<!-- ════════════════════════════════════════════════════════════════════════
+     PAGE-SPECIFIC SCRIPTS
+     The component handles: select-all, row-checkboxes, bulk-bar show/hide.
+     This section only handles: bulk-delete, individual-delete, toggle-status.
+════════════════════════════════════════════════════════════════════════ -->
 @push('js')
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Auto-submit filters on change
-            const filterForm = document.getElementById('filters-form');
-            // const filterSelects = filterForm.querySelectorAll('select[name="status"], select[name="verified"], select[name="role"], select[name="per_page"]');
+<script>
+document.addEventListener('DOMContentLoaded', function () {
 
-            // filterSelects.forEach(select => {
-            //     select.addEventListener('change', () => {
-            //         filterForm.submit();
-            //     });
-            // });
+    const usersTable = document.getElementById('users-table');
 
-            // Checkbox functionality
-            const selectAllCheckbox = document.getElementById('select-all');
-            const userCheckboxes = document.querySelectorAll('.user-checkbox');
-            const bulkActionsDiv = document.getElementById('bulk-actions');
-            const selectedCountSpan = document.getElementById('selected-count');
+    /* ── Bulk delete ────────────────────────────────────────────────── */
+    document.getElementById('bulk-delete-btn')?.addEventListener('click', function (e) {
+        e.preventDefault();
 
-            function updateBulkActions() {
-                const selectedCheckboxes = document.querySelectorAll('.user-checkbox:checked');
-                const selectedCount = selectedCheckboxes.length;
+        // Use the public API exposed by initDataTable()
+        const selectedIds = usersTable._getSelectedIds();
 
-                if (selectedCount > 0) {
-                    bulkActionsDiv.style.display = 'block';
-                    selectedCountSpan.textContent = selectedCount;
-                } else {
-                    bulkActionsDiv.style.display = 'none';
+        if (selectedIds.length === 0) {
+            Swal.fire({
+                title: '{{ __('dashboard.users.index.no_users_selected') }}',
+                text:  '{{ __('dashboard.users.index.select_users_message') }}',
+                icon:  'warning',
+                confirmButtonText:  '{{ __('dashboard.users.index.ok') }}',
+                confirmButtonColor: '#3085d6',
+            });
+            return;
+        }
+
+        Swal.fire({
+            title:              '{{ __('dashboard.users.index.delete_selected_confirm') }}',
+            text:               '{{ __('dashboard.users.index.delete_selected_message') }}',
+            icon:               'warning',
+            showCancelButton:   true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor:  '#6c757d',
+            confirmButtonText:  '{{ __('dashboard.users.index.yes_delete') }}',
+            cancelButtonText:   '{{ __('dashboard.users.index.cancel') }}',
+        }).then((result) => {
+            if (!result.isConfirmed) return;
+
+            const container = document.getElementById('bulk-user-ids-container');
+            container.innerHTML = '';
+            selectedIds.forEach(id => {
+                const input  = document.createElement('input');
+                input.type   = 'hidden';
+                input.name   = 'user_ids[]';
+                input.value  = id;
+                container.appendChild(input);
+            });
+            document.getElementById('bulk-delete-form').submit();
+        });
+    });
+
+    /* ── Individual delete ──────────────────────────────────────────── */
+    document.querySelectorAll('.delete-user-form').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            Swal.fire({
+                title:              '{{ __('dashboard.users.index.delete_user_confirm') }}',
+                text:               '{{ __('dashboard.users.index.delete_user_message') }}',
+                icon:               'warning',
+                showCancelButton:   true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor:  '#6c757d',
+                confirmButtonText:  '{{ __('dashboard.users.index.yes_delete') }}',
+                cancelButtonText:   '{{ __('dashboard.users.index.cancel') }}',
+            }).then(result => { if (result.isConfirmed) form.submit(); });
+        });
+    });
+
+    /* ── Toggle active status ───────────────────────────────────────── */
+    document.querySelectorAll('.toggle-status').forEach(button => {
+        button.addEventListener('click', function () {
+            const userId        = this.dataset.userId;
+            const originalHtml  = this.innerHTML;
+
+            this.disabled  = true;
+            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
+
+            fetch(`/dashboard/users/${userId}/toggle-status`, {
+                method:  'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                },
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data.success) throw new Error(data.message);
+
+                if (data.toast) {
+                    Swal.mixin({
+                        toast: true, position: 'top-end',
+                        showConfirmButton: false, timer: 3000, timerProgressBar: true,
+                        didOpen: t => {
+                            t.addEventListener('mouseenter', Swal.stopTimer);
+                            t.addEventListener('mouseleave', Swal.resumeTimer);
+                        },
+                    }).fire({ icon: data.toast.icon, title: data.toast.title, text: data.toast.text });
                 }
-            }
 
-            // Select all functionality
-            selectAllCheckbox.addEventListener('change', function () {
-                userCheckboxes.forEach(checkbox => {
-                    checkbox.checked = this.checked;
+                setTimeout(() => location.reload(), 1000);
+            })
+            .catch(error => {
+                Swal.mixin({
+                    toast: true, position: 'top-end',
+                    showConfirmButton: false, timer: 4000, timerProgressBar: true,
+                }).fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.users.index.error') }}',
+                    text:  error.message || '{{ __('dashboard.users.index.something_went_wrong') }}',
                 });
-                updateBulkActions();
-            });
 
-            // Individual checkbox functionality
-            userCheckboxes.forEach(checkbox => {
-                checkbox.addEventListener('change', function () {
-                    const allChecked = Array.from(userCheckboxes).every(cb => cb.checked);
-                    const someChecked = Array.from(userCheckboxes).some(cb => cb.checked);
-
-                    selectAllCheckbox.checked = allChecked;
-                    selectAllCheckbox.indeterminate = someChecked && !allChecked;
-
-                    updateBulkActions();
-                });
-            });
-
-            // Bulk delete functionality
-            document.getElementById('bulk-delete-btn').addEventListener('click', function (e) {
-                e.preventDefault();
-
-                const selectedCheckboxes = document.querySelectorAll('.user-checkbox:checked');
-                const selectedIds = Array.from(selectedCheckboxes).map(cb => cb.dataset.userId);
-
-                if (selectedIds.length === 0) {
-                    Swal.fire({
-                        title: '{{ __('dashboard.users.index.no_users_selected') }}',
-                        text: '{{ __('dashboard.users.index.select_users_message') }}',
-                        icon: 'warning',
-                        confirmButtonText: '{{ __('dashboard.users.index.ok') }}',
-                        confirmButtonColor: '#3085d6'
-                    });
-                    return;
-                }
-
-                Swal.fire({
-                    title: '{{ __('dashboard.users.index.delete_selected_confirm') }}',
-                    text: '{{ __('dashboard.users.index.delete_selected_message') }}',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#dc3545',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: '{{ __('dashboard.users.index.yes_delete') }}',
-                    cancelButtonText: '{{ __('dashboard.users.index.cancel') }}'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        const container = document.getElementById('bulk-user-ids-container');
-                        container.innerHTML = ''; // مسح القيم القديمة
-                        selectedIds.forEach(id => {
-                            const input = document.createElement('input');
-                            input.type = 'hidden';
-                            input.name = 'user_ids[]'; // لاحظ الأقواس [] ← هذا يجعلها مصفوفة في PHP
-                            input.value = id;
-                            container.appendChild(input);
-                        });
-                        document.getElementById('bulk-delete-form').submit();
-                    }
-                });
-            });
-
-            // Individual delete functionality
-            document.querySelectorAll('.delete-user-form').forEach(form => {
-                form.addEventListener('submit', function (e) {
-                    e.preventDefault();
-
-                    Swal.fire({
-                        title: '{{ __('dashboard.users.index.delete_user_confirm') }}',
-                        text: '{{ __('dashboard.users.index.delete_user_message') }}',
-                        icon: 'warning',
-                        showCancelButton: true,
-                        confirmButtonColor: '#dc3545',
-                        cancelButtonColor: '#6c757d',
-                        confirmButtonText: '{{ __('dashboard.users.index.yes_delete') }}',
-                        cancelButtonText: '{{ __('dashboard.users.index.cancel') }}'
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            form.submit();
-                        }
-                    });
-                });
-            });
-
-            // Toggle status functionality
-            document.querySelectorAll('.toggle-status').forEach(button => {
-                button.addEventListener('click', function () {
-                    const userId = this.dataset.userId;
-                    const currentStatus = this.dataset.currentStatus === 'true';
-                    const action = currentStatus ? '{{ __('dashboard.users.index.deactivate') }}' : '{{ __('dashboard.users.index.activate') }}';
-
-                    // Show loading state
-                    this.disabled = true;
-                    const originalHtml = this.innerHTML;
-                    this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span>';
-
-                    fetch(`/dashboard/users/${userId}/toggle-status`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                        }
-                    })
-                        .then(response => response.json())
-                        .then(data => {
-                            if (data.success) {
-                                // Show toast notification
-                                if (data.toast) {
-                                    const Toast = Swal.mixin({
-                                        toast: true,
-                                        position: 'top-end',
-                                        showConfirmButton: false,
-                                        timer: 3000,
-                                        timerProgressBar: true,
-                                        didOpen: (toast) => {
-                                            toast.addEventListener('mouseenter', Swal.stopTimer)
-                                            toast.addEventListener('mouseleave', Swal.resumeTimer)
-                                        }
-                                    });
-
-                                    Toast.fire({
-                                        icon: data.toast.icon,
-                                        title: data.toast.title,
-                                        text: data.toast.text
-                                    });
-                                }
-
-                                // Reload the page to update the UI
-                                setTimeout(() => {
-                                    location.reload();
-                                }, 1000);
-                            } else {
-                                throw new Error(data.message);
-                            }
-                        })
-                        .catch(error => {
-                            // Show error toast
-                            const Toast = Swal.mixin({
-                                toast: true,
-                                position: 'top-end',
-                                showConfirmButton: false,
-                                timer: 4000,
-                                timerProgressBar: true
-                            });
-
-                            Toast.fire({
-                                icon: 'error',
-                                title: '{{ __('dashboard.users.index.error') }}',
-                                text: error.message || '{{ __('dashboard.users.index.something_went_wrong') }}'
-                            });
-
-                            // Restore button state
-                            this.disabled = false;
-                            this.innerHTML = originalHtml;
-                        });
-                });
+                this.disabled  = false;
+                this.innerHTML = originalHtml;
             });
         });
-    </script>
+    });
+
+});
+</script>
 @endpush
+

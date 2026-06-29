@@ -95,18 +95,18 @@
 @endsection
 
 @section('content')
-<div class="row row-deck row-cards">
-    <div class="col-12">
-        <div class="card">
+    <div class="row row-deck row-cards">
+        <div class="col-12">
+            <div class="card">
 
-            <!-- Filters -->
-            <x-table-filter
+                <!-- Filters -->
+                <x-table-filter
                     :action="route('dashboard.partners.index')"
-                    :search-placeholder="__('dashboard.users.index.search_users')"
+                    :search-placeholder="__('dashboard.partners.index.search_partners')"
                 >
-                    {{-- Status --}}
+                    {{-- Type --}}
                     <div class="col-md-2">
-                        <label for="status" class="form-label">{{ __('dashboard.users.index.status') }}</label>
+                        <label for="type" class="form-label">{{ __('dashboard.partners.index.type') }}</label>
                         <select name="type" class="form-select me-2" onchange="this.form.submit()">
                             <option value="">{{ __('dashboard.partners.index.all_types') }}</option>
                             @foreach(\App\Enums\PartnerType::labels() as $value => $label)
@@ -117,9 +117,9 @@
                         </select>
                     </div>
                 
-                    {{-- Verification --}}
+                    {{-- Status --}}
                     <div class="col-md-2">
-                        <label for="verified" class="form-label">{{ __('dashboard.users.index.verified') }}</label>
+                        <label for="is_active" class="form-label">{{ __('dashboard.partners.index.status') }}</label>
                         <select name="is_active" class="form-select me-2" onchange="this.form.submit()">
                             <option value="">{{ __('dashboard.partners.index.all_status') }}</option>
                             <option value="1" {{ request('is_active') == '1' ? 'selected' : '' }}>
@@ -130,112 +130,119 @@
                             </option>
                         </select>
                     </div>
-                
-                    {{-- Role --}}
-                    <div class="col-md-2">
-                        
-                    </div>
                 </x-table-filter>
-            
-            @if (session('success'))
-                <div class="alert alert-success m-3" role="alert">
-                    {{ session('success') }}
-                </div>
-            @endif
 
-            <div class="table-responsive">
-                <table class="table card-table table-vcenter text-nowrap datatable">
-                    <thead>
+                <!-- ════════════════════════════════════════════════════
+                    DATA TABLE
+                    · id              → used by JS to target this table
+                    · show-checkboxes → false (no bulk actions needed)
+                    · has-rows        → false triggers the empty state
+                    · empty-colspan   → must equal total column count (6)
+                ════════════════════════════════════════════════════ -->
+                <x-data-table
+                    id="partners-table"
+                    :show-checkboxes="false"
+                    :has-rows="$partners->isNotEmpty()"
+                    :empty-title="__('dashboard.partners.index.no_partners_found')"
+                    :empty-colspan="6"
+                >
+                    <!-- ── Header ──────────────────────────────────── -->
+                    <x-slot:header>
+                        <th>{{ __('dashboard.partners.index.name') }}</th>
+                        <th>{{ __('dashboard.partners.index.type') }}</th>
+                        <th>{{ __('dashboard.partners.index.email') }}</th>
+                        <th>{{ __('dashboard.partners.index.phone') }}</th>
+                        <th>{{ __('dashboard.partners.index.status') }}</th>
+                        <th class="w-1">{{ __('dashboard.branches.index.actions') }}</th>
+                    </x-slot:header>
+
+                    <!-- ── Empty-state icon ────────────────────────── -->
+                    <x-slot:emptyIcon>
+                        <i class="ti ti-users display-4 text-muted"></i>
+                    </x-slot:emptyIcon>
+
+                    <!-- ── Empty-state action ──────────────────────── -->
+                    <x-slot:emptyAction>
+                        <a href="{{ route('dashboard.partners.create') }}" class="btn btn-primary">
+                            <i class="ti ti-plus me-2"></i>{{ __('dashboard.partners.index.add_first_partner') }}
+                        </a>
+                    </x-slot:emptyAction>
+
+                    <!-- ── Rows ────────────────────────────────────── -->
+                    @foreach($partners as $partner)
                         <tr>
-                            <th>{{ __('dashboard.partners.index.name') }}</th>
-                            <th>{{ __('dashboard.partners.index.type') }}</th>
-                            <th>{{ __('dashboard.partners.index.email') }}</th>
-                            <th>{{ __('dashboard.partners.index.phone') }}</th>
-                            <th>{{ __('dashboard.partners.index.status') }}</th>
-                            <th class="w-1"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($partners as $partner)
-                            <tr>
-                                <td>
-                                    <a href="{{ route('dashboard.partners.show', $partner) }}" class="text-reset text-decoration-none">
-                                        <strong>{{ $partner->name }}</strong>
-                                    </a>
-                                </td>
-                                <td>{{ \App\Enums\PartnerType::labels()[$partner->type] ?? $partner->type }}</td>
-                                <td>{{ $partner->email ?? '-' }}</td>
-                                <td>{{ $partner->phone ?? '-' }}</td>
-                                <td>
-                                    @if($partner->is_active)
-                                        <span class="badge bg-success">{{ __('dashboard.partners.index.active') }}</span>
-                                    @else
-                                        <span class="badge bg-danger">{{ __('dashboard.partners.index.inactive') }}</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <!-- NEW: Clean Actions Dropdown -->
-                                    <div class="action-dropdown">
-                                        <button class="action-dropdown-btn">
-                                            Actions <i class="ti ti-chevron-down"></i>
-                                        </button>
-                                        <div class="action-dropdown-menu">
-                                            <a href="{{ route('dashboard.partners.show', $partner) }}">
-                                                <i class="ti ti-eye"></i> {{ __('dashboard.partners.index.view') }}
-                                            </a>
-                                            <a href="{{ route('dashboard.partners.edit', $partner) }}">
-                                                <i class="ti ti-edit"></i> {{ __('dashboard.partners.index.edit') }}
-                                            </a>
-                                            <form action="{{ route('dashboard.partners.destroy', $partner) }}" method="POST" style="display: inline;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="button" class="danger" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 10px 16px; font-size: 14px;" onclick="confirmDelete(event, '{{ $partner->id }}')">
-                                                    <i class="ti ti-trash"></i> {{ __('dashboard.partners.index.delete') }}
-                                                </button>
-                                            </form>
-                                        </div>
+                            <td>
+                                <a href="{{ route('dashboard.partners.show', $partner) }}" class="text-reset text-decoration-none">
+                                    <strong>{{ $partner->name }}</strong>
+                                </a>
+                            </td>
+                            <td>{{ \App\Enums\PartnerType::labels()[$partner->type] ?? $partner->type }}</td>
+                            <td>{{ $partner->email ?? '-' }}</td>
+                            <td>{{ $partner->phone ?? '-' }}</td>
+                            <td>
+                                @if($partner->is_active)
+                                    <span class="badge bg-success">{{ __('dashboard.partners.index.active') }}</span>
+                                @else
+                                    <span class="badge bg-danger">{{ __('dashboard.partners.index.inactive') }}</span>
+                                @endif
+                            </td>
+                            <td>
+                                <!-- Clean Actions Dropdown -->
+                                <div class="action-dropdown">
+                                    <button class="action-dropdown-btn">
+                                        Actions <i class="ti ti-chevron-down"></i>
+                                    </button>
+                                    <div class="action-dropdown-menu">
+                                        <a href="{{ route('dashboard.partners.show', $partner) }}">
+                                            <i class="ti ti-eye"></i> {{ __('dashboard.partners.index.view') }}
+                                        </a>
+                                        <a href="{{ route('dashboard.partners.edit', $partner) }}">
+                                            <i class="ti ti-edit"></i> {{ __('dashboard.partners.index.edit') }}
+                                        </a>
+                                        <form action="{{ route('dashboard.partners.destroy', $partner) }}" method="POST" class="delete-form">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="danger" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 10px 16px; font-size: 14px;">
+                                                <i class="ti ti-trash"></i> {{ __('dashboard.partners.index.delete') }}
+                                            </button>
+                                        </form>
                                     </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="text-center py-4">
-                                    <i class="ti ti-users display-4 text-muted"></i>
-                                    <p class="mt-2 text-muted">{{ __('dashboard.partners.index.no_partners_found') }}</p>
-                                    <a href="{{ route('dashboard.partners.create') }}" class="btn btn-primary">
-                                        <i class="ti ti-plus me-2"></i>{{ __('dashboard.partners.index.add_first_partner') }}
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </x-data-table>
+
+                <x-pagination :paginator="$partners" />
             </div>
-            <x-pagination :paginator="$partners" />
         </div>
     </div>
-</div>
 @endsection
 
 @push('js')
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-function confirmDelete(event, partnerId) {
-    event.preventDefault();
-    Swal.fire({
-        title: '{{ __("dashboard.partners.index.delete_confirm_title") }}',
-        text: '{{ __("dashboard.partners.index.delete_confirm") }}',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: '{{ __("dashboard.partners.index.delete_confirm_button") }}',
-        cancelButtonText: '{{ __("dashboard.partners.index.cancel") }}'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            event.target.closest('form').submit();
-        }
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Delete confirmation with SweetAlert2
+        document.querySelectorAll('.delete-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                Swal.fire({
+                    title: '{{ __("dashboard.partners.index.delete_confirm_title") }}',
+                    text: '{{ __("dashboard.partners.index.delete_confirm") }}',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '{{ __("dashboard.partners.index.delete_confirm_button") }}',
+                    cancelButtonText: '{{ __("dashboard.partners.index.cancel") }}'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
     });
-}
-</script>
+    </script>
 @endpush

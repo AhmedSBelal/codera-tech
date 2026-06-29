@@ -1537,6 +1537,7 @@ return [
             'confirm_delete_text' => 'Are you sure you want to delete this role? This action cannot be undone.',
             'permissions' => 'Permissions',
             'users' => 'Users',
+            'all_status' => 'All Status',
         ],
         'create' => [
             'modal_title' => 'Create New Role',
@@ -2170,6 +2171,8 @@ return [
             'create_first_group' => 'Create First Group',
             'showing' => 'Showing :from to :to of :total entries',
             'delete_confirm' => 'Are you sure you want to delete this group?',
+            'yes_delete' => 'Yes, delete',
+            'cancel' => 'Cancel',
         ],
         'create' => [
             'create_group' => 'Create Group',
