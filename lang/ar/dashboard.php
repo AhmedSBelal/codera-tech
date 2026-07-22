@@ -2209,7 +2209,13 @@ return [
             'no_courses_selected' => 'لم يتم اختيار أي دورات.',
             'courses_restored_successfully' => 'تم استعادة :count دورات بنجاح.',
             'courses_deleted_permanently' => 'تم الحذف النهائي لـ :count دورات.',
-        ]
+        ],
+        'validation' => [
+            "valid_from_must_be_future" => "يجب أن يكون تاريخ بداية سريان الخصم في المستقبل.",
+            "valid_to_must_be_after_valid_from" => "يجب أن يكون تاريخ نهاية السريان بعد تاريخ البداية.",
+            "valid_to_must_be_at_least_5_minutes" => "يجب أن يكون الفرق بين تاريخ البداية والنهاية 5 دقائق على الأقل.",
+            "please_check_discount_dates" => "يرجى التحقق من تواريخ الخصومات وتصحيح الأخطاء."
+        ],
     ],
     'groups' => [
         'index' => [
@@ -2283,6 +2289,17 @@ return [
             'cancel' => 'إلغاء',
             'end_date_before_start' => 'لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ البدء.',
             'fill_name_in_both_languages' => 'يرجى تعبئة اسم المجموعة باللغتين العربية والإنجليزية.',
+            "group_discounts" => "خصومات المجموعة",
+            "add_discount" => "إضافة خصم",
+            "no_discounts_added" => "لم يتم إضافة أي خصومات حتى الآن.",
+            "discount_type" => "نوع الخصم",
+            "percentage" => "نسبة مئوية",
+            "fixed" => "مبلغ ثابت",
+            "discount_value" => "القيمة",
+            "reason" => "السبب",
+            "valid_from" => "ساري من",
+            "valid_to" => "ساري حتى",
+            "is_active" => "نشط"
         ],
         'edit' => [
             'edit_group' => 'تعديل المجموعة',
@@ -2322,6 +2339,17 @@ return [
             'cancel' => 'إلغاء',
             'end_date_before_start' => 'لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ البدء.',
             'fill_name_in_both_languages' => 'يرجى تعبئة اسم المجموعة باللغتين العربية والإنجليزية.',
+            "group_discounts" => "Group Discounts",
+            "add_discount" => "Add Discount",
+            "no_discounts_added" => "No discounts added yet.",
+            "discount_type" => "Discount Type",
+            "percentage" => "Percentage",
+            "fixed" => "Fixed Amount",
+            "discount_value" => "Value",
+            "reason" => "Reason",
+            "valid_from" => "Valid From",
+            "valid_to" => "Valid To",
+            "is_active" => "Active",
         ],
         'show' => [
             'groups' => 'المجموعات',
@@ -2383,6 +2411,21 @@ return [
             'view' => 'عرض',
             'remove_confirm_title' => 'هل أنت متأكد؟',
             'remove_confirm_button' => 'نعم، قم بإزالته',
+            "discounts" => "الخصومات",
+            "group_discounts" => "خصومات المجموعة",
+            "manage_discounts" => "إدارة الخصومات",
+            "discount_type" => "نوع الخصم",
+            "discount_value" => "قيمة الخصم",
+            "reason" => "السبب",
+            "valid_from" => "ساري من",
+            "valid_to" => "ساري حتى",
+            "percentage" => "نسبة مئوية",
+            "fixed" => "مبلغ ثابت",
+            "active" => "نشط",
+            "inactive" => "غير نشط",
+            "expired" => "منتهي الصلاحية",
+            "not_set" => "غير محدد",
+            "offline" => "غير متصل بالإنترنت"
         ],
         'trashed' => [
             'trashed_groups' => 'المجموعات المحذوفة',
@@ -2405,30 +2448,261 @@ return [
             'empty_trash_warning' => 'سيؤدي هذا إلى حذف جميع المجموعات المحذوفة نهائياً. لا يمكن التراجع عن هذا الإجراء!',
         ],
         'members' => [
+            // ═══════════════════════════════════════════
+            // العناوين والأزرار والتحكم العام (Headers & Actions)
+            // ═══════════════════════════════════════════
             'group_members' => 'أعضاء المجموعة',
             'groups' => 'المجموعات',
-            'enroll_student' => 'تسجيل طالب',
-            'back_to_group' => 'العودة للمجموعة',
             'members_of' => 'أعضاء',
-            'active' => 'نشط',
+            'members_list' => 'قائمة الأعضاء',
+            'enroll_student' => 'تسجيل طالب',
+            'enroll_first_student' => 'تسجيل أول طالب',
+            'enroll' => 'تسجيل',
+            'back_to_group' => 'العودة للمجموعة',
+            'select_student' => 'اختر الطالب',
+            'choose_student' => 'اختر طالباً',
+            'view_student' => 'عرض ملف الطالب',
+            'create_invoice' => 'إنشاء فاتورة',
+            'actions' => 'الإجراءات',
+            'cancel' => 'إلغاء',
+            'remove' => 'إزالة',
+
+            // ═══════════════════════════════════════════
+            // بطاقات الإحصائيات (Statistics Cards)
+            // ═══════════════════════════════════════════
+            'total_members' => 'إجمالي الأعضاء',
+            'members' => 'عضو',
+            'capacity' => 'السعة الإستيعابية',
+            'total_expected' => 'إجمالي المتوقع',
+            'total_cost_all_members' => 'إجمالي التكلفة لجميع الأعضاء',
+            'total_paid' => 'إجمالي المدفوع',
+            'collected' => 'تم تحصيله',
+            'total_remaining' => 'إجمالي المتبقي',
+            'overdue_amount' => 'المبلغ المتأخر',
+
+            // ═══════════════════════════════════════════
+            // الفلاتر والبحث وحالة الدفع (Filters & Financial Status)
+            // ═══════════════════════════════════════════
+            'search' => 'بحث',
+            'search_placeholder' => 'ابحث بالاسم أو الإيميل أو الهاتف...',
+            'payment_method' => 'طريقة الدفع',
+            'full_payment' => 'دفع كامل',
+            'installments' => 'أقساط',
+            'installments_count_short' => 'أقساط',
+            'payment_status' => 'حالة الدفع',
+            'fully_paid' => 'مدفوع بالكامل',
+            'partially_paid' => 'مدفوع جزئياً',
+            'unpaid' => 'غير مدفوع',
+            'has_balance' => 'متبقي عليه مستحقات',
+            'overdue_status' => 'حالة التأخير',
+            'has_overdue_only' => 'المتأخرين فقط',
+            'has_overdue' => 'لديه أقساط متأخرة',
+            'overdue' => 'متأخر',
+
+            // ═══════════════════════════════════════════
+            // حالات الطلاب والتواريخ (Statuses & Dates)
+            // ═══════════════════════════════════════════
+            'student' => 'الطالب',
+            'status' => 'الحالة',
             'all' => 'الكل',
+            'active' => 'نشط',
+            'inactive' => 'غير نشط',
+            'left' => 'منسحب',
+            'suspended' => 'موقوف',
+            'toggle_status' => 'تغيير الحالة',
+            'joined_at' => 'تاريخ الانضمام',
+            'left_at' => 'تاريخ المغادرة',
+            'last_payment' => 'آخر دفعة',
+            'total_cost' => 'التكلفة الإجمالية',
+            'paid' => 'المدفوع',
+            'remaining' => 'المتبقي',
+
+            // ═══════════════════════════════════════════
+            // رسائل التأكيد والنظام (System Messages & Alerts)
+            // ═══════════════════════════════════════════
+            'no_members_found' => 'لم يتم العثور على أعضاء',
             'showing' => 'عرض',
             'to' => 'إلى',
             'of' => 'من',
-            'members' => 'عضو',
-            'student' => 'الطالب',
-            'status' => 'الحالة',
-            'joined_at' => 'تاريخ الانضمام',
-            'left_at' => 'تاريخ المغادرة',
-            'remove' => 'إزالة',
-            'no_members_found' => 'لا يوجد أعضاء',
-            'enroll_first_student' => 'تسجيل أول طالب',
-            'select_student' => 'اختر الطالب',
-            'choose_student' => 'اختر طالباً',
-            'suspended' => 'موقوف',
-            'cancel' => 'إلغاء',
-            'enroll' => 'تسجيل',
+            'remove_confirm_title' => 'هل أنت متأكد؟',
             'remove_confirm' => 'هل أنت متأكد من إزالة هذا الطالب من المجموعة؟',
+            'remove_confirm_button' => 'نعم، قم بالإزالة',
+            'members_retrieved_successfully' => 'تم جلب الأعضاء بنجاح.',
+            'group_is_full' => 'المجموعة ممتلئة ولا يمكن إضافة طلاب جدد.',
+            'student_already_enrolled' => 'الطالب مسجل بالفعل في هذه المجموعة.',
+            'delivery_mode_not_available' => 'طريقة التقديم غير متاحة لهذا الكورس.',
+            'installments_exceed_max' => 'عدد الأقساط يتجاوز الحد الأقصى المسموح (:max).',
+            'student_enrolled_successfully' => 'تم تسجيل الطالب في المجموعة بنجاح.',
+            'enrollment_failed' => 'فشل تسجيل الطالب.',
+            'member_deactivated' => 'تم إلغاء تفعيل العضو بنجاح.',
+            'member_activated' => 'تم تفعيل العضو بنجاح.',
+            'student_removed' => 'تم إزالة الطالب من المجموعة بنجاح.',
+            // ═══════════════════════════════════════════
+            // Page Titles
+            // ═══════════════════════════════════════════
+            'enroll_student' => 'تسجيل طالب',
+            'back_to_members' => 'العودة للأعضاء',
+
+            // ═══════════════════════════════════════════
+            // Group Info
+            // ═══════════════════════════════════════════
+            'capacity' => 'السعة',
+            'available_spots' => 'الأماكن المتاحة',
+            'status_active' => 'نشط',
+            'status_planned' => 'مخطط',
+            'status_completed' => 'مكتمل',
+            'status_cancelled' => 'ملغي',
+            'status_postponed' => 'مؤجل',
+            'mode_online' => 'أونلاين',
+            'mode_offline' => 'حضورى',
+            'mode_hybrid' => 'مختلط',
+
+            // ═══════════════════════════════════════════
+            // Student Selection
+            // ═══════════════════════════════════════════
+            'select_student' => 'اختيار الطالب',
+            'student' => 'الطالب',
+            'choose_student' => 'اختر طالباً',
+            'students_not_enrolled_in_this_group' => 'الطلاب المعروضون هم فقط الذين لم يسجلوا في هذا الجروب',
+            'phone' => 'الهاتف',
+            'email' => 'البريد الإلكتروني',
+
+            // ═══════════════════════════════════════════
+            // Delivery Mode & Pricing
+            // ═══════════════════════════════════════════
+            'delivery_mode_and_pricing' => 'طريقة التقديم والسعر',
+            'delivery_mode' => 'طريقة التقديم',
+            'discount' => 'خصم',
+
+            // ═══════════════════════════════════════════
+            // Payment Method
+            // ═══════════════════════════════════════════
+            'payment_method' => 'طريقة الدفع',
+            'how_to_pay' => 'كيف سيتم الدفع؟',
+            'full_payment' => 'دفعة واحدة كاملة',
+            'full_payment_help' => 'يدفع الطالب المبلغ كاملاً مرة واحدة',
+            'installments' => 'تقسيط',
+            'installments_help' => 'يدفع الطالب على أقساط',
+            'number_of_installments' => 'عدد الأقساط',
+            'max_installments' => 'الحد الأقصى للأقساط',
+
+            // ═══════════════════════════════════════════
+            // Discount
+            // ═══════════════════════════════════════════
+            'manual_discount' => 'خصم يدوي',
+            'additional_discount' => 'خصم إضافي (اختياري)',
+            'manual_discount_help' => 'خصم إضافي بجانب الخصومات التلقائية (الكورس والجروب)',
+
+            // ═══════════════════════════════════════════
+            // Notes
+            // ═══════════════════════════════════════════
+            'notes' => 'ملاحظات',
+            'notes_placeholder' => 'أي ملاحظات خاصة بهذا الطالب في هذا الجروب...',
+
+            // ═══════════════════════════════════════════
+            // Actions
+            // ═══════════════════════════════════════════
+            'cancel' => 'إلغاء',
+
+            // ═══════════════════════════════════════════
+            // Price Summary
+            // ═══════════════════════════════════════════
+            'price_summary' => 'ملخص السعر',
+            'base_price' => 'السعر الأساسي',
+            'mode_discount' => 'خصم طريقة التقديم',
+            'course_discounts' => 'خصومات الكورس',
+            'group_discounts' => 'خصومات الجروب',
+            'total_cost' => 'الإجمالي النهائي',
+            'installment_value' => 'قيمة القسط',
+            'applied_discounts' => 'الخصومات المطبقة',
+            'no_discounts_applied' => 'لا توجد خصومات مطبقة',
+            'mode_default_discount' => 'خصم طريقة التقديم الافتراضي',
+            'course_discount' => 'خصم الكورس',
+            'group_discount' => 'خصم الجروب',
+
+            // ═══════════════════════════════════════════
+            // Help Card
+            // ═══════════════════════════════════════════
+            'help_title' => 'ماذا يحدث بعد التسجيل؟',
+            'help_1' => 'سيتم إنشاء سجل العضو مع حساب السعر تلقائياً',
+            'help_2' => 'إذا كان تقسيطاً، سيتم إنشاء الأقساط تلقائياً',
+            'help_3' => 'يمكنك إصدار فاتورة للطالب من صفحة الأعضاء',
+            'help_4' => 'يمكن للطالب الدفع عبر طرق الدفع المختلفة (كاش، فودافون كاش، تحويل بنكي...)',
+
+            // ═══════════════════════════════════════════
+            // Validation Messages
+            // ═══════════════════════════════════════════
+            'please_select_student' => 'الرجاء اختيار طالب',
+            'please_select_delivery_mode' => 'الرجاء اختيار طريقة التقديم',
+            'please_select_payment_method' => 'الرجاء اختيار طريقة الدفع',
+            'installments_exceed_max' => 'عدد الأقساط يتجاوز الحد الأقصى المسموح',
+            'member_details' => 'تفاصيل التسجيل',
+            'edit_enrollment' => 'تعديل التسجيل',
+            'student_info' => 'بيانات الطالب',
+            'student_not_editable' => 'لا يمكن تغيير الطالب المسجل، احذف التسجيل وأنشئ تسجيل جديد لو أخطأت في الاختيار',
+            'back_to_details' => 'العودة للتفاصيل',
+            'pricing' => 'التسعير',
+            'discount_edit_warning' => 'تعديل الخصم سيؤدي لإعادة توزيع المبلغ المتبقي على الأقساط غير المدفوعة فقط',
+            'current_total_cost' => 'السعر الحالي',
+            'already_paid' => 'المدفوع بالفعل',
+            'discount_below_paid' => 'لا يمكن تقليل السعر لأقل من المبلغ المدفوع بالفعل (:paid)',
+            'member_updated_successfully' => 'تم تحديث بيانات التسجيل بنجاح',
+            'update_failed' => 'فشل تحديث البيانات',
+            'current_installments' => 'الأقساط الحالية',
+            'save_changes' => 'حفظ التغييرات',
+            'payments_history' => 'سجل المدفوعات',
+            'no_payments' => 'لا توجد مدفوعات مسجلة',
+            'no_installments' => 'لا توجد أقساط',
+            'transaction_id' => 'رقم المعاملة',
+            'receipt' => 'الإيصال',
+            'discount' => 'خصم',
+            'status_options' => [
+                'active' => 'نشط',
+                'left' => 'منسحب',
+                'suspended' => 'موقوف',
+                'completed' => 'مكتمل',
+            ],
+            'installment_status' => [
+                'pending' => 'قيد الانتظار',
+                'paid' => 'مدفوع',
+                'overdue' => 'متأخر',
+            ],
+            'payment_methods' => [
+                'cash' => 'نقدي',
+                'bank_transfer' => 'تحويل بنكي',
+                'instapay' => 'إنستاباي',
+                'card' => 'بطاقة',
+                'other' => 'أخرى',
+            ],
+            'payment_progress'       => 'نسبة السداد',
+            'attendance_rate'        => 'نسبة الحضور',
+            'lectures'                => 'محاضرة',
+            'tab_overview'            => 'نظرة عامة',
+            'tab_attendance'          => 'الحضور',
+            'tab_discounts'           => 'الخصومات',
+            'group_info'              => 'بيانات الجروب',
+            'group_code'              => 'كود الجروب',
+            'delivery_mode'           => 'نظام الحضور',
+            'start_date'              => 'تاريخ البداية',
+            'instructor'              => 'المحاضر',
+            'left_at'                 => 'تاريخ الانسحاب',
+            'received_by'             => 'استلمها',
+            'lecture_date'            => 'تاريخ المحاضرة',
+            'topics_covered'          => 'الموضوعات',
+            'not_delivered_yet'       => 'لسه ما اتعملتش',
+            'not_recorded'            => 'لم يُسجَّل',
+            'no_lectures'             => 'لا توجد محاضرات بعد',
+            'group_discounts'         => 'خصومات الجروب (عامة)',
+            'no_group_discounts'      => 'لا يوجد خصم عام على الجروب',
+            'individual_discounts'    => 'خصومات الطالب الفردية',
+            'no_individual_discounts' => 'لا يوجد خصم فردي لهذا الطالب',
+            'inactive'                => 'غير فعّال',
+            'attendance_status' => [
+                'present' => 'حاضر',
+                'absent'  => 'غائب',
+                'late'    => 'متأخر',
+                'excused' => 'معذور',
+            ],
         ],
         'group-schedule' => [
             'days' => [
@@ -2442,9 +2716,9 @@ return [
                 'unknown' => 'غير معروف',
             ],
             'index' => [
-                'group'          => 'المجموعة',
-                'day_of_week'    => 'يوم الأسبوع',
-                'delivery_mode'  => 'طريقة التوصيل',
+                'group' => 'المجموعة',
+                'day_of_week' => 'يوم الأسبوع',
+                'delivery_mode' => 'طريقة التوصيل',
             ],
         ],
         'schedules' => [
@@ -2625,37 +2899,41 @@ return [
             ],
         ],
         'controller' => [
-            'group' => [
-                'groups_retrieved_successfully' => 'Groups retrieved successfully',
-                'group_retrieved_successfully' => 'Group retrieved successfully',
-                'group_updated_successfully' => 'Group updated successfully',
-                'group_created_successfully' => 'Group created successfully',
-                'group_creation_failed' => 'Group creation failed',
-                'group_update_failed' => 'Group update failed',
-                'group_deleted_successfully' => 'Group deleted successfully',
-                'group_deletion_failed' => 'Group deletion failed',
-                'group_members_retrieved_successfully' => 'Group members retrieved successfully',
-                'group_schedules_retrieved_successfully' => 'Group schedules retrieved successfully',
-                'student_enrolled_successfully' => 'Student enrolled successfully',
-                'student_removed_successfully' => 'Student removed successfully',
-                'student_not_found_in_group' => 'Student not found in group',
-                'group_status_updated_successfully' => 'Group status updated successfully',
-                'group_status_update_failed' => 'Group status update failed',
-                'no_upcoming_schedule' => 'No upcoming schedule',
-                'next_schedule_retrieved_successfully' => 'Next schedule retrieved successfully',
-                'trashed_groups_retrieved_successfully' => 'Trashed groups retrieved successfully',
-                'group_restored_successfully' => 'Group restored successfully',
-                'group_restore_failed' => 'Group restore failed',
-                'group_deleted_permanently' => 'Group deleted permanently',
-                'group_permanent_deletion_failed' => 'Group permanent deletion failed',
-                'trash_emptied_successfully' => 'Trash emptied successfully',
-                'empty_trash_failed' => 'Failed to empty trash',
-                'no_groups_selected' => 'No groups selected',
-                'groups_restored_successfully' => ':count groups restored successfully',
-                'bulk_restore_failed' => 'Bulk restore failed',
-                'groups_deleted_permanently' => ':count groups deleted permanently',
-                'bulk_delete_failed' => 'Bulk delete failed',
-            ],
+            'groups_retrieved_successfully' => 'تم جلب المجموعات بنجاح.',
+            'group_created_successfully' => 'تم إنشاء المجموعة بنجاح.',
+            'group_creation_failed' => 'فشل إنشاء المجموعة.',
+            'group_retrieved_successfully' => 'تم جلب بيانات المجموعة بنجاح.',
+            'group_updated_successfully' => 'تم تحديث المجموعة بنجاح.',
+            'group_update_failed' => 'فشل تحديث المجموعة.',
+            'group_deleted_successfully' => 'تم حذف المجموعة بنجاح.',
+            'group_deletion_failed' => 'فشل حذف المجموعة.',
+            'group_members_retrieved_successfully' => 'تم جلب أعضاء المجموعة بنجاح.',
+            'group_schedules_retrieved_successfully' => 'تم جلب مواعيد المجموعة بنجاح.',
+            'student_enrolled_successfully' => 'تم تسجيل الطالب في المجموعة بنجاح.',
+            'student_not_found_in_group' => 'الطالب غير موجود في هذه المجموعة.',
+            'student_removed_successfully' => 'تم إزالة الطالب من المجموعة بنجاح.',
+            'group_status_updated_successfully' => 'تم تحديث حالة المجموعة بنجاح.',
+            'group_status_update_failed' => 'فشل تحديث حالة المجموعة.',
+            'no_upcoming_schedule' => 'لا توجد مواعيد قادمة لهذه المجموعة.',
+            'next_schedule_retrieved_successfully' => 'تم جلب الموعد القادم بنجاح.',
+            'trashed_groups_retrieved_successfully' => 'تم جلب المجموعات المحذوفة بنجاح.',
+            'group_restored_successfully' => 'تم استعادة المجموعة بنجاح.',
+            'group_restore_failed' => 'فشل استعادة المجموعة.', // تم تصحيح النقطة الزائدة في الكود هنا
+            'group_deleted_permanently' => 'تم حذف المجموعة نهائياً.',
+            'group_permanent_deletion_failed' => 'فشل الحذف النهائي للمجموعة.',
+            'trash_emptied_successfully' => 'تم إفراغ سلة المهملات بنجاح.',
+            'empty_trash_failed' => 'فشل إفراغ سلة المهملات.',
+            'no_groups_selected' => 'لم يتم تحديد أي مجموعات.',
+            'groups_restored_successfully' => 'تم استعادة :count من المجموعات بنجاح.',
+            'bulk_restore_failed' => 'فشلت عملية الاستعادة الجماعية.',
+            'groups_deleted_permanently' => 'تم حذف :count من المجموعات نهائياً.',
+            'bulk_delete_failed' => 'فشلت عملية الحذف الجماعي النهائي.',
+        ],
+        'validation' => [
+            "valid_from_must_be_future" => "يجب أن يكون تاريخ بداية سريان الخصم في المستقبل.",
+            "valid_to_must_be_after_valid_from" => "يجب أن يكون تاريخ نهاية السريان بعد تاريخ البداية.",
+            "valid_to_must_be_at_least_5_minutes" => "يجب أن يكون الفرق بين تاريخ البداية والنهاية 5 دقائق على الأقل.",
+            "please_check_discount_dates" => "يرجى التحقق من تواريخ الخصومات وتصحيح الأخطاء."
         ],
     ],
     'lectures' => [
@@ -3030,7 +3308,7 @@ return [
             'convert_confirm_title' => 'تأكيد التحويل إلى طالب',
             'convert_confirm' => 'هل أنت متأكد من تحويل هذا المستخدم إلى طالب؟',
             'convert_confirm_button' => 'نعم، تحويل',
-            
+
 
             // Table Headers
             'full_name' => 'الاسم الكامل',
@@ -3053,92 +3331,96 @@ return [
             'delete_confirm_title' => 'هل أنت متأكد؟',
             'delete_confirm' => 'لن تتمكن من التراجع عن هذا!',
             'delete_confirm_button' => 'نعم، احذفه!',
+
+            'converted' => 'محول',
+            'more_actions' => 'المزيد من الإجراءات',
+
         ],
         'create' => [
             // Page Headers
-            'page_title'        => 'إنشاء مهتم جديد',
-            'page_pretitle'     => 'إدارة المهتمين (Leads)',
-            'card_title'        => 'إنشاء مهتم جديد',
-            'create_title'      => 'إضافة مهتم',
-            'management'        => 'إدارة المهتمين',
+            'page_title' => 'إنشاء مهتم جديد',
+            'page_pretitle' => 'إدارة المهتمين (Leads)',
+            'card_title' => 'إنشاء مهتم جديد',
+            'create_title' => 'إضافة مهتم',
+            'management' => 'إدارة المهتمين',
 
             // Form Labels & Fields
-            'full_name'         => 'الاسم الكامل',
-            'email'             => 'البريد الإلكتروني',
-            'phone'             => 'رقم الهاتف',
-            'branch'            => 'الفرع',
+            'full_name' => 'الاسم الكامل',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'رقم الهاتف',
+            'branch' => 'الفرع',
             'interested_course' => 'الدورة المهتم بها',
-            'assigned_to'       => 'مكلف إلى',
-            'preferred_mode'    => 'نظام الدراسة المفضل',
-            'source'            => 'المصدر',
-            'status'            => 'الحالة',
-            'message'           => 'الرسالة',
+            'assigned_to' => 'مكلف إلى',
+            'preferred_mode' => 'نظام الدراسة المفضل',
+            'source' => 'المصدر',
+            'status' => 'الحالة',
+            'message' => 'الرسالة',
             'message_placeholder' => 'اكتب أي تفاصيل أو ملاحظات إضافية هنا...',
 
             // Select Options
-            'select_branch'     => 'اختر الفرع',
-            'select_course'     => 'اختر الدورة',
-            'select_student'    => 'اختر الطالب',
-            'select_source'     => 'اختر المصدر',
-            'select_mode'       => 'اختر النظام',
+            'select_branch' => 'اختر الفرع',
+            'select_course' => 'اختر الدورة',
+            'select_student' => 'اختر الطالب',
+            'select_source' => 'اختر المصدر',
+            'select_mode' => 'اختر النظام',
 
             // Actions
-            'create_new'        => 'إنشاء جديد',
-            'view_all'          => 'عرض الكل',
-            'save'              => 'حفظ',
-            'cancel'            => 'إلغاء',
+            'create_new' => 'إنشاء جديد',
+            'view_all' => 'عرض الكل',
+            'save' => 'حفظ',
+            'cancel' => 'إلغاء',
         ],
         'edit' => [
             // Page Headers
-            'page_title'     => 'تعديل عميل محتمل',
-            'page_pretitle'  => 'إدارة العملاء المحتملين',
-            'card_title'     => 'تعديل العميل: :name',
-            'edit_title'     => 'تعديل عميل محتمل',
-            'management'     => 'الإدارة',
+            'page_title' => 'تعديل عميل محتمل',
+            'page_pretitle' => 'إدارة العملاء المحتملين',
+            'card_title' => 'تعديل العميل: :name',
+            'edit_title' => 'تعديل عميل محتمل',
+            'management' => 'الإدارة',
 
             // Form Labels
-            'full_name'      => 'الاسم الكامل',
-            'email'          => 'البريد الإلكتروني',
-            'phone'          => 'رقم الهاتف',
-            'branch'         => 'الفرع',
+            'full_name' => 'الاسم الكامل',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'رقم الهاتف',
+            'branch' => 'الفرع',
             'interested_course' => 'الدورة المرغوبة',
-            'assigned_to'    => 'مكلف إلى',
-            'source'         => 'المصدر',
-            'status'         => 'الحالة',
-            'message'        => 'الرسالة',
+            'assigned_to' => 'مكلف إلى',
+            'source' => 'المصدر',
+            'status' => 'الحالة',
+            'message' => 'الرسالة',
             'preferred_mode' => 'الوضع المفضل',
 
             // Select Options
-            'select_branch'  => 'اختر الفرع',
-            'select_course'  => 'اختر الدورة',
+            'select_branch' => 'اختر الفرع',
+            'select_course' => 'اختر الدورة',
             'select_student' => 'اختر الطالب',
-            'select_source'  => 'اختر المصدر',
-            'select_mode'    => 'اختر الوضع',
+            'select_source' => 'اختر المصدر',
+            'select_mode' => 'اختر الوضع',
 
             // Status & Info
-            'enrolled'       => 'مسجل',
-            'status_locked'  => 'الحالة مقفلة بعد التسجيل',
+            'enrolled' => 'مسجل',
+            'status_locked' => 'الحالة مقفلة بعد التسجيل',
 
             // Actions
-            'update'         => 'تحديث',
-            'cancel'         => 'إلغاء',
-            'view_student'   => 'عرض الطالب',
+            'update' => 'تحديث',
+            'cancel' => 'إلغاء',
+            'view_student' => 'عرض الطالب',
 
             // Convert to Student Section
-            'convert_to_student'   => 'تحويل إلى طالب',
-            'convert_description'  => 'تحويل هذا العميل المحتمل إلى سجل طالب.',
-            'student_name'         => 'اسم الطالب',
-            'student_email'        => 'البريد الإلكتروني للطالب',
-            'student_phone'        => 'رقم هاتف الطالب',
-            'student_branch'       => 'الفرع',
+            'convert_to_student' => 'تحويل إلى طالب',
+            'convert_description' => 'تحويل هذا العميل المحتمل إلى سجل طالب.',
+            'student_name' => 'اسم الطالب',
+            'student_email' => 'البريد الإلكتروني للطالب',
+            'student_phone' => 'رقم هاتف الطالب',
+            'student_branch' => 'الفرع',
 
             // Converted Alert
             'converted_to_student' => 'تم تحويل هذا العميل إلى طالب :student',
 
             // Confirmations
-            'convert_confirm_title'   => 'تأكيد التحويل',
-            'convert_confirm'         => 'هل أنت متأكد أنك تريد تحويل :name إلى طالب؟',
-            'convert_confirm_button'  => 'نعم، تحويل',
+            'convert_confirm_title' => 'تأكيد التحويل',
+            'convert_confirm' => 'هل أنت متأكد أنك تريد تحويل :name إلى طالب؟',
+            'convert_confirm_button' => 'نعم، تحويل',
 
             'edit_lead' => 'تعديل العميل :name',
         ],
@@ -3211,34 +3493,36 @@ return [
             'created_successfully' => 'تم إنشاء العميل المحتمل بنجاح!',
             'updated_successfully' => 'تم تحديث العميل المحتمل بنجاح!',
             'deleted_successfully' => 'تم حذف العميل المحتمل بنجاح!',
+            'converted_successfully' => 'تم تحويل العميل المحتمل إلى طالب بنجاح!',
+            'conversion_failed' => 'فشل تحويل العميل المحتمل إلى طالب. يرجى المحاولة مرة أخرى.',
         ],
     ],
     'pagination' => [
-        'showing'              => 'عرض',
-        'to'                   => 'إلى',
-        'of'                   => 'من',
-        'results'              => 'نتيجة',
-        'show'                 => 'عرض',
-        'per_page'             => 'لكل صفحة',
-        'pagination'           => 'التنقل بين الصفحات',
-        'first_page'           => 'الصفحة الأولى',
-        'previous'             => 'السابق',
-        'previous_page'        => 'الصفحة السابقة',
-        'next'                 => 'التالي',
-        'next_page'            => 'الصفحة التالية',
-        'last_page'            => 'الصفحة الأخيرة',
-        'go_to'                => 'اذهب إلى',
-        'page'                 => 'صفحة',
-        'invalid_page_number'  => 'رقم صفحة غير صحيح',
-        'enter_page_number'    => 'أدخل رقماً بين 1 و',
+        'showing' => 'عرض',
+        'to' => 'إلى',
+        'of' => 'من',
+        'results' => 'نتيجة',
+        'show' => 'عرض',
+        'per_page' => 'لكل صفحة',
+        'pagination' => 'التنقل بين الصفحات',
+        'first_page' => 'الصفحة الأولى',
+        'previous' => 'السابق',
+        'previous_page' => 'الصفحة السابقة',
+        'next' => 'التالي',
+        'next_page' => 'الصفحة التالية',
+        'last_page' => 'الصفحة الأخيرة',
+        'go_to' => 'اذهب إلى',
+        'page' => 'صفحة',
+        'invalid_page_number' => 'رقم صفحة غير صحيح',
+        'enter_page_number' => 'أدخل رقماً بين 1 و',
     ],
     'filter' => [
-        'search'        => 'بحث...',
+        'search' => 'بحث...',
         'clear_filters' => 'مسح الفلاتر',
-        'all_status'    => 'كل الحالات',
-        'active'        => 'نشط',
-        'inactive'      => 'غير نشط',
-        'reset'         => 'إعادة تعيين'
+        'all_status' => 'كل الحالات',
+        'active' => 'نشط',
+        'inactive' => 'غير نشط',
+        'reset' => 'إعادة تعيين'
     ],
- 
+
 ];

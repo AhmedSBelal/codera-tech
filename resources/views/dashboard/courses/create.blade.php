@@ -74,12 +74,6 @@
                                         <i class="ti ti-device-laptop me-2"></i>{{ __('dashboard.courses.create.hybrid') }}
                                     </span>
                                 </label>
-                                {{-- <label class="form-selectgroup-item flex-fill">
-                                    <input type="checkbox" name="delivery_modes[]" value="workshop" class="form-selectgroup-input delivery-mode-checkbox" {{ in_array('workshop', old('delivery_modes', [])) ? 'checked' : '' }}>
-                                    <span class="form-selectgroup-label">
-                                        <i class="ti ti-calendar-event me-2"></i>{{ __('dashboard.courses.create.workshop') }}
-                                    </span>
-                                </label> --}}
                             </div>
                             @error('delivery_modes')
                                 <div class="text-danger mt-1">{{ $message }}</div>
@@ -530,10 +524,6 @@
                 </div>
             </div>
 
-            
-
-            
-
             <!-- Form Actions -->
             <div class="card">
                 <div class="card-body">
@@ -553,213 +543,252 @@
 @endsection
 
 @push('js')
-<script>
-let discountIndex = {{ count(old('discounts', [])) }};
+    <script>
+        let discountIndex = {{ count(old('discounts', [])) }};
 
-// ═══════════════════════════════════════════════════════════
-// Delivery Modes ↔ Pricing Fields Synchronization
-// ═══════════════════════════════════════════════════════════
-function syncPricingFields() {
-    const selectedModes = Array.from(document.querySelectorAll('.delivery-mode-checkbox:checked'))
-        .map(cb => cb.value);
-    
-    document.querySelectorAll('.pricing-field').forEach(field => {
-        const mode = field.dataset.mode;
-        const input = field.querySelector('input');
-        
-        if (selectedModes.includes(mode)) {
-            field.style.display = '';
-            if (mode === 'online') {
-                input.required = true;
-            }
-        } else {
-            field.style.display = 'none';
-            input.required = false;
-            input.value = ''; // Clear value when hidden
+        // ═══════════════════════════════════════════════════════════
+        // Delivery Modes ↔ Pricing Fields Synchronization
+        // ═══════════════════════════════════════════════════════════
+        function syncPricingFields() {
+            const selectedModes = Array.from(document.querySelectorAll('.delivery-mode-checkbox:checked'))
+                .map(cb => cb.value);
+            
+            document.querySelectorAll('.pricing-field').forEach(field => {
+                const mode = field.dataset.mode;
+                const input = field.querySelector('input');
+                
+                if (selectedModes.includes(mode)) {
+                    field.style.display = '';
+                    // ✅ إزالة input.required = true; لأن الحقل لم يعد إجبارياً
+                } else {
+                    field.style.display = 'none';
+                    // ✅ إزالة input.required = false;
+                    // ✅ لا نمسح القيمة (input.value = '') حتى لا يفقد المستخدم بياناته إذا ألغى التحديد بالخطأ
+                }
+            });
+            
+            // ✅ إخفاء رسالة التحذير دائماً (لأنها لم تعد ضرورية)
+            const warning = document.getElementById('pricing-warning');
+            if (warning) warning.classList.add('d-none');
         }
-    });
-    
-    // Update warning visibility
-    const hasAnyPrice = selectedModes.some(mode => {
-        const input = document.getElementById('pricing_' + mode);
-        return input && parseFloat(input.value) > 0;
-    });
-    
-    document.getElementById('pricing-warning').classList.toggle('d-none', hasAnyPrice || selectedModes.length === 0);
-}
 
-// Initialize on load
-document.addEventListener('DOMContentLoaded', syncPricingFields);
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', syncPricingFields);
 
-// Listen for checkbox changes
-document.querySelectorAll('.delivery-mode-checkbox').forEach(cb => {
-    cb.addEventListener('change', syncPricingFields);
-});
+        // Listen for checkbox changes
+        document.querySelectorAll('.delivery-mode-checkbox').forEach(cb => {
+            cb.addEventListener('change', function() {
+                // ✅ إذا تم تحديد الوضع، وكان حقل السعر فارغاً، نملؤه تلقائياً بالسعر الافتراضي
+                if (this.checked) {
+                    const mode = this.value;
+                    const input = document.getElementById('pricing_' + mode);
+                    const defaultPrice = document.getElementById('default_price').value;
+                    
+                    if (input && !input.value && defaultPrice) {
+                        input.value = defaultPrice;
+                    }
+                }
+                syncPricingFields();
+            });
+        });
 
-// ═══════════════════════════════════════════════════════════
-// Slug Generation
-// ═══════════════════════════════════════════════════════════
-function generateSlug() {
-    const arTitle = document.getElementById('ar_title')?.value;
-    const enTitle = document.getElementById('en_title')?.value;
-    const title = arTitle || enTitle;
-    const language = arTitle ? 'ar' : 'en';
-    
-    if (!title) return;
-    
-    fetch('{{ route("dashboard.courses.generate-slug") }}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-        },
-        body: JSON.stringify({
-            title: title,
-            language: language
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            document.getElementById('slug').value = data.data.slug;
+        // ═══════════════════════════════════════════════════════════
+        // Slug Generation
+        // ═══════════════════════════════════════════════════════════
+        function generateSlug() {
+            const arTitle = document.getElementById('ar_title')?.value;
+            const enTitle = document.getElementById('en_title')?.value;
+            const title = arTitle || enTitle;
+            const language = arTitle ? 'ar' : 'en';
+            
+            if (!title) return;
+            
+            fetch('{{ route("dashboard.courses.generate-slug") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: JSON.stringify({
+                    title: title,
+                    language: language
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('slug').value = data.data.slug;
+                }
+            })
+            .catch(error => {
+                console.error('Error generating slug:', error);
+            });
         }
-    })
-    .catch(error => {
-        console.error('Error generating slug:', error);
-    });
-}
 
-document.getElementById('ar_title')?.addEventListener('blur', generateSlug);
-document.getElementById('en_title')?.addEventListener('blur', generateSlug);
+        document.getElementById('ar_title')?.addEventListener('blur', generateSlug);
+        document.getElementById('en_title')?.addEventListener('blur', generateSlug);
 
-// ═══════════════════════════════════════════════════════════
-// Course Goals & Outline Management
-// ═══════════════════════════════════════════════════════════
-function addGoal(language) {
-    const container = document.getElementById(language + '_course_goals_container');
-    const div = document.createElement('div');
-    div.className = 'input-group mb-2';
-    div.innerHTML = `
-        <input type="text" class="form-control" name="translations[${language === 'ar' ? '0' : '1'}][course_goals][]" value="">
-        <button type="button" class="btn" onclick="removeGoal(this)">
-            <i class="ti ti-trash"></i>
-        </button>
-    `;
-    container.appendChild(div);
-}
-
-function removeGoal(button) {
-    button.parentElement.remove();
-}
-
-function addOutline(language) {
-    const container = document.getElementById(language + '_course_outline_container');
-    const div = document.createElement('div');
-    div.className = 'input-group mb-2';
-    div.innerHTML = `
-        <input type="text" class="form-control" name="translations[${language === 'ar' ? '0' : '1'}][course_outline][]" value="">
-        <button type="button" class="btn" onclick="removeOutline(this)">
-            <i class="ti ti-trash"></i>
-        </button>
-    `;
-    container.appendChild(div);
-}
-
-function removeOutline(button) {
-    button.parentElement.remove();
-}
-
-// ═══════════════════════════════════════════════════════════
-// Discounts Management (NEW)
-// ═══════════════════════════════════════════════════════════
-function addDiscount() {
-    const container = document.getElementById('discounts-container');
-    const div = document.createElement('div');
-    div.className = 'discount-item border rounded p-3 mb-3';
-    div.innerHTML = `
-        <div class="row g-3">
-            <div class="col-md-3">
-                <label class="form-label">{{ __('dashboard.courses.create.discount_type') ?? 'Type' }}</label>
-                <select name="discounts[${discountIndex}][type]" class="form-select">
-                    <option value="percentage">Percentage (%)</option>
-                    <option value="fixed">Fixed Amount ($)</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">{{ __('dashboard.courses.create.discount_value') ?? 'Value' }}</label>
-                <input type="number" name="discounts[${discountIndex}][value]" class="form-control" step="0.01" min="0">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">{{ __('dashboard.courses.create.discount_reason') ?? 'Reason' }}</label>
-                <input type="text" name="discounts[${discountIndex}][reason]" class="form-control" placeholder="e.g., Summer Campaign">
-            </div>
-            <div class="col-md-5">
-                <label class="form-label">{{ __('dashboard.courses.create.valid_from') ?? 'Valid From' }}</label>
-                <input type="datetime-local" name="discounts[${discountIndex}][valid_from]" class="form-control">
-            </div>
-            <div class="col-md-5">
-                <label class="form-label">{{ __('dashboard.courses.create.valid_to') ?? 'Valid To' }}</label>
-                <input type="datetime-local" name="discounts[${discountIndex}][valid_to]" class="form-control">
-            </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="button" class="btn btn-outline-danger w-100" onclick="removeDiscount(this)">
+        // ═══════════════════════════════════════════════════════════
+        // Course Goals & Outline Management
+        // ═══════════════════════════════════════════════════════════
+        function addGoal(language) {
+            const container = document.getElementById(language + '_course_goals_container');
+            const div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.innerHTML = `
+                <input type="text" class="form-control" name="translations[${language === 'ar' ? '0' : '1'}][course_goals][]" value="">
+                <button type="button" class="btn" onclick="removeGoal(this)">
                     <i class="ti ti-trash"></i>
                 </button>
-            </div>
-        </div>
-    `;
-    container.appendChild(div);
-    discountIndex++;
-}
+            `;
+            container.appendChild(div);
+        }
 
-function removeDiscount(button) {
-    button.closest('.discount-item').remove();
-}
+        function removeGoal(button) {
+            button.parentElement.remove();
+        }
 
-// ═══════════════════════════════════════════════════════════
-// Form Validation
-// ═══════════════════════════════════════════════════════════
-document.getElementById('course-form')?.addEventListener('submit', function(e) {
-    const selectedModes = Array.from(document.querySelectorAll('.delivery-mode-checkbox:checked'));
-    
-    if (selectedModes.length === 0) {
-        e.preventDefault();
-        Swal.fire({
-            icon: 'error',
-            title: '{{ __("dashboard.courses.create.validation_error") }}',
-            text: '{{ __("dashboard.courses.create.please_select_at_least_one_delivery_mode") }}',
+        function addOutline(language) {
+            const container = document.getElementById(language + '_course_outline_container');
+            const div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.innerHTML = `
+                <input type="text" class="form-control" name="translations[${language === 'ar' ? '0' : '1'}][course_outline][]" value="">
+                <button type="button" class="btn" onclick="removeOutline(this)">
+                    <i class="ti ti-trash"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeOutline(button) {
+            button.parentElement.remove();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // Discounts Management
+        // ═══════════════════════════════════════════════════════════
+        function addDiscount() {
+            const container = document.getElementById('discounts-container');
+            const div = document.createElement('div');
+            div.className = 'discount-item border rounded p-3 mb-3';
+            div.innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">{{ __('dashboard.courses.create.discount_type') ?? 'Type' }}</label>
+                        <select name="discounts[${discountIndex}][type]" class="form-select">
+                            <option value="percentage">Percentage (%)</option>
+                            <option value="fixed">Fixed Amount ($)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">{{ __('dashboard.courses.create.discount_value') ?? 'Value' }}</label>
+                        <input type="number" name="discounts[${discountIndex}][value]" class="form-control" step="0.01" min="0">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">{{ __('dashboard.courses.create.discount_reason') ?? 'Reason' }}</label>
+                        <input type="text" name="discounts[${discountIndex}][reason]" class="form-control" placeholder="e.g., Summer Campaign">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">{{ __('dashboard.courses.create.valid_from') ?? 'Valid From' }}</label>
+                        <input type="datetime-local" name="discounts[${discountIndex}][valid_from]" class="form-control">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">{{ __('dashboard.courses.create.valid_to') ?? 'Valid To' }}</label>
+                        <input type="datetime-local" name="discounts[${discountIndex}][valid_to]" class="form-control">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-danger w-100" onclick="removeDiscount(this)">
+                            <i class="ti ti-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            discountIndex++;
+        }
+
+        function removeDiscount(button) {
+            button.closest('.discount-item').remove();
+        }
+
+        // ═══════════════════════════════════════════════════════════
+        // Discount Dates Validation (Front-end)
+        // ═══════════════════════════════════════════════════════════
+        function validateDiscountDates() {
+            let isValid = true;
+            const discountItems = document.querySelectorAll('.discount-item');
+            
+            discountItems.forEach(item => {
+                const validFromInput = item.querySelector('input[name*="[valid_from]"]');
+                const validToInput = item.querySelector('input[name*="[valid_to]"]');
+                
+                let errorDiv = item.querySelector('.discount-date-errors');
+                if (!errorDiv) {
+                    errorDiv = document.createElement('div');
+                    errorDiv.className = 'discount-date-errors text-danger mt-2';
+                    errorDiv.style.fontSize = '0.875em';
+                    item.appendChild(errorDiv);
+                }
+                errorDiv.innerHTML = '';
+
+                if (validFromInput && validFromInput.value && validToInput && validToInput.value) {
+                    const fromDate = new Date(validFromInput.value);
+                    const toDate = new Date(validToInput.value);
+                    const minToDate = new Date(fromDate.getTime() + 5 * 60 * 1000);
+
+                    if (toDate <= fromDate) {
+                        errorDiv.innerHTML += `<div><i class="ti ti-alert-circle me-1"></i>{{ __('dashboard.courses.validation.valid_to_must_be_after_valid_from') }}</div>`;
+                        isValid = false;
+                    } else if (toDate < minToDate) {
+                        errorDiv.innerHTML += `<div><i class="ti ti-alert-circle me-1"></i>{{ __('dashboard.courses.validation.valid_to_must_be_at_least_5_minutes') }}</div>`;
+                        isValid = false;
+                    }
+                }
+            });
+            
+            return isValid;
+        }
+
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('input[name*="[valid_from]"], input[name*="[valid_to]"]')) {
+                validateDiscountDates();
+            }
         });
-        return;
-    }
-    
-    // Check at least one price is entered
-    const hasAnyPrice = selectedModes.some(cb => {
-        const input = document.getElementById('pricing_' + cb.value);
-        return input && parseFloat(input.value) > 0;
-    });
-    
-    if (!hasAnyPrice) {
-        e.preventDefault();
-        Swal.fire({
-            icon: 'error',
-            title: '{{ __("dashboard.courses.create.validation_error") }}',
-            text: '{{ __("dashboard.courses.create.please_enter_at_least_one_price") ?? "Please enter at least one price." }}',
+
+        // ═══════════════════════════════════════════════════════════
+        // Form Validation
+        // ═══════════════════════════════════════════════════════════
+        document.getElementById('course-form')?.addEventListener('submit', function(e) {
+            // ✅ تم إزالة التحقق الإجباري لـ Delivery Modes و Pricing
+            
+            const arTitle = document.getElementById('ar_title')?.value;
+            const enTitle = document.getElementById('en_title')?.value;
+            
+            if (!arTitle || !enTitle) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __("dashboard.courses.create.validation_error") }}',
+                    text: '{{ __("dashboard.courses.create.please_fill_title_in_both_languages") }}',
+                });
+                return;
+            }
+
+            // ✅ التحقق من تواريخ الخصومات قبل الإرسال
+            if (!validateDiscountDates()) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __("dashboard.courses.create.validation_error") }}',
+                    text: '{{ __("dashboard.courses.validation.please_check_discount_dates") }}',
+                });
+                const firstError = document.querySelector('.discount-date-errors:not(:empty)');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
         });
-        return;
-    }
-    
-    const arTitle = document.getElementById('ar_title')?.value;
-    const enTitle = document.getElementById('en_title')?.value;
-    
-    if (!arTitle || !enTitle) {
-        e.preventDefault();
-        Swal.fire({
-            icon: 'error',
-            title: '{{ __("dashboard.courses.create.validation_error") }}',
-            text: '{{ __("dashboard.courses.create.please_fill_title_in_both_languages") }}',
-        });
-        return;
-    }
-});
-</script>
+    </script>
 @endpush

@@ -27,13 +27,6 @@ return new class extends Migration
  
             $table->unsignedSmallInteger('installments_count')->default(1);
  
-            // Optional default discount baked into this specific delivery mode.
-            // Distinct from course_discounts: this is a built-in price reduction
-            // for choosing this mode (e.g. "online is naturally cheaper"),
-            // not a promotional discount campaign.
-            $table->string('default_discount_type', 16)->nullable();
-            $table->decimal('default_discount_value', 12, 2)->nullable();
- 
             $table->boolean('is_active')->default(true);
  
             $table->unsignedBigInteger('created_by')->nullable();

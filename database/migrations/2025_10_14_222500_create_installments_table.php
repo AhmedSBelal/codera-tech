@@ -17,10 +17,14 @@ return new class extends Migration {
 
             $table->integer('installment_number');
             $table->decimal('due_amount', 10, 2);
+            $table->decimal('paid_amount', 10, 2)->default(0);
+            $table->decimal('remaining_amount', 10, 2);
             $table->integer('due_on_lecture_number')->nullable();
 
+            $table->date('due_date')->nullable();
             $table->string('status')->default(InstallmentStatus::PENDING->value);
             $table->timestamp('paid_at')->nullable();
+            
 
             $table->timestamps();
 

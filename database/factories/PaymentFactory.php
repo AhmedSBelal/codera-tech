@@ -5,7 +5,7 @@ namespace Database\Factories;
 use App\Models\GroupMember;
 use App\Models\Payment;
 use App\Models\User;
-use App\Enums\PaymentGateway;
+use App\Enums\PaymentMethod;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -25,7 +25,7 @@ class PaymentFactory extends Factory
             'installment_id' => $hasInstallment ? null : null, // هنربطه في الـ Seeder
             'amount' => $this->faker->randomFloat(2, 500, 5000),
             'payment_date' => $this->faker->dateTimeBetween('-1 year', 'now'),
-            'payment_method' => $this->faker->randomElement(PaymentGateway::cases())->value,
+            'payment_method' => $this->faker->randomElement(PaymentMethod::cases())->value,
             'transaction_id' => $this->faker->optional()->uuid(),
             'notes' => $this->faker->optional()->sentence(),
             'received_by' => User::factory(),

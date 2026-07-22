@@ -135,7 +135,10 @@ Route::prefix('dashboard')
         // Add these routes to your dashboard courses section
         Route::post('courses/bulk-restore', [CourseController::class, 'bulkRestore'])->name('courses.bulk-restore');
         Route::delete('courses/bulk-delete', [CourseController::class, 'bulkDelete'])->name('courses.bulk-delete');
-
+        Route::prefix('courses/{course}')->name('courses.')->group(function () {
+            Route::resource('delivery-modes', CourseDeliveryModeController::class);
+            Route::resource('discounts', CourseDiscountController::class);
+        });
         // FIX: Removed the duplicate resource route that was here.
         Route::resource('courses', CourseController::class);
 
@@ -157,6 +160,13 @@ Route::prefix('dashboard')
         Route::delete('groups/{group}/remove/{student}', [GroupController::class, 'removeStudent'])->name('groups.remove-student');
         Route::post('groups/{group}/toggle-status', [GroupController::class, 'toggleStatus'])->name('groups.toggle-status');
         Route::get('groups/{group}/next-schedule', [GroupController::class, 'getNextSchedule'])->name('groups.next-schedule');
+
+        Route::prefix('groups/{group}')->name('groups.')->group(function () {
+            Route::resource('members', GroupMemberController::class);
+            Route::resource('discounts', GroupDiscountController::class);
+            Route::post('members/{member}/toggle-status', [GroupMemberController::class, 'toggleStatus'])
+                ->name('members.toggle-status');
+        });
 
         // SUGGESTION: Moved API route here for better organization.
         Route::get('api/groups/{group}/students', [GroupController::class, 'getGroupStudents'])->name('api.groups.students');
@@ -241,12 +251,40 @@ Route::prefix('dashboard')
 
         // Reports routes
         Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('dashboard', [ReportController::class, 'dashboard'])->name('dashboard');
+            Route::get('course/{course}', [ReportController::class, 'course'])->name('course');
+            Route::get('branch/{branch}', [ReportController::class, 'branch'])->name('branch');
+            Route::get('campaign/{campaign}', [ReportController::class, 'campaign'])->name('campaign');
+            Route::get('instructor/{instructor}', [ReportController::class, 'instructor'])->name('instructor');
+    
             Route::get('/member-payment-status', [ReportController::class, 'memberPaymentStatus'])->name('member-payment-status');
             Route::get('/instructor-earnings/{group}', [ReportController::class, 'instructorEarnings'])->name('instructor-earnings');
             Route::get('/group-profit/{group}', [ReportController::class, 'groupProfit'])->name('group-profit');
             Route::get('/branch-financials/{branch}', [ReportController::class, 'branchFinancials'])->name('branch-financials');
             Route::get('/monthly-collection', [ReportController::class, 'monthlyCollectionReport'])->name('monthly-collection');
         });
+
+        // ================================================================
+        // FINANCIAL SYSTEM
+        // ================================================================
+        // Invoices Management
+        Route::resource('invoices', InvoiceController::class);
+        Route::post('invoices/{invoice}/payments', [PaymentController::class, 'store'])
+            ->name('invoices.payments.store');
+        Route::get('invoices/{invoice}/print', [InvoiceController::class, 'print'])
+            ->name('invoices.print');
+
+        // Instructor Payments Management
+        Route::resource('instructor-payments', InstructorPaymentController::class);
+        Route::post('instructor-payments/{payment}/approve', [InstructorPaymentController::class, 'approve'])
+            ->name('instructor-payments.approve');
+        Route::post('instructor-payments/{payment}/pay', [InstructorPaymentController::class, 'pay'])
+            ->name('instructor-payments.pay');
+
+            // ================================================================
+            // MARKETING CAMPAIGNS
+            // ================================================================
+            Route::resource('marketing-campaigns', MarketingCampaignController::class);
 
 
     });

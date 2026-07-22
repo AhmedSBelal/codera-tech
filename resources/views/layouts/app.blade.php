@@ -53,7 +53,7 @@
       <div class="page-body">
         <div class="container-xl">
           <!-- BEGIN FLASH MESSAGES -->
-          @if (session('success'))
+          {{-- @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
               <div class="d-flex">
                 <div>
@@ -108,7 +108,7 @@
               </div>
               <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-          @endif
+          @endif --}}
           <!-- END FLASH MESSAGES -->
 
           @yield('content')

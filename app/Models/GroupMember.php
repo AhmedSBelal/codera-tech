@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use App\Enums\PaymentMethodType;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Invoice;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GroupMember extends Model
 {
@@ -17,9 +19,12 @@ class GroupMember extends Model
         'joined_at',
         'left_at',
         'status',
-        'total_cost',
-        'payment_method',
         'discount_amount',
+        'total_cost',
+        'total_paid',
+        'last_payment_at',
+        'payment_method',
+        'notes',
     ];
 
     protected $casts = [
@@ -28,6 +33,8 @@ class GroupMember extends Model
         'total_cost' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'payment_method' => PaymentMethodType::class, // وهنا
+        'last_payment_at' => 'datetime',
+        'total_paid' => 'decimal:2',
     ];
 
     // Constants for status
@@ -59,15 +66,17 @@ class GroupMember extends Model
         return $this->hasMany(Payment::class);
     }
 
+        public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
     public function getPaidAmountAttribute()
     {
         return $this->payments->sum('amount');
     }
 
-    public function getRemainingAmountAttribute()
-    {
-        return $this->total_cost - $this->paid_amount;
-    }
+ 
     // Accessors
     public function getStatusLabelAttribute()
     {
@@ -85,6 +94,30 @@ class GroupMember extends Model
         if (!$this->left_at)
             return null;
         return $this->joined_at->diffInDays($this->left_at) + 1;
+    }
+
+    public function getRemainingAmountAttribute(): float
+    {
+        return max(0, $this->total_cost - $this->paid_amount);
+    }
+
+    public function getPaymentPercentageAttribute(): float
+    {
+        if ($this->total_cost <= 0) return 0;
+        return round(($this->paid_amount / $this->total_cost) * 100, 1);
+    }
+
+    public function getIsFullyPaidAttribute(): bool
+    {
+        return $this->remaining_amount <= 0;
+    }
+
+    public function getHasOverdueAttribute(): bool
+    {
+        return $this->installments()
+            ->where('status', '!=', 'paid')
+            ->where('due_date', '<', now())
+            ->exists();
     }
 
     // Scopes

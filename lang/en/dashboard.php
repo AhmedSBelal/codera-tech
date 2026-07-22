@@ -2204,6 +2204,12 @@ return [
             'no_courses_selected' => 'No courses selected.',
             'courses_restored_successfully' => ':count courses restored successfully.',
             'courses_deleted_permanently' => ':count courses permanently deleted.',
+        ],
+        'validation' => [
+            "valid_from_must_be_future" => "The discount start date must be in the future.",
+            "valid_to_must_be_after_valid_from" => "The end date must be after the start date.",
+            "valid_to_must_be_at_least_5_minutes" => "The difference between the start and end date must be at least 5 minutes.",
+            "please_check_discount_dates" => "Please check the discount dates and correct the errors."
         ]
     ],
     'groups' => [
@@ -2278,6 +2284,17 @@ return [
             'cancel' => 'Cancel',
             'end_date_before_start' => 'End date cannot be before start date.',
             'fill_name_in_both_languages' => 'Please fill the group name in both Arabic and English.',
+            "group_discounts" => "Group Discounts",
+            "add_discount" => "Add Discount",
+            "no_discounts_added" => "No discounts added yet.",
+            "discount_type" => "Discount Type",
+            "percentage" => "Percentage",
+            "fixed" => "Fixed Amount",
+            "discount_value" => "Value",
+            "reason" => "Reason",
+            "valid_from" => "Valid From",
+            "valid_to" => "Valid To",
+            "is_active" => "Active"
         ],
         'edit' => [
             'edit_group' => 'Edit Group',
@@ -2317,6 +2334,17 @@ return [
             'cancel' => 'Cancel',
             'end_date_before_start' => 'End date cannot be before start date.',
             'fill_name_in_both_languages' => 'Please fill the group name in both Arabic and English.',
+            "group_discounts" => "خصومات المجموعة",
+            "add_discount" => "إضافة خصم",
+            "no_discounts_added" => "لم يتم إضافة أي خصومات حتى الآن.",
+            "discount_type" => "نوع الخصم",
+            "percentage" => "نسبة مئوية",
+            "fixed" => "مبلغ ثابت",
+            "discount_value" => "القيمة",
+            "reason" => "السبب",
+            "valid_from" => "ساري من",
+            "valid_to" => "ساري حتى",
+            "is_active" => "نشط",
         ],
         'show' => [
             'groups' => 'Groups',
@@ -2376,6 +2404,21 @@ return [
             'delete_confirm' => 'Are you sure you want to delete this group?',
             'view_member_details' => 'View member details',
             'view' => 'View',
+            "discounts" => "Discounts",
+            "group_discounts" => "Group Discounts",
+            "manage_discounts" => "Manage Discounts",
+            "discount_type" => "Discount Type",
+            "discount_value" => "Discount Value",
+            "reason" => "Reason",
+            "valid_from" => "Valid From",
+            "valid_to" => "Valid To",
+            "percentage" => "Percentage",
+            "fixed" => "Fixed Amount",
+            "active" => "Active",
+            "inactive" => "Inactive",
+            "expired" => "Expired",
+            "not_set" => "Not Set",
+            'offline' => 'Offline',
         ],
         'trashed' => [
             'trashed_groups' => 'Trashed Groups',
@@ -2398,32 +2441,261 @@ return [
             'empty_trash_warning' => 'This will permanently delete all trashed groups. This action cannot be undone!',
         ],
         'members' => [
+            // ═══════════════════════════════════════════
+            // العناوين والأزرار والتحكم العام (Headers & Actions)
+            // ═══════════════════════════════════════════
             'group_members' => 'Group Members',
             'groups' => 'Groups',
-            'enroll_student' => 'Enroll Student',
-            'back_to_group' => 'Back to Group',
             'members_of' => 'Members of',
-            'active' => 'Active',
+            'members_list' => 'Members List',
+            'enroll_student' => 'Enroll Student',
+            'enroll_first_student' => 'Enroll First Student',
+            'enroll' => 'Enroll',
+            'back_to_group' => 'Back to Group',
+            'select_student' => 'Select Student',
+            'choose_student' => 'Choose a student',
+            'view_student' => 'View Student Profile',
+            'create_invoice' => 'Create Invoice',
+            'actions' => 'Actions',
+            'cancel' => 'Cancel',
+            'remove' => 'Remove',
+
+            // ═══════════════════════════════════════════
+            // بطاقات الإحصائيات (Statistics Cards)
+            // ═══════════════════════════════════════════
+            'total_members' => 'Total Members',
+            'members' => 'members',
+            'capacity' => 'Capacity',
+            'total_expected' => 'Total Expected',
+            'total_cost_all_members' => 'Total Cost for All Members',
+            'total_paid' => 'Total Paid',
+            'collected' => 'Collected',
+            'total_remaining' => 'Total Remaining',
+            'overdue_amount' => 'Overdue Amount',
+
+            // ═══════════════════════════════════════════
+            // الفلاتر والبحث وحالة الدفع (Filters & Financial Status)
+            // ═══════════════════════════════════════════
+            'search' => 'Search',
+            'search_placeholder' => 'Search by name, email or phone...',
+            'payment_method' => 'Payment Method',
+            'full_payment' => 'Full Payment',
+            'installments' => 'Installments',
+            'installments_count_short' => 'Installments',
+            'payment_status' => 'Payment Status',
+            'fully_paid' => 'Fully Paid',
+            'partially_paid' => 'Partially Paid',
+            'unpaid' => 'Unpaid',
+            'has_balance' => 'Has Balance',
+            'overdue_status' => 'Overdue Status',
+            'has_overdue_only' => 'Has Overdue Only',
+            'has_overdue' => 'Has Overdue Installments',
+            'overdue' => 'Overdue',
+
+            // ═══════════════════════════════════════════
+            // حالات الطلاب والتواريخ (Statuses & Dates)
+            // ═══════════════════════════════════════════
+            'student' => 'Student',
+            'status' => 'Status',
             'all' => 'All',
+            'active' => 'Active',
+            'inactive' => 'Inactive',
+            'left' => 'Left',
+            'suspended' => 'Suspended',
+            'toggle_status' => 'Change Status',
+            'joined_at' => 'Joined At',
+            'left_at' => 'Left At',
+            'last_payment' => 'Last Payment',
+            'total_cost' => 'Total Cost',
+            'paid' => 'Paid',
+            'remaining' => 'Remaining',
+
+            // ═══════════════════════════════════════════
+            // رسائل التأكيد والنظام (System Messages & Alerts)
+            // ═══════════════════════════════════════════
+            'no_members_found' => 'No members found',
             'showing' => 'Showing',
             'to' => 'to',
             'of' => 'of',
-            'members' => 'members',
-            'student' => 'Student',
-            'status' => 'Status',
-            'joined_at' => 'Joined At',
-            'left_at' => 'Left At',
-            'remove' => 'Remove',
-            'no_members_found' => 'No members found',
-            'enroll_first_student' => 'Enroll First Student',
-            'select_student' => 'Select Student',
-            'choose_student' => 'Choose a student',
-            'suspended' => 'Suspended',
-            'cancel' => 'Cancel',
-            'enroll' => 'Enroll',
-            'remove_confirm' => 'Are you sure you want to remove this student from the group?',
             'remove_confirm_title' => 'Are you sure?',
+            'remove_confirm' => 'Are you sure you want to remove this student from the group?',
             'remove_confirm_button' => 'Yes, remove it',
+            'members_retrieved_successfully' => 'Members retrieved successfully.',
+            'group_is_full' => 'The group is full and new students cannot be added.',
+            'student_already_enrolled' => 'The student is already enrolled in this group.',
+            'delivery_mode_not_available' => 'The delivery mode is not available for this course.',
+            'installments_exceed_max' => 'The number of installments exceeds the maximum allowed (:max).',
+            'student_enrolled_successfully' => 'Student enrolled in the group successfully.',
+            'enrollment_failed' => 'Enrollment failed.',
+            'member_deactivated' => 'Member deactivated successfully.',
+            'member_activated' => 'Member activated successfully.',
+            'student_removed' => 'Student removed from the group successfully.',
+            // ═══════════════════════════════════════════
+            // Page Titles
+            // ═══════════════════════════════════════════
+            'enroll_student' => 'Enroll Student',
+            'back_to_members' => 'Back to Members',
+
+            // ═══════════════════════════════════════════
+            // Group Info
+            // ═══════════════════════════════════════════
+            'capacity' => 'Capacity',
+            'available_spots' => 'Available Spots',
+            'status_active' => 'Active',
+            'status_planned' => 'Planned',
+            'status_completed' => 'Completed',
+            'status_cancelled' => 'Cancelled',
+            'status_postponed' => 'Postponed',
+            'mode_online' => 'Online',
+            'mode_offline' => 'Offline',
+            'mode_hybrid' => 'Hybrid',
+
+            // ═══════════════════════════════════════════
+            // Student Selection
+            // ═══════════════════════════════════════════
+            'select_student' => 'Select Student',
+            'student' => 'Student',
+            'choose_student' => 'Choose a student',
+            'students_not_enrolled_in_this_group' => 'Only students who are not enrolled in this group are displayed',
+            'phone' => 'Phone',
+            'email' => 'Email',
+
+            // ═══════════════════════════════════════════
+            // Delivery Mode & Pricing
+            // ═══════════════════════════════════════════
+            'delivery_mode_and_pricing' => 'Delivery Mode & Pricing',
+            'delivery_mode' => 'Delivery Mode',
+            'discount' => 'Discount',
+
+            // ═══════════════════════════════════════════
+            // Payment Method
+            // ═══════════════════════════════════════════
+            'payment_method' => 'Payment Method',
+            'how_to_pay' => 'How will payment be made?',
+            'full_payment' => 'Full Payment',
+            'full_payment_help' => 'The student pays the entire amount at once',
+            'installments' => 'Installments',
+            'installments_help' => 'The student pays in installments',
+            'number_of_installments' => 'Number of Installments',
+            'max_installments' => 'Maximum Installments',
+
+            // ═══════════════════════════════════════════
+            // Discount
+            // ═══════════════════════════════════════════
+            'manual_discount' => 'Manual Discount',
+            'additional_discount' => 'Additional Discount (Optional)',
+            'manual_discount_help' => 'Additional discount alongside automatic discounts (course and group)',
+
+            // ═══════════════════════════════════════════
+            // Notes
+            // ═══════════════════════════════════════════
+            'notes' => 'Notes',
+            'notes_placeholder' => 'Any specific notes for this student in this group...',
+
+            // ═══════════════════════════════════════════
+            // Actions
+            // ═══════════════════════════════════════════
+            'cancel' => 'Cancel',
+
+            // ═══════════════════════════════════════════
+            // Price Summary
+            // ═══════════════════════════════════════════
+            'price_summary' => 'Price Summary',
+            'base_price' => 'Base Price',
+            'mode_discount' => 'Delivery Mode Discount',
+            'course_discounts' => 'Course Discounts',
+            'group_discounts' => 'Group Discounts',
+            'total_cost' => 'Final Total Cost',
+            'installment_value' => 'Installment Value',
+            'applied_discounts' => 'Applied Discounts',
+            'no_discounts_applied' => 'No discounts applied',
+            'mode_default_discount' => 'Default Delivery Mode Discount',
+            'course_discount' => 'Course Discount',
+            'group_discount' => 'Group Discount',
+
+            // ═══════════════════════════════════════════
+            // Help Card
+            // ═══════════════════════════════════════════
+            'help_title' => 'What happens after enrollment?',
+            'help_1' => 'The member record will be created with automated price calculation.',
+            'help_2' => 'If paying by installments, the installments will be generated automatically.',
+            'help_3' => 'You can issue an invoice for the student from the members page.',
+            'help_4' => 'The student can pay through various payment methods (Cash, Vodafone Cash, Bank Transfer...).',
+
+            // ═══════════════════════════════════════════
+            // Validation Messages
+            // ═══════════════════════════════════════════
+            'please_select_student' => 'Please select a student',
+            'please_select_delivery_mode' => 'Please select a delivery mode',
+            'please_select_payment_method' => 'Please select a payment method',
+            'installments_exceed_max' => 'The number of installments exceeds the maximum allowed limit',
+            'member_details' => 'Registration Details',
+            'edit_enrollment' => 'Edit Enrollment',
+            'student_info' => 'Student Information',
+            'student_not_editable' => 'The registered student cannot be changed. Delete the enrollment and create a new one if you made a mistake.',
+            'back_to_details' => 'Back to Details',
+            'pricing' => 'Pricing',
+            'discount_edit_warning' => 'Modifying the discount will redistribute the remaining amount to unpaid installments only.',
+            'current_total_cost' => 'Current Price',
+            'already_paid' => 'Already Paid',
+            'discount_below_paid' => 'The price cannot be reduced below the amount already paid (:paid)',
+            'member_updated_successfully' => 'Registration details updated successfully.',
+            'update_failed' => 'Failed to update details.',
+            'current_installments' => 'Current Installments',
+            'save_changes' => 'Save Changes',
+            'payments_history' => 'Payments History',
+            'no_payments' => 'No recorded payments',
+            'no_installments' => 'No installments',
+            'transaction_id' => 'Transaction ID',
+            'receipt' => 'Receipt',
+            'discount' => 'Discount',
+            'status_options' => [
+                'active' => 'Active',
+                'left' => 'Withdrawn',
+                'suspended' => 'Suspended',
+                'completed' => 'Completed',
+            ],
+            'installment_status' => [
+                'pending' => 'Pending',
+                'paid' => 'Paid',
+                'overdue' => 'Overdue',
+            ],
+            'payment_methods' => [
+                'cash' => 'Cash',
+                'bank_transfer' => 'Bank Transfer',
+                'instapay' => 'Instapay',
+                'card' => 'Card',
+                'other' => 'Other',
+            ],
+            'payment_progress' => 'Payment Progress',
+            'attendance_rate' => 'Attendance Rate',
+            'lectures' => 'Lectures', // أو Lecture حسب السياق (مفرد/جمع)
+            'tab_overview' => 'Overview',
+            'tab_attendance' => 'Attendance',
+            'tab_discounts' => 'Discounts',
+            'group_info' => 'Group Info',
+            'group_code' => 'Group Code',
+            'delivery_mode' => 'Attendance Mode', // أو Delivery Mode وكلاهما صحيح
+            'start_date' => 'Start Date',
+            'instructor' => 'Instructor',
+            'left_at' => 'Withdrawal Date',
+            'received_by' => 'Received By',
+            'lecture_date' => 'Lecture Date',
+            'topics_covered' => 'Topics Covered',
+            'not_delivered_yet' => 'Not delivered yet', // ترجمة "لسه ما اتعملتش" بشكل احترافي
+            'not_recorded' => 'Not Recorded',
+            'no_lectures' => 'No lectures yet',
+            'group_discounts' => 'Group Discounts (General)',
+            'no_group_discounts' => 'No general discount on this group',
+            'individual_discounts' => 'Individual Student Discounts',
+            'no_individual_discounts' => 'No individual discount for this student',
+            'inactive' => 'Inactive',
+            'attendance_status' => [
+                'present' => 'Present',
+                'absent' => 'Absent',
+                'late' => 'Late',
+                'excused' => 'Excused',
+            ],
         ],
         'group-schedule' => [
             'days' => [
@@ -2437,9 +2709,9 @@ return [
                 'unknown' => 'Unknown',
             ],
             'index' => [
-                'group'          => 'Group',
-                'day_of_week'    => 'Day of Week',
-                'delivery_mode'  => 'Delivery Mode',
+                'group' => 'Group',
+                'day_of_week' => 'Day of Week',
+                'delivery_mode' => 'Delivery Mode',
             ],
         ],
         'schedules' => [
@@ -2652,6 +2924,43 @@ return [
                 ],
             ],
         ],
+        'controller' => [
+            'groups_retrieved_successfully' => 'Groups retrieved successfully.',
+            'group_created_successfully' => 'Group created successfully.',
+            'group_creation_failed' => 'Group creation failed.',
+            'group_retrieved_successfully' => 'Group retrieved successfully.',
+            'group_updated_successfully' => 'Group updated successfully.',
+            'group_update_failed' => 'Group update failed.',
+            'group_deleted_successfully' => 'Group deleted successfully.',
+            'group_deletion_failed' => 'Group deletion failed.',
+            'group_members_retrieved_successfully' => 'Group members retrieved successfully.',
+            'group_schedules_retrieved_successfully' => 'Group schedules retrieved successfully.',
+            'student_enrolled_successfully' => 'Student enrolled successfully.',
+            'student_not_found_in_group' => 'Student not found in this group.',
+            'student_removed_successfully' => 'Student removed successfully.',
+            'group_status_updated_successfully' => 'Group status updated successfully.',
+            'group_status_update_failed' => 'Group status update failed.',
+            'no_upcoming_schedule' => 'No upcoming schedule for this group.',
+            'next_schedule_retrieved_successfully' => 'Next schedule retrieved successfully.',
+            'trashed_groups_retrieved_successfully' => 'Trashed groups retrieved successfully.',
+            'group_restored_successfully' => 'Group restored successfully.',
+            'group_restore_failed' => 'Group restore failed.',
+            'group_deleted_permanently' => 'Group deleted permanently.',
+            'group_permanent_deletion_failed' => 'Group permanent deletion failed.',
+            'trash_emptied_successfully' => 'Trash emptied successfully.',
+            'empty_trash_failed' => 'Empty trash failed.',
+            'no_groups_selected' => 'No groups selected.',
+            'groups_restored_successfully' => 'Selected groups (:count) restored successfully.',
+            'bulk_restore_failed' => 'Bulk restore failed.',
+            'groups_deleted_permanently' => 'Selected groups (:count) deleted permanently.',
+            'bulk_delete_failed' => 'Bulk delete failed.',
+        ],
+        'validation' => [
+            "valid_from_must_be_future" => "The discount start date must be in the future.",
+            "valid_to_must_be_after_valid_from" => "The end date must be after the start date.",
+            "valid_to_must_be_at_least_5_minutes" => "The difference between the start and end date must be at least 5 minutes.",
+            "please_check_discount_dates" => "Please check the discount dates and correct the errors."
+        ]
     ],
     'lectures' => [
         'index' => [
@@ -2842,7 +3151,7 @@ return [
             'link_copied' => 'Link Copied!',
             'copy_failed' => 'Failed to Copy',
             "note_for" => "Note for",
-            'note'  => 'Note',
+            'note' => 'Note',
             'close' => 'Close',
         ],
         'edit' => [
@@ -3046,92 +3355,95 @@ return [
             'delete_confirm' => 'You won\'t be able to revert this!',
             'delete_confirm_button' => 'Yes, delete it!',
 
+            'converted' => 'Converted',
+            'more_actions' => 'More Actions',
+
         ],
         'create' => [
             // Page Headers
-            'page_title'        => 'Create Lead',
-            'page_pretitle'     => 'Lead Management',
-            'card_title'        => 'Create New Lead',
-            'create_title'      => 'Add Lead',
-            'management'        => 'Lead Management',
+            'page_title' => 'Create Lead',
+            'page_pretitle' => 'Lead Management',
+            'card_title' => 'Create New Lead',
+            'create_title' => 'Add Lead',
+            'management' => 'Lead Management',
 
             // Form Labels & Fields
-            'full_name'         => 'Full Name',
-            'email'             => 'Email',
-            'phone'             => 'Phone',
-            'branch'            => 'Branch',
+            'full_name' => 'Full Name',
+            'email' => 'Email',
+            'phone' => 'Phone',
+            'branch' => 'Branch',
             'interested_course' => 'Interested Course',
-            'assigned_to'       => 'Assigned To',
-            'preferred_mode'    => 'Preferred Mode',
-            'source'            => 'Source',
-            'status'            => 'Status',
-            'message'           => 'Message',
+            'assigned_to' => 'Assigned To',
+            'preferred_mode' => 'Preferred Mode',
+            'source' => 'Source',
+            'status' => 'Status',
+            'message' => 'Message',
             'message_placeholder' => 'Type any extra details or notes here...',
 
             // Select Options
-            'select_branch'     => 'Select Branch',
-            'select_course'     => 'Select Course',
-            'select_student'    => 'Select Student',
-            'select_source'     => 'Select Source',
-            'select_mode'       => 'Select Mode',
+            'select_branch' => 'Select Branch',
+            'select_course' => 'Select Course',
+            'select_student' => 'Select Student',
+            'select_source' => 'Select Source',
+            'select_mode' => 'Select Mode',
 
             // Actions
-            'create_new'        => 'Create New',
-            'view_all'          => 'View All',
-            'save'              => 'Save',
-            'cancel'            => 'Cancel',
+            'create_new' => 'Create New',
+            'view_all' => 'View All',
+            'save' => 'Save',
+            'cancel' => 'Cancel',
         ],
         'edit' => [
             // Page Headers
-            'page_title'     => 'Edit Lead',
-            'page_pretitle'  => 'Lead Management',
-            'card_title'     => 'Edit Lead: :name',
-            'edit_title'     => 'Edit Lead',
-            'management'     => 'Management',
+            'page_title' => 'Edit Lead',
+            'page_pretitle' => 'Lead Management',
+            'card_title' => 'Edit Lead: :name',
+            'edit_title' => 'Edit Lead',
+            'management' => 'Management',
 
             // Form Labels
-            'full_name'      => 'Full Name',
-            'email'          => 'Email',
-            'phone'          => 'Phone',
-            'branch'         => 'Branch',
+            'full_name' => 'Full Name',
+            'email' => 'Email',
+            'phone' => 'Phone',
+            'branch' => 'Branch',
             'interested_course' => 'Interested Course',
-            'assigned_to'    => 'Assigned To',
-            'source'         => 'Source',
-            'status'         => 'Status',
-            'message'        => 'Message',
+            'assigned_to' => 'Assigned To',
+            'source' => 'Source',
+            'status' => 'Status',
+            'message' => 'Message',
             'preferred_mode' => 'Preferred Mode',
 
             // Select Options
-            'select_branch'  => 'Select Branch',
-            'select_course'  => 'Select Course',
+            'select_branch' => 'Select Branch',
+            'select_course' => 'Select Course',
             'select_student' => 'Select Student',
-            'select_source'  => 'Select Source',
-            'select_mode'    => 'Select Mode',
+            'select_source' => 'Select Source',
+            'select_mode' => 'Select Mode',
 
             // Status & Info
-            'enrolled'       => 'Enrolled',
-            'status_locked'  => 'Status is locked after enrollment',
+            'enrolled' => 'Enrolled',
+            'status_locked' => 'Status is locked after enrollment',
 
             // Actions
-            'update'         => 'Update',
-            'cancel'         => 'Cancel',
-            'view_student'   => 'View Student',
+            'update' => 'Update',
+            'cancel' => 'Cancel',
+            'view_student' => 'View Student',
 
             // Convert to Student Section
-            'convert_to_student'   => 'Convert To Student',
-            'convert_description'  => 'Convert this lead into a student record.',
-            'student_name'         => 'Student Name',
-            'student_email'        => 'Student Email',
-            'student_phone'        => 'Student Phone',
-            'student_branch'       => 'Branch',
+            'convert_to_student' => 'Convert To Student',
+            'convert_description' => 'Convert this lead into a student record.',
+            'student_name' => 'Student Name',
+            'student_email' => 'Student Email',
+            'student_phone' => 'Student Phone',
+            'student_branch' => 'Branch',
 
             // Converted Alert
             'converted_to_student' => 'This lead has been converted to student :student',
 
             // Confirmations
-            'convert_confirm_title'   => 'Convert Confirmation',
-            'convert_confirm'         => 'Are you sure you want to convert :name to a student?',
-            'convert_confirm_button'  => 'Yes, Convert',
+            'convert_confirm_title' => 'Convert Confirmation',
+            'convert_confirm' => 'Are you sure you want to convert :name to a student?',
+            'convert_confirm_button' => 'Yes, Convert',
 
             'edit_lead' => 'Edit Lead :name',
         ],
@@ -3198,39 +3510,518 @@ return [
 
             // Preferred Mode
             'preferred_mode' => 'Preferred Mode',
+
         ],
         'controller' => [
             // Success Messages
             'created_successfully' => 'Lead created successfully!',
             'updated_successfully' => 'Lead updated successfully!',
             'deleted_successfully' => 'Lead deleted successfully!',
+            'converted_successfully' => 'Lead converted to student successfully!',
+            'conversion_failed' => 'Lead conversion failed. Please try again.',
         ]
     ],
     'pagination' => [
-        'showing'              => 'Showing',
-        'to'                   => 'to',
-        'of'                   => 'of',
-        'results'              => 'results',
-        'show'                 => 'Show',
-        'per_page'             => 'per page',
-        'pagination'           => 'Page navigation',
-        'first_page'           => 'First page',
-        'previous'             => 'Previous',
-        'previous_page'        => 'Previous page',
-        'next'                 => 'Next',
-        'next_page'            => 'Next page',
-        'last_page'            => 'Last page',
-        'go_to'                => 'Go to',
-        'page'                 => 'Page',
-        'invalid_page_number'  => 'Invalid page number',
-        'enter_page_number'    => 'Enter a number between 1 and',
+        'showing' => 'Showing',
+        'to' => 'to',
+        'of' => 'of',
+        'results' => 'results',
+        'show' => 'Show',
+        'per_page' => 'per page',
+        'pagination' => 'Page navigation',
+        'first_page' => 'First page',
+        'previous' => 'Previous',
+        'previous_page' => 'Previous page',
+        'next' => 'Next',
+        'next_page' => 'Next page',
+        'last_page' => 'Last page',
+        'go_to' => 'Go to',
+        'page' => 'Page',
+        'invalid_page_number' => 'Invalid page number',
+        'enter_page_number' => 'Enter a number between 1 and',
     ],
     'filter' => [
-        'search'        => 'Search...',
+        'search' => 'Search...',
         'clear_filters' => 'Clear Filters',
-        'all_status'    => 'All Status',
-        'active'        => 'Active',
-        'inactive'      => 'Inactive',
+        'all_status' => 'All Status',
+        'active' => 'Active',
+        'inactive' => 'Inactive',
         'reset' => 'Reset',
     ],
+    'invoices' => [
+        'index' => [
+            // ═══════════════════════════════════════════
+            // Page Titles
+            // ═══════════════════════════════════════════
+            'title' => 'الفواتير',
+            'management' => 'إدارة الفواتير',
+            'invoices_list' => 'قائمة الفواتير',
+            'create_invoice' => 'إصدار فاتورة جديدة',
+            'edit_invoice' => 'تعديل الفاتورة',
+            'invoice_details' => 'تفاصيل الفاتورة',
+            'create_first_invoice' => 'إصدار أول فاتورة',
+
+            // ═══════════════════════════════════════════
+            // Filters & Search
+            // ═══════════════════════════════════════════
+            'search_invoices' => 'ابحث برقم الفاتورة أو اسم الطالب...',
+            'status' => 'الحالة',
+            'all_status' => 'كل الحالات',
+            'pending' => 'معلقة',
+            'partial' => 'مدفوعة جزئياً',
+            'paid' => 'مدفوعة',
+            'overdue' => 'متأخرة',
+            'cancelled' => 'ملغاة',
+            'date_from' => 'من تاريخ',
+            'date_to' => 'إلى تاريخ',
+
+            // ═══════════════════════════════════════════
+            // Statistics
+            // ═══════════════════════════════════════════
+            'total_invoices' => 'إجمالي الفواتير',
+            'total_amount' => 'إجمالي المبالغ',
+            'paid_amount' => 'المبالغ المحصلة',
+            'remaining_amount' => 'المبالغ المتبقية',
+
+            // ═══════════════════════════════════════════
+            // Table Headers
+            // ═══════════════════════════════════════════
+            'invoice_number' => 'رقم الفاتورة',
+            'student' => 'الطالب',
+            'course' => 'الكورس',
+            'issued_at' => 'تاريخ الإصدار',
+            'actions' => 'الإجراءات',
+
+            // ═══════════════════════════════════════════
+            // Actions
+            // ═══════════════════════════════════════════
+            'view' => 'عرض',
+            'edit' => 'تعديل',
+            'print' => 'طباعة',
+            'create' => 'إنشاء',
+            'update' => 'تحديث',
+            'cancel' => 'إلغاء',
+            'back' => 'رجوع',
+
+            // ═══════════════════════════════════════════
+            // Empty State
+            // ═══════════════════════════════════════════
+            'no_invoices_found' => 'لا توجد فواتير',
+
+            // ═══════════════════════════════════════════
+            // Invoice Info
+            // ═══════════════════════════════════════════
+            'invoice_info' => 'معلومات الفاتورة',
+            'issued_by' => 'أصدرها',
+            'email' => 'البريد الإلكتروني',
+            'phone' => 'الهاتف',
+            'group' => 'المجموعة',
+            'branch' => 'الفرع',
+            'delivery_mode' => 'طريقة التقديم',
+            'installment' => 'القسط',
+            'subtotal' => 'الإجمالي قبل الخصم',
+            'discount' => 'الخصم',
+            'discount_amount' => 'مبلغ الخصم',
+            'total' => 'الإجمالي النهائي',
+            'paid' => 'المدفوع',
+            'remaining' => 'المتبقي',
+            'percentage_paid' => 'النسبة المدفوعة',
+            'notes' => 'ملاحظات',
+            'due_date' => 'تاريخ الاستحقاق',
+            'already_paid' => 'تم دفعه مسبقاً',
+
+            // ═══════════════════════════════════════════
+            // Payments
+            // ═══════════════════════════════════════════
+            'payments_history' => 'سجل المدفوعات',
+            'add_payment' => 'تسجيل دفعة',
+            'payment_date' => 'تاريخ الدفع',
+            'amount' => 'المبلغ',
+            'payment_method' => 'طريقة الدفع',
+            'received_by' => 'استلمها',
+            'no_payments_yet' => 'لا توجد مدفوعات مسجلة بعد',
+            'group_info' => 'معلومات المجموعة',
+            'remaining_to_pay' => 'المتبقي للدفع',
+            'cash' => 'نقداً',
+            'bank_transfer' => 'تحويل بنكي',
+            'wallet' => 'محفظة إلكترونية',
+            'credit_card' => 'بطاقة ائتمان',
+            'check' => 'شيك',
+            'transaction_id' => 'رقم العملية',
+            'transaction_id_placeholder' => 'رقم العملية البنكية أو_reference',
+            'save_payment' => 'حفظ الدفعة',
+
+            // ═══════════════════════════════════════════
+            // Create Form
+            // ═══════════════════════════════════════════
+            'student_membership' => 'الطالب / العضوية',
+            'select_student' => 'اختر الطالب',
+            'full_payment' => 'دفعة كاملة (غير مرتبط بقسط)',
+            'installment_help' => 'اختر قسطاً محدداً إذا كانت الفاتورة لقسط معين، أو اتركه فارغاً للدفع الكامل',
+            'language' => 'لغة الفاتورة',
+        ]
+    ],
+    'expenses' => [
+        'index' => [
+            // ═══════════════════════════════════════════
+            // Page Titles
+            // ═══════════════════════════════════════════
+            'title' => 'المصروفات',
+            'management' => 'إدارة المصروفات',
+            'expenses_list' => 'قائمة المصروفات',
+            'add_expense' => 'إضافة مصروف',
+            'edit_expense' => 'تعديل المصروف',
+            'expense_details' => 'تفاصيل المصروف',
+            'add_first_expense' => 'إضافة أول مصروف',
+
+            // ═══════════════════════════════════════════
+            // Filters & Search
+            // ═══════════════════════════════════════════
+            'search_expenses' => 'ابحث في المصروفات...',
+            'category' => 'الفئة',
+            'all_categories' => 'كل الفئات',
+            'branch' => 'الفرع',
+            'all_branches' => 'كل الفروع',
+            'date_from' => 'من تاريخ',
+            'date_to' => 'إلى تاريخ',
+
+            // ═══════════════════════════════════════════
+            // Statistics
+            // ═══════════════════════════════════════════
+            'total_expenses' => 'إجمالي المصروفات',
+            'total_amount' => 'إجمالي المبالغ',
+            'average' => 'المتوسط',
+
+            // ═══════════════════════════════════════════
+            // Table Headers
+            // ═══════════════════════════════════════════
+            'date' => 'التاريخ',
+            'description' => 'الوصف',
+            'linked_to' => 'مرتبط بـ',
+            'amount' => 'المبلغ',
+            'created_by' => 'أضافها',
+            'recurring' => 'متكرر',
+            'actions' => 'الإجراءات',
+
+            // ═══════════════════════════════════════════
+            // Actions
+            // ═══════════════════════════════════════════
+            'view' => 'عرض',
+            'edit' => 'تعديل',
+            'delete' => 'حذف',
+            'save' => 'حفظ',
+            'update' => 'تحديث',
+            'back' => 'رجوع',
+            'yes' => 'نعم',
+            'no' => 'لا',
+
+            // ═══════════════════════════════════════════
+            // Empty State
+            // ═══════════════════════════════════════════
+            'no_expenses_found' => 'لا توجد مصروفات',
+
+            // ═══════════════════════════════════════════
+            // Delete Confirmation
+            // ═══════════════════════════════════════════
+            'delete_confirm_title' => 'تأكيد الحذف',
+            'delete_confirm' => 'هل أنت متأكد من حذف هذا المصروف؟',
+            'yes_delete' => 'نعم، احذف',
+            'cancel' => 'إلغاء',
+
+            // ═══════════════════════════════════════════
+            // Form Fields
+            // ═══════════════════════════════════════════
+            'expense_info' => 'معلومات المصروف',
+            'created_at' => 'تاريخ الإضافة',
+            'select_category' => 'اختر الفئة',
+            'none' => 'بدون',
+            'select_branch' => 'اختر الفرع',
+            'course' => 'الكورس',
+            'group' => 'المجموعة',
+            'campaign' => 'الحملة التسويقية',
+            'is_recurring' => 'مصروف متكرر',
+            'recurring_help' => 'المصروفات المتكررة مثل الإيجار والمرتبات التي تحدث بشكل دوري',
+            'linked_to_help' => 'يمكنك ربط المصروف بكورس أو مجموعة أو حملة تسويقية معينة لتتبع التكاليف بدقة',
+
+            // ═══════════════════════════════════════════
+            // Categories
+            // ═══════════════════════════════════════════
+            'category_rent' => 'إيجار',
+            'category_salary' => 'مرتبات',
+            'category_advertising' => 'إعلانات',
+            'category_tools' => 'أدوات ومعدات',
+            'category_utilities' => 'مرافق (كهرباء، ماء، إنترنت)',
+            'category_maintenance' => 'صيانة',
+            'category_other' => 'أخرى',
+        ]
+    ],
+    'campaigns' => [
+        'index' => [
+            // ═══════════════════════════════════════════
+            // Page Titles
+            // ═══════════════════════════════════════════
+            'title' => 'الحملات التسويقية',
+            'management' => 'إدارة الحملات',
+            'campaigns_list' => 'قائمة الحملات',
+            'create_campaign' => 'إنشاء حملة تسويقية',
+            'edit_campaign' => 'تعديل الحملة',
+            'campaign_details' => 'تفاصيل الحملة',
+            'create_first_campaign' => 'إنشاء أول حملة',
+
+            // ═══════════════════════════════════════════
+            // Filters & Search
+            // ═══════════════════════════════════════════
+            'search_campaigns' => 'ابحث عن حملة...',
+            'status' => 'الحالة',
+            'all_status' => 'كل الحالات',
+            'draft' => 'مسودة',
+            'active' => 'نشطة',
+            'completed' => 'مكتملة',
+            'cancelled' => 'ملغاة',
+
+            // ═══════════════════════════════════════════
+            // Table Headers
+            // ═══════════════════════════════════════════
+            'name' => 'اسم الحملة',
+            'course' => 'الكورس',
+            'branch' => 'الفرع',
+            'budget' => 'الميزانية',
+            'spent' => 'المصروف',
+            'expenses' => 'المصروفات',
+            'actions' => 'الإجراءات',
+
+            // ═══════════════════════════════════════════
+            // Actions
+            // ═══════════════════════════════════════════
+            'view' => 'عرض',
+            'edit' => 'تعديل',
+            'delete' => 'حذف',
+            'create' => 'إنشاء',
+            'update' => 'تحديث',
+            'cancel' => 'إلغاء',
+            'back' => 'رجوع',
+
+            // ═══════════════════════════════════════════
+            // Empty State
+            // ═══════════════════════════════════════════
+            'no_campaigns_found' => 'لا توجد حملات تسويقية',
+
+            // ═══════════════════════════════════════════
+            // Delete Confirmation
+            // ═══════════════════════════════════════════
+            'delete_confirm_title' => 'تأكيد الحذف',
+            'delete_confirm' => 'هل أنت متأكد من حذف هذه الحملة؟',
+            'yes_delete' => 'نعم، احذف',
+
+            // ═══════════════════════════════════════════
+            // Campaign Info
+            // ═══════════════════════════════════════════
+            'campaign_info' => 'معلومات الحملة',
+            'start_date' => 'تاريخ البداية',
+            'end_date' => 'تاريخ النهاية',
+            'description' => 'الوصف',
+            'none' => 'بدون',
+
+            // ═══════════════════════════════════════════
+            // Performance & ROI
+            // ═══════════════════════════════════════════
+            'performance' => 'الأداء',
+            'students_acquired' => 'الطلاب المكتسبون',
+            'revenue' => 'الإيرادات',
+            'net_profit' => 'صافي الربح',
+            'cost_per_student' => 'التكلفة لكل طالب',
+            'budget_usage' => 'استخدام الميزانية',
+            'roi' => 'العائد على الاستثمار (ROI)',
+            'remaining' => 'المتبقي',
+
+            // ═══════════════════════════════════════════
+            // Expenses in Campaign
+            // ═══════════════════════════════════════════
+            'add_expense' => 'إضافة مصروف للحملة',
+            'no_expenses' => 'لا توجد مصروفات مسجلة لهذه الحملة',
+            'date' => 'التاريخ',
+            'total' => 'الإجمالي',
+            'category' => 'الفئة',
+        ]
+    ],
+    'instructor_payments' => [
+        'index' => [
+            // ═══════════════════════════════════════════
+            // Page Titles
+            // ═══════════════════════════════════════════
+            'title' => 'مدفوعات المدرسين',
+            'management' => 'إدارة مدفوعات المدرسين',
+            'payments_list' => 'قائمة المدفوعات',
+            'create_payment' => 'إنشاء طلب دفع',
+            'create_first_payment' => 'إنشاء أول طلب دفع',
+
+            // ═══════════════════════════════════════════
+            // Filters & Search
+            // ═══════════════════════════════════════════
+            'search_instructors' => 'ابحث باسم المدرس...',
+            'status' => 'الحالة',
+            'all_status' => 'كل الحالات',
+            'pending' => 'معلق',
+            'approved' => 'معتمد',
+            'paid' => 'مدفوع',
+            'rejected' => 'مرفوض',
+            'date_from' => 'من تاريخ',
+            'date_to' => 'إلى تاريخ',
+
+            // ═══════════════════════════════════════════
+            // Statistics
+            // ═══════════════════════════════════════════
+            'total_payments' => 'إجمالي المدفوعات',
+            'pending_amount' => 'المبالغ المعلقة',
+            'paid_amount' => 'المبالغ المدفوعة',
+
+            // ═══════════════════════════════════════════
+            // Table Headers
+            // ═══════════════════════════════════════════
+            'instructor' => 'المدرس',
+            'group' => 'المجموعة',
+            'course' => 'الكورس',
+            'amount' => 'المبلغ',
+            'payment_date' => 'تاريخ الدفع',
+            'method' => 'طريقة الدفع',
+            'actions' => 'الإجراءات',
+
+            // ═══════════════════════════════════════════
+            // Actions
+            // ═══════════════════════════════════════════
+            'approve' => 'اعتماد',
+            'mark_paid' => 'تسجيل كمدفوع',
+            'delete' => 'حذف',
+            'create' => 'إنشاء',
+            'cancel' => 'إلغاء',
+            'back' => 'رجوع',
+
+            // ═══════════════════════════════════════════
+            // Empty State
+            // ═══════════════════════════════════════════
+            'no_payments_found' => 'لا توجد مدفوعات',
+
+            // ═══════════════════════════════════════════
+            // Delete Confirmation
+            // ═══════════════════════════════════════════
+            'delete_confirm_title' => 'تأكيد الحذف',
+            'delete_confirm' => 'هل أنت متأكد من حذف طلب الدفع؟',
+            'yes_delete' => 'نعم، احذف',
+
+            // ═══════════════════════════════════════════
+            // Form Fields
+            // ═══════════════════════════════════════════
+            'select_group' => 'اختر المجموعة',
+            'branch' => 'الفرع',
+            'payment_type' => 'نوع الدفع المتفق عليه',
+            'payment_method' => 'طريقة الدفع',
+            'cash' => 'نقداً',
+            'bank_transfer' => 'تحويل بنكي',
+            'wallet' => 'محفظة إلكترونية',
+            'reference_number' => 'الرقم المرجعي',
+            'reference_placeholder' => 'رقم العملية البنكية أو الحوالة',
+            'notes' => 'ملاحظات',
+        ]
+    ],
+    'report' => [
+        'index' => [
+            // ═══════════════════════════════════════════
+            // Page Titles
+            // ═══════════════════════════════════════════
+            'financial_dashboard' => 'اللوحة المالية',
+            'reports' => 'التقارير',
+            'course_report' => 'تقرير الكورس',
+            'branch_report' => 'تقرير الفرع',
+            'campaign_report' => 'تقرير الحملة التسويقية',
+            'instructor_report' => 'تقرير المدرس',
+
+            // ═══════════════════════════════════════════
+            // Date Filters
+            // ═══════════════════════════════════════════
+            'date_from' => 'من تاريخ',
+            'date_to' => 'إلى تاريخ',
+            'apply' => 'تطبيق',
+            'back' => 'رجوع',
+
+            // ═══════════════════════════════════════════
+            // Main Statistics
+            // ═══════════════════════════════════════════
+            'total_revenue' => 'إجمالي الإيرادات',
+            'total_expenses' => 'إجمالي المصروفات',
+            'instructor_payments' => 'مدفوعات المدرسين',
+            'net_profit' => 'صافي الربح',
+            'revenue' => 'الإيرادات',
+            'expenses' => 'المصروفات',
+            'direct_expenses' => 'المصروفات المباشرة',
+
+            // ═══════════════════════════════════════════
+            // Quick Stats
+            // ═══════════════════════════════════════════
+            'active_students' => 'الطلاب النشطون',
+            'active_courses' => 'الكورسات النشطة',
+            'active_branches' => 'الفروع النشطة',
+            'active_groups' => 'المجموعات النشطة',
+            'groups' => 'المجموعات',
+
+            // ═══════════════════════════════════════════
+            // Chart
+            // ═══════════════════════════════════════════
+            'daily_revenue' => 'الإيرادات اليومية',
+
+            // ═══════════════════════════════════════════
+            // Quick Links
+            // ═══════════════════════════════════════════
+            'course_reports' => 'تقارير الكورسات',
+            'branch_reports' => 'تقارير الفروع',
+
+            // ═══════════════════════════════════════════
+            // Status
+            // ═══════════════════════════════════════════
+            'active' => 'نشط',
+            'inactive' => 'غير نشط',
+
+            // ═══════════════════════════════════════════
+            // Course Report
+            // ═══════════════════════════════════════════
+            'students_stats' => 'إحصائيات الطلاب',
+            'profit_per_student' => 'الربح لكل طالب',
+            'revenue_per_student' => 'الإيراد لكل طالب',
+            'profitability' => 'الربحية',
+            'profit_margin' => 'هامش الربح',
+            'expenses_ratio' => 'نسبة المصروفات',
+
+            // ═══════════════════════════════════════════
+            // Branch Report
+            // ═══════════════════════════════════════════
+            'branch_stats' => 'إحصائيات الفرع',
+            'expenses_breakdown' => 'تفصيل المصروفات',
+            'operational_expenses' => 'المصروفات التشغيلية',
+
+            // ═══════════════════════════════════════════
+            // Campaign Report
+            // ═══════════════════════════════════════════
+            'campaign_performance' => 'أداء الحملة',
+            'budget' => 'الميزانية',
+            'spent' => 'المصروف',
+            'remaining_budget' => 'الميزانية المتبقية',
+            'students_acquired' => 'الطلاب المكتسبون',
+            'cost_per_student' => 'التكلفة لكل طالب',
+            'roi' => 'العائد على الاستثمار',
+            'budget_consumed' => 'الميزانية المستهلكة',
+            'revenue_vs_spent' => 'الإيرادات مقابل المصروفات',
+
+            // ═══════════════════════════════════════════
+            // Instructor Report
+            // ═══════════════════════════════════════════
+            'pending_amount' => 'المبالغ المعلقة',
+            'paid_amount' => 'المبالغ المدفوعة',
+            'payments_history' => 'سجل المدفوعات',
+            'date' => 'التاريخ',
+            'group' => 'المجموعة',
+            'amount' => 'المبلغ',
+            'method' => 'الطريقة',
+            'status' => 'الحالة',
+            'no_payments' => 'لا توجد مدفوعات',
+        ]
+    ]
 ];

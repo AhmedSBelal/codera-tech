@@ -11,6 +11,9 @@ enum LeadStatus: string
     case Enrolled = 'enrolled';
     case NotInterested = 'not_interested';
     case Lost = 'lost';
+    case Proposal = 'proposal';
+    case Negotiation = 'negotiation';
+    case Closed = 'closed';
 
     public static function values(): array
     {
@@ -18,18 +21,20 @@ enum LeadStatus: string
     }
 
     /**
-     * Get readable labels for dropdowns.
+     * Get translated label based on current locale.
+     */
+    public function label(): string
+    {
+        return __('enums.lead_status.' . $this->value);
+    }
+
+    /**
+     * Get all labels as array (for dropdowns).
      */
     public static function labels(): array
     {
-        return [
-            self::New ->value => 'New',
-            self::Contacted->value => 'Contacted',
-            self::FollowUp->value => 'Follow Up',
-            self::Qualified->value => 'Qualified',
-            self::Enrolled->value => 'Enrolled',
-            self::NotInterested->value => 'Not Interested',
-            self::Lost->value => 'Lost',
-        ];
+        return collect(self::cases())
+            ->mapWithKeys(fn ($status) => [$status->value => $status->label()])
+            ->toArray();
     }
 }

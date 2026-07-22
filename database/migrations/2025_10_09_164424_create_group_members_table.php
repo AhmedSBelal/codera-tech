@@ -21,7 +21,9 @@ return new class extends Migration {
             $table->decimal('discount_amount', 10, 2)->default(0); // مبلغ الخصم (لو فيه)
             $table->decimal('total_cost', 10, 2); // السعر الإجمالي للطالب (بعد الخصم لو فيه)
             $table->enum('payment_method', ['full', 'installments']); // طريقة السداد
-           
+            $table->text('notes')->nullable();
+            $table->timestamp('last_payment_at')->nullable();
+            $table->decimal('total_paid', 10, 2)->default(0);
             $table->timestamps();
 
             $table->foreign('student_id')->references('id')->on('students')->onDelete('cascade');

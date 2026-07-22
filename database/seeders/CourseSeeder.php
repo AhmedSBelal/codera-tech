@@ -1027,10 +1027,6 @@ class CourseSeeder extends Seeder
                     // Dummy logic for installments: 1 for online, 2 for hybrid, 3 for offline
                     'installments_count' => $mode === 'online' ? 1 : ($mode === 'hybrid' ? 2 : 3),
 
-                    // Dummy logic for default built-in discount: 5% off for online mode
-                    'default_discount_type' => $mode === 'online' ? 'percentage' : null,
-                    'default_discount_value' => $mode === 'online' ? 5.00 : null,
-
                     'is_active' => true,
                     'created_by' => null,
                     'updated_by' => null,

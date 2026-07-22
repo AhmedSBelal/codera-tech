@@ -8,19 +8,13 @@
             background-color: #4f46e5; border-color: #4f46e5; color: white; padding: 10px 20px; border-radius: 8px; font-weight: 500; display: inline-flex; align-items: center; text-decoration: none; transition: background-color 0.2s, border-color 0.2s;
         }
         .page-actions .btn-primary:hover { background-color: #4338ca; border-color: #4338ca; color: white; }
-        .action-dropdown { position: relative; }
-        .action-dropdown-btn { background: #f3f4f6; border: 1px solid #d1d5db; color: #374151; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: background-color 0.2s; }
-        .action-dropdown-btn:hover { background-color: #e5e7eb; }
-        .action-dropdown-menu { display: none; position: absolute; right: 0; top: 100%; background-color: white; border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); z-index: 50; min-width: 150px; overflow: hidden; }
-        .action-dropdown:hover .action-dropdown-menu { display: block; }
-        .action-dropdown-menu a { display: block; padding: 10px 16px; color: #374151; text-decoration: none; font-size: 14px; transition: background-color 0.2s; }
-        .action-dropdown-menu a:hover { background-color: #f9fafb; color: #4f46e5; }
-        .action-dropdown-menu a i { margin-right: 8px; }
-        .action-dropdown-menu .danger { color: #dc2626; }
-        .action-dropdown-menu .danger:hover { background-color: #fef2f2; color: #b91c1c; }
-        .action-dropdown-menu .success { color: #059669; }
-        .action-dropdown-menu .success:hover { background-color: #f0fdf4; color: #047857; }
-        .badge-enrolled { background-color: #10b981; }
+
+        /* Status badges */
+        .lead-status-badges {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
     </style>
 @endpush
 
@@ -40,6 +34,23 @@
 @endsection
 
 @section('content')
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     Status → Badge color map (Tabler "soft" palette, same style as users)
+═══════════════════════════════════════════════════════════════════════ -->
+@php
+    $statusColorMap = [
+        \App\Enums\LeadStatus::New->value          => 'bg-blue-lt',
+        \App\Enums\LeadStatus::Contacted->value    => 'bg-cyan-lt',
+        \App\Enums\LeadStatus::Qualified->value    => 'bg-purple-lt',
+        \App\Enums\LeadStatus::Proposal->value     => 'bg-indigo-lt',
+        \App\Enums\LeadStatus::Negotiation->value  => 'bg-warning-lt',
+        \App\Enums\LeadStatus::Enrolled->value     => 'bg-green-lt',
+        \App\Enums\LeadStatus::Lost->value         => 'bg-red-lt',
+        \App\Enums\LeadStatus::Closed->value       => 'bg-secondary-lt',
+    ];
+@endphp
+
 <div class="row row-deck row-cards">
     <div class="col-12">
         <div class="card">
@@ -58,7 +69,7 @@
                         @endforeach
                     </select>
                 </div>
-            
+
                 <div class="col-md-2">
                     <label for="source" class="form-label">{{ __('dashboard.leads.index.source') }}</label>
                     <select name="source" class="form-select me-2" onchange="this.form.submit()">
@@ -109,52 +120,236 @@
                 <!-- ── Rows ────────────────────────────────────── -->
                 @foreach($leads as $lead)
                     <tr>
+                        <!-- Full Name -->
                         <td>
                             <a href="{{ route('dashboard.leads.show', $lead) }}" class="text-reset text-decoration-none">
                                 <strong>{{ $lead->full_name }}</strong>
                             </a>
                         </td>
-                        <td>{{ $lead->email ?? '-' }}</td>
-                        <td>{{ $lead->phone }}</td>
-                        <td>{{ $lead->source_label }}</td>
+
+                        <!-- Email -->
                         <td>
-                            <span class="badge {{ $lead->status === \App\Enums\LeadStatus::Enrolled->value ? 'badge-enrolled' : 'bg-blue' }}">
-                                {{ $lead->status_label }}
-                            </span>
-                        </td>
-                        <td>
-                            <div class="action-dropdown">
-                                <button class="action-dropdown-btn">Actions <i class="ti ti-chevron-down"></i></button>
-                                <div class="action-dropdown-menu">
-                                    <a href="{{ route('dashboard.leads.show', $lead) }}">
-                                        <i class="ti ti-eye"></i> {{ __('dashboard.leads.index.view') }}
-                                    </a>
-                                    <a href="{{ route('dashboard.leads.edit', $lead) }}">
-                                        <i class="ti ti-edit"></i> {{ __('dashboard.leads.index.edit') }}
-                                    </a>
-                                    
-                                    {{-- Show convert option only if not already enrolled --}}
-                                    @if($lead->status !== \App\Enums\LeadStatus::Enrolled->value && !$lead->student)
-                                        <form action="{{ route('dashboard.leads.convert', $lead) }}" method="POST" class="convert-form" data-name="{{ $lead->full_name }}">
-                                            @csrf
-                                            <button type="submit" class="success" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 10px 16px; font-size: 14px;">
-                                                <i class="ti ti-user-plus"></i> {{ __('dashboard.leads.index.convert_to_student') }}
-                                            </button>
-                                        </form>
-                                    @else
-                                        <a href="{{ route('dashboard.students.show', $lead->student->id) }}" class="success">
-                                            <i class="ti ti-user-check"></i> {{ __('dashboard.leads.index.view_student') }}
-                                        </a>
-                                    @endif
-                                    
-                                    <form action="{{ route('dashboard.leads.destroy', $lead) }}" method="POST" class="delete-form">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="danger" style="width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 10px 16px; font-size: 14px;">
-                                            <i class="ti ti-trash"></i> {{ __('dashboard.leads.index.delete') }}
-                                        </button>
-                                    </form>
+                            @if($lead->email)
+                                <div class="text-secondary">
+                                    <a href="mailto:{{ $lead->email }}" class="text-reset">{{ $lead->email }}</a>
                                 </div>
+                            @else
+                                <span class="text-muted">—</span>
+                            @endif
+                        </td>
+
+                        <!-- Phone -->
+                        <td>
+                            @if($lead->phone)
+                                <div class="text-secondary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                        <path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/>
+                                    </svg>
+                                    {{ $lead->phone }}
+                                </div>
+                            @else
+                                <span class="text-muted">—</span>
+                            @endif
+                        </td>
+
+                        <!-- Source -->
+                        <td>
+                            <span class="badge bg-azure-lt">{{ $lead->source_label }}</span>
+                        </td>
+
+                        <!-- Status (colored badges like users) -->
+                        <td>
+                            <div class="lead-status-badges">
+                                <span class="badge badge-sm {{ $statusColorMap[$lead->status->value] ?? 'bg-secondary-lt' }}">
+                                    {{ $lead->status_label }}
+                                </span>
+
+                                {{-- Extra contextual badge: enrolled → show student link --}}
+                                @if($lead->status === \App\Enums\LeadStatus::Enrolled->value && $lead->student)
+                                    <span class="badge badge-sm bg-green-lt">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                            <path d="M5 12l5 5l10 -10"/>
+                                        </svg>
+                                        {{ __('dashboard.leads.index.converted') }}
+                                    </span>
+                                @endif
+                            </div>
+                        </td>
+
+                        <!-- Actions (smart inline / dropdown based on count) -->
+                        <td>
+                            @php
+                                /* ── Collect available actions for this lead ──────── */
+                                $actions = [];
+
+                                // 1) View — always available
+                                $actions[] = [
+                                    'key'   => 'view',
+                                    'html'  => '<a href="' . e(route('dashboard.leads.show', $lead)) . '"
+                                                class="btn btn-sm btn-icon btn-primary"
+                                                title="' . e(__('dashboard.leads.index.view')) . '">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                                    <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
+                                                </svg>
+                                            </a>',
+                                ];
+
+                                // 2) Edit — only if not enrolled
+                                if ($lead->status->value !== \App\Enums\LeadStatus::Enrolled->value) {
+                                    $actions[] = [
+                                        'key'  => 'edit',
+                                        'html' => '<a href="' . e(route('dashboard.leads.edit', $lead)) . '"
+                                                   class="btn btn-sm btn-icon btn-outline-primary"
+                                                   title="' . e(__('dashboard.leads.index.edit')) . '">
+                                                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                       <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
+                                                       <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
+                                                       <path d="M16 5l3 3"/>
+                                                   </svg>
+                                               </a>',
+                                    ];
+                                }
+
+                                // 3) Convert OR View Student
+                                if ($lead->status->value !== \App\Enums\LeadStatus::Enrolled->value && !$lead->student) {
+                                    $actions[] = [
+                                        'key'  => 'convert',
+                                        'html' => '<form action="' . e(route('dashboard.leads.convert', $lead)) . '" method="POST" class="convert-form d-inline" data-name="' . e($lead->full_name) . '">
+                                                   ' . csrf_field() . '
+                                                   <button type="submit"
+                                                           class="btn btn-sm btn-icon btn-outline-success"
+                                                           title="' . e(__('dashboard.leads.index.convert_to_student')) . '">
+                                                       <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                           <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                           <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
+                                                       </svg>
+                                                   </button>
+                                               </form>',
+                                    ];
+                                } elseif ($lead->student) {
+                                    $actions[] = [
+                                        'key'  => 'view_student',
+                                        'html' => '<a href="' . e(route('dashboard.students.show', $lead->student->id)) . '"
+                                                   class="btn btn-sm btn-icon btn-outline-success"
+                                                   title="' . e(__('dashboard.leads.index.view_student')) . '">
+                                                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                       <path d="M5 12l5 5l10 -10"/>
+                                                   </svg>
+                                               </a>',
+                                    ];
+                                }
+
+                                // 4) Delete — always available
+                                $actions[] = [
+                                    'key'  => 'delete',
+                                    'html' => '<form action="' . e(route('dashboard.leads.destroy', $lead)) . '" method="POST" class="delete-form d-inline">
+                                               ' . csrf_field() . method_field('DELETE') . '
+                                               <button type="submit"
+                                                       class="btn btn-sm btn-icon btn-outline-danger"
+                                                       title="' . e(__('dashboard.leads.index.delete')) . '">
+                                                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                       <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
+                                                       <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                                       <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                                                   </svg>
+                                               </button>
+                                           </form>',
+                                ];
+
+                                /* ── Threshold: if total actions > 3 → use dropdown ─ */
+                                $threshold   = 3;
+                                $total       = count($actions);
+                                $useDropdown = $total > $threshold;
+
+                                if ($useDropdown) {
+                                    // First 2 actions shown inline (View + Edit/Convert)
+                                    $inlineActions = array_slice($actions, 0, 2);
+                                    $dropdownActions = array_slice($actions, 2);
+                                } else {
+                                    $inlineActions   = $actions;
+                                    $dropdownActions = [];
+                                }
+                            @endphp
+
+                            <div class="btn-list flex-nowrap">
+
+                                {{-- ── Inline buttons ──────────────────────────── --}}
+                                @foreach($inlineActions as $action)
+                                    {!! $action['html'] !!}
+                                @endforeach
+
+                                {{-- ── Dropdown for remaining actions ──────────── --}}
+                                @if($useDropdown)
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                                data-bs-toggle="dropdown" aria-expanded="false"
+                                                title="{{ __('dashboard.leads.index.more_actions') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                            </svg>
+                                        </button>
+                                        <div class="dropdown-menu dropdown-menu-end">
+                                            @foreach($dropdownActions as $action)
+                                                @if($action['key'] === 'edit')
+                                                    <a class="dropdown-item" href="{{ route('dashboard.leads.edit', $lead) }}">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                            <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
+                                                            <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
+                                                            <path d="M16 5l3 3"/>
+                                                        </svg>
+                                                        {{ __('dashboard.leads.index.edit') }}
+                                                    </a>
+                                                @elseif($action['key'] === 'convert')
+                                                    <form action="{{ route('dashboard.leads.convert', $lead) }}" method="POST" class="convert-form d-block" data-name="{{ $lead->full_name }}">
+                                                        @csrf
+                                                        <button type="submit" class="dropdown-item text-success">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                                <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
+                                                            </svg>
+                                                            {{ __('dashboard.leads.index.convert_to_student') }}
+                                                        </button>
+                                                    </form>
+                                                @elseif($action['key'] === 'view_student')
+                                                    <a class="dropdown-item text-success" href="{{ route('dashboard.students.show', $lead->student->id) }}">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                            <path d="M5 12l5 5l10 -10"/>
+                                                        </svg>
+                                                        {{ __('dashboard.leads.index.view_student') }}
+                                                    </a>
+                                                @elseif($action['key'] === 'delete')
+                                                    <div class="dropdown-divider"></div>
+                                                    <form action="{{ route('dashboard.leads.destroy', $lead) }}" method="POST" class="delete-form d-block">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="dropdown-item text-danger">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                                <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
+                                                                <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                                                <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                                                            </svg>
+                                                            {{ __('dashboard.leads.index.delete') }}
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
+
                             </div>
                         </td>
                     </tr>
@@ -162,7 +357,7 @@
             </x-data-table>
 
             <x-pagination :paginator="$leads" />
-            
+
         </div>
     </div>
 </div>
@@ -171,51 +366,49 @@
 @push('js')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // Delete confirmation with SweetAlert2
+
+    /* ── Delete confirmation with SweetAlert2 ─────────────────────── */
     document.querySelectorAll('.delete-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             Swal.fire({
-                title: '{{ __("dashboard.leads.index.delete_confirm_title") }}',
-                text: '{{ __("dashboard.leads.index.delete_confirm") }}',
-                icon: 'warning',
-                showCancelButton: true,
+                title:              '{{ __("dashboard.leads.index.delete_confirm_title") }}',
+                text:               '{{ __("dashboard.leads.index.delete_confirm") }}',
+                icon:               'warning',
+                showCancelButton:   true,
                 confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: '{{ __("dashboard.leads.index.delete_confirm_button") }}',
-                cancelButtonText: '{{ __("dashboard.leads.index.cancel") }}'
+                cancelButtonColor:  '#6c757d',
+                confirmButtonText:  '{{ __("dashboard.leads.index.delete_confirm_button") }}',
+                cancelButtonText:   '{{ __("dashboard.leads.index.cancel") }}'
             }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+                if (result.isConfirmed) form.submit();
             });
         });
     });
 
-    // Convert confirmation with SweetAlert2
+    /* ── Convert confirmation with SweetAlert2 ────────────────────── */
     document.querySelectorAll('.convert-form').forEach(form => {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             const leadName = form.dataset.name;
-            
+
             Swal.fire({
-                title: '{{ __("dashboard.leads.index.convert_confirm_title") }}',
-                text: '{{ __("dashboard.leads.index.convert_confirm") }}'.replace(':name', leadName),
-                icon: 'info',
-                showCancelButton: true,
+                title:              '{{ __("dashboard.leads.index.convert_confirm_title") }}',
+                text:               '{{ __("dashboard.leads.index.convert_confirm") }}'.replace(':name', leadName),
+                icon:               'info',
+                showCancelButton:   true,
                 confirmButtonColor: '#059669',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: '{{ __("dashboard.leads.index.convert_confirm_button") }}',
-                cancelButtonText: '{{ __("dashboard.leads.index.cancel") }}'
+                cancelButtonColor:  '#6c757d',
+                confirmButtonText:  '{{ __("dashboard.leads.index.convert_confirm_button") }}',
+                cancelButtonText:   '{{ __("dashboard.leads.index.cancel") }}'
             }).then((result) => {
-                if (result.isConfirmed) {
-                    form.submit();
-                }
+                if (result.isConfirmed) form.submit();
             });
         });
     });
+
 });
 </script>
 @endpush

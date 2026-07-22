@@ -2,435 +2,791 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\InstallmentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Group;
 use App\Models\GroupMember;
+use App\Models\Installment;
+use App\Models\Payment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class GroupMemberController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display a listing of group members with financial statistics
      */
-    public function index(Request $request)
+    public function index(Request $request, Group $group)
     {
-        $query = GroupMember::with(['group', 'student']);
-        
-        // Filter by status
-        if ($request->has('status') && $request->status !== 'all') {
+        // ✅ تحميل العلاقات الأساسية للجروب
+        $group->load(['course', 'branch', 'instructor']);
+
+        // ✅ بناء الاستعلام مع eager loading
+        $query = GroupMember::where('group_id', $group->id)
+            ->with([
+                'student',
+                'payments' => fn($q) => $q->latest('payment_date'),
+                'installments' => fn($q) => $q->orderBy('installment_number'),
+            ])
+            ->withCount(['payments', 'installments']);
+
+        // ═══════════════════════════════════════════════════
+        // الفلاتر
+        // ═══════════════════════════════════════════════════
+
+        // فلتر الحالة (active, left, completed, suspended)
+        if ($request->filled('status') && $request->status !== 'all') {
             $query->where('status', $request->status);
         }
-        
-        // Filter by group
-        if ($request->has('group_id')) {
-            $query->where('group_id', $request->group_id);
+
+        // فلتر طريقة الدفع (full, installments)
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
         }
-        
-        // Filter by student
-        if ($request->has('student_id')) {
-            $query->where('student_id', $request->student_id);
+
+        // فلتر حالة الدفع (paid, partial, unpaid)
+        if ($request->filled('payment_status')) {
+            switch ($request->payment_status) {
+                case 'paid':
+                    // الطلاب الذين دفعوا بالكامل
+                    $query->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)');
+                    break;
+                case 'partial':
+                    // الطلاب الذين دفعوا جزء
+                    $query->whereRaw('total_cost > (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
+                        ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id) > 0');
+                    break;
+                case 'unpaid':
+                    // الطلاب الذين لم يدفعوا شيئاً
+                    $query->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id) = 0');
+                    break;
+            }
         }
-        
-        $members = $query->orderBy('joined_at', 'desc')
-                       ->paginate($request->get('per_page', 15));
-        
-        // Return JSON for API requests, view for web requests
+
+        // فلتر المتأخرات
+        if ($request->filled('has_overdue') && $request->has_overdue === '1') {
+            $query->whereExists(function ($subquery) {
+                $subquery->select(DB::raw(1))
+                    ->from('installments')
+                    ->whereColumn('installments.group_member_id', 'group_members.id')
+                    ->where('installments.status', '!=', 'paid')
+                    ->where('installments.due_date', '<', now());
+            });
+        }
+
+        // فلتر البحث بالاسم أو الإيميل
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('student', function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        // الترتيب
+        $sortBy = $request->get('sort_by', 'joined_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+
+        $allowedSorts = ['joined_at', 'total_cost', 'status', 'student_name'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'joined_at';
+        }
+
+        if ($sortBy === 'student_name') {
+            $query->join('students', 'group_members.student_id', '=', 'students.id')
+                ->orderBy('students.name', $sortOrder)
+                ->select('group_members.*');
+        } else {
+            $query->orderBy($sortBy, $sortOrder);
+        }
+
+        // Pagination
+        $members = $query->paginate($request->get('per_page', 10))
+            ->withQueryString();
+
+        // ═══════════════════════════════════════════════════
+        // حساب الإحصائيات المالية
+        // ═══════════════════════════════════════════════════
+        $stats = $this->calculateFinancialStats($group);
+
+        // ═══════════════════════════════════════════════════
+        // إرجاع النتيجة
+        // ═══════════════════════════════════════════════════
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'data' => $members,
-                'message' => __('messages.group_members_retrieved_successfully')
+                'data' => [
+                    'group' => $group,
+                    'members' => $members,
+                    'stats' => $stats,
+                ],
+                'message' => __('dashboard.groups.members.members_retrieved_successfully')
             ]);
         }
-        
-        return view('dashboard.group-members.index', compact('members'));
+
+        return view('dashboard.groups.members.index', compact('group', 'members', 'stats'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * حساب الإحصائيات المالية للجروب
      */
-    public function create()
+    private function calculateFinancialStats(Group $group): array
     {
-        $groups = \App\Models\Group::all();
-        $students = \App\Models\Student::all();
-        
-        return view('dashboard.group-members.create', compact('groups', 'students'));
+        // إجمالي المتوقع (من الأعضاء النشطين فقط)
+        $totalExpected = GroupMember::where('group_id', $group->id)
+            ->where('status', 'active')
+            ->sum('total_cost');
+
+        // إجمالي المحصل
+        $totalPaid = Payment::whereHas('groupMember', function ($q) use ($group) {
+            $q->where('group_id', $group->id);
+        })->sum('amount');
+
+        // المتبقي
+        $totalRemaining = max(0, $totalExpected - $totalPaid);
+
+        // المبلغ المتأخر
+        $overdueAmount = Installment::whereHas('groupMember', function ($q) use ($group) {
+            $q->where('group_id', $group->id);
+        })
+            ->where('status', '!=', 'paid')
+            ->where('due_date', '<', now())
+            ->sum(DB::raw('due_amount - COALESCE(paid_amount, 0)'));
+
+        // عدد الأقساط المتأخرة
+        $overdueInstallmentsCount = Installment::whereHas('groupMember', function ($q) use ($group) {
+            $q->where('group_id', $group->id);
+        })
+            ->where('status', '!=', 'paid')
+            ->where('due_date', '<', now())
+            ->count();
+
+        // إحصائيات إضافية
+        $activeMembersCount = GroupMember::where('group_id', $group->id)
+            ->where('status', 'active')
+            ->count();
+
+        $fullyPaidCount = GroupMember::where('group_id', $group->id)
+            ->where('status', 'active')
+            ->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
+            ->count();
+
+        $withBalanceCount = $activeMembersCount - $fullyPaidCount;
+
+        // نسبة التحصيل
+        $collectionRate = $totalExpected > 0
+            ? round(($totalPaid / $totalExpected) * 100, 1)
+            : 0;
+
+        return [
+            'total_expected' => (float) $totalExpected,
+            'total_paid' => (float) $totalPaid,
+            'total_remaining' => (float) $totalRemaining,
+            'overdue_amount' => (float) $overdueAmount,
+            'overdue_installments_count' => $overdueInstallmentsCount,
+            'active_members_count' => $activeMembersCount,
+            'fully_paid_count' => $fullyPaidCount,
+            'with_balance_count' => $withBalanceCount,
+            'collection_rate' => $collectionRate,
+        ];
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Show the form for creating a new member (enrollment)
      */
-    public function store(Request $request)
+    public function create(Group $group)
+    {
+        $group->load(['course.deliveryModes', 'discounts', 'course.discounts']);
+
+        $students = \App\Models\Student::where('is_active', true)
+            ->whereDoesntHave(
+                'groupMembers',
+                fn($q) =>
+                $q->where('group_id', $group->id)->where('status', 'active')
+            )
+            ->orderBy('name')
+            ->get();
+
+        // dd($group);
+
+        return view('dashboard.groups.members.create', compact('group', 'students'));
+    }
+
+    /**
+     * Store a newly created member (enrollment)
+     */
+    // public function store(Request $request, Group $group)
+    // {
+
+    //     $validated = $request->validate([
+    //         'student_id' => 'required|exists:students,id',
+    //         'payment_method' => 'required|in:full,installments',
+    //         'installments_count' => 'nullable|integer|min:1',
+    //         'manual_discount_amount' => 'nullable|numeric|min:0',
+    //         'notes' => 'nullable|string',
+    //     ]);
+
+    //     // التحقق من السعة
+    //     if ($group->activeMembers()->count() >= $group->capacity) {
+    //         return back()->with('error', __('dashboard.groups.members.group_is_full'));
+    //     }
+
+    //     // التحقق من عدم التكرار
+    //     $exists = GroupMember::where('group_id', $group->id)
+    //         ->where('student_id', $validated['student_id'])
+    //         // ->whereIn('status', ['active', 'suspended'])
+    //         ->exists();
+
+    //     if ($exists) {
+    //         return back()->with('error', __('dashboard.groups.members.student_already_enrolled'));
+    //     }
+
+    //     // delivery mode بييجي من الجروب مش من الفورم
+    //     $deliveryMode = $group->course->deliveryModes()
+    //         ->where('mode', $group->delivery_mode)
+    //         ->where('is_active', true)
+    //         ->first();
+
+    //     if (!$deliveryMode) {
+    //         return back()->with('error', __('dashboard.groups.members.delivery_mode_not_available'));
+    //     }
+
+    //     $installmentsCount = $validated['payment_method'] === 'installments'
+    //         ? ($validated['installments_count'] ?? $deliveryMode->installments_count)
+    //         : 1;
+
+    //     // لو عندك عمود max فعلاً بعد ما تضيفه:
+    //     // if ($installmentsCount > $deliveryMode->max_installments_count) { ... }
+
+    //     try {
+    //         DB::beginTransaction();
+
+    //         $basePrice = $deliveryMode->price;
+    //         $now = now();
+
+    //         $isActive = function ($discount) use ($now) {
+    //             if (!$discount->is_active)
+    //                 return false;
+    //             if ($discount->valid_from && $discount->valid_from->gt($now))
+    //                 return false;
+    //             if ($discount->valid_to && $discount->valid_to->lt($now))
+    //                 return false;
+    //             return true;
+    //         };
+
+    //         // كل الخصومات التلقائية تتحسب على السعر الأصلي - زي ما هو مطبق في الـ Blade بالظبط
+    //         $autoDiscountTotal = 0;
+
+    //         foreach ($group->course->discounts->filter($isActive) as $discount) {
+    //             $autoDiscountTotal += $discount->type->value === 'percentage'
+    //                 ? round($basePrice * $discount->value / 100, 2)
+    //                 : (float) $discount->value;
+    //         }
+
+    //         foreach ($group->discounts->filter($isActive) as $discount) {
+    //             $autoDiscountTotal += $discount->type->value === 'percentage'
+    //                 ? round($basePrice * $discount->value / 100, 2)
+    //                 : (float) $discount->value;
+    //         }
+
+    //         $autoDiscountTotal = min($autoDiscountTotal, $basePrice);
+
+    //         // الخصم اليدوي منفصل تماماً، ومحدود بالباقي بعد الخصم التلقائي
+    //         $manualDiscount = min(
+    //             max(0, $validated['manual_discount_amount'] ?? 0),
+    //             $basePrice - $autoDiscountTotal
+    //         );
+
+    //         $totalDiscount = $autoDiscountTotal + $manualDiscount;
+    //         $totalCost = max(0, $basePrice - $totalDiscount);
+
+    //         $member = GroupMember::create([
+    //             'group_id' => $group->id,
+    //             'student_id' => $validated['student_id'],
+    //             'joined_at' => now(),
+    //             'status' => 'active',
+    //             'discount_amount' => $totalDiscount, // إجمالي الخصم المطبق فعلياً
+    //             'total_cost' => $totalCost,
+    //             'total_paid' => 0,
+    //             'payment_method' => $validated['payment_method'],
+    //             'notes' => $validated['notes'] ?? null,
+    //         ]);
+
+    //         if ($validated['payment_method'] === 'installments' && $installmentsCount > 1) {
+    //             $installmentAmount = round($totalCost / $installmentsCount, 2);
+    //             $lastInstallmentAmount = $totalCost - ($installmentAmount * ($installmentsCount - 1));
+
+    //             for ($i = 1; $i <= $installmentsCount; $i++) {
+    //                 Installment::create([
+    //                     'group_member_id' => $member->id,
+    //                     'installment_number' => $i,
+    //                     'due_amount' => $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount,
+    //                     'paid_amount' => 0,
+    //                     'remaining_amount' => $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount,
+    //                     'due_date' => now()->addMonths($i - 1),
+    //                     'status' => 'pending',
+    //                 ]);
+    //             }
+    //         } else {
+    //             Installment::create([
+    //                 'group_member_id' => $member->id,
+    //                 'installment_number' => 1,
+    //                 'due_amount' => $totalCost,
+    //                 'paid_amount' => 0,
+    //                 'remaining_amount' => $totalCost,
+    //                 'due_date' => now(),
+    //                 'status' => 'pending',
+    //             ]);
+    //         }
+
+    //         DB::commit();
+
+    //         return redirect()
+    //             ->route('dashboard.groups.members.index', $group)
+    //             ->with('success', __('dashboard.groups.members.student_enrolled_successfully'));
+
+    //     } catch (\Exception $e) {
+    //         DB::rollBack();
+
+    //         return back()
+    //             ->withInput()
+    //             ->with('error', __('dashboard.groups.members.enrollment_failed') . ': ' . $e->getMessage());
+    //     }
+    // }
+
+
+    public function store(Request $request, Group $group)
     {
         $validated = $request->validate([
-            'group_id' => 'required|exists:groups,id',
             'student_id' => 'required|exists:students,id',
-            'status' => ['required', Rule::in(['active', 'suspended'])],
             'joined_at' => 'required|date',
+            'payment_method' => 'required|in:full,installments',
+            'installments_count' => 'nullable|integer|min:1',
+            'manual_discount_amount' => 'nullable|numeric|min:0',
+            'notes' => 'nullable|string',
+
+            // ✅ بيانات الدفعة (اختيارية - بس لو موجودة لازم تكون كاملة وصحيحة)
+            'payment' => 'nullable|array',
+            'payment.amount' => 'required_with:payment|numeric|min:0.01',
+            'payment.payment_date' => 'required_with:payment|date',
+            'payment.payment_method' => 'required_with:payment|in:cash,bank_transfer,instapay,card,other',
+            'payment.transaction_id' => 'nullable|string|max:255',
+            'payment.receipt_image' => 'nullable|image|max:4096',
+            'payment.notes' => 'nullable|string',
         ]);
-        
-        // Check if student is already a member of the group
-        $existingMember = GroupMember::where('group_id', $validated['group_id'])
-                                    ->where('student_id', $validated['student_id'])
-                                    ->first();
-        
-        if ($existingMember) {
-            return response()->json([
-                'success' => false,
-                'message' => __('messages.student_already_member_of_group')
-            ], 400);
+
+        // التحقق من السعة
+        if ($group->activeMembers()->count() >= $group->capacity) {
+            return back()->with('error', __('dashboard.groups.members.group_is_full'));
         }
-        
+
+        // التحقق من عدم التكرار
+        $exists = GroupMember::where('group_id', $group->id)
+            ->where('student_id', $validated['student_id'])
+            // ->whereIn('status', ['active', 'suspended'])
+            ->exists();
+
+        if ($exists) {
+            return back()->with('error', __('dashboard.groups.members.student_already_enrolled'));
+        }
+
+        // delivery mode بييجي من الجروب مش من الفورم
+        $deliveryMode = $group->course->deliveryModes()
+            ->where('mode', $group->delivery_mode)
+            ->where('is_active', true)
+            ->first();
+
+        if (!$deliveryMode) {
+            return back()->with('error', __('dashboard.groups.members.delivery_mode_not_available'));
+        }
+
+        $installmentsCount = $validated['payment_method'] === 'installments'
+            ? ($validated['installments_count'] ?? $deliveryMode->installments_count)
+            : 1;
+
+
+        // لو عندك عمود max فعلاً بعد ما تضيفه:
+        // if ($installmentsCount > $deliveryMode->max_installments_count) { ... }
+
         try {
-            $member = GroupMember::create($validated);
-            
-            $response = [
-                'success' => true,
-                'data' => $member,
-                'message' => __('messages.group_member_created_successfully')
-            ];
+            DB::beginTransaction();
 
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
+            $basePrice = $deliveryMode->price;
+            $now = now();
+
+            $isActive = function ($discount) use ($now) {
+                if (!$discount->is_active)
+                    return false;
+                if ($discount->valid_from && $discount->valid_from->gt($now))
+                    return false;
+                if ($discount->valid_to && $discount->valid_to->lt($now))
+                    return false;
+                return true;
+            };
+
+            // كل الخصومات التلقائية تتحسب على السعر الأصلي - زي ما هو مطبق في الـ Blade بالظبط
+            $autoDiscountTotal = 0;
+
+            foreach ($group->course->discounts->filter($isActive) as $discount) {
+                $autoDiscountTotal += $discount->type->value === 'percentage'
+                    ? round($basePrice * $discount->value / 100, 2)
+                    : (float) $discount->value;
             }
 
-            return redirect()
-                ->route('dashboard.group-members.show', $member->id)
-                ->with('success', $response['message']);
-
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => __('messages.group_member_creation_failed'),
-                'error' => $e->getMessage()
-            ];
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 500);
+            foreach ($group->discounts->filter($isActive) as $discount) {
+                $autoDiscountTotal += $discount->type->value === 'percentage'
+                    ? round($basePrice * $discount->value / 100, 2)
+                    : (float) $discount->value;
             }
 
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with('error', $response['message']);
-        }
-    }
+            $autoDiscountTotal = min($autoDiscountTotal, $basePrice);
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Request $request, string $id)
-    {
-        $member = GroupMember::with(['group', 'student'])->findOrFail($id);
-        
-        // Return JSON for API requests, view for web requests
-        if ($request->expectsJson() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'data' => $member,
-                'message' => __('messages.group_member_retrieved_successfully')
+            // الخصم اليدوي منفصل تماماً، ومحدود بالباقي بعد الخصم التلقائي
+            $manualDiscount = min(
+                max(0, $validated['manual_discount_amount'] ?? 0),
+                $basePrice - $autoDiscountTotal
+            );
+
+            $totalDiscount = $autoDiscountTotal + $manualDiscount;
+            $totalCost = max(0, $basePrice - $totalDiscount);
+
+            $member = GroupMember::create([
+                'group_id' => $group->id,
+                'student_id' => $validated['student_id'],
+                'joined_at' => $validated['joined_at'] ?? now(),
+                'status' => 'active',
+                'discount_amount' => $totalDiscount, // إجمالي الخصم المطبق فعلياً
+                'total_cost' => $totalCost,
+                'total_paid' => 0,
+                'payment_method' => $validated['payment_method'],
+                'notes' => $validated['notes'] ?? null,
             ]);
-        }
-        
-        return view('dashboard.group-members.show', compact('member'));
-    }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        $member = GroupMember::findOrFail($id);
-        $groups = \App\Models\Group::all();
-        $students = \App\Models\Student::all();
-        
-        return view('dashboard.group-members.edit', compact('member', 'groups', 'students'));
-    }
+            if ($validated['payment_method'] === 'installments' && $installmentsCount > 1) {
+                $installmentAmount = round($totalCost / $installmentsCount, 2);
+                $lastInstallmentAmount = $totalCost - ($installmentAmount * ($installmentsCount - 1));
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $member = GroupMember::findOrFail($id);
-        
-        $validated = $request->validate([
-            'status' => ['required', Rule::in(['active', 'left', 'completed', 'suspended'])],
-            'joined_at' => 'required|date',
-            'left_at' => 'nullable|date|after_or_equal:joined_at',
-        ]);
-        
-        try {
-            $member->update($validated);
-            
-            $response = [
-                'success' => true,
-                'data' => $member,
-                'message' => __('messages.group_member_updated_successfully')
-            ];
-
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
+                for ($i = 1; $i <= $installmentsCount; $i++) {
+                    Installment::create([
+                        'group_member_id' => $member->id,
+                        'installment_number' => $i,
+                        'due_amount' => $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount,
+                        'paid_amount' => 0,
+                        'remaining_amount' => $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount,
+                        'due_date' => now()->addMonths($i - 1),
+                        'status' => 'pending',
+                    ]);
+                }
+            } else {
+                Installment::create([
+                    'group_member_id' => $member->id,
+                    'installment_number' => 1,
+                    'due_amount' => $totalCost,
+                    'paid_amount' => 0,
+                    'remaining_amount' => $totalCost,
+                    'due_date' => now(),
+                    'status' => 'pending',
+                ]);
             }
 
+            // ✅ لو المستخدم فعّل "Record a payment received now" وبعت مبلغ فعلي
+            if (!empty($validated['payment']['amount']) && $validated['payment']['amount'] > 0) {
+
+                $paymentAmount = (float) $validated['payment']['amount'];
+
+                // متطلبش الدفع يتجاوز الـ total_cost
+                $paymentAmount = min($paymentAmount, $totalCost);
+
+                // رفع صورة الإيصال لو موجودة
+                $receiptPath = null;
+                if ($request->hasFile('payment.receipt_image')) {
+                    $receiptPath = $request->file('payment.receipt_image')->store('receipts', 'public');
+                }
+
+                // نجيب الأقساط بالترتيب ونوزع المبلغ عليها (يدعم الحالتين full و installments)
+                $installments = $member->installments()->orderBy('installment_number')->get();
+
+                $remainingToApply = $paymentAmount;
+                $actuallyApplied = 0;
+
+                foreach ($installments as $installment) {
+                    if ($remainingToApply <= 0) {
+                        break;
+                    }
+
+                    $applyAmount = min($remainingToApply, (float) $installment->remaining_amount);
+
+                    if ($applyAmount <= 0) {
+                        continue;
+                    }
+
+                    Payment::create([
+                        'group_member_id' => $member->id,
+                        'installment_id' => $installment->id,
+                        'amount' => $applyAmount,
+                        'payment_date' => $validated['payment']['payment_date'] ?? now(),
+                        'payment_method' => $validated['payment']['payment_method'],
+                        'transaction_id' => $validated['payment']['transaction_id'] ?? null,
+                        'receipt_image' => $receiptPath,
+                        'notes' => $validated['payment']['notes'] ?? null,
+                        'received_by' => auth()->id(),
+                    ]);
+
+                    $installment->paid_amount = (float) $installment->paid_amount + $applyAmount;
+                    $installment->remaining_amount = (float) $installment->remaining_amount - $applyAmount;
+
+                    if ($installment->remaining_amount <= 0) {
+                        $installment->remaining_amount = 0;
+                        $installment->status = InstallmentStatus::PAID->value;
+                        $installment->paid_at = now();
+                    } else {
+                        $installment->status = InstallmentStatus::PartiallyPaid->value;
+                    }
+
+                    $installment->save();
+
+                    $remainingToApply -= $applyAmount;
+                    $actuallyApplied += $applyAmount;
+                }
+
+                $member->total_paid = $actuallyApplied;
+                $member->last_payment_at = now();
+                $member->save();
+            }
+
+            DB::commit();
+
             return redirect()
-                ->route('dashboard.group-members.show', $member->id)
-                ->with('success', $response['message']);
+                ->route('dashboard.groups.members.index', $group)
+                ->with('success', __('dashboard.groups.members.student_enrolled_successfully'));
 
         } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => __('messages.group_member_update_failed'),
-                'error' => $e->getMessage()
-            ];
+            DB::rollBack();
 
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 500);
-            }
-
-            return redirect()
-                ->back()
+            return back()
                 ->withInput()
-                ->with('error', $response['message']);
+                ->with('error', __('dashboard.groups.members.enrollment_failed') . ': ' . $e->getMessage());
+        }
+    }
+
+
+    /**
+     * Display the specified member (enrollment) details.
+     */
+    // public function show(Group $group, GroupMember $member)
+    // {
+    //     abort_unless($member->group_id === $group->id, 404);
+
+    //     $member->load([
+    //         'student',
+    //         'installments' => fn($q) => $q->orderBy('installment_number'),
+    //         'payments' => fn($q) => $q->latest('payment_date'),
+    //     ]);
+
+    //     $paidAmount = $member->total_paid ?? $member->payments->sum('amount');
+    //     $remainingAmount = max(0, $member->total_cost - $paidAmount);
+
+    //     return view('dashboard.groups.members.show', compact(
+    //         'group',
+    //         'member',
+    //         'paidAmount',
+    //         'remainingAmount'
+    //     ));
+    // }
+
+
+    public function show(Group $group, GroupMember $member)
+    {
+        abort_unless($member->group_id === $group->id, 404);
+
+        $member->load([
+            'student',
+            'installments' => fn($q) => $q->orderBy('installment_number'),
+            'payments' => fn($q) => $q->latest('payment_date'),
+            // 'discounts' => fn($q) => $q->latest(),
+            // 'attendances.lecture',
+        ]);
+
+        $group->load([
+            'discounts' => fn($q) => $q->where('is_active', true)->latest(),
+        ]);
+
+        // كل محاضرات الجروب، مرتبة، عشان نبني منها جدول الحضور
+        // $lectures = $group->lectures()->orderBy('lecture_number')->get();
+
+        // خريطة سريعة: lecture_id => attendance record بتاع الطالب ده
+        // $attendanceByLecture = $member->attendances->keyBy('lecture_id');
+
+        // $attendanceStats = [
+        //     'total' => $lectures->count(),
+        //     'present' => $member->attendances->where('status', 'present')->count(),
+        //     'absent' => $member->attendances->where('status', 'absent')->count(),
+        //     'late' => $member->attendances->where('status', 'late')->count(),
+        //     'excused' => $member->attendances->where('status', 'excused')->count(),
+        // ];
+
+        $paidAmount = $member->total_paid ?? $member->payments->sum('amount');
+        $remainingAmount = max(0, $member->total_cost - $paidAmount);
+        $paidPercentage = $member->total_cost > 0
+            ? min(100, round(($paidAmount / $member->total_cost) * 100))
+            : 0;
+
+        return view('dashboard.groups.members.show', compact(
+            'group',
+            'member',
+            'paidAmount',
+            'remainingAmount',
+            'paidPercentage',
+            // 'lectures',
+            // 'attendanceByLecture',
+            // 'attendanceStats'
+        ));
+    }
+
+    /**
+     * Show the form for editing the specified member.
+     */
+    public function edit(Group $group, GroupMember $member)
+    {
+        abort_unless($member->group_id === $group->id, 404);
+
+        $member->load(['student', 'installments' => fn($q) => $q->orderBy('installment_number')]);
+
+        $paidAmount = $member->total_paid ?? $member->payments()->sum('amount');
+
+        return view('dashboard.groups.members.edit', compact('group', 'member', 'paidAmount'));
+    }
+
+    /**
+     * Update the specified member.
+     */
+    public function update(Request $request, Group $group, GroupMember $member)
+    {
+        abort_unless($member->group_id === $group->id, 404);
+
+        $validated = $request->validate([
+            'joined_at' => 'required|date',
+            'status' => 'required|in:active,left,suspended,completed',
+            'notes' => 'nullable|string',
+            'discount_amount' => 'nullable|numeric|min:0',
+        ]);
+
+        $paidAmount = $member->total_paid ?? $member->payments()->sum('amount');
+
+        // السعر الأساسي (قبل أي خصم) بنرجع نحسبه من delivery mode الحالي بتاع الجروب
+        $deliveryMode = $group->course->deliveryModes()
+            ->where('mode', $group->delivery_mode)
+            ->first();
+
+        // fallback احترازي لو الـ delivery mode اتشال أو اتغير بعد التسجيل
+        $basePrice = $deliveryMode->price ?? ($member->total_cost + $member->discount_amount);
+
+        $newDiscount = $validated['discount_amount'] ?? $member->discount_amount;
+        $newTotalCost = max(0, $basePrice - $newDiscount);
+
+        if ($newTotalCost < $paidAmount) {
+            return back()->withInput()->with(
+                'error',
+                __('dashboard.groups.members.discount_below_paid', ['paid' => number_format($paidAmount, 2)])
+            );
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $oldTotalCost = $member->total_cost;
+
+            $member->update([
+                'joined_at' => $validated['joined_at'],
+                'status' => $validated['status'],
+                'notes' => $validated['notes'] ?? null,
+                'discount_amount' => $newDiscount,
+                'total_cost' => $newTotalCost,
+            ]);
+
+            // لو السعر النهائي اتغير، نعيد توزيع الفرق على الأقساط الغير مدفوعة بس
+            if (bccomp((string) $newTotalCost, (string) $oldTotalCost, 2) !== 0) {
+                $unpaidInstallments = $member->installments()
+                    ->where('status', '!=', 'paid')
+                    ->orderBy('installment_number')
+                    ->get();
+
+                $remainingToDistribute = round($newTotalCost - $paidAmount, 2);
+
+                if ($unpaidInstallments->isNotEmpty()) {
+                    $count = $unpaidInstallments->count();
+                    $each = round($remainingToDistribute / $count, 2);
+
+                    $unpaidInstallments->values()->each(function ($installment, $i) use ($each, $count, $remainingToDistribute) {
+                        $isLast = $i === $count - 1;
+                        $remaining = $isLast
+                            ? round($remainingToDistribute - ($each * ($count - 1)), 2)
+                            : $each;
+
+                        $installment->update([
+                            'due_amount' => $remaining + $installment->paid_amount,
+                            'remaining_amount' => $remaining,
+                        ]);
+                    });
+                }
+            }
+
+            DB::commit();
+
+            return redirect()
+                ->route('dashboard.groups.members.show', [$group, $member])
+                ->with('success', __('dashboard.groups.members.member_updated_successfully'));
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return back()
+                ->withInput()
+                ->with('error', __('dashboard.groups.members.update_failed') . ': ' . $e->getMessage());
         }
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Toggle member status (active ↔ inactive)
      */
-    public function destroy(Request $request, string $id)
+    public function toggleStatus(Group $group, GroupMember $member)
     {
-        $member = GroupMember::findOrFail($id);
-        
-        try {
-            $member->delete();
-            
-            $response = [
-                'success' => true,
-                'message' => __('messages.group_member_deleted_successfully')
-            ];
-
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
-            }
-
-            return redirect()
-                ->route('dashboard.group-members.index')
-                ->with('success', $response['message']);
-
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => __('messages.group_member_deletion_failed'),
-                'error' => $e->getMessage()
-            ];
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 500);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', $response['message']);
+        if ($member->group_id !== $group->id) {
+            abort(404);
         }
+
+        if ($member->status === 'active') {
+            $member->update([
+                'status' => 'inactive',
+                'left_at' => now(),
+            ]);
+            $message = __('dashboard.groups.members.member_deactivated');
+        } else {
+            $member->update([
+                'status' => 'active',
+                'left_at' => null,
+            ]);
+            $message = __('dashboard.groups.members.member_activated');
+        }
+
+        return back()->with('success', $message);
     }
 
     /**
-     * Mark member as left.
+     * Remove student from group (soft delete)
      */
-    public function leave(Request $request, string $id)
+    public function destroy(Group $group, GroupMember $member)
     {
-        $member = GroupMember::findOrFail($id);
-        
-        try {
-            $success = $member->leave();
-            
-            if (!$success) {
-                return response()->json([
-                    'success' => false,
-                    'message' => __('messages.member_cannot_leave')
-                ], 400);
-            }
-            
-            $response = [
-                'success' => true,
-                'data' => $member,
-                'message' => __('messages.member_left_successfully')
-            ];
-
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
-            }
-
-            return redirect()
-                ->back()
-                ->with('success', $response['message']);
-
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => __('messages.member_leave_failed'),
-                'error' => $e->getMessage()
-            ];
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 500);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', $response['message']);
+        if ($member->group_id !== $group->id) {
+            abort(404);
         }
-    }
 
-    /**
-     * Mark member as completed.
-     */
-    public function complete(Request $request, string $id)
-    {
-        $member = GroupMember::findOrFail($id);
-        
-        try {
-            $success = $member->complete();
-            
-            if (!$success) {
-                return response()->json([
-                    'success' => false,
-                    'message' => __('messages.member_cannot_complete')
-                ], 400);
-            }
-            
-            $response = [
-                'success' => true,
-                'data' => $member,
-                'message' => __('messages.member_completed_successfully')
-            ];
+        $member->update([
+            'status' => 'left',
+            'left_at' => now(),
+        ]);
 
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
-            }
-
-            return redirect()
-                ->back()
-                ->with('success', $response['message']);
-
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => __('messages.member_completion_failed'),
-                'error' => $e->getMessage()
-            ];
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 500);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', $response['message']);
-        }
-    }
-
-    /**
-     * Suspend member.
-     */
-    public function suspend(Request $request, string $id)
-    {
-        $member = GroupMember::findOrFail($id);
-        
-        try {
-            $success = $member->suspend();
-            
-            if (!$success) {
-                return response()->json([
-                    'success' => false,
-                    'message' => __('messages.member_cannot_suspend')
-                ], 400);
-            }
-            
-            $response = [
-                'success' => true,
-                'data' => $member,
-                'message' => __('messages.member_suspended_successfully')
-            ];
-
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
-            }
-
-            return redirect()
-                ->back()
-                ->with('success', $response['message']);
-
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => __('messages.member_suspension_failed'),
-                'error' => $e->getMessage()
-            ];
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 500);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', $response['message']);
-        }
-    }
-
-    /**
-     * Reactivate member.
-     */
-    public function reactivate(Request $request, string $id)
-    {
-        $member = GroupMember::findOrFail($id);
-        
-        try {
-            $success = $member->reactivate();
-            
-            if (!$success) {
-                return response()->json([
-                    'success' => false,
-                    'message' => __('messages.member_cannot_reactivate')
-                ], 400);
-            }
-            
-            $response = [
-                'success' => true,
-                'data' => $member,
-                'message' => __('messages.member_reactivated_successfully')
-            ];
-
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
-            }
-
-            return redirect()
-                ->back()
-                ->with('success', $response['message']);
-
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => __('messages.member_reactivation_failed'),
-                'error' => $e->getMessage()
-            ];
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 500);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', $response['message']);
-        }
+        return back()->with('success', __('dashboard.groups.members.student_removed'));
     }
 }

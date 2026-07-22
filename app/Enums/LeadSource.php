@@ -27,28 +27,21 @@ enum LeadSource: string
     }
 
 
+        /**
+     * Get translated label based on current locale.
+     */
+    public function label(): string
+    {
+        return __('enums.lead_source.' . $this->value);
+    }
+
     /**
-     * Get readable labels for dropdowns.
+     * Get all labels as array (for dropdowns).
      */
     public static function labels(): array
     {
-        return [
-            self::Website->value => 'Website',
-            self::Branch->value => 'Branch',
-            self::Facebook->value => 'Facebook',
-            self::Instagram->value => 'Instagram',
-            self::Tiktok->value => 'TikTok',
-            self::X->value => 'X',
-            self::LinkedIn->value => 'LinkedIn',
-            self::Referral->value => 'Referral',
-            self::Advertisement->value => 'Advertisement',
-            self::Email->value => 'Email',
-            self::Phone->value => 'Phone',
-            self::WalkIn->value => 'Walk-in',
-            self::Event->value => 'Event',
-            self::OrganicSearch->value => 'Organic Search',
-            self::Partner->value => 'Partner',
-            self::Other->value => 'Other',
-        ];
+        return collect(self::cases())
+            ->mapWithKeys(fn ($source) => [$source->value => $source->label()])
+            ->toArray();
     }
 }

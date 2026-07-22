@@ -3,9 +3,15 @@
 namespace App\Models;
 
 use App\Enums\LeadSource;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\GroupMember;
+use App\Models\Installment;
+use App\Models\Invoice;
+use App\Models\MarketingCampaign;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Student extends Model
 {
@@ -50,6 +56,53 @@ class Student extends Model
     public function lead()
     {
         return $this->belongsTo(Lead::class, 'lead_id');
+    }
+
+    public function groupMembers(): HasMany
+    {
+        return $this->hasMany(GroupMember::class);
+    }
+
+    public function activeGroups()
+    {
+        return $this->belongsToMany(Group::class, 'group_members')
+            ->wherePivot('status', 'active')
+            ->withPivot(['status', 'joined_at', 'left_at', 'total_cost', 'discount_amount', 'payment_method']);
+    }
+
+    public function allGroups()
+    {
+        return $this->belongsToMany(Group::class, 'group_members')
+            ->withPivot(['status', 'joined_at', 'left_at', 'total_cost', 'discount_amount', 'payment_method']);
+    }
+
+    public function campaign(): BelongsTo
+    {
+        return $this->belongsTo(MarketingCampaign::class, 'campaign_id');
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasManyThrough(
+            Invoice::class,
+            GroupMember::class,
+            'student_id',
+            'group_member_id',
+            'id',
+            'id'
+        );
+    }
+
+    public function installments(): HasMany
+    {
+        return $this->hasManyThrough(
+            Installment::class,
+            GroupMember::class,
+            'student_id',
+            'group_member_id',
+            'id',
+            'id'
+        );
     }
 
     // Boot method to auto-set created_by and updated_by
@@ -98,6 +151,36 @@ class Student extends Model
     public function getLeadSourceLabelAttribute(): string
     {
         return $this->lead ? LeadSource::labels()[$this->lead->source->value] ?? '' : '';
+    }
+
+    public function getTotalPaidAttribute(): float
+    {
+        return $this->payments()->sum('amount');
+    }
+
+    public function getTotalCostAttribute(): float
+    {
+        return $this->groupMembers()->sum('total_cost');
+    }
+
+    public function getRemainingBalanceAttribute(): float
+    {
+        return max(0, $this->total_cost - $this->total_paid);
+    }
+
+    public function isEnrolledIn(Group $group): bool
+    {
+        return $this->groupMembers()
+            ->where('group_id', $group->id)
+            ->whereIn('status', ['active', 'suspended'])
+            ->exists();
+    }
+
+    public function getActiveGroupsCountAttribute(): int
+    {
+        return $this->groupMembers()
+            ->where('status', 'active')
+            ->count();
     }
 
     /*

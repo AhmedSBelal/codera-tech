@@ -148,7 +148,7 @@
                                     </button>
                                     <ul class="dropdown-menu">
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('dashboard.groups.members', $group->id) }}">
+                                            <a class="dropdown-item" href="{{ route('dashboard.groups.members.index', $group->id) }}">
                                                 <i class="ti ti-users me-2"></i>{{ __('dashboard.groups.index.manage_members') }}
                                             </a>
                                         </li>

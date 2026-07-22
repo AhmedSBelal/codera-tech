@@ -34,7 +34,7 @@
 --}}
 
 {{-- ── Bulk-actions bar ─────────────────────────────────────────────────── --}}
-@if($showCheckboxes && !$bulkActions->isEmpty())
+@if($showCheckboxes && isset($bulkActions) && !$bulkActions->isEmpty())
     <div id="{{ $tableId }}-bulk-bar"
          class="px-3 py-2 border-bottom"
          style="display:none;
@@ -65,7 +65,7 @@
                                id="{{ $tableId }}-select-all">
                     </th>
                 @endif
-                {{ $header }}
+               {{ $header ?? '' }}
             </tr>
         </thead>
 
@@ -106,7 +106,7 @@
                                 <p class="empty-subtitle text-secondary">{{ $emptySubtitle }}</p>
                             @endif
 
-                            @if(!$emptyAction->isEmpty())
+                            @if(isset($emptyAction) && !$emptyAction->isEmpty())
                                 <div class="empty-action">
                                     {{ $emptyAction }}
                                 </div>

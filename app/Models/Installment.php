@@ -65,4 +65,32 @@ class Installment extends Model
         // Return the lecture date if found
         return $lecture ? $lecture->date : null;
     }
+
+
+    // في boot() method
+    protected static function booted()
+    {
+        static::creating(function ($installment) {
+            $installment->remaining_amount = $installment->due_amount;
+        });
+    }
+
+    // تحديث حالة القسط
+    public function updatePaymentStatus(): void
+    {
+        if ($this->paid_amount >= $this->due_amount) {
+            $this->status = 'paid';
+            $this->paid_at = now();
+            $this->remaining_amount = 0;
+        } elseif ($this->paid_amount > 0) {
+            $this->status = 'partial';
+            $this->remaining_amount = $this->due_amount - $this->paid_amount;
+        } else {
+            $this->status = 'pending';
+            $this->remaining_amount = $this->due_amount;
+        }
+        
+        $this->save();
+    }
+
 }

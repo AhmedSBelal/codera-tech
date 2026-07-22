@@ -16,8 +16,6 @@ class CourseDeliveryMode extends Model
         'price',
         'installments_count',
         'max_installments_count',
-        'default_discount_type',
-        'default_discount_value',
         'is_active',
         'created_by',
         'updated_by',
@@ -46,17 +44,4 @@ class CourseDeliveryMode extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    // ✅ حساب السعر بعد الخصم الافتراضي
-    public function getPriceAfterDiscountAttribute(): float
-    {
-        if (!$this->default_discount_type || !$this->default_discount_value) {
-            return $this->price;
-        }
-
-        if ($this->default_discount_type === 'percentage') {
-            return $this->price - ($this->price * $this->default_discount_value / 100);
-        }
-
-        return max(0, $this->price - $this->default_discount_value);
-    }
 }

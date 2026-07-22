@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\PaymentGateway;
+use App\Enums\PaymentMethod;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,7 +24,7 @@ class Payment extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'payment_date' => 'date',
-        'payment_method' => PaymentGateway::class, // وهنا كمان
+        'payment_method' => PaymentMethod::class, // وهنا كمان
     ];
 
     public function groupMember()
