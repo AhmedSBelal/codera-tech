@@ -30,7 +30,7 @@ class UpdateStudentRequest extends FormRequest
                 Rule::unique('students')->ignore($this->student)
             ],
             'phone' => 'nullable|string|max:255',
-            'is_active' => 'boolean',
+            'is_active' => 'nullable|boolean',
             'branches' => 'nullable|array',
             'branches.*' => 'exists:branches,id',
             // Profile fields

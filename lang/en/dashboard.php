@@ -1765,6 +1765,9 @@ return [
             'confirm_delete_title' => 'Are you sure?',
             'yes_delete' => 'Yes, delete it!',
             'cancel' => 'Cancel',
+            'more_actions' => 'More Actions',
+            'click_to_deactivate' => 'Click to deactivate',
+            'click_to_activate' => 'Click to activate',
         ],
         'create' => [
             'page_title' => 'Create Student',
@@ -1832,6 +1835,9 @@ return [
             'update_student' => 'Update Student',
             'confirm_delete' => 'Are you sure you want to delete this student?',
             'delete_student' => 'Delete Student',
+            'confirm_delete_title' => 'Delete Student',
+            'yes_delete'           => 'Yes, delete',
+            'cancel'               => 'Cancel',
         ],
         'show' => [
             'students' => 'Students',
@@ -1864,6 +1870,9 @@ return [
             'activate_student' => 'Activate Student',
             'delete_student' => 'Delete Student',
             'confirm_delete' => 'Are you sure you want to delete this student? This action cannot be undone.',
+            'confirm_delete_title' => 'Delete Student',
+            'yes_delete'           => 'Yes, delete',
+            'cancel'               => 'Cancel',
         ],
         'controller' => [
             'student_created_success' => 'Student created successfully',

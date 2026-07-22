@@ -35,7 +35,7 @@ class StudentController extends Controller
 
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
-        $students = $query->latest()->paginate($perPage);
+        $students = $query->latest()->paginate($perPage)->withQueryString();
 
         return view('dashboard.students.index', compact('students'));
     }
@@ -58,8 +58,11 @@ class StudentController extends Controller
                 'name',
                 'email',
                 'phone',
-                'is_active'
             ]));
+
+            $updateData['is_active'] = $request->boolean('is_active');
+
+            $student->update($updateData);
 
             // Create profile
             $student->profile()->create($request->only([
@@ -106,8 +109,11 @@ class StudentController extends Controller
                 'name',
                 'email',
                 'phone',
-                'is_active'
             ]));
+
+            $updateData['is_active'] = $request->boolean('is_active');
+
+            $student->update($updateData);
 
             // Update or create profile
             $student->profile()->updateOrCreate(

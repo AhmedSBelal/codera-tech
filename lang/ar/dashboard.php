@@ -1770,6 +1770,9 @@ return [
             'confirm_delete_title' => 'هل أنت متأكد من الحذف؟',
             'yes_delete' => 'نعم، قم بالحذف!',
             'cancel' => 'إلغاء',
+            'more_actions' => 'المزيد من الإجراءات',
+            'click_to_deactivate' => 'إلغاء تفعيل الطالب',
+            'click_to_activate' => 'تفعيل الطالب',
         ],
         'create' => [
             'page_title' => 'إنشاء طالب',
@@ -1837,6 +1840,9 @@ return [
             'update_student' => 'تحديث الطالب',
             'confirm_delete' => 'هل أنت متأكد من حذف هذا الطالب؟',
             'delete_student' => 'حذف الطالب',
+            'confirm_delete_title' => 'حذف الطالب',
+            'yes_delete'           => 'نعم, حذف',
+            'cancel'               => 'إلغاء',
         ],
         'show' => [
             'students' => 'الطلاب',
@@ -1869,6 +1875,9 @@ return [
             'activate_student' => 'تفعيل الطالب',
             'delete_student' => 'حذف الطالب',
             'confirm_delete' => 'هل أنت متأكد من حذف هذا الطالب؟ هذا الإجراء لا يمكن التراجع عنه.',
+            'confirm_delete_title' => 'حذف الطالب',
+            'yes_delete'           => 'نعم, حذف',
+            'cancel'               => 'إلغاء',
         ],
         'controller' => [
             'student_created_success' => 'تم إنشاء الطالب بنجاح',
