@@ -5,9 +5,6 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\GroupSchedule;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
 class GroupScheduleController extends Controller
@@ -62,7 +59,7 @@ class GroupScheduleController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $schedules,
-                'message' => __('messages.group_schedules_retrieved_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedules_retrieved_successfully')
             ]);
         }
 
@@ -99,14 +96,14 @@ class GroupScheduleController extends Controller
         if ($group->delivery_mode === \App\Models\Group::DELIVERY_ONLINE && empty($validated['online_link'])) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.online_link_required_for_online_group')
+                'message' => __('dashboard.groups.schedules.controller.online_link_required_for_online_group')
             ], 400);
         }
 
         if ($group->delivery_mode === \App\Models\Group::DELIVERY_OFFLINE && empty($validated['room'])) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.room_required_for_offline_group')
+                'message' => __('dashboard.groups.schedules.controller.room_required_for_offline_group')
             ], 400);
         }
 
@@ -122,7 +119,7 @@ class GroupScheduleController extends Controller
         if ($conflictingSchedule) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.schedule_time_conflict')
+                'message' => __('dashboard.groups.schedules.controller.schedule_time_conflict')
             ], 400);
         }
 
@@ -132,7 +129,7 @@ class GroupScheduleController extends Controller
             $response = [
                 'success' => true,
                 'data' => $schedule,
-                'message' => __('messages.group_schedule_created_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_created_successfully')
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -147,7 +144,7 @@ class GroupScheduleController extends Controller
         } catch (\Exception $e) {
             $response = [
                 'success' => false,
-                'message' => __('messages.group_schedule_creation_failed'),
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_creation_failed'),
                 'error' => $e->getMessage()
             ];
 
@@ -175,7 +172,7 @@ class GroupScheduleController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $schedule,
-                'message' => __('messages.group_schedule_retrieved_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_retrieved_successfully')
             ]);
         }
 
@@ -214,14 +211,14 @@ class GroupScheduleController extends Controller
         if ($group->delivery_mode === \App\Models\Group::DELIVERY_ONLINE && empty($validated['online_link'])) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.online_link_required_for_online_group')
+                'message' => __('dashboard.groups.schedules.controller.online_link_required_for_online_group')
             ], 400);
         }
 
         if ($group->delivery_mode === \App\Models\Group::DELIVERY_OFFLINE && empty($validated['room'])) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.room_required_for_offline_group')
+                'message' => __('dashboard.groups.schedules.controller.room_required_for_offline_group')
             ], 400);
         }
 
@@ -238,7 +235,7 @@ class GroupScheduleController extends Controller
         if ($conflictingSchedule) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.schedule_time_conflict')
+                'message' => __('dashboard.groups.schedules.controller.schedule_time_conflict')
             ], 400);
         }
 
@@ -248,7 +245,7 @@ class GroupScheduleController extends Controller
             $response = [
                 'success' => true,
                 'data' => $schedule,
-                'message' => __('messages.group_schedule_updated_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_updated_successfully')
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -263,7 +260,7 @@ class GroupScheduleController extends Controller
         } catch (\Exception $e) {
             $response = [
                 'success' => false,
-                'message' => __('messages.group_schedule_update_failed'),
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_update_failed'),
                 'error' => $e->getMessage()
             ];
 
@@ -290,7 +287,7 @@ class GroupScheduleController extends Controller
 
             $response = [
                 'success' => true,
-                'message' => __('messages.group_schedule_deleted_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_deleted_successfully')
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -305,7 +302,7 @@ class GroupScheduleController extends Controller
         } catch (\Exception $e) {
             $response = [
                 'success' => false,
-                'message' => __('messages.group_schedule_deletion_failed'),
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_deletion_failed'),
                 'error' => $e->getMessage()
             ];
 
@@ -341,12 +338,12 @@ class GroupScheduleController extends Controller
                     'time' => $nextOccurrence->format('H:i'),
                     'datetime' => $nextOccurrence->toISOString(),
                 ],
-                'message' => __('messages.next_occurrence_retrieved_successfully')
+                'message' => __('dashboard.groups.schedules.controller.next_occurrence_retrieved_successfully')
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.failed_to_get_next_occurrence'),
+                'message' => __('dashboard.groups.schedules.controller.failed_to_get_next_occurrence'),
                 'error' => $e->getMessage()
             ], 500);
         }
@@ -373,12 +370,12 @@ class GroupScheduleController extends Controller
                     'time' => $previousOccurrence->format('H:i'),
                     'datetime' => $previousOccurrence->toISOString(),
                 ],
-                'message' => __('messages.previous_occurrence_retrieved_successfully')
+                'message' => __('dashboard.groups.schedules.controller.previous_occurrence_retrieved_successfully')
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('messages.failed_to_get_previous_occurrence'),
+                'message' => __('dashboard.groups.schedules.controller.failed_to_get_previous_occurrence'),
                 'error' => $e->getMessage()
             ], 500);
         }

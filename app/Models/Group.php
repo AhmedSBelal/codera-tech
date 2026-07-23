@@ -2,11 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\GroupMemberStatus;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Builder;
-use Carbon\Carbon;
 
 class Group extends Model
 {
@@ -82,7 +83,7 @@ class Group extends Model
 
     public function activeMembers()
     {
-        return $this->members()->where('status', GroupMember::STATUS_ACTIVE);
+        return $this->members()->where('status', GroupMemberStatus::Active);
     }
 
     public function payments()
@@ -183,11 +184,11 @@ class Group extends Model
     public function getStatusLabelAttribute()
     {
         return match ($this->status) {
-            self::STATUS_PLANNED => __('groups.statuses.planned'),
-            self::STATUS_ACTIVE => __('groups.statuses.active'),
-            self::STATUS_COMPLETED => __('groups.statuses.completed'),
-            self::STATUS_CANCELLED => __('groups.statuses.cancelled'),
-            self::STATUS_POSTPONED => __('groups.statuses.postponed'),
+            self::STATUS_PLANNED => __('enums.group-status.planned'),
+            self::STATUS_ACTIVE => __('enums.group-status.active'),
+            self::STATUS_COMPLETED => __('enums.group-status.completed'),
+            self::STATUS_CANCELLED => __('enums.group-status.cancelled'),
+            self::STATUS_POSTPONED => __('enums.group-status.postponed'),
             default => $this->status,
         };
     }

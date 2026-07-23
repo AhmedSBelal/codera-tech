@@ -1,4 +1,4 @@
-{{-- dashboard.groups.show --}}
+{{-- resources/views/dashboard/groups/show.blade.php --}}
 @extends('layouts.app')
 
 @section('page-title', $group->code)
@@ -53,15 +53,11 @@
                             Group Info (Left Side)
                         ════════════════════════════════════════════════════ -->
                         <div class="col-md-8 mb-3 mb-md-0">
-                            <!-- flex-column: الصورة فوق النص في الموبايل | flex-md-row: بجانب بعض في الشاشات الكبيرة -->
                             <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start">
-                                
-                                <!-- الصورة: تأخذ margin سفلي في الموبايل، و margin يميني في الشاشات الكبيرة -->
                                 <div class="avatar avatar-xl mb-3 mb-md-0 me-md-4"
-                                    style="background-image: url({{ asset('defaults/images/group-placeholder.jpg') }})">
+                                    style="background-image: url({{ asset('defaults/images/group-placeholder.jpeg') }})">
                                 </div>
 
-                                <!-- النصوص: min-w-0 و text-break تمنع النصوص الطويلة من كسر التصميم -->
                                 <div class="text-center text-md-start w-100 min-w-0">
                                     <h2 class="mb-1 text-break">{{ $group->code }}</h2>
                                     
@@ -72,26 +68,46 @@
                                     @endif
 
                                     <div class="d-flex gap-2 justify-content-center justify-content-md-start flex-wrap">
-                                        <!-- حالة المجموعة (Group Status) -->
-                                        <span class="badge 
-                                            @if($group->status == 'active') bg-green-lt text-green 
-                                            @elseif($group->status == 'planned') bg-blue-lt text-blue 
-                                            @elseif($group->status == 'completed') bg-teal-lt text-teal 
-                                            @elseif($group->status == 'cancelled') bg-red-lt text-red 
-                                            @else bg-orange-lt text-orange @endif">
-                                            {{ __('dashboard.groups.show.' . $group->status) }}
+                                        {{-- ✅ Group Status Badge - ألوان محسّنة --}}
+                                        @php
+                                            $statusColors = [
+                                                'active' => 'bg-success-lt text-success',
+                                                'planned' => 'bg-info-lt text-info',
+                                                'completed' => 'bg-teal-lt text-teal',
+                                                'cancelled' => 'bg-danger-lt text-danger',
+                                                'postponed' => 'bg-warning-lt text-warning',
+                                            ];
+                                            $statusIcons = [
+                                                'active' => 'circle-check',
+                                                'planned' => 'calendar-event',
+                                                'completed' => 'circle-check-filled',
+                                                'cancelled' => 'circle-x',
+                                                'postponed' => 'clock-pause',
+                                            ];
+                                        @endphp
+                                        <span class="badge {{ $statusColors[$group->status] ?? 'bg-secondary-lt text-secondary' }}">
+                                            <i class="ti ti-{{ $statusIcons[$group->status] ?? 'help-circle' }} me-1"></i>
+                                            {{ $group->status_label }}
                                         </span>
 
-                                        <!-- وضع التسليم (Delivery Mode) -->
-                                        <span class="badge 
-                                            @if($group->delivery_mode == 'online') bg-blue-lt text-blue 
-                                            @elseif($group->delivery_mode == 'offline') bg-orange-lt text-orange 
-                                            @else bg-purple-lt text-purple @endif">
-                                            <i class="ti ti-{{ $group->delivery_mode == 'online' ? 'world' : ($group->delivery_mode == 'offline' ? 'building' : 'device-laptop') }} me-1"></i>
-                                              {{ __('dashboard.groups.show.' . $group->delivery_mode) }} 
+                                        {{-- ✅ Delivery Mode Badge - ألوان محسّنة --}}
+                                        @php
+                                            $deliveryColors = [
+                                                'online' => 'bg-primary-lt text-primary',
+                                                'offline' => 'bg-orange-lt text-orange',
+                                                'hybrid' => 'bg-purple-lt text-purple',
+                                            ];
+                                            $deliveryIcons = [
+                                                'online' => 'world',
+                                                'offline' => 'building',
+                                                'hybrid' => 'device-laptop',
+                                            ];
+                                        @endphp
+                                        <span class="badge {{ $deliveryColors[$group->delivery_mode] ?? 'bg-secondary-lt text-secondary' }}">
+                                            <i class="ti ti-{{ $deliveryIcons[$group->delivery_mode] ?? 'help-circle' }} me-1"></i>
+                                            {{ __('dashboard.groups.show.' . $group->delivery_mode) }}
                                         </span>
                                     </div>
-                                    
                                 </div>
                             </div>
                         </div>
@@ -100,10 +116,7 @@
                             Actions Buttons (Right Side)
                         ════════════════════════════════════════════════════ -->
                         <div class="col-md-4">
-                            <!-- w-100: الأزرار تأخذ العرض الكامل -->
                             <div class="d-flex flex-column gap-2 w-100">
-                                
-                                <!-- زر إدارة الأعضاء والجدول: flex-fill يجعلهما بنفس العرض، flex-wrap ينزلهم لسطر ثاني إذا ضاق المكان جداً -->
                                 <div class="d-flex gap-2 flex-wrap">
                                     <a href="{{ route('dashboard.groups.members.index', $group->id) }}" class="btn btn-primary flex-fill text-nowrap">
                                         <i class="ti ti-users me-1"></i>{{ __('dashboard.groups.show.manage_members') }}
@@ -113,7 +126,6 @@
                                     </a>
                                 </div>
 
-                                <!-- زر تسجيل طالب: w-100 ليأخذ العرض الكامل -->
                                 <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-outline-secondary w-100">
                                     <i class="ti ti-user-plus me-1"></i>{{ __('dashboard.groups.show.enroll_student') }}
                                 </a>
@@ -158,12 +170,16 @@
                         </div>
                     </div>
                     <div class="mt-2">
+                        @php
+                            $capacityPercentage = ($group->activeMembers()->count() / $group->capacity) * 100;
+                            $progressColor = $capacityPercentage >= 90 ? 'bg-danger' : ($capacityPercentage >= 70 ? 'bg-warning' : 'bg-primary');
+                        @endphp
                         <div class="progress progress-sm">
-                            <div class="progress-bar bg-primary"
-                                style="width: {{ ($group->activeMembers()->count() / $group->capacity) * 100 }}%"></div>
+                            <div class="progress-bar {{ $progressColor }}"
+                                style="width: {{ $capacityPercentage }}%"></div>
                         </div>
                         <div class="text-muted mt-1">{{ __('dashboard.groups.show.capacity_usage') }}:
-                            {{ round(($group->activeMembers()->count() / $group->capacity) * 100) }}%</div>
+                            {{ round($capacityPercentage) }}%</div>
                     </div>
                 </div>
             </div>
@@ -206,7 +222,7 @@
                                 @if($group->instructor)
                                     {{ Str::limit($group->instructor->name, 25) }}
                                 @else
-                                    {{ __('dashboard.groups.show.not_assigned') }}
+                                    <span class="text-muted">{{ __('dashboard.groups.show.not_assigned') }}</span>
                                 @endif
                             </div>
                         </div>
@@ -283,7 +299,7 @@
                                                         @if($group->end_date)
                                                             {{ $group->end_date->format('Y-m-d') }}
                                                         @else
-                                                            {{ __('dashboard.groups.show.not_set') }}
+                                                            <span class="text-muted">{{ __('dashboard.groups.show.not_set') }}</span>
                                                         @endif
                                                     </td>
                                                 </tr>
@@ -333,6 +349,7 @@
                                 </div>
                             </div>
                         </div>
+
                         <!-- Members Tab -->
                         <div class="tab-pane" id="members-tab">
                             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -357,12 +374,31 @@
                                                 <td>
                                                     <div class="d-flex py-1 align-items-center">
                                                         <span class="avatar me-2"
-                                                            style="background-image: url({{ asset('defaults/images/student-placeholder.jpg') }})"></span>
+                                                            style="background-image: url({{ asset('defaults/images/student-placeholder.jpeg') }})"></span>
                                                         <div>{{ $member->student->name ?? '-' }}</div>
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    <span class="badge bg-green">{{ $member->status_label ?? '-' }}</span>
+                                                    {{-- ✅ Member Status Badge - ألوان محسّنة --}}
+                                                    @php
+                                                        $memberStatusColors = [
+                                                            'active' => 'bg-success-lt text-success',
+                                                            'inactive' => 'bg-secondary-lt text-secondary',
+                                                            'suspended' => 'bg-warning-lt text-warning',
+                                                            'graduated' => 'bg-info-lt text-info',
+                                                        ];
+                                                        $memberStatusIcons = [
+                                                            'active' => 'circle-check',
+                                                            'inactive' => 'circle-x',
+                                                            'suspended' => 'pause',
+                                                            'graduated' => 'award',
+                                                        ];
+                                                        $memberStatus = $member->status->value ?? 'active';
+                                                    @endphp
+                                                    <span class="badge {{ $memberStatusColors[$memberStatus] ?? 'bg-secondary-lt text-secondary' }}">
+                                                        <i class="ti ti-{{ $memberStatusIcons[$memberStatus] ?? 'help-circle' }} me-1"></i>
+                                                        {{ $member->status_label ?? ucfirst($memberStatus) }}
+                                                    </span>
                                                 </td>
                                                 <td>{{ $member->joined_at->format('Y-m-d') ?? '-' }}</td>
                                                 <td>
@@ -407,8 +443,7 @@
                                 <h4 class="m-0">{{ __('dashboard.groups.show.group_schedules') }}</h4>
                                 <a href="{{ route('dashboard.groups.schedules', $group->id) }}"
                                     class="btn btn-primary btn-sm">
-                                    <i
-                                        class="ti ti-calendar-plus me-1"></i>{{ __('dashboard.groups.show.manage_schedules') }}
+                                    <i class="ti ti-calendar-plus me-1"></i>{{ __('dashboard.groups.show.manage_schedules') }}
                                 </a>
                             </div>
                             @php
@@ -446,8 +481,7 @@
                                     <i class="ti ti-calendar-off display-1 text-muted"></i>
                                     <p class="mt-2 text-muted">{{ __('dashboard.groups.show.no_schedules') }}</p>
                                     <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="btn btn-primary">
-                                        <i
-                                            class="ti ti-calendar-plus me-2"></i>{{ __('dashboard.groups.show.add_first_schedule') }}
+                                        <i class="ti ti-calendar-plus me-2"></i>{{ __('dashboard.groups.show.add_first_schedule') }}
                                     </a>
                                 </div>
                             @endif
@@ -500,7 +534,19 @@
                                             @endphp
                                             <tr>
                                                 <td>
-                                                    <span class="badge bg-blue-lt text-blue"> 
+                                                    {{-- ✅ Discount Type Badge - ألوان محسّنة --}}
+                                                    @php
+                                                        $discountTypeColors = [
+                                                            'percentage' => 'bg-primary-lt text-primary',
+                                                            'fixed' => 'bg-indigo-lt text-indigo',
+                                                        ];
+                                                        $discountTypeIcons = [
+                                                            'percentage' => 'percent',
+                                                            'fixed' => 'currency-dollar',
+                                                        ];
+                                                    @endphp
+                                                    <span class="badge {{ $discountTypeColors[$discount->type->value] ?? 'bg-secondary-lt text-secondary' }}">
+                                                        <i class="ti ti-{{ $discountTypeIcons[$discount->type->value] ?? 'help-circle' }} me-1"></i>
                                                         {{ $discount->type->value == 'percentage' ? __('dashboard.groups.show.percentage') : __('dashboard.groups.show.fixed') }}
                                                     </span>
                                                 </td>
@@ -514,6 +560,7 @@
                                                 <td>{{ $discount->reason ?? '-' }}</td>
                                                 <td>
                                                     @if($discount->valid_from)
+                                                        <i class="ti ti-calendar me-1 text-muted"></i>
                                                         {{ $discount->valid_from->format('Y-m-d H:i') }}
                                                     @else
                                                         <span class="text-muted">{{ __('dashboard.groups.show.not_set') }}</span>
@@ -521,18 +568,29 @@
                                                 </td>
                                                 <td>
                                                     @if($discount->valid_to)
+                                                        <i class="ti ti-calendar me-1 text-muted"></i>
                                                         {{ $discount->valid_to->format('Y-m-d H:i') }}
                                                     @else
                                                         <span class="text-muted">{{ __('dashboard.groups.show.not_set') }}</span>
                                                     @endif
                                                 </td>
                                                 <td>
+                                                    {{-- ✅ Discount Status Badge - ألوان محسّنة --}}
                                                     @if($isExpired)
-                                                        <span class="badge bg-red-lt text-red">{{ __('dashboard.groups.show.expired') }}</span>
+                                                        <span class="badge bg-danger-lt text-danger">
+                                                            <i class="ti ti-clock-off me-1"></i>
+                                                            {{ __('dashboard.groups.show.expired') }}
+                                                        </span>
                                                     @elseif($discount->is_active)
-                                                        <span class="badge bg-green-lt text-green">{{ __('dashboard.groups.show.active') }}</span>
+                                                        <span class="badge bg-success-lt text-success">
+                                                            <i class="ti ti-circle-check me-1"></i>
+                                                            {{ __('dashboard.groups.show.active') }}
+                                                        </span>
                                                     @else
-                                                        <span class="badge bg-secondary-lt text-secondary">{{ __('dashboard.groups.show.inactive') }}</span>
+                                                        <span class="badge bg-secondary-lt text-secondary">
+                                                            <i class="ti ti-circle-off me-1"></i>
+                                                            {{ __('dashboard.groups.show.inactive') }}
+                                                        </span>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -605,28 +663,65 @@
             }
         });
 
-        // Delete confirmation
+        // Delete confirmation with SweetAlert2
         function confirmDelete(url) {
-            if (confirm('{{ __("dashboard.groups.show.delete_confirm") }}')) {
-                const form = document.createElement('form');
-                form.method = 'POST';
-                form.action = url;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: '{{ __("dashboard.groups.show.delete_confirm_title") ?? "Delete Group?" }}',
+                    text: '{{ __("dashboard.groups.show.delete_confirm") ?? "Are you sure you want to delete this group? This action cannot be undone." }}',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: '{{ __("dashboard.groups.show.yes_delete") ?? "Yes, delete" }}',
+                    cancelButtonText: '{{ __("dashboard.groups.show.cancel") ?? "Cancel" }}',
+                    reverseButtons: true,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = url;
 
-                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                const csrfInput = document.createElement('input');
-                csrfInput.type = 'hidden';
-                csrfInput.name = '_token';
-                csrfInput.value = csrfToken;
+                        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                        const csrfInput = document.createElement('input');
+                        csrfInput.type = 'hidden';
+                        csrfInput.name = '_token';
+                        csrfInput.value = csrfToken;
 
-                const methodInput = document.createElement('input');
-                methodInput.type = 'hidden';
-                methodInput.name = '_method';
-                methodInput.value = 'DELETE';
+                        const methodInput = document.createElement('input');
+                        methodInput.type = 'hidden';
+                        methodInput.name = '_method';
+                        methodInput.value = 'DELETE';
 
-                form.appendChild(csrfInput);
-                form.appendChild(methodInput);
-                document.body.appendChild(form);
-                form.submit();
+                        form.appendChild(csrfInput);
+                        form.appendChild(methodInput);
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            } else {
+                // Fallback للـ confirm العادي
+                if (confirm('{{ __("dashboard.groups.show.delete_confirm") }}')) {
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = url;
+
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                    const csrfInput = document.createElement('input');
+                    csrfInput.type = 'hidden';
+                    csrfInput.name = '_token';
+                    csrfInput.value = csrfToken;
+
+                    const methodInput = document.createElement('input');
+                    methodInput.type = 'hidden';
+                    methodInput.name = '_method';
+                    methodInput.value = 'DELETE';
+
+                    form.appendChild(csrfInput);
+                    form.appendChild(methodInput);
+                    document.body.appendChild(form);
+                    form.submit();
+                }
             }
         }
     </script>

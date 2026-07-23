@@ -31,4 +31,21 @@ return [
         'partner' => 'شريك',
         'other' => 'أخرى',
     ],
+    'group-member-status' => [
+        'active' => 'نشط',
+        'left' => 'غادر',
+        'completed' => 'مكتمل',
+        'suspended' => 'معلق',
+        'pending' => 'معلق',
+    ],
+    'group-status' => [
+        'active' => 'نشط',
+        'inactive' => 'غير نشط',
+        'expired' => 'منتهي',
+        'offline' => 'غير متصل',
+        'planned' => 'مخطط',
+        'completed' => 'مكتمل',
+        'cancelled' => 'ملغى',
+        'postponed' => 'مؤجل',
+    ],
 ];

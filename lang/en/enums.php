@@ -31,4 +31,21 @@ return [
         'partner' => 'Partner',
         'other' => 'Other',
     ],
+    'group-member-status' => [
+        'active' => 'Active',
+        'left' => 'Left',
+        'completed' => 'Completed',
+        'suspended' => 'Suspended',
+        'pending' => 'Pending',
+    ],
+    'group-status' => [
+        'active' => 'Active',
+        'inactive' => 'Inactive',
+        'expired' => 'Expired',
+        'offline' => 'Offline',
+        'planned' => 'Planned',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+        'postponed' => 'Postponed',
+    ],
 ];

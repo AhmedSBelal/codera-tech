@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\GroupMemberStatus;
 use App\Enums\PaymentMethodType;
 use App\Models\Invoice;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -32,18 +34,13 @@ class GroupMember extends Model
         'left_at' => 'datetime',
         'total_cost' => 'decimal:2',
         'discount_amount' => 'decimal:2',
-        'payment_method' => PaymentMethodType::class, // وهنا
+        'payment_method' => PaymentMethodType::class,
         'last_payment_at' => 'datetime',
         'total_paid' => 'decimal:2',
+        'status' => GroupMemberStatus::class,
     ];
 
-    // Constants for status
-    const STATUS_ACTIVE = 'active';
-    const STATUS_LEFT = 'left';
-    const STATUS_COMPLETED = 'completed';
-    const STATUS_SUSPENDED = 'suspended';
-
-    const STATUS_PENDING = 'pending';
+    // ✅ مسحت الـ Constants القديمة
 
     // Relationships
     public function group()
@@ -66,7 +63,7 @@ class GroupMember extends Model
         return $this->hasMany(Payment::class);
     }
 
-        public function invoices(): HasMany
+    public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
     }
@@ -76,17 +73,28 @@ class GroupMember extends Model
         return $this->payments->sum('amount');
     }
 
- 
-    // Accessors
-    public function getStatusLabelAttribute()
+    // ✅ Accessors محسّنة باستخدام الـ Enum
+    public function getStatusLabelAttribute(): string
     {
-        return match ($this->status) {
-            self::STATUS_ACTIVE => __('group_members.statuses.active'),
-            self::STATUS_LEFT => __('group_members.statuses.left'),
-            self::STATUS_COMPLETED => __('group_members.statuses.completed'),
-            self::STATUS_SUSPENDED => __('group_members.statuses.suspended'),
-            default => $this->status,
-        };
+        return $this->status->label();
+    }
+
+    // ✅ لو محتاج الـ badge HTML مباشرة
+    public function getStatusBadgeAttribute(): string
+    {
+        return $this->status->badge();
+    }
+
+    // ✅ لو محتاج اللون
+    public function getStatusColorAttribute(): string
+    {
+        return $this->status->color();
+    }
+
+    // ✅ لو محتاج الأيقونة
+    public function getStatusIconAttribute(): string
+    {
+        return $this->status->icon();
     }
 
     public function getDurationInDaysAttribute()
@@ -120,20 +128,30 @@ class GroupMember extends Model
             ->exists();
     }
 
-    // Scopes
+    // ✅ Scopes محسّنة باستخدام الـ Enum
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_ACTIVE);
+        return $query->where('status', GroupMemberStatus::Active);
     }
 
     public function scopeLeft(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_LEFT);
+        return $query->where('status', GroupMemberStatus::Left);
     }
 
     public function scopeCompleted(Builder $query): Builder
     {
-        return $query->where('status', self::STATUS_COMPLETED);
+        return $query->where('status', GroupMemberStatus::Completed);
+    }
+
+    public function scopeSuspended(Builder $query): Builder
+    {
+        return $query->where('status', GroupMemberStatus::Suspended);
+    }
+
+    public function scopePending(Builder $query): Builder
+    {
+        return $query->where('status', GroupMemberStatus::Pending);
     }
 
     public function scopeByStudent(Builder $query, $studentId): Builder
@@ -146,50 +164,50 @@ class GroupMember extends Model
         return $query->where('group_id', $groupId);
     }
 
-    // Business logic methods
+    // ✅ Business logic methods محسّنة باستخدام الـ Enum
     public function leave(): bool
     {
-        if ($this->status !== self::STATUS_ACTIVE) {
+        if ($this->status !== GroupMemberStatus::Active) {
             return false;
         }
 
         return $this->update([
-            'status' => self::STATUS_LEFT,
+            'status' => GroupMemberStatus::Left,
             'left_at' => now(),
         ]);
     }
 
     public function complete(): bool
     {
-        if ($this->status !== self::STATUS_ACTIVE) {
+        if ($this->status !== GroupMemberStatus::Active) {
             return false;
         }
 
         return $this->update([
-            'status' => self::STATUS_COMPLETED,
+            'status' => GroupMemberStatus::Completed,
             'left_at' => now(),
         ]);
     }
 
     public function suspend(): bool
     {
-        if ($this->status !== self::STATUS_ACTIVE) {
+        if ($this->status !== GroupMemberStatus::Active) {
             return false;
         }
 
         return $this->update([
-            'status' => self::STATUS_SUSPENDED,
+            'status' => GroupMemberStatus::Suspended,
         ]);
     }
 
     public function reactivate(): bool
     {
-        if ($this->status !== self::STATUS_SUSPENDED) {
+        if ($this->status !== GroupMemberStatus::Suspended) {
             return false;
         }
 
         return $this->update([
-            'status' => self::STATUS_ACTIVE,
+            'status' => GroupMemberStatus::Active,
         ]);
     }
 }

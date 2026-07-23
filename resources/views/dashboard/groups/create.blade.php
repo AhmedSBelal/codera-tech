@@ -1,4 +1,4 @@
-{{-- dashboard.groups.create --}}
+{{-- resources/views/dashboard/groups/create.blade.php --}}
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.groups.create.create_group'))
@@ -387,11 +387,20 @@
                                 <label class="form-label">{{ __('dashboard.groups.create.valid_to') }}</label>
                                 <input type="datetime-local" class="form-control" name="discounts[__INDEX__][valid_to]">
                             </div>
-                            <div class="col-md-2 d-flex align-items-end">
-                                <button type="button" class="btn btn-outline-danger w-100 remove-discount-btn">
-                                    <i class="ti ti-trash"></i>
-                                </button>
-                            </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button type="button" class="btn btn-outline-danger w-100 remove-discount-btn" 
+                                            title="{{ __('dashboard.groups.create.remove_discount') }}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                            <path d="M4 7l16 0"/>
+                                            <path d="M10 11l0 6"/>
+                                            <path d="M14 11l0 6"/>
+                                            <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                            <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                                        </svg>
+                                        {{ __('dashboard.groups.create.remove') }}
+                                    </button>
+                                </div>
                             <div class="col-12">
                                 <div class="form-check form-switch">
                                     <input type="hidden" name="discounts[__INDEX__][is_active]" value="0">

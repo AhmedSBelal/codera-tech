@@ -2,22 +2,34 @@
 @extends('layouts.app')
 
 @section('page-pretitle', $group->course->title ?? '')
-@section('page-title', __('Enroll Student'))
+@section('page-title', __('dashboard.groups.members.create.enroll_student'))
 
 @section('page-header')
     <!---->
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.groups.members.index', $group) }}" class="btn btn-link">
-        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="20" height="20" viewBox="0 0 24 24"
-            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-            <path d="M5 12l14 0" />
-            <path d="M5 12l6 6" />
-            <path d="M5 12l6 -6" />
-        </svg>
-        {{ __('Back to Members') }}
+    <a href="{{ route('dashboard.groups.members.index', $group) }}" 
+       class="btn btn-link d-inline-flex align-items-center gap-1">
+        @if(app()->getLocale() === 'ar')
+            {{ __('dashboard.groups.members.create.back_to_members') }}
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M5 12l14 0" />
+                <path d="M5 12l6 6" />
+                <path d="M5 12l6 -6" />
+            </svg>
+        @else
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+                <path d="M5 12l14 0" />
+                <path d="M5 12l6 6" />
+                <path d="M5 12l6 -6" />
+            </svg>
+            {{ __('dashboard.groups.members.create.back_to_members') }}
+        @endif
     </a>
 @endsection
 
@@ -51,8 +63,8 @@
         // خصومات الكورس
         foreach ($group->course->discounts->filter($isActiveDiscount) as $discount) {
             $autoDiscounts->push([
-                'source' => __('Course'),
-                'reason' => $discount->reason ?? __('Course discount'),
+                'source' => __('dashboard.groups.members.create.course_discount'),
+                'reason' => $discount->reason ?? __('dashboard.groups.members.create.course_discount'),
                 'type' => $getDiscountType($discount->type),
                 'value' => (float) $discount->value,
             ]);
@@ -61,8 +73,8 @@
         // خصومات المجموعة
         foreach ($group->discounts->filter($isActiveDiscount) as $discount) {
             $autoDiscounts->push([
-                'source' => __('Group'),
-                'reason' => $discount->reason ?? __('Group discount'),
+                'source' => __('dashboard.groups.members.create.group_discount'),
+                'reason' => $discount->reason ?? __('dashboard.groups.members.create.group_discount'),
                 'type' => $getDiscountType($discount->type),
                 'value' => (float) $discount->value,
             ]);
@@ -89,13 +101,13 @@
                 <!-- Student & group details -->
                 <div class="card mb-3">
                     <div class="card-header">
-                        <h3 class="card-title">{{ __('Student & Course Details') }}</h3>
+                        <h3 class="card-title">{{ __('dashboard.groups.members.create.student_course_details') }}</h3>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
-                            <label class="form-label required">{{ __('Student') }}</label>
+                            <label class="form-label required">{{ __('dashboard.groups.members.create.student') }}</label>
                             <select name="student_id" class="form-select @error('student_id') is-invalid @enderror" required>
-                                <option value="">{{ __('Select a student...') }}</option>
+                                <option value="">{{ __('dashboard.groups.members.create.select_student') }}</option>
                                 @foreach($students as $student)
                                     <option value="{{ $student->id }}" @selected(old('student_id') == $student->id)>
                                         {{ $student->name }} — {{ $student->email }}
@@ -107,29 +119,29 @@
                             @enderror
                             @if($students->isEmpty())
                                 <div class="form-hint text-warning mt-1">
-                                    {{ __('No eligible students found. Make sure the student is active and not already enrolled in this group.') }}
+                                    {{ __('dashboard.groups.members.create.no_eligible_students') }}
                                 </div>
                             @endif
                         </div>
 
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label">{{ __('Course') }}</label>
+                                <label class="form-label">{{ __('dashboard.groups.members.create.course') }}</label>
                                 <input type="text" class="form-control" value="{{ $group->course->title }}" disabled>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">{{ __('Group Code') }}</label>
+                                <label class="form-label">{{ __('dashboard.groups.members.create.group_code') }}</label>
                                 <input type="text" class="form-control" value="{{ $group->code }}" disabled>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">{{ __('Delivery Mode') }}</label>
+                                <label class="form-label">{{ __('dashboard.groups.members.create.delivery_mode') }}</label>
                                 <input type="text" class="form-control" value="{{ ucfirst($group->delivery_mode) }}" disabled>
                             </div>
                         </div>
 
                         <div class="row g-3 mt-1">
                             <div class="col-md-6">
-                                <label class="form-label required">{{ __('Joined Date') }}</label>
+                                <label class="form-label required">{{ __('dashboard.groups.members.create.joined_date') }}</label>
                                 <input type="date" name="joined_at"
                                     class="form-control @error('joined_at') is-invalid @enderror"
                                     value="{{ old('joined_at', now()->format('Y-m-d')) }}" required>
@@ -138,7 +150,7 @@
                                 @enderror
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">{{ __('Notes') }}</label>
+                                <label class="form-label">{{ __('dashboard.groups.members.create.notes') }}</label>
                                 <input type="text" name="notes" class="form-control" value="{{ old('notes') }}">
                             </div>
                         </div>
@@ -148,14 +160,14 @@
                 <!-- Pricing & discounts -->
                 <div class="card mb-3">
                     <div class="card-header">
-                        <h3 class="card-title">{{ __('Pricing & Discounts') }}</h3>
+                        <h3 class="card-title">{{ __('dashboard.groups.members.create.pricing_discounts') }}</h3>
                     </div>
                     <div class="card-body">
                         <table class="table table-vcenter card-table">
                             <tbody>
                                 <tr>
                                     <td>
-                                        {{ __('Base Price') }}
+                                        {{ __('dashboard.groups.members.create.base_price') }}
                                         <span class="text-muted">({{ ucfirst($group->delivery_mode) }})</span>
                                     </td>
                                     <td class="text-end fw-bold">{{ number_format($basePrice, 2) }}</td>
@@ -167,8 +179,7 @@
                                             <span class="badge bg-success-lt me-1">{{ $discount['source'] }}</span>
                                             {{ $discount['reason'] }}
                                             <span class="text-muted">
-                                                
-                                                ({{ $discount['type'] === 'percentage' ? $discount['value'] . '%' : number_format($discount['value'], 2) . ' ' . __('Fixed') }})
+                                                ({{ $discount['type'] === 'percentage' ? $discount['value'] . '%' : number_format($discount['value'], 2) . ' ' . __('dashboard.groups.members.create.fixed') }})
                                             </span>
                                         </td>
                                         <td class="text-end text-success">
@@ -177,14 +188,14 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="2" class="text-muted">{{ __('No automatic discounts applied.') }}</td>
+                                        <td colspan="2" class="text-muted">{{ __('dashboard.groups.members.create.no_automatic_discounts') }}</td>
                                     </tr>
                                 @endforelse
 
                                 <tr>
                                     <td>
-                                        {{ __('Extra Discount') }}
-                                        <div class="form-hint">{{ __('Optional additional discount added at enrollment') }}</div>
+                                        {{ __('dashboard.groups.members.create.extra_discount') }}
+                                        <div class="form-hint">{{ __('dashboard.groups.members.create.optional_additional_discount') }}</div>
                                     </td>
                                     <td class="text-end" style="max-width:160px; margin-inline-start:auto;">
                                         <input type="number" min="0" step="0.01" id="manual-discount" name="manual_discount_amount"
@@ -192,11 +203,11 @@
                                     </td>
                                 </tr>
                                 <tr class="border-top">
-                                    <td class="fw-bold">{{ __('Total Discount') }}</td>
+                                    <td class="fw-bold">{{ __('dashboard.groups.members.create.total_discount') }}</td>
                                     <td class="text-end fw-bold text-danger" data-total-discount>0.00</td>
                                 </tr>
                                 <tr>
-                                    <td class="fs-3 fw-bold">{{ __('Final Total') }}</td>
+                                    <td class="fs-3 fw-bold">{{ __('dashboard.groups.members.create.final_total') }}</td>
                                     <td class="text-end fs-3 fw-bold text-primary" data-final-total>{{ number_format($basePrice, 2) }}</td>
                                 </tr>
                             </tbody>
@@ -213,23 +224,23 @@
                 <!-- Payment -->
                 <div class="card mb-3">
                     <div class="card-header">
-                        <h3 class="card-title">{{ __('Payment Plan') }}</h3>
+                        <h3 class="card-title">{{ __('dashboard.groups.members.create.payment_plan') }}</h3>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
-                            <label class="form-label required">{{ __('Payment Method') }}</label>
+                            <label class="form-label required">{{ __('dashboard.groups.members.create.payment_method') }}</label>
                             <div class="form-selectgroup">
                                 <label class="form-selectgroup-item">
                                     <input type="radio" name="payment_method" value="full"
                                         class="form-selectgroup-input" id="pm-full"
                                         {{ old('payment_method', 'full') === 'full' ? 'checked' : '' }}>
-                                    <span class="form-selectgroup-label">{{ __('Pay in Full') }}</span>
+                                    <span class="form-selectgroup-label">{{ __('dashboard.groups.members.create.pay_in_full') }}</span>
                                 </label>
                                 <label class="form-selectgroup-item">
                                     <input type="radio" name="payment_method" value="installments"
                                         class="form-selectgroup-input" id="pm-installments"
                                         {{ old('payment_method') === 'installments' ? 'checked' : '' }}>
-                                    <span class="form-selectgroup-label">{{ __('Installments') }}</span>
+                                    <span class="form-selectgroup-label">{{ __('dashboard.groups.members.create.installments') }}</span>
                                 </label>
                             </div>
                             @error('payment_method')
@@ -240,18 +251,18 @@
                         <div id="installments-section" class="d-none">
                             <div class="row g-3 align-items-end mb-3">
                                 <div class="col-md-4">
-                                    <label class="form-label">{{ __('Number of Installments') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.number_of_installments') }}</label>
                                     <input type="number" min="1" max="36" id="installments-count" class="form-control" name="installments_count"
                                         value="{{ old('installments_count', $installmentsDefault) }}">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">{{ __('First Due Date') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.first_due_date') }}</label>
                                     <input type="date" id="first-due-date" class="form-control"
                                         value="{{ old('first_due_date', now()->addMonth()->format('Y-m-d')) }}">
                                 </div>
                                 <div class="col-md-4">
                                     <button type="button" class="btn btn-outline-primary w-100" id="generate-schedule-btn">
-                                        {{ __('Generate Schedule') }}
+                                        {{ __('dashboard.groups.members.create.generate_schedule') }}
                                     </button>
                                 </div>
                             </div>
@@ -260,14 +271,14 @@
                                     <thead>
                                         <tr>
                                             <th>#</th>
-                                            <th>{{ __('Due Date') }}</th>
-                                            <th>{{ __('Amount') }}</th>
+                                            <th>{{ __('dashboard.groups.members.create.due_date') }}</th>
+                                            <th>{{ __('dashboard.groups.members.create.amount') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody id="installments-tbody">
                                         <tr>
                                             <td colspan="3" class="text-muted text-center">
-                                                {{ __('Click "Generate Schedule" to build the installment plan') }}
+                                                {{ __('dashboard.groups.members.create.click_generate_schedule') }}
                                             </td>
                                         </tr>
                                     </tbody>
@@ -283,44 +294,44 @@
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="record-payment-toggle">
                             <label class="form-check-label" for="record-payment-toggle">
-                                {{ __('Record a payment received now') }}
+                                {{ __('dashboard.groups.members.create.record_payment_now') }}
                             </label>
                         </div>
 
                         <div id="payment-fields" class="d-none">
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label class="form-label">{{ __('Amount Paid') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.amount_paid') }}</label>
                                     <div class="input-group">
                                         <input type="number" min="0" step="0.01" name="payment[amount]"
                                             id="payment-amount" class="form-control">
                                         <button type="button" class="btn btn-outline-secondary" id="pay-full-btn">
-                                            {{ __('Full Amount') }}
+                                            {{ __('dashboard.groups.members.create.full_amount') }}
                                         </button>
                                     </div>
                                     <div class="form-hint" id="remaining-hint"></div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">{{ __('Payment Date') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.payment_date') }}</label>
                                     <input type="date" name="payment[payment_date]" class="form-control"
                                         value="{{ now()->format('Y-m-d') }}">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label">{{ __('Payment Method') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.payment_method_select') }}</label>
                                     <select name="payment[payment_method]" class="form-select">
-                                        <option value="cash">{{ __('Cash') }}</option>
-                                        <option value="bank_transfer">{{ __('Bank Transfer') }}</option>
-                                        <option value="instapay">{{ __('InstaPay') }}</option>
-                                        <option value="card">{{ __('Card') }}</option>
-                                        <option value="other">{{ __('Other') }}</option>
+                                        <option value="cash">{{ __('dashboard.groups.members.create.cash') }}</option>
+                                        <option value="bank_transfer">{{ __('dashboard.groups.members.create.bank_transfer') }}</option>
+                                        <option value="instapay">{{ __('dashboard.groups.members.create.instapay') }}</option>
+                                        <option value="card">{{ __('dashboard.groups.members.create.card') }}</option>
+                                        <option value="other">{{ __('dashboard.groups.members.create.other') }}</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">{{ __('Transaction ID') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.transaction_id') }}</label>
                                     <input type="text" name="payment[transaction_id]" class="form-control">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">{{ __('Receipt Image') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.receipt_image') }}</label>
                                     <input type="file" name="payment[receipt_image]" id="receipt-image"
                                         accept="image/*" class="form-control">
                                 </div>
@@ -328,7 +339,7 @@
                                     <img id="receipt-preview" class="img-thumbnail mt-2 d-none" style="max-height:150px;">
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label">{{ __('Payment Notes') }}</label>
+                                    <label class="form-label">{{ __('dashboard.groups.members.create.payment_notes') }}</label>
                                     <textarea name="payment[notes]" rows="2" class="form-control"></textarea>
                                 </div>
                             </div>
@@ -342,28 +353,28 @@
             <div class="col-lg-4">
                 <div class="card mb-3 sticky-top" style="top: 1rem;">
                     <div class="card-header">
-                        <h3 class="card-title">{{ __('Summary') }}</h3>
+                        <h3 class="card-title">{{ __('dashboard.groups.members.create.summary') }}</h3>
                     </div>
                     <div class="list-group list-group-flush">
                         <div class="list-group-item d-flex justify-content-between">
-                            <span class="text-muted">{{ __('Base Price') }}</span>
+                            <span class="text-muted">{{ __('dashboard.groups.members.create.base_price') }}</span>
                             <span>{{ number_format($basePrice, 2) }}</span>
                         </div>
                         <div class="list-group-item d-flex justify-content-between">
-                            <span class="text-muted">{{ __('Discount') }}</span>
+                            <span class="text-muted">{{ __('dashboard.groups.members.create.discount') }}</span>
                             <span class="text-danger" data-summary-discount>-0.00</span>
                         </div>
                         <div class="list-group-item d-flex justify-content-between fs-4 fw-bold">
-                            <span>{{ __('Total') }}</span>
+                            <span>{{ __('dashboard.groups.members.create.total') }}</span>
                             <span class="text-primary" data-summary-total>{{ number_format($basePrice, 2) }}</span>
                         </div>
                     </div>
                     <div class="card-footer">
                         <button type="submit" class="btn btn-primary w-100">
-                            {{ __('Enroll Student') }}
+                            {{ __('dashboard.groups.members.create.enroll_student') }}
                         </button>
                         <a href="{{ route('dashboard.groups.members.index', $group) }}" class="btn btn-link w-100 mt-1">
-                            {{ __('Cancel') }}
+                            {{ __('dashboard.groups.members.create.cancel') }}
                         </a>
                     </div>
                 </div>
@@ -438,7 +449,7 @@
                 const total = parseFloat(totalCostInput.value) || 0;
 
                 if (!firstDate) {
-                    alert("{{ __('Please choose the first due date') }}");
+                    alert("@lang('dashboard.groups.members.create.please_choose_first_due_date')");
                     return;
                 }
 
@@ -467,12 +478,6 @@
             });
 
             // Record payment toggle
-            // const recordToggle = document.getElementById('record-payment-toggle');
-            // const paymentFields = document.getElementById('payment-fields');
-            // recordToggle.addEventListener('change', function () {
-            //     paymentFields.classList.toggle('d-none', !this.checked);
-            // });
-            // Record payment toggle
             const recordToggle = document.getElementById('record-payment-toggle');
             const paymentFields = document.getElementById('payment-fields');
             const paymentInputs = paymentFields.querySelectorAll('input, select, textarea');
@@ -484,7 +489,7 @@
                 });
             });
 
-            // نفّذ الحالة الابتدائية عند تحميل الصفحة (الحقول تبدأ معطّلة لأن الـ toggle مش مفعّل بالـ default)
+            // نفّذ الحالة الابتدائية عند تحميل الصفحة
             paymentInputs.forEach(input => {
                 input.disabled = !recordToggle.checked;
             });
@@ -502,8 +507,8 @@
                 const remaining = finalTotal - paid;
                 const hint = document.getElementById('remaining-hint');
                 hint.textContent = remaining > 0
-                    ? "{{ __('Remaining') }}: " + fmt(remaining)
-                    : "{{ __('Fully Paid') }}";
+                    ? "@lang('dashboard.groups.members.create.remaining')" + ": " + fmt(remaining)
+                    : "@lang('dashboard.groups.members.create.fully_paid')";
                 hint.className = 'form-hint ' + (remaining > 0 ? 'text-warning' : 'text-success');
             }
 

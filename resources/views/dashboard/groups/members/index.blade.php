@@ -1,11 +1,12 @@
-{{-- dashboard.groups.members.index --}}
+
+{{-- resources/views/dashboard/groups/members/index.blade.php --}}
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.groups.members.group_members'))
 @section('page-pretitle', $group->code . ' - ' . $group->course->getTranslation('title', app()->getLocale()))
 
 @section('page-header')
-    <!---->
+    <!--  -->
 @endsection
 
 @section('page-actions')
@@ -251,27 +252,53 @@
                             <td>
                                 <div class="d-flex py-1 align-items-center">
                                     <span class="avatar me-2"
-                                        style="background-image: url({{ asset('defaults/images/student-placeholder.jpg') }})"></span>
+                                        style="background-image: url({{ asset('defaults/images/student-placeholder.jpeg') }})"></span>
                                     <div class="flex-fill">
                                         <div class="font-weight-medium">
-                                            <a href="{{ route('dashboard.students.show', $member->student) }}"
+                                            {{-- @dd($member->student->id)  
+                                            <a href="{{ route('dashboard.students.show', $member->student->id) }}"
                                                 class="text-reset">
                                                 {{ $member->student->name ?? '-' }}
-                                            </a>
+                                            </a> --}}
+                                            @if($member->student)
+                                                <a href="{{ route('dashboard.students.show', $member->student->id) }}" class="text-reset">
+                                                    {{ $member->student->name }}
+                                                </a>
+                                            @else
+                                                <span class="text-muted">
+                                                    <i class="ti ti-user-off me-1"></i>
+                                                    {{ __('dashboard.groups.members.index.student_deleted') ?? 'Student deleted' }}
+                                                </span>
+                                            @endif
                                         </div>
                                         <div class="text-muted small">{{ $member->student->phone ?? '' }}</div>
                                     </div>
                                 </div>
                             </td>
-
                             <!-- Status -->
                             <td>
-                                <span class="badge
-                                        @if($member->status == 'active') bg-green
-                                        @elseif($member->status == 'left') bg-red
-                                        @elseif($member->status == 'completed') bg-teal
-                                        @else bg-orange @endif">
-                                    {{ $member->status_label ?? $member->status }}
+                                @php
+                                    $statusColors = [
+                                        'active' => 'success',
+                                        'left' => 'secondary',
+                                        'completed' => 'info',
+                                        'suspended' => 'warning',
+                                        'pending' => 'primary',
+                                    ];
+                                    $statusIcons = [
+                                        'active' => 'circle-check',
+                                        'left' => 'exit',
+                                        'completed' => 'award',
+                                        'suspended' => 'pause',
+                                        'pending' => 'clock',
+                                    ];
+                                    $statusValue = $member->status->value ?? $member->status;
+                                    $statusColor = $statusColors[$statusValue] ?? 'secondary';
+                                    $statusIcon = $statusIcons[$statusValue] ?? 'help-circle';
+                                @endphp
+                                <span class="badge bg-{{ $statusColor }}-lt text-{{ $statusColor }}">
+                                    <i class="ti ti-{{ $statusIcon }} me-1"></i>
+                                    {{ $member->status_label ?? ucfirst($statusValue) }}
                                 </span>
                                 @if($hasOverdue)
                                     <div class="mt-1">
@@ -387,7 +414,7 @@
                                     {{-- @can(App\Enums\Permission::VIEW_GROUP_MEMBER_DETAILS->value) --}}
                                         <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
                                             class="btn btn-sm btn-icon btn-primary"
-                                            title="{{ __('dashboard.groups.members.show_details') }}">
+                                            title="{{ __('dashboard.groups.members.index.show_details') }}">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
                                                 viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
                                                 stroke-linecap="round" stroke-linejoin="round">
@@ -461,7 +488,7 @@
                                                             d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
                                                         <path d="M16 5l3 3" />
                                                     </svg>
-                                                    {{ __('dashboard.groups.members.edit') }}
+                                                    {{ __('dashboard.groups.members.index.edit') }}
                                                 </a>
                                             {{-- @endcan --}}
 

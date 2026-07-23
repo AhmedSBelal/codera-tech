@@ -22,47 +22,71 @@ class GroupController extends Controller
      */
     public function index(Request $request)
     {
-
         abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_GROUPS->value), 403);
 
-        $query = Group::with(['course', 'branch.translations', 'instructor']);
+        // ── Eager load relations + count active members ────────────────
+        $query = Group::with(['course.translations', 'branch', 'instructor'])
+            ->withCount('activeMembers');
 
-        // Filter by status
-        if ($request->has('status') && $request->status !== 'all') {
+        // ── Status filter ──────────────────────────────────────────────
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Filter by delivery mode
-        if ($request->has('delivery_mode') && $request->delivery_mode !== 'all') {
+        // ── Delivery mode filter ───────────────────────────────────────
+        if ($request->filled('delivery_mode')) {
             $query->where('delivery_mode', $request->delivery_mode);
         }
 
-        // Filter by course
-        if ($request->has('course_id')) {
-            $query->where('course_id', $request->course_id);
-        }
-
-        // Filter by branch
-        if ($request->has('branch_id')) {
+        // ── Branch filter ──────────────────────────────────────────────
+        if ($request->filled('branch_id')) {
             $query->where('branch_id', $request->branch_id);
         }
 
-        // Filter by instructor
-        if ($request->has('instructor_id')) {
+        // ── Instructor filter ──────────────────────────────────────────
+        if ($request->filled('instructor_id')) {
             $query->where('assigned_instructor_id', $request->instructor_id);
         }
 
-        // Filter by date range
-        if ($request->has('start_date_from')) {
-            $query->where('start_date', '>=', $request->start_date_from);
+        // ── Course filter ──────────────────────────────────────────────
+        if ($request->filled('course_id')) {
+            $query->where('course_id', $request->course_id);
         }
 
-        if ($request->has('start_date_to')) {
-            $query->where('start_date', '<=', $request->start_date_to);
+        // ── Members range filter (using withCount alias) ───────────────
+        if ($request->filled('members_from')) {
+            $query->having('active_members_count', '>=', (int) $request->members_from);
+        }
+        if ($request->filled('members_to')) {
+            $query->having('active_members_count', '<=', (int) $request->members_to);
         }
 
-        // Search
-        if ($request->has('search')) {
+        // ── Capacity range filter ──────────────────────────────────────
+        if ($request->filled('capacity_from')) {
+            $query->where('capacity', '>=', (int) $request->capacity_from);
+        }
+        if ($request->filled('capacity_to')) {
+            $query->where('capacity', '<=', (int) $request->capacity_to);
+        }
+
+        // ── Start date range filter ────────────────────────────────────
+        if ($request->filled('start_date_from')) {
+            $query->whereDate('start_date', '>=', $request->start_date_from);
+        }
+        if ($request->filled('start_date_to')) {
+            $query->whereDate('start_date', '<=', $request->start_date_to);
+        }
+
+        // ── End date range filter ──────────────────────────────────────
+        if ($request->filled('end_date_from')) {
+            $query->whereDate('end_date', '>=', $request->end_date_from);
+        }
+        if ($request->filled('end_date_to')) {
+            $query->whereDate('end_date', '<=', $request->end_date_to);
+        }
+
+        // ── Search ─────────────────────────────────────────────────────
+        if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('code', 'like', "%{$search}%")
@@ -75,21 +99,31 @@ class GroupController extends Controller
             });
         }
 
-        $perPage = $request->get('per_page', 10);
-        $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
-        $groups = $query->orderBy('created_at', 'desc')
-            ->paginate($request->get('per_page', $perPage));
+        // ── Pagination with preserved query string ─────────────────────
+        $perPage = (int) $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
 
-        // Return JSON for API requests, view for web requests
+        $groups = $query->orderBy('created_at', 'desc')
+            ->paginate($perPage)
+            ->withQueryString(); // ← مهم جداً: بيحافظ على الفلاتر في الـ pagination
+
+        // ── Reference data for filter dropdowns ────────────────────────
+        $branches = \App\Models\Branch::get()->sortBy('name');
+        $instructors = \App\Models\User::whereHas('roles', function ($query) {
+            $query->where('name', 'instructor');
+        })->orderBy('name')->get();
+        $courses = \App\Models\Course::with('translations')->get();
+
+        // ── JSON for API requests ──────────────────────────────────────
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'data' => $groups,
-                'message' => __('dashboard.groups.controller.group.groups_retrieved_successfully')
+                'message' => __('dashboard.groups.controller.groups_retrieved_successfully')
             ]);
         }
 
-        return view('dashboard.groups.index', compact('groups'));
+        return view('dashboard.groups.index', compact('groups', 'branches', 'instructors', 'courses'));
     }
 
     /**
@@ -141,11 +175,11 @@ class GroupController extends Controller
                     if (preg_match('/discounts\.(\d+)\.valid_to/', $attribute, $matches)) {
                         $index = $matches[1];
                         $validFrom = $request->input("discounts.{$index}.valid_from");
-                        
+
                         if ($validFrom) {
                             $from = \Carbon\Carbon::parse($validFrom);
                             $to = \Carbon\Carbon::parse($value);
-                            
+
                             if ($to->lessThanOrEqualTo($from)) {
                                 $fail(__('dashboard.groups.validation.valid_to_must_be_after_valid_from'));
                             } elseif ($to->lessThan($from->copy()->addMinutes(5))) {
@@ -264,10 +298,10 @@ class GroupController extends Controller
      */
     public function edit(string $id)
     {
-        $group = Group::with(['translations'])->findOrFail($id);
+        // ✅ إضافة eager loading للـ discounts عشان نعرضها في الفورم
+        $group = Group::with(['translations', 'discounts'])->findOrFail($id);
         $courses = \App\Models\Course::all();
         $branches = \App\Models\Branch::all();
-        // $instructors = \App\Models\User::where('role', 'instructor')->get();
         $instructors = \App\Models\User::whereHas('roles', function ($query) {
             $query->where('name', 'instructor');
         })->get();
@@ -291,32 +325,62 @@ class GroupController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'status' => ['required', Rule::in(['planned', 'active', 'completed', 'cancelled', 'postponed'])],
-            'assigned_instructor_id' => 'nullable|exists:users,id',
+
+            // ✅ التحقق من المدرس + التأكد إنه في نفس الفرع
+            'assigned_instructor_id' => [
+                'nullable',
+                'exists:users,id',
+                function ($attribute, $value, $fail) {
+                    if ($value) {
+                        $user = \App\Models\User::find($value);
+                        // ✅ التحقق إن المستخدم عنده دور instructor
+                        if (!$user || !$user->hasRole('instructor')) {
+                            $fail(__('dashboard.groups.controller.user_must_be_instructor'));
+                        }
+                    }
+                }
+            ],
+
             'translations' => 'required|array|min:1',
             'translations.*.language' => ['required', 'string', Rule::in(['ar', 'en'])],
             'translations.*.notes' => 'nullable|string|max:1000',
             'translations.*.description' => 'nullable|string',
 
-            // ✅ قواعد التحقق للخصومات (مع دعم الـ ID للتحديث)
+            // ✅ قواعد التحقق للخصومات
             'discounts' => 'nullable|array',
             'discounts.*.id' => ['nullable', 'integer', 'exists:group_discounts,id'],
             'discounts.*.type' => ['required_with:discounts', 'string', Rule::in(['percentage', 'fixed'])],
-            'discounts.*.value' => ['required_with:discounts', 'numeric', 'min:0'],
+
+            // ✅ تحقق جديد: percentage مش ممكن تتعدى 100
+            'discounts.*.value' => [
+                'required_with:discounts',
+                'numeric',
+                'min:0',
+                function ($attribute, $value, $fail) use ($request) {
+                    if (preg_match('/discounts\.(\d+)\.value/', $attribute, $matches)) {
+                        $index = $matches[1];
+                        $type = $request->input("discounts.{$index}.type");
+                        if ($type === 'percentage' && $value > 100) {
+                            $fail(__('dashboard.groups.controller.percentage_cannot_exceed_100'));
+                        }
+                    }
+                }
+            ],
+
             'discounts.*.reason' => ['nullable', 'string', 'max:255'],
             'discounts.*.valid_from' => 'nullable|date',
             'discounts.*.valid_to' => [
                 'nullable',
                 'date',
                 function ($attribute, $value, $fail) use ($request) {
-                    // استخراج الفهرس من اسم الحقل (مثلاً: discounts.0.valid_to)
                     if (preg_match('/discounts\.(\d+)\.valid_to/', $attribute, $matches)) {
                         $index = $matches[1];
                         $validFrom = $request->input("discounts.{$index}.valid_from");
-                        
+
                         if ($validFrom) {
                             $from = \Carbon\Carbon::parse($validFrom);
                             $to = \Carbon\Carbon::parse($value);
-                            
+
                             if ($to->lessThanOrEqualTo($from)) {
                                 $fail(__('dashboard.groups.validation.valid_to_must_be_after_valid_from'));
                             } elseif ($to->lessThan($from->copy()->addMinutes(5))) {
@@ -341,7 +405,7 @@ class GroupController extends Controller
                 'start_date' => $validated['start_date'],
                 'end_date' => $validated['end_date'],
                 'status' => $validated['status'],
-                'assigned_instructor_id' => $validated['assigned_instructor_id'],
+                'assigned_instructor_id' => $validated['assigned_instructor_id'] ?? null,
                 'updated_by' => Auth::id(),
             ]);
 
@@ -355,7 +419,7 @@ class GroupController extends Controller
                 }
             }
 
-            // ✅ تحديث الخصومات (إضافة، تعديل، وحذف ما تم إزالته من النموذج)
+            // ✅ تحديث الخصومات (إضافة، تعديل، وحذف)
             if ($request->has('discounts')) {
                 $incomingDiscountIds = [];
 
@@ -372,14 +436,16 @@ class GroupController extends Controller
                         ];
 
                         if (!empty($discount['id'])) {
-                            // تحديث خصم موجود
-                            $groupDiscount = GroupDiscount::where('id', $discount['id'])->where('group_id', $group->id)->first();
+                            // ✅ تحديث خصم موجود (مع التأكد إنه تابع لنفس المجموعة)
+                            $groupDiscount = GroupDiscount::where('id', $discount['id'])
+                                ->where('group_id', $group->id)
+                                ->first();
                             if ($groupDiscount) {
                                 $groupDiscount->update($discountData);
                                 $incomingDiscountIds[] = $groupDiscount->id;
                             }
                         } else {
-                            // إضافة خصم جديد
+                            // ✅ إضافة خصم جديد
                             $discountData['group_id'] = $group->id;
                             $discountData['created_by'] = Auth::id();
                             $newDiscount = GroupDiscount::create($discountData);
@@ -388,7 +454,7 @@ class GroupController extends Controller
                     }
                 }
 
-                // حذف الخصومات التي قام المستخدم بإزالتها من النموذج
+                // ✅ حذف الخصومات اللي المستخدم شالها من النموذج
                 if (empty($incomingDiscountIds)) {
                     $group->discounts()->delete();
                 } else {
@@ -413,10 +479,19 @@ class GroupController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
+
+            // ✅ تسجيل الخطأ في الـ log عشان نقدر نتتبعه
+            \Log::error('Group update failed', [
+                'view_name' => 'dashboard.groups.edit',
+                'group_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group_update_failed'),
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null,
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {

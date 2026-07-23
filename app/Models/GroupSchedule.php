@@ -47,12 +47,14 @@ class GroupSchedule extends Model
 
     public function getTimeRangeAttribute()
     {
-        return $this->start_time->format('H:i') . ' - ' . $this->end_time->format('H:i');
+        return $this->start_time . ' - ' . $this->end_time;
     }
 
     public function getDurationInMinutesAttribute()
     {
-        return $this->start_time->diffInMinutes($this->end_time);
+        $start = \Carbon\Carbon::parse($this->attributes['start_time']);
+        $end = \Carbon\Carbon::parse($this->attributes['end_time']);
+        return $start->diffInMinutes($end);
     }
 
     public function getIsOnlineAttribute()
@@ -63,6 +65,16 @@ class GroupSchedule extends Model
     public function getIsOfflineAttribute()
     {
         return !empty($this->room);
+    }
+
+    public function getStartTimeAttribute($value)
+    {
+        return $value ? substr($value, 0, 5) : null;
+    }
+
+    public function getEndTimeAttribute($value)
+    {
+        return $value ? substr($value, 0, 5) : null;
     }
 
     // Scopes
