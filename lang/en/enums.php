@@ -48,4 +48,11 @@ return [
         'cancelled' => 'Cancelled',
         'postponed' => 'Postponed',
     ],
+    'lectures-statuses' => [
+        'scheduled' => 'Scheduled',
+        'delivered' => 'Delivered',
+        'cancelled' => 'Cancelled',
+        'postponed' => 'Postponed',
+        'in_progress' => 'In Progress',
+    ],
 ];

@@ -31,7 +31,7 @@
                                 <option value="">{{ __('dashboard.lectures.index.all_groups') }}</option>
                                 @foreach($groups as $group)
                                     <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>
-                                        {{ $group->name ?: $group->code }}
+                                        {{ $group->code }}
                                     </option>
                                 @endforeach
                             </select>

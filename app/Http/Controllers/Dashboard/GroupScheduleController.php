@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\GroupSchedule;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class GroupScheduleController extends Controller
 {
@@ -90,21 +91,19 @@ class GroupScheduleController extends Controller
             'online_link' => 'nullable|string|max:500',
         ]);
 
-        // Check if group delivery mode matches the schedule
         $group = \App\Models\Group::findOrFail($validated['group_id']);
 
-        if ($group->delivery_mode === \App\Models\Group::DELIVERY_ONLINE && empty($validated['online_link'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.online_link_required_for_online_group')
-            ], 400);
+        // Check if group delivery mode matches the schedule
+        if ($group->delivery_mode === 'online' && empty($validated['online_link'])) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', __('dashboard.groups.schedules.controller.online_link_required_for_online_group'));
         }
 
-        if ($group->delivery_mode === \App\Models\Group::DELIVERY_OFFLINE && empty($validated['room'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.room_required_for_offline_group')
-            ], 400);
+        if ($group->delivery_mode === 'offline' && empty($validated['room'])) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', __('dashboard.groups.schedules.controller.room_required_for_offline_group'));
         }
 
         // Check for time conflicts
@@ -117,35 +116,50 @@ class GroupScheduleController extends Controller
             ->first();
 
         if ($conflictingSchedule) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.schedule_time_conflict')
-            ], 400);
+            return redirect()->back()
+                ->withInput()
+                ->with('error', __('dashboard.groups.schedules.controller.schedule_time_conflict'));
         }
 
         try {
+            DB::beginTransaction();
+
             $schedule = GroupSchedule::create($validated);
+
+            // ✅ الـ Observer هيتولّد المحاضرات تلقائياً
+            // بس لو عايز ترجع عدد المحاضرات المولّدة:
+            $lecturesCount = $group->lectures()->count();
+            \Log::info("Generated {$lecturesCount} lectures for schedule ID: {$schedule->id}");
+
+            DB::commit();
 
             $response = [
                 'success' => true,
                 'data' => $schedule,
-                'message' => __('dashboard.groups.schedules.controller.group_schedule_created_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_created_successfully'),
+                'lectures_generated' => $lecturesCount,
             ];
 
-            // Return JSON for API requests, redirect for web requests
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json($response);
             }
 
             return redirect()
-                ->route('dashboard.group-schedules.show', $schedule->id)
+                ->route('dashboard.groups.schedules', $group->id)
                 ->with('success', $response['message']);
 
         } catch (\Exception $e) {
+            DB::rollBack();
+
+            \Log::error('GroupSchedule creation failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.schedules.controller.group_schedule_creation_failed'),
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null,
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -158,7 +172,7 @@ class GroupScheduleController extends Controller
                 ->with('error', $response['message']);
         }
     }
-
+    
     /**
      * Display the specified resource.
      */
@@ -205,21 +219,19 @@ class GroupScheduleController extends Controller
             'online_link' => 'nullable|string|max:500',
         ]);
 
-        // Check if group delivery mode matches the schedule
         $group = \App\Models\Group::findOrFail($validated['group_id']);
 
-        if ($group->delivery_mode === \App\Models\Group::DELIVERY_ONLINE && empty($validated['online_link'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.online_link_required_for_online_group')
-            ], 400);
+        // Check if group delivery mode matches the schedule
+        if ($group->delivery_mode === 'online' && empty($validated['online_link'])) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', __('dashboard.groups.schedules.controller.online_link_required_for_online_group'));
         }
 
-        if ($group->delivery_mode === \App\Models\Group::DELIVERY_OFFLINE && empty($validated['room'])) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.room_required_for_offline_group')
-            ], 400);
+        if ($group->delivery_mode === 'offline' && empty($validated['room'])) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', __('dashboard.groups.schedules.controller.room_required_for_offline_group'));
         }
 
         // Check for time conflicts (excluding current schedule)
@@ -233,35 +245,51 @@ class GroupScheduleController extends Controller
             ->first();
 
         if ($conflictingSchedule) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.schedule_time_conflict')
-            ], 400);
+            return redirect()->back()
+                ->withInput()
+                ->with('error', __('dashboard.groups.schedules.controller.schedule_time_conflict'));
         }
 
         try {
+            DB::beginTransaction();
+
             $schedule->update($validated);
+
+            // ✅ الـ Observer هيتحدث المحاضرات تلقائياً
+            $updatedLecturesCount = $schedule->lectures()
+                ->where('status', \App\Enums\LectureStatus::Scheduled)
+                ->count();
+
+            DB::commit();
 
             $response = [
                 'success' => true,
                 'data' => $schedule,
-                'message' => __('dashboard.groups.schedules.controller.group_schedule_updated_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_updated_successfully'),
+                'lectures_updated' => $updatedLecturesCount,
             ];
 
-            // Return JSON for API requests, redirect for web requests
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json($response);
             }
 
             return redirect()
-                ->route('dashboard.group-schedules.show', $schedule->id)
+                ->route('dashboard.groups.schedules', $group->id)
                 ->with('success', $response['message']);
 
         } catch (\Exception $e) {
+            DB::rollBack();
+
+            \Log::error('GroupSchedule update failed', [
+                'schedule_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.schedules.controller.group_schedule_update_failed'),
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null,
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -274,36 +302,54 @@ class GroupScheduleController extends Controller
                 ->with('error', $response['message']);
         }
     }
-
     /**
      * Remove the specified resource from storage.
      */
+
     public function destroy(Request $request, string $id)
     {
         $schedule = GroupSchedule::findOrFail($id);
+        $groupId = $schedule->group_id;
 
         try {
+            DB::beginTransaction();
+
+            // ✅ الـ Observer هيحذف المحاضرات المرتبطة تلقائياً
+            $deletedLecturesCount = $schedule->lectures()
+                ->where('status', \App\Enums\LectureStatus::Scheduled)
+                ->count();
+
             $schedule->delete();
+
+            DB::commit();
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.groups.schedules.controller.group_schedule_deleted_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_deleted_successfully'),
+                'lectures_deleted' => $deletedLecturesCount,
             ];
 
-            // Return JSON for API requests, redirect for web requests
             if ($request->expectsJson() || $request->wantsJson()) {
                 return response()->json($response);
             }
 
             return redirect()
-                ->route('dashboard.group-schedules.index')
+                ->route('dashboard.groups.schedules', $groupId)
                 ->with('success', $response['message']);
 
         } catch (\Exception $e) {
+            DB::rollBack();
+
+            \Log::error('GroupSchedule deletion failed', [
+                'schedule_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.schedules.controller.group_schedule_deletion_failed'),
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null,
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -315,6 +361,44 @@ class GroupScheduleController extends Controller
                 ->with('error', $response['message']);
         }
     }
+
+    // public function destroy(Request $request, string $id)
+    // {
+    //     $schedule = GroupSchedule::findOrFail($id);
+
+    //     try {
+    //         $schedule->delete();
+
+    //         $response = [
+    //             'success' => true,
+    //             'message' => __('dashboard.groups.schedules.controller.group_schedule_deleted_successfully')
+    //         ];
+
+    //         // Return JSON for API requests, redirect for web requests
+    //         if ($request->expectsJson() || $request->wantsJson()) {
+    //             return response()->json($response);
+    //         }
+
+    //         return redirect()
+    //             ->route('dashboard.group-schedules.index')
+    //             ->with('success', $response['message']);
+
+    //     } catch (\Exception $e) {
+    //         $response = [
+    //             'success' => false,
+    //             'message' => __('dashboard.groups.schedules.controller.group_schedule_deletion_failed'),
+    //             'error' => $e->getMessage()
+    //         ];
+
+    //         if ($request->expectsJson() || $request->wantsJson()) {
+    //             return response()->json($response, 500);
+    //         }
+
+    //         return redirect()
+    //             ->back()
+    //             ->with('error', $response['message']);
+    //     }
+    // }
 
 
     /**

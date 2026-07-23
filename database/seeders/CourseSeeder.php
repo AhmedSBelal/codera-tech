@@ -26,6 +26,7 @@ class CourseSeeder extends Seeder
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 349.99,
+                'lecture_duration_hours' => 2,
                 'translations' => [
                     'ar' => [
                         'title' => '🎓 أكاديمية كوديرا تك – أساسيات البرمجة بلغة C++',
@@ -137,6 +138,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'ai-track-codera-tech',
                 'lectures_count' => 39,
+                'lecture_duration_hours' => 2,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 899.99,
@@ -237,6 +239,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'php-mysql-backend-development',
                 'lectures_count' => 20,
+                'lecture_duration_hours' => 3,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 499.99,
@@ -357,6 +360,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'computer-basics',
                 'lectures_count' => 6,
+                'lecture_duration_hours' => 2,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline']),
                 'default_price' => 149.99,
@@ -459,6 +463,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'data-analysis-statistics-excel-sql-powerbi',
                 'lectures_count' => 34,
+                'lecture_duration_hours' => 2,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 699.99,
@@ -543,6 +548,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'everyday-ai-learn-create-build',
                 'lectures_count' => 3,
+                'lecture_duration_hours' => 3.5,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['workshop']),
                 'default_price' => 199.99,
@@ -639,6 +645,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'front-end-development-course',
                 'lectures_count' => 20,
+                'lecture_duration_hours' => 3,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 599.99,
@@ -751,6 +758,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'scratch-programming-course',
                 'lectures_count' => 10,
+                'lecture_duration_hours' => 2,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline']),
                 'default_price' => 199.99,
@@ -871,6 +879,7 @@ class CourseSeeder extends Seeder
             [
                 'slug' => 'html-css-course',
                 'lectures_count' => 15,
+                'lecture_duration_hours' => 3,
                 'is_active' => true,
                 'delivery_modes' => json_encode(['online', 'offline', 'hybrid']),
                 'default_price' => 349.99,
@@ -1002,6 +1011,8 @@ class CourseSeeder extends Seeder
                 'slug' => $courseData['slug'],
                 'default_price' => $courseData['default_price'],
                 'is_active' => $courseData['is_active'],
+                'lectures_count' => $courseData['lectures_count'],
+                'lecture_duration_hours' => $courseData['lecture_duration_hours'],
                 'created_by' => null,
                 'updated_by' => null,
             ]);

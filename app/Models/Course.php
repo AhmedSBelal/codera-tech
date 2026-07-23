@@ -14,6 +14,7 @@ class Course extends Model
         'slug',
         'default_price',
         'lectures_count',
+        'lecture_duration_hours',
         'is_active',
         'created_by',
         'updated_by',
@@ -23,7 +24,89 @@ class Course extends Model
         'delivery_modes' => 'array',
         'default_price' => 'decimal:2',
         'is_active' => 'boolean',
+        'lectures_count' => 'integer',
+        'lecture_duration_hours' => 'decimal:2',
+        'total_hours' => 'decimal:2',
+        'default_lectures_count' => 'integer',      // ✅ integer
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        // قبل الحفظ، احسب total_hours
+        static::saving(function ($course) {
+            $course->calculateTotalHours();
+        });
+    }
+
+    public function calculateTotalHours(): void
+    {
+        if ($this->lectures_count && $this->lecture_duration_hours) {
+            $this->total_hours = $this->lectures_count * $this->lecture_duration_hours;
+        }
+    }
+
+    public function getTotalHoursAttribute($value)
+    {
+        // لو القيمة موجودة في الداتابيز، استخدمها
+        if ($value !== null) {
+            return $value;
+        }
+
+        // وإلا احسبها
+        if ($this->lectures_count && $this->lecture_duration_hours) {
+            return $this->lectures_count * $this->lecture_duration_hours;
+        }
+
+        return null;
+    }
+
+    // ✅ Accessor لصيغة نصية للمدة
+    public function getFormattedDurationAttribute(): string
+    {
+        if (!$this->total_hours) {
+            return 'غير محدد';
+        }
+
+        $hours = floor($this->total_hours);
+        $minutes = ($this->total_hours - $hours) * 60;
+
+        if ($hours > 0 && $minutes > 0) {
+            return "{$hours} ساعة و {$minutes} دقيقة";
+        } elseif ($hours > 0) {
+            return "{$hours} ساعة";
+        } else {
+            return "{$minutes} دقيقة";
+        }
+    }
+
+    // ✅ Accessor لصيغة نصية لعدد المحاضرات
+    public function getFormattedLecturesCountAttribute(): string
+    {
+        return $this->lectures_count
+            ? "{$this->lectures_count} محاضرة"
+            : 'غير محدد';
+    }
+
+    // ✅ Accessor لصيغة نصية لمدة المحاضرة
+    public function getFormattedLectureDurationAttribute(): string
+    {
+        if (!$this->lecture_duration_hours) {
+            return 'غير محدد';
+        }
+
+        $hours = floor($this->lecture_duration_hours);
+        $minutes = ($this->lecture_duration_hours - $hours) * 60;
+
+        if ($hours > 0 && $minutes > 0) {
+            return "{$hours} ساعة و {$minutes} دقيقة";
+        } elseif ($hours > 0) {
+            return "{$hours} ساعة";
+        } else {
+            return "{$minutes} دقيقة";
+        }
+    }
 
     // Relationships
     public function translations()

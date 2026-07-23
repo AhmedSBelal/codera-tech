@@ -48,4 +48,11 @@ return [
         'cancelled' => 'ملغى',
         'postponed' => 'مؤجل',
     ],
+    'lectures-statuses' => [
+        'scheduled' => 'مجدول',
+        'delivered' => 'تم التسليم',
+        'cancelled' => 'ملغى',
+        'postponed' => 'مؤجل',
+        'in_progress' => 'قيد التنفيذ',
+    ],
 ];

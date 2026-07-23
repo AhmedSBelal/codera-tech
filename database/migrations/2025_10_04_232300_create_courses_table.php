@@ -13,11 +13,25 @@ return new class extends Migration
     {
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
+
             $table->string('slug')->unique();
             // $table->json('delivery_modes'); // ['online', 'offline', 'hybrid']
+
             $table->decimal('default_price', 10, 2)->default(0);
+
             $table->unsignedInteger('lectures_count')->nullable();
+
+            $table->decimal('lecture_duration_hours', 4, 2)
+                ->nullable()
+                ->comment('مدة المحاضرة بالساعة (مثلاً 1.5 = ساعة ونص)');
+
+                $table->decimal('total_hours', 6, 2)
+                ->nullable()
+                ->comment('إجمالي ساعات الكورس = عدد المحاضرات × مدة المحاضرة');
+           
+            
             $table->boolean('is_active')->default(true);
+
            
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

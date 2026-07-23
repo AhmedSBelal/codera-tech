@@ -2,18 +2,19 @@
 
 namespace Database\Seeders;
 
-use App\Models\Group;
-use App\Models\Course;
+use App\Enums\GroupMemberStatus;
 use App\Models\Branch;
-use App\Models\User;
-use App\Models\GroupTranslation;
-use App\Models\GroupSchedule;
+use App\Models\Course;
+use App\Models\Group;
 use App\Models\GroupMember;
+use App\Models\GroupSchedule;
+use App\Models\GroupTranslation;
 use App\Models\Student;
-use Illuminate\Database\Seeder;
-use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\DB;
+use App\Models\User;
 use Faker\Generator as Faker;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class GroupSeeder extends Seeder
 {
@@ -192,11 +193,11 @@ class GroupSeeder extends Seeder
                 'group_id' => $group->id,
                 'student_id' => $student->id,
                 'status' => $this->getFaker()->randomElement([
-                    GroupMember::STATUS_ACTIVE,
-                    GroupMember::STATUS_ACTIVE,
-                    GroupMember::STATUS_ACTIVE,
-                    GroupMember::STATUS_PENDING,
-                    GroupMember::STATUS_LEFT,
+                    GroupMemberStatus::Active,
+                    GroupMemberStatus::Active,
+                    GroupMemberStatus::Active,
+                    GroupMemberStatus::Pending,
+                    GroupMemberStatus::Left,
                 ]),
                 'joined_at' => $this->getFaker()->dateTimeBetween($group->created_at, 'now'),
                 'left_at' => null, // Will be set if status is LEFT

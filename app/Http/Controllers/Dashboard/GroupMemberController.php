@@ -442,7 +442,6 @@ class GroupMemberController extends Controller
             'student',
             'installments' => fn($q) => $q->orderBy('installment_number'),
             'payments' => fn($q) => $q->latest('payment_date'),
-            'discounts' => fn($q) => $q->latest(),
             'attendances.lecture',
         ]);
 

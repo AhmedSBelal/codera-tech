@@ -90,7 +90,9 @@ class LectureController extends Controller
             ]);
         }
 
-        $groups = Group::all();
+        $groups = Group::select('id', 'code')->get();
+        // dd($groups);
+        // dd($groups->select('code'));
         $instructors = User::whereHas('roles', function ($query) {
             $query->where('name', 'instructor');
         })->get();
