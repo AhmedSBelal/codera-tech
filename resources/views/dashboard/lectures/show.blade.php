@@ -1,657 +1,746 @@
-{{-- dashboard.lectures.show --}}
+{{-- resources/views/dashboard/lectures/show.blade.php --}}
 @extends('layouts.app')
 
-@section('page-title', __('dashboard.lectures.show.lecture_details'))
-@section('page-pretitle', __('dashboard.lectures.show.management'))
+@section('page-title', __('dashboard.lectures.show.lecture_details') . ' #' . $lecture->lecture_number)
+@section('page-pretitle', $lecture->group->code)
 
 @section('page-header')
-    <!-- This ensures the section has content -->
+    <!---->
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.lectures.edit', $lecture->id) }}" class="btn btn-primary">
+    <a href="{{ route('dashboard.lectures.edit', $lecture->slug) }}" class="btn btn-primary">
         <i class="ti ti-edit me-2"></i>{{ __('dashboard.lectures.show.edit') }}
     </a>
-    <div class="dropdown">
-        <button class="btn dropdown-toggle" onclick="toggleDropdown()">
-            {{ __('dashboard.lectures.show.actions') }}
-        </button>
-        <div class="dropdown-menu" id="actions-dropdown">
-            @if(!$lecture->delivered)
-                <form action="{{ route('dashboard.lectures.mark-delivered', $lecture->id) }}" method="POST" class="d-inline">
+    
+    @php
+        $actions = [];
+        
+        $actions[] = [
+            'type' => 'link',
+            'url' => route('dashboard.lectures.attendance.index', $lecture->slug),
+            'icon' => 'ti-calendar-check',
+            'text' => __('dashboard.lectures.show.mark_attendance'),
+        ];
+        
+        $actions[] = [
+            'type' => 'link',
+            'url' => route('dashboard.lectures.student-evaluations.index', $lecture->slug),
+            'icon' => 'ti-star',
+            'text' => __('dashboard.lectures.show.student_evaluations'),
+        ];
+        
+        $actions[] = [
+            'type' => 'link',
+            'url' => route('dashboard.lectures.instructor-evaluations.index', $lecture->slug),
+            'icon' => 'ti-user-check',
+            'text' => __('dashboard.lectures.show.instructor_evaluations'),
+        ];
+        
+        if ($lecture->status->value === 'scheduled') {
+            $actions[] = [
+                'type' => 'form',
+                'url' => route('dashboard.lectures.mark-delivered', $lecture->slug),
+                'method' => 'POST',
+                'icon' => 'ti-check',
+                'text' => __('dashboard.lectures.show.mark_delivered'),
+                'class' => 'mark-delivered-form',
+                'color' => 'success',
+            ];
+        }
+        
+        if ($lecture->status->value === 'scheduled') {
+            $actions[] = [
+                'type' => 'form',
+                'url' => route('dashboard.lectures.cancel', $lecture->slug),
+                'method' => 'POST',
+                'icon' => 'ti-calendar-off',
+                'text' => __('dashboard.lectures.show.cancel_lecture'),
+                'class' => 'cancel-lecture-form',
+                'color' => 'warning',
+            ];
+        }
+        
+        $actions[] = [
+            'type' => 'form',
+            'url' => route('dashboard.lectures.destroy', $lecture->slug),
+            'method' => 'DELETE',
+            'icon' => 'ti-trash',
+            'text' => __('dashboard.lectures.show.delete'),
+            'class' => 'delete-form',
+            'color' => 'danger',
+        ];
+        
+        $totalActions = count($actions);
+        $visibleCount = min(2, $totalActions);
+        $hasDropdown = $totalActions > 3;
+    @endphp
+    
+    <div class="btn-list">
+        @for ($i = 0; $i < $visibleCount; $i++)
+            @php $action = $actions[$i]; @endphp
+            
+            @if($action['type'] === 'link')
+                <a href="{{ $action['url'] }}" class="btn btn-ghost-secondary">
+                    <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
+                </a>
+            @else
+                <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}">
                     @csrf
-                    <button type="submit" class="dropdown-item" onclick="return confirmMarkDelivered()">
-                        <i class="ti ti-check me-2"></i>{{ __('dashboard.lectures.show.mark_delivered') }}
+                    @if($action['method'] !== 'POST')
+                        @method($action['method'])
+                    @endif
+                    <button type="submit" class="btn btn-ghost-{{ $action['color'] ?? 'secondary' }}">
+                        <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
                     </button>
                 </form>
             @endif
-            @if($lecture->delivered && auth()->user()->hasRole('instructor') && $lecture->instructor_id == auth()->id())
-                @if(!$lecture->isInstructorEvaluationComplete())
-                    <a href="{{ route('lectures.evaluate-students', $lecture->id) }}" class="dropdown-item">
-                        <i class="ti ti-star me-2"></i>{{ __('dashboard.lectures.show.evaluate_students') }}
-                    </a>
-                @endif
+        @endfor
+        
+        @if($hasDropdown)
+            <div class="dropdown">
+                <button class="btn btn-ghost-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="ti ti-dots-vertical"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end">
+                    @for ($i = $visibleCount; $i < $totalActions; $i++)
+                        @php $action = $actions[$i]; @endphp
+                        
+                        @if($action['type'] === 'link')
+                            <a class="dropdown-item" href="{{ $action['url'] }}">
+                                <i class="ti ti-{{ $action['icon'] }} me-2"></i>{{ $action['text'] }}
+                            </a>
+                        @else
+                            <form action="{{ $action['url'] }}" method="POST" class="{{ $action['class'] }}">
+                                @csrf
+                                @if($action['method'] !== 'POST')
+                                    @method($action['method'])
+                                @endif
+                                <button type="submit" class="dropdown-item">
+                                    <i class="ti ti-{{ $action['icon'] }} me-2"></i>{{ $action['text'] }}
+                                </button>
+                            </form>
+                        @endif
+                    @endfor
+                </div>
+            </div>
+        @endif
+        
+        @if($totalActions === 3)
+            @php $action = $actions[2]; @endphp
+            
+            @if($action['type'] === 'link')
+                <a href="{{ $action['url'] }}" class="btn btn-ghost-secondary">
+                    <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
+                </a>
+            @else
+                <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}">
+                    @csrf
+                    @if($action['method'] !== 'POST')
+                        @method($action['method'])
+                    @endif
+                    <button type="submit" class="btn btn-ghost-{{ $action['color'] ?? 'secondary' }}">
+                        <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
+                    </button>
+                </form>
             @endif
-            <div class="dropdown-divider"></div>
-            <button type="button" class="dropdown-item text-danger" onclick="confirmDelete('{{ $lecture->id }}')">
-                <i class="ti ti-trash me-2"></i>{{ __('dashboard.lectures.show.delete') }}
-            </button>
-        </div>
+        @endif
     </div>
-    <a href="{{ route('dashboard.lectures.index') }}" class="btn btn-secondary">
+    
+    <a href="{{ route('dashboard.lectures.index') }}" class="btn btn-ghost-secondary">
         <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.lectures.show.back') }}
     </a>
 @endsection
 
 @section('content')
-    <div class="row row-deck row-cards">
-        <div class="col-md-8">
+    @php
+        $statusColors = [
+            'scheduled' => 'primary',
+            'delivered' => 'success',
+            'cancelled' => 'danger',
+            'postponed' => 'warning',
+            'in_progress' => 'info',
+        ];
+        $statusIcons = [
+            'scheduled' => 'calendar-event',
+            'delivered' => 'circle-check',
+            'cancelled' => 'circle-x',
+            'postponed' => 'clock-pause',
+            'in_progress' => 'player-play',
+        ];
+        $statusValue = $lecture->status->value;
+        $statusColor = $statusColors[$statusValue] ?? 'secondary';
+        $statusIcon = $statusIcons[$statusValue] ?? 'help-circle';
+    @endphp
+
+    {{-- ════════════════════════════════════════════════════
+        1. معلومات المحاضرة
+    ════════════════════════════════════════════════════ --}}
+    <div class="row row-deck row-cards mb-3">
+        <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">{{ __('dashboard.lectures.show.lecture_information') }}</h3>
+                    <h3 class="card-title">
+                        <i class="ti ti-info-circle me-2"></i>
+                        {{ __('dashboard.lectures.show.lecture_information') }}
+                    </h3>
+                    <div class="card-actions">
+                        <span class="badge bg-{{ $statusColor }}-lt text-{{ $statusColor }}">
+                            <i class="ti ti-{{ $statusIcon }} me-1"></i>
+                            {{ $lecture->status->label() }}
+                        </span>
+                    </div>
                 </div>
                 <div class="card-body">
-                    <div class="row">
+                    {{-- Basic Details --}}
+                    <h4 class="mb-3">{{ __('dashboard.lectures.show.basic_details') }}</h4>
+                    <div class="row g-3 mb-4">
+                        {{-- ✅ كل الكروت بنفس الـ style: bg-light + border-start --}}
                         <div class="col-md-6">
-                            <h4 class="mb-3">{{ __('dashboard.lectures.show.basic_details') }}</h4>
-                            <table class="table table-vcenter">
-                                <tbody>
-                                    <tr>
-                                        <td class="w-50">{{ __('dashboard.lectures.show.group') }}</td>
-                                        <td>
-                                            <a href="{{ route('dashboard.groups.show', $lecture->group->id) }}">
-                                                {{ $lecture->group->name ?: $lecture->group->code }}
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{ __('dashboard.lectures.show.course') }}</td>
-                                        <td>{{ $lecture->group->course->title ?? '' }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{ __('dashboard.lectures.show.lecture_number') }}</td>
-                                        <td>{{ __('dashboard.lectures.show.lecture') }} {{ $lecture->lecture_number }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{ __('dashboard.lectures.show.date') }}</td>
-                                        <td>{{ $lecture->date->format('l, F d, Y') }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{ __('dashboard.lectures.show.time') }}</td>
-                                        <td>{{ $lecture->time_range }}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{ __('dashboard.lectures.show.duration') }}</td>
-                                        <td>{{ $lecture->duration_in_minutes }} {{ __('dashboard.lectures.show.minutes') }}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="col-md-6">
-                            <h4 class="mb-3">{{ __('dashboard.lectures.show.additional_details') }}</h4>
-                            @if($lecture->instructor)
-                                <div class="mb-3">
-                                    <label class="form-label">{{ __('dashboard.lectures.show.instructor') }}</label>
-                                    <div class="form-control-plaintext">
-                                        <div class="d-flex align-items-center">
-                                            <span class="avatar avatar-sm me-2" style="background-image: url({{ $lecture->instructor->avatar ?? asset('images/default-avatar.png') }})"></span>
-                                            <span>{{ $lecture->instructor->name }}</span>
-                                        </div>
+                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-primary">
+                                <div class="avatar avatar-md bg-primary-lt text-primary me-3">
+                                    <i class="ti ti-book"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.group') }}
+                                    </div>
+                                    <div class="mt-1">
+                                        <a href="{{ route('dashboard.groups.show', $lecture->group->id) }}" class="fw-bold text-decoration-none text-truncate d-block">
+                                            {{ $lecture->group->code }}
+                                        </a>
+                                        @if($lecture->group->course)
+                                            <small class="text-muted text-truncate d-block" title="{{ $lecture->group->course->title }}">
+                                                <i class="ti ti-book me-1"></i>{{ Str::limit($lecture->group->course->title ?? '-', 30) }}
+                                            </small>
+                                        @endif
                                     </div>
                                 </div>
-                            @endif
-                            <div class="mb-3">
-                                <label class="form-label">{{ __('dashboard.lectures.show.status') }}</label>
-                                <div class="form-control-plaintext">
-                                    @if($lecture->delivered)
-                                        <span class="badge bg-green">{{ __('dashboard.lectures.show.delivered') }}</span>
-                                    @elseif($lecture->date->isPast())
-                                        <span class="badge bg-red">{{ __('dashboard.lectures.show.missed') }}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-secondary">
+                                <div class="avatar avatar-md bg-secondary-lt text-secondary me-3">
+                                    <i class="ti ti-hash"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.lecture_number') }}
+                                    </div>
+                                    <div class="mt-1 fw-bold">
+                                        {{ __('dashboard.lectures.show.lecture') }} {{ $lecture->lecture_number }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-success">
+                                <div class="avatar avatar-md bg-success-lt text-success me-3">
+                                    <i class="ti ti-calendar"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.date') }}
+                                    </div>
+                                    <div class="mt-1 fw-bold">
+                                        {{ $lecture->date->format('d M Y') }}
+                                    </div>
+                                    <small class="text-muted">{{ $lecture->date->diffForHumans() }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-warning">
+                                <div class="avatar avatar-md bg-warning-lt text-warning me-3">
+                                    <i class="ti ti-clock"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.time') }}
+                                    </div>
+                                    <div class="mt-1 fw-bold">
+                                        {{ $lecture->time_range }}
+                                    </div>
+                                    <small class="text-muted">{{ $lecture->duration_in_minutes }} {{ __('dashboard.lectures.show.minutes') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-info">
+                                <div class="avatar avatar-md bg-info-lt text-info me-3">
+                                    <i class="ti ti-hourglass"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.duration') }}
+                                    </div>
+                                    <div class="mt-1 fw-bold">
+                                        {{ $lecture->duration_in_minutes }} {{ __('dashboard.lectures.show.minutes') }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- Additional Details --}}
+                    <h4 class="mb-3">{{ __('dashboard.lectures.show.additional_details') }}</h4>
+                    <div class="row g-3">
+                        {{-- Instructor --}}
+                        <div class="col-12">
+                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-primary">
+                                <div class="avatar avatar-md bg-primary-lt text-primary me-3">
+                                    <i class="ti ti-user"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.instructor') }}
+                                    </div>
+                                    @if($lecture->instructor)
+                                        <div class="d-flex align-items-center mt-1">
+                                            <span class="avatar avatar-xs me-2" style="background-image: url({{ $lecture->instructor->avatar ?? asset('defaults/images/user-placeholder.jpg') }})"></span>
+                                            <span class="fw-bold text-truncate">{{ $lecture->instructor->name }}</span>
+                                        </div>
                                     @else
-                                        <span class="badge bg-blue">{{ __('dashboard.lectures.show.upcoming') }}</span>
+                                        <div class="mt-1 text-muted">
+                                            <i class="ti ti-user-off me-1"></i>
+                                            {{ __('dashboard.lectures.show.not_assigned') }}
+                                        </div>
                                     @endif
                                 </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">{{ __('dashboard.lectures.show.created_by') }}</label>
-                                <div class="form-control-plaintext">
-                                    @if($lecture->creator)
-                                        {{ $lecture->creator->name }}
-                                    @else
-                                        <span class="text-muted">{{ __('dashboard.lectures.show.system') }}</span>
-                                    @endif
+                        </div>
+                        
+                        {{-- Location --}}
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-start p-3 bg-azure-lt rounded border-start border-4 border-purple h-100">
+                                <div class="avatar avatar-md bg-purple-lt text-purple me-3">
+                                    <i class="ti ti-{{ $lecture->effective_room ? 'building' : ($lecture->meeting_link ? 'video' : 'map-pin') }}"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.location') }}
+                                    </div>
+                                    <div class="mt-1">
+                                        @if($lecture->effective_room)
+                                            <div class="fw-bold">{{ $lecture->effective_room }}</div>
+                                            <small class="text-muted">
+                                                <i class="ti ti-building me-1"></i>{{ __('dashboard.lectures.show.offline') }}
+                                            </small>
+                                        @elseif($lecture->meeting_link)
+                                            <a href="{{ $lecture->meeting_link }}" target="_blank" class="fw-bold text-decoration-none">
+                                                <i class="ti ti-external-link me-1"></i>
+                                                {{ __('dashboard.lectures.show.online_meeting') }}
+                                            </a>
+                                            <div class="mt-1">
+                                                <a href="{{ $lecture->meeting_link }}" target="_blank" class="btn btn-sm btn-ghost-primary">
+                                                    <i class="ti ti-video me-1"></i>{{ __('dashboard.lectures.show.join_meeting') }}
+                                                </a>
+                                            </div>
+                                        @else
+                                            <span class="text-muted">
+                                                <i class="ti ti-map-pin-off me-1"></i>
+                                                {{ __('dashboard.lectures.show.not_set') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label">{{ __('dashboard.lectures.show.updated_by') }}</label>
-                                <div class="form-control-plaintext">
-                                    @if($lecture->updater)
-                                        {{ $lecture->updater->name }}
-                                    @else
-                                        <span class="text-muted">{{ __('dashboard.lectures.show.never_updated') }}</span>
-                                    @endif
+                        </div>
+                        
+                        {{-- Created By --}}
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-start p-3 bg-azure-lt rounded border-start border-4 border-secondary h-100">
+                                <div class="avatar avatar-md bg-secondary-lt text-secondary me-3">
+                                    <i class="ti ti-user-plus"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.created_by') }}
+                                    </div>
+                                    <div class="mt-1">
+                                        @if($lecture->creator)
+                                            <div class="fw-bold text-truncate">{{ $lecture->creator->name }}</div>
+                                            <small class="text-muted">
+                                                <i class="ti ti-clock me-1"></i>{{ $lecture->created_at->diffForHumans() }}
+                                            </small>
+                                        @else
+                                            <span class="text-muted">
+                                                <i class="ti ti-settings me-1"></i>{{ __('dashboard.lectures.show.system') }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {{-- Updated By --}}
+                        <div class="col-sm-6">
+                            <div class="d-flex align-items-start p-3 bg-azure-lt rounded border-start border-4 border-warning h-100">
+                                <div class="avatar avatar-md bg-warning-lt text-warning me-3">
+                                    <i class="ti ti-edit"></i>
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="text-muted small text-uppercase fw-bold">
+                                        {{ __('dashboard.lectures.show.updated_by') }}
+                                    </div>
+                                    <div class="mt-1">
+                                        @if($lecture->updater)
+                                            <div class="fw-bold text-truncate">{{ $lecture->updater->name }}</div>
+                                            <small class="text-muted">
+                                                <i class="ti ti-clock me-1"></i>{{ $lecture->updated_at->diffForHumans() }}
+                                            </small>
+                                        @else
+                                            <span class="text-muted">
+                                                <i class="ti ti-minus me-1"></i>{{ __('dashboard.lectures.show.never_updated') }}
+                                            </span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                     
+                    {{-- Topics Covered - أخف وأهدأ --}}
                     @if($lecture->topics_covered)
                         <div class="mt-4">
-                            <h4 class="mb-3">{{ __('dashboard.lectures.show.topics_covered') }}</h4>
-                            <div class="card">
+                            <h4 class="mb-3">
+                                <i class="ti ti-list-check me-2 text-muted"></i>
+                                {{ __('dashboard.lectures.show.topics_covered') }}
+                            </h4>
+                            <div class="card bg-azure-lt border-start border-4 border-primary">
                                 <div class="card-body">
-                                    <p>{{ $lecture->topics_covered }}</p>
+                                    <div class="d-flex align-items-start">
+                                        <div class="avatar avatar-md bg-primary-lt text-primary me-3 flex-shrink-0">
+                                            <i class="ti ti-list-details"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0" style="white-space: pre-wrap; line-height: 1.6;">{{ $lecture->topics_covered }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- Notes - أخف وأهدأ --}}
+                    @if($lecture->notes)
+                        <div class="mt-4">
+                            <h4 class="mb-3">
+                                <i class="ti ti-note me-2 text-muted"></i>
+                                {{ __('dashboard.lectures.show.notes') }}
+                            </h4>
+                            <div class="card bg-azure-lt border-start border-4 border-info">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start">
+                                        <div class="avatar avatar-md bg-info-lt text-info me-3 flex-shrink-0">
+                                            <i class="ti ti-file-text"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0" style="white-space: pre-wrap; line-height: 1.6;">{{ $lecture->notes }}</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     @endif
                     
-                    @if($lecture->delivered)
+                    {{-- Cancel Reason --}}
+                    @if($lecture->cancel_reason)
                         <div class="mt-4">
-                            <h4 class="mb-3">{{ __('dashboard.lectures.show.evaluation_status') }}</h4>
-                            <div class="card">
+                            <h4 class="mb-3 text-danger">
+                                <i class="ti ti-alert-circle me-1"></i>
+                                {{ __('dashboard.lectures.show.cancellation_reason') }}
+                            </h4>
+                            <div class="card bg-azure-lt border-start border-4 border-danger">
                                 <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label class="form-label">{{ __('dashboard.lectures.show.instructor_evaluation_status') }}</label>
-                                                <div class="progress">
-                                                    @php
-                                                        $totalStudents = $lecture->group->activeMembers()->count();
-                                                        $evaluatedStudents = $lecture->instructorEvaluations()->count();
-                                                        $percentage = $totalStudents > 0 ? ($evaluatedStudents / $totalStudents) * 100 : 0;
-                                                    @endphp
-                                                    <div class="progress-bar" style="width: {{ $percentage }}%">
-                                                        {{ $evaluatedStudents }} / {{ $totalStudents }}
-                                                    </div>
-                                                </div>
-                                                <small class="form-text text-muted">
-                                                    @if($lecture->isInstructorEvaluationComplete())
-                                                        <span class="text-success">{{ __('dashboard.lectures.show.evaluation_complete') }}</span>
-                                                    @else
-                                                        <span class="text-warning">{{ __('dashboard.lectures.show.evaluation_pending') }}</span>
-                                                    @endif
-                                                </small>
-                                            </div>
+                                    <div class="d-flex align-items-start">
+                                        <div class="avatar avatar-md bg-danger-lt text-danger me-3 flex-shrink-0">
+                                            <i class="ti ti-alert-triangle"></i>
                                         </div>
-                                        <div class="col-md-6">
-                                            <div class="mb-3">
-                                                <label class="form-label">{{ __('dashboard.lectures.show.student_evaluation_status') }}</label>
-                                                <div class="progress">
-                                                    @php
-                                                        $totalStudents = $lecture->group->activeMembers()->count();
-                                                        $evaluatedStudents = $lecture->studentEvaluations()
-                                                            ->whereNotNull('clarity_score')
-                                                            ->count();
-                                                        $percentage = $totalStudents > 0 ? ($evaluatedStudents / $totalStudents) * 100 : 0;
-                                                    @endphp
-                                                    <div class="progress-bar" style="width: {{ $percentage }}%">
-                                                        {{ $evaluatedStudents }} / {{ $totalStudents }}
-                                                    </div>
-                                                </div>
-                                                <small class="form-text text-muted">
-                                                    @if($lecture->isStudentEvaluationComplete())
-                                                        <span class="text-success">{{ __('dashboard.lectures.show.evaluation_complete') }}</span>
-                                                    @else
-                                                        <span class="text-warning">{{ __('dashboard.lectures.show.evaluation_pending') }}</span>
-                                                    @endif
-                                                </small>
-                                            </div>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0">{{ $lecture->cancel_reason }}</p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        
-                        <!-- Instructor Evaluations Section -->
-                        <div class="mt-4">
-                            <h4 class="mb-3">{{ __('dashboard.lectures.show.instructor_evaluations') }}</h4>
-                            <div class="card">
-                                <div class="card-body">
-                                    @if($lecture->instructorEvaluations()->count() > 0)
-                                        <div class="table-responsive">
-                                            <table class="table table-vcenter">
-                                                <thead>
-                                                    <tr>
-                                                        <th>{{ __('dashboard.lectures.show.student_name') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.participation_score') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.understanding_score') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.homework_completion') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.instructor_notes') }}</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach($lecture->instructorEvaluations()->with('student')->get() as $evaluation)
-                                                        <tr>
-                                                            <td>
-                                                                <div class="d-flex align-items-center">
-                                                                    <span class="avatar avatar-sm me-2" style="background-image: url({{ $evaluation->student->avatar ?? asset('images/default-avatar.png') }})"></span>
-                                                                    <span>{{ $evaluation->student->name }}</span>
-                                                                </div>
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->participation_score)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <div class="me-2">
-                                                                            @for($i = 1; $i <= 5; $i++)
-                                                                                @if($i <= $evaluation->participation_score)
-                                                                                    <i class="ti ti-star-filled text-warning"></i>
-                                                                                @else
-                                                                                    <i class="ti ti-star text-muted"></i>
-                                                                                @endif
-                                                                            @endfor
-                                                                        </div>
-                                                                        <span class="badge bg-blue-lt">{{ $evaluation->participation_score }}/5</span>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.not_evaluated') }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->understanding_score)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <div class="me-2">
-                                                                            @for($i = 1; $i <= 5; $i++)
-                                                                                @if($i <= $evaluation->understanding_score)
-                                                                                    <i class="ti ti-star-filled text-warning"></i>
-                                                                                @else
-                                                                                    <i class="ti ti-star text-muted"></i>
-                                                                                @endif
-                                                                            @endfor
-                                                                        </div>
-                                                                        <span class="badge bg-blue-lt">{{ $evaluation->understanding_score }}/5</span>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.not_evaluated') }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->homework_completion)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <div class="me-2">
-                                                                            @for($i = 1; $i <= 5; $i++)
-                                                                                @if($i <= $evaluation->homework_completion)
-                                                                                    <i class="ti ti-star-filled text-warning"></i>
-                                                                                @else
-                                                                                    <i class="ti ti-star text-muted"></i>
-                                                                                @endif
-                                                                            @endfor
-                                                                        </div>
-                                                                        <span class="badge bg-blue-lt">{{ $evaluation->homework_completion }}/5</span>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.not_evaluated') }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->instructor_notes)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <span class="text-truncate d-block me-2" style="max-width: 150px;">
-                                                                            {{ $evaluation->instructor_notes }}
-                                                                        </span>
-                                                                        <div class="btn-list">
-                                                                            <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary" 
-                                                                                    onclick="showNoteModal('{{ $evaluation->student->name }}', '{{ addslashes($evaluation->instructor_notes) }}')"
-                                                                                    title="{{ __('dashboard.lectures.show.view_full_note') }}"
-                                                                                    aria-label="{{ __('dashboard.lectures.show.view_full_note') }} {{ $evaluation->student->name }}">
-                                                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                                    <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                                                                                    <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                                                                                    <line x1="9" y1="9" x2="10" y2="9" />
-                                                                                    <line x1="9" y1="13" x2="15" y2="13" />
-                                                                                    <line x1="9" y1="17" x2="15" y2="17" />
-                                                                                </svg>
-                                                                            </button>
-                                                                        </div>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.no_notes') }}</span>
-                                                                @endif
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    @else
-                                        <div class="empty">
-                                            <div class="empty-img"><img src="{{ asset('images/illustrations/undraw_empty_xct9.svg') }}" height="128" alt="">
-                                            </div>
-                                            <p class="empty-title">{{ __('dashboard.lectures.show.no_instructor_evaluations') }}</p>
-                                            <p class="empty-subtitle text-muted">
-                                                {{ __('dashboard.lectures.show.no_instructor_evaluations_desc') }}
-                                            </p>
-                                            @if(auth()->user()->hasRole('instructor') && $lecture->instructor_id == auth()->id())
-                                                <div class="empty-action">
-                                                    <a href="{{ route('lectures.evaluate-students', $lecture->id) }}" class="btn btn-primary">
-                                                        <i class="ti ti-star me-2"></i>{{ __('dashboard.lectures.show.evaluate_students') }}
-                                                    </a>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Student Evaluations Section -->
-                        <div class="mt-4">
-                            <h4 class="mb-3">{{ __('dashboard.lectures.show.student_evaluations') }}</h4>
-                            <div class="card">
-                                <div class="card-body">
-                                    @if($lecture->studentEvaluations()->whereNotNull('clarity_score')->count() > 0)
-                                        <div class="table-responsive">
-                                            <table class="table table-vcenter">
-                                                <thead>
-                                                    <tr>
-                                                        <th>{{ __('dashboard.lectures.show.student_name') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.clarity_score') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.engagement_score') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.time_management_score') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.overall_satisfaction') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.student_feedback') }}</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach($lecture->studentEvaluations()->with('student')->whereNotNull('clarity_score')->get() as $evaluation)
-                                                        <tr>
-                                                            <td>
-                                                                <div class="d-flex align-items-center">
-                                                                    <span class="avatar avatar-sm me-2" style="background-image: url({{ $evaluation->student->avatar ?? asset('images/default-avatar.png') }})"></span>
-                                                                    <span>{{ $evaluation->student->name }}</span>
-                                                                </div>
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->clarity_score)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <div class="me-2">
-                                                                            @for($i = 1; $i <= 5; $i++)
-                                                                                @if($i <= $evaluation->clarity_score)
-                                                                                    <i class="ti ti-star-filled text-warning"></i>
-                                                                                @else
-                                                                                    <i class="ti ti-star text-muted"></i>
-                                                                                @endif
-                                                                            @endfor
-                                                                        </div>
-                                                                        <span class="badge bg-blue-lt">{{ $evaluation->clarity_score }}/5</span>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.not_evaluated') }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->engagement_score)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <div class="me-2">
-                                                                            @for($i = 1; $i <= 5; $i++)
-                                                                                @if($i <= $evaluation->engagement_score)
-                                                                                    <i class="ti ti-star-filled text-warning"></i>
-                                                                                @else
-                                                                                    <i class="ti ti-star text-muted"></i>
-                                                                                @endif
-                                                                            @endfor
-                                                                        </div>
-                                                                        <span class="badge bg-blue-lt">{{ $evaluation->engagement_score }}/5</span>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.not_evaluated') }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->time_management_score)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <div class="me-2">
-                                                                            @for($i = 1; $i <= 5; $i++)
-                                                                                @if($i <= $evaluation->time_management_score)
-                                                                                    <i class="ti ti-star-filled text-warning"></i>
-                                                                                @else
-                                                                                    <i class="ti ti-star text-muted"></i>
-                                                                                @endif
-                                                                            @endfor
-                                                                        </div>
-                                                                        <span class="badge bg-blue-lt">{{ $evaluation->time_management_score }}/5</span>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.not_evaluated') }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->overall_satisfaction)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <div class="me-2">
-                                                                            @for($i = 1; $i <= 5; $i++)
-                                                                                @if($i <= $evaluation->overall_satisfaction)
-                                                                                    <i class="ti ti-star-filled text-warning"></i>
-                                                                                @else
-                                                                                    <i class="ti ti-star text-muted"></i>
-                                                                                @endif
-                                                                            @endfor
-                                                                        </div>
-                                                                        <span class="badge bg-blue-lt">{{ $evaluation->overall_satisfaction }}/5</span>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.not_evaluated') }}</span>
-                                                                @endif
-                                                            </td>
-                                                            <td>
-                                                                @if($evaluation->student_feedback)
-                                                                    <div class="d-flex align-items-center">
-                                                                        <span class="text-truncate d-block me-2" style="max-width: 150px;">
-                                                                            {{ $evaluation->student_feedback }}
-                                                                        </span>
-                                                                        <div class="btn-list">
-                                                                            <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary" 
-                                                                                    onclick="showNoteModal('{{ $evaluation->student->name }}', '{{ addslashes($evaluation->student_feedback) }}')"
-                                                                                    title="{{ __('dashboard.lectures.show.view_full_feedback') }}"
-                                                                                    aria-label="{{ __('dashboard.lectures.show.view_full_feedback') }} {{ $evaluation->student->name }}">
-                                                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                                    <path d="M21 14l-3 -3h-7a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1h9a1 1 0 0 1 1 1v10" />
-                                                                                    <path d="M14 15v2a1 1 0 0 1 -1 1h-7l-3 3v-10a1 1 0 0 1 1 -1h2" />
-                                                                                </svg>
-                                                                            </button>
-                                                                        </div>
-                                                                    </div>
-                                                                @else
-                                                                    <span class="text-muted">{{ __('dashboard.lectures.show.no_feedback') }}</span>
-                                                                @endif
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                        
-                                        <!-- Average Scores Summary -->
-                                        <div class="mt-4">
-                                            <h5>{{ __('dashboard.lectures.show.evaluation_summary') }}</h5>
-                                            <div class="row">
-                                                <div class="col-md-3">
-                                                    <div class="card">
-                                                        <div class="card-body text-center">
-                                                            <div class="h1 mb-1">
-                                                                @php
-                                                                    $avgClarity = $lecture->studentEvaluations()
-                                                                        ->whereNotNull('clarity_score')
-                                                                        ->avg('clarity_score');
-                                                                @endphp
-                                                                {{ number_format($avgClarity, 1) }}
-                                                            </div>
-                                                            <div class="text-muted">{{ __('dashboard.lectures.show.clarity_score') }}</div>
-                                                            <div class="mt-2">
-                                                                @for($i = 1; $i <= 5; $i++)
-                                                                    @if($i <= round($avgClarity))
-                                                                        <i class="ti ti-star-filled text-warning"></i>
-                                                                    @else
-                                                                        <i class="ti ti-star text-muted"></i>
-                                                                    @endif
-                                                                @endfor
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-3">
-                                                    <div class="card">
-                                                        <div class="card-body text-center">
-                                                            <div class="h1 mb-1">
-                                                                @php
-                                                                    $avgEngagement = $lecture->studentEvaluations()
-                                                                        ->whereNotNull('engagement_score')
-                                                                        ->avg('engagement_score');
-                                                                @endphp
-                                                                {{ number_format($avgEngagement, 1) }}
-                                                            </div>
-                                                            <div class="text-muted">{{ __('dashboard.lectures.show.engagement_score') }}</div>
-                                                            <div class="mt-2">
-                                                                @for($i = 1; $i <= 5; $i++)
-                                                                    @if($i <= round($avgEngagement))
-                                                                        <i class="ti ti-star-filled text-warning"></i>
-                                                                    @else
-                                                                        <i class="ti ti-star text-muted"></i>
-                                                                    @endif
-                                                                @endfor
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-3">
-                                                    <div class="card">
-                                                        <div class="card-body text-center">
-                                                            <div class="h1 mb-1">
-                                                                @php
-                                                                    $avgTimeManagement = $lecture->studentEvaluations()
-                                                                        ->whereNotNull('time_management_score')
-                                                                        ->avg('time_management_score');
-                                                                @endphp
-                                                                {{ number_format($avgTimeManagement, 1) }}
-                                                            </div>
-                                                            <div class="text-muted">{{ __('dashboard.lectures.show.time_management_score') }}</div>
-                                                            <div class="mt-2">
-                                                                @for($i = 1; $i <= 5; $i++)
-                                                                    @if($i <= round($avgTimeManagement))
-                                                                        <i class="ti ti-star-filled text-warning"></i>
-                                                                    @else
-                                                                        <i class="ti ti-star text-muted"></i>
-                                                                    @endif
-                                                                @endfor
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-3">
-                                                    <div class="card">
-                                                        <div class="card-body text-center">
-                                                            <div class="h1 mb-1">
-                                                                @php
-                                                                    $avgOverall = $lecture->studentEvaluations()
-                                                                        ->whereNotNull('overall_satisfaction')
-                                                                        ->avg('overall_satisfaction');
-                                                                @endphp
-                                                                {{ number_format($avgOverall, 1) }}
-                                                            </div>
-                                                            <div class="text-muted">{{ __('dashboard.lectures.show.overall_satisfaction') }}</div>
-                                                            <div class="mt-2">
-                                                                @for($i = 1; $i <= 5; $i++)
-                                                                    @if($i <= round($avgOverall))
-                                                                        <i class="ti ti-star-filled text-warning"></i>
-                                                                    @else
-                                                                        <i class="ti ti-star text-muted"></i>
-                                                                    @endif
-                                                                @endfor
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @else
-                                        <div class="empty">
-                                            <div class="empty-img"><img src="{{ asset('images/illustrations/undraw_empty_xct9.svg') }}" height="128" alt="">
-                                            </div>
-                                            <p class="empty-title">{{ __('dashboard.lectures.show.no_student_evaluations') }}</p>
-                                            <p class="empty-subtitle text-muted">
-                                                {{ __('dashboard.lectures.show.no_student_evaluations_desc') }}
-                                            </p>
-                                            @if(auth()->user()->hasRole('instructor') && $lecture->instructor_id == auth()->id())
-                                                <div class="empty-action">
-                                                    <a href="{{ route('mail.evaluation-links', ['lecture_id' => $lecture->id]) }}" class="btn btn-primary">
-                                                        <i class="ti ti-mail me-2"></i>{{ __('dashboard.lectures.show.send_evaluation_links') }}
-                                                    </a>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                        
-                        @if(session('evaluation_links'))
-                            <div class="mt-4">
-                                <h4 class="mb-3">{{ __('dashboard.lectures.show.evaluation_links') }}</h4>
-                                <div class="card">
-                                    <div class="card-body">
-                                        <p class="text-muted">{{ __('dashboard.lectures.show.evaluation_links_description') }}</p>
-                                        <div class="table-responsive">
-                                            <table class="table table-vcenter">
-                                                <thead>
-                                                    <tr>
-                                                        <th>{{ __('dashboard.lectures.show.student_name') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.student_email') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.evaluation_link') }}</th>
-                                                        <th>{{ __('dashboard.lectures.show.actions') }}</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @foreach(session('evaluation_links') as $link)
-                                                        <tr>
-                                                            <td>{{ $link['student_name'] }}</td>
-                                                            <td>{{ $link['student_email'] }}</td>
-                                                            <td>
-                                                                <code class="text-truncate d-block" style="max-width: 200px;">
-                                                                    {{ $link['evaluation_link'] }}
-                                                                </code>
-                                                            </td>
-                                                            <td>
-                                                                <div class="btn-list">
-                                                                    <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary" 
-                                                                            onclick="copyToClipboard('{{ $link['evaluation_link'] }}')"
-                                                                            title="{{ __('dashboard.lectures.show.copy_link') }}">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                                                                            <path d="M5 15H4a2 2 0 0 1 -2 -2V4a2 2 0 0 1 2 -2h9a2 2 0 0 1 2 2v1" />
-                                                                        </svg>
-                                                                    </button>
-                                                                    <a href="{{ route('mail.evaluation-links', ['lecture_id' => $lecture->id]) }}" 
-                                                                    class="btn btn-sm btn-icon btn-ghost-secondary"
-                                                                    title="{{ __('dashboard.lectures.show.send_email') }}">
-                                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                            <rect x="3" y="5" width="18" height="14" rx="2" />
-                                                                            <polyline points="3 7 12 13 21 7" />
-                                                                        </svg>
-                                                                    </a>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @endif
                     @endif
                 </div>
             </div>
         </div>
+    </div>
+
+    {{-- ════════════════════════════════════════════════════
+        2. Attendance Card
+    ════════════════════════════════════════════════════ --}}
+    @if($lecture->status->value === 'delivered' && $lecture->attendances->count() > 0)
+        <div class="row row-deck row-cards mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="ti ti-calendar-check me-2"></i>
+                            {{ __('dashboard.lectures.show.attendance_summary') }}
+                        </h3>
+                        <div class="card-actions">
+                            <a href="{{ route('dashboard.lectures.attendance.index', $lecture->slug) }}" class="btn btn-sm btn-ghost-primary">
+                                <i class="ti ti-eye me-1"></i>{{ __('dashboard.lectures.show.view_details') }}
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        @php
+                            $attendanceStats = $lecture->attendance_stats;
+                        @endphp
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt">
+                                    <div class="card-body text-center">
+                                        <div class="h1 mb-1 text-primary">{{ $attendanceStats['total'] }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.total_students') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt">
+                                    <div class="card-body text-center">
+                                        <div class="h1 mb-1 text-success">{{ $attendanceStats['present'] }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.present') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt">
+                                    <div class="card-body text-center">
+                                        <div class="h1 mb-1 text-warning">{{ $attendanceStats['late'] }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.late') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt">
+                                    <div class="card-body text-center">
+                                        <div class="h1 mb-1 text-danger">{{ $attendanceStats['absent'] }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.absent') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="progress progress-sm">
+                                <div class="progress-bar bg-success" style="width: {{ $attendanceStats['attendance_rate'] }}%">
+                                    {{ $attendanceStats['attendance_rate'] }}%
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ __('dashboard.lectures.show.attendance_rate') }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+    
+    {{-- ════════════════════════════════════════════════════
+        3. حالة التقييم
+    ════════════════════════════════════════════════════ --}}
+    @if($lecture->status->value === 'delivered')
+        <div class="row row-deck row-cards mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="ti ti-clipboard-list me-2"></i>
+                            {{ __('dashboard.lectures.show.evaluation_status') }}
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            {{-- Instructor Evaluations --}}
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="ti ti-user-check me-1 text-muted"></i>
+                                        {{ __('dashboard.lectures.show.instructor_evaluation_status') }}
+                                    </label>
+                                    @php
+                                        $totalStudents = $lecture->group->activeMembers->count();
+                                        $evaluatedStudents = $lecture->instructorEvaluations->count();
+                                        $percentage = $totalStudents > 0 ? ($evaluatedStudents / $totalStudents) * 100 : 0;
+                                    @endphp
+                                    <div class="progress">
+                                        <div class="progress-bar" style="width: {{ $percentage }}%">
+                                            {{ $evaluatedStudents }} / {{ $totalStudents }}
+                                        </div>
+                                    </div>
+                                    <small class="form-text text-muted">
+                                        @if($lecture->isInstructorEvaluationComplete())
+                                            <span class="text-success">
+                                                <i class="ti ti-check me-1"></i>{{ __('dashboard.lectures.show.evaluation_complete') }}
+                                            </span>
+                                        @else
+                                            <span class="text-warning">
+                                                <i class="ti ti-clock me-1"></i>{{ __('dashboard.lectures.show.evaluation_pending') }}
+                                            </span>
+                                        @endif
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            {{-- Student Evaluations --}}
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">
+                                        <i class="ti ti-star me-1 text-muted"></i>
+                                        {{ __('dashboard.lectures.show.student_evaluation_status') }}
+                                    </label>
+                                    @php
+                                        $submittedStudents = $lecture->studentEvaluations->whereNotNull('submitted_at')->count();
+                                        $percentage = $totalStudents > 0 ? ($submittedStudents / $totalStudents) * 100 : 0;
+                                    @endphp
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" style="width: {{ $percentage }}%">
+                                            {{ $submittedStudents }} / {{ $totalStudents }}
+                                        </div>
+                                    </div>
+                                    <small class="form-text text-muted">
+                                        @if($lecture->isStudentEvaluationComplete())
+                                            <span class="text-success">
+                                                <i class="ti ti-check me-1"></i>{{ __('dashboard.lectures.show.evaluation_complete') }}
+                                            </span>
+                                        @else
+                                            <span class="text-warning">
+                                                <i class="ti ti-clock me-1"></i>{{ __('dashboard.lectures.show.evaluation_pending') }}
+                                            </span>
+                                        @endif
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         
-        <div class="col-md-4">
+        {{-- Student Evaluations Summary --}}
+        @if($lecture->studentEvaluations->whereNotNull('submitted_at')->count() > 0)
+            <div class="row row-deck row-cards mb-3">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="ti ti-star me-2"></i>
+                                {{ __('dashboard.lectures.show.student_evaluations_summary') }}
+                            </h3>
+                            <div class="card-actions">
+                                <a href="{{ route('dashboard.lectures.student-evaluations.index', $lecture->slug) }}" class="btn btn-sm btn-ghost-primary">
+                                    <i class="ti ti-eye me-1"></i>{{ __('dashboard.lectures.show.view_all') }}
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                @php
+                                    $submittedEvaluations = $lecture->studentEvaluations->whereNotNull('submitted_at');
+                                    $avgClarity = $submittedEvaluations->avg('clarity_score');
+                                    $avgEngagement = $submittedEvaluations->avg('engagement_score');
+                                    $avgTimeManagement = $submittedEvaluations->avg('time_management_score');
+                                    $avgOverall = $submittedEvaluations->avg('overall_satisfaction');
+                                @endphp
+                                
+                                <div class="col-md-3">
+                                    <div class="card bg-azure-lt">
+                                        <div class="card-body text-center">
+                                            <div class="h1 mb-1 text-primary">{{ number_format($avgClarity, 1) }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.lectures.show.clarity_score') }}</div>
+                                            <div class="mt-2">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    @if($i <= round($avgClarity))
+                                                        <i class="ti ti-star-filled text-primary"></i>
+                                                    @else
+                                                        <i class="ti ti-star text-muted"></i>
+                                                    @endif
+                                                @endfor
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <div class="card bg-azure-lt">
+                                        <div class="card-body text-center">
+                                            <div class="h1 mb-1 text-success">{{ number_format($avgEngagement, 1) }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.lectures.show.engagement_score') }}</div>
+                                            <div class="mt-2">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    @if($i <= round($avgEngagement))
+                                                        <i class="ti ti-star-filled text-success"></i>
+                                                    @else
+                                                        <i class="ti ti-star text-muted"></i>
+                                                    @endif
+                                                @endfor
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <div class="card bg-azure-lt">
+                                        <div class="card-body text-center">
+                                            <div class="h1 mb-1 text-info">{{ number_format($avgTimeManagement, 1) }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.lectures.show.time_management_score') }}</div>
+                                            <div class="mt-2">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    @if($i <= round($avgTimeManagement))
+                                                        <i class="ti ti-star-filled text-info"></i>
+                                                    @else
+                                                        <i class="ti ti-star text-muted"></i>
+                                                    @endif
+                                                @endfor
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-3">
+                                    <div class="card bg-azure-lt">
+                                        <div class="card-body text-center">
+                                            <div class="h1 mb-1 text-warning">{{ number_format($avgOverall, 1) }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.lectures.show.overall_satisfaction') }}</div>
+                                            <div class="mt-2">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    @if($i <= round($avgOverall))
+                                                        <i class="ti ti-star-filled text-warning"></i>
+                                                    @else
+                                                        <i class="ti ti-star text-muted"></i>
+                                                    @endif
+                                                @endfor
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endif
+
+    {{-- ════════════════════════════════════════════════════
+        4. الجدول الزمني
+    ════════════════════════════════════════════════════ --}}
+    <div class="row row-deck row-cards mb-3">
+        <div class="col-12">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">{{ __('dashboard.lectures.show.timeline') }}</h3>
+                    <h3 class="card-title">
+                        <i class="ti ti-clock me-2"></i>
+                        {{ __('dashboard.lectures.show.timeline') }}
+                    </h3>
                 </div>
                 <div class="card-body">
                     <div class="timeline timeline-simplify">
@@ -661,10 +750,11 @@
                                 <div class="timeline-time">{{ $lecture->created_at->format('M d, Y H:i') }}</div>
                                 <div class="timeline-title">{{ __('dashboard.lectures.show.created') }}</div>
                                 @if($lecture->creator)
-                                    <div class="timeline-body text-muted">{{ __('dashboard.lectures.show.created_by') }} {{ $lecture->creator->name }}</div>
+                                    <div class="timeline-body text-muted">{{ $lecture->creator->name }}</div>
                                 @endif
                             </div>
                         </div>
+                        
                         @if($lecture->updated_at != $lecture->created_at)
                             <div class="timeline-item">
                                 <div class="timeline-point timeline-point-warning"></div>
@@ -672,12 +762,13 @@
                                     <div class="timeline-time">{{ $lecture->updated_at->format('M d, Y H:i') }}</div>
                                     <div class="timeline-title">{{ __('dashboard.lectures.show.updated') }}</div>
                                     @if($lecture->updater)
-                                        <div class="timeline-body text-muted">{{ __('dashboard.lectures.show.updated_by') }} {{ $lecture->updater->name }}</div>
+                                        <div class="timeline-body text-muted">{{ $lecture->updater->name }}</div>
                                     @endif
                                 </div>
                             </div>
                         @endif
-                        @if($lecture->delivered)
+                        
+                        @if($lecture->status->value === 'delivered')
                             <div class="timeline-item">
                                 <div class="timeline-point timeline-point-success"></div>
                                 <div class="timeline-content">
@@ -686,204 +777,158 @@
                                 </div>
                             </div>
                         @endif
+                        
+                        @if($lecture->status->value === 'cancelled')
+                            <div class="timeline-item">
+                                <div class="timeline-point timeline-point-danger"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-time">{{ $lecture->updated_at->format('M d, Y H:i') }}</div>
+                                    <div class="timeline-title">{{ __('dashboard.lectures.show.cancelled') }}</div>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    
-    <!-- Note Modal -->
-    <div class="modal fade" id="noteModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="noteModalTitle">{{ __('dashboard.lectures.show.note') }}</h5>
-                    <button type="button" class="btn-close" onclick="closeModal()" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p id="noteModalContent"></p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" onclick="closeModal()">{{ __('dashboard.lectures.show.close') }}</button>
+
+    {{-- ════════════════════════════════════════════════════
+        5. إحصائيات سريعة
+    ═══════════════════════════════════════════════════ --}}
+    @if($lecture->status->value === 'delivered')
+        <div class="row row-deck row-cards mb-3">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="ti ti-chart-bar me-2"></i>
+                            {{ __('dashboard.lectures.show.quick_stats') }}
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt text-center">
+                                    <div class="card-body">
+                                        <div class="h1 mb-1 text-primary">
+                                            @if($lecture->attendances->count() > 0)
+                                                {{ $lecture->attendance_stats['attendance_rate'] }}%
+                                            @else
+                                                -
+                                            @endif
+                                        </div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.attendance_rate') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt text-center">
+                                    <div class="card-body">
+                                        <div class="h1 mb-1 text-purple">
+                                            {{ $lecture->instructorEvaluations->count() }} / {{ $lecture->group->activeMembers->count() }}
+                                        </div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.instructor_evaluations') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt text-center">
+                                    <div class="card-body">
+                                        <div class="h1 mb-1 text-warning">
+                                            {{ $lecture->studentEvaluations->whereNotNull('submitted_at')->count() }} / {{ $lecture->group->activeMembers->count() }}
+                                        </div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.student_evaluations') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-azure-lt text-center">
+                                    <div class="card-body">
+                                        <div class="h1 mb-1 text-success">
+                                            @if($lecture->studentEvaluations->whereNotNull('submitted_at')->count() > 0)
+                                                {{ number_format($lecture->studentEvaluations->whereNotNull('submitted_at')->avg('overall_satisfaction'), 1) }}/5
+                                            @else
+                                                -
+                                            @endif
+                                        </div>
+                                        <div class="text-muted small">{{ __('dashboard.lectures.show.average_rating') }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
+    @endif
 @endsection
 
 @push('js')
     <script>
-        // Store the delete route URL template
-        const deleteRouteTemplate = '{{ route("dashboard.lectures.destroy", ":id") }}';
-
-        // Toggle dropdown without Bootstrap
-        function toggleDropdown() {
-            const dropdown = document.getElementById('actions-dropdown');
-            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
-        }
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(event) {
-            const dropdown = document.getElementById('actions-dropdown');
-            const button = event.target.closest('.dropdown-toggle');
-            
-            if (!button && !dropdown.contains(event.target)) {
-                dropdown.style.display = 'none';
-            }
-        });
-
-        // Delete confirmation with SweetAlert2
-        function confirmDelete(lectureId) {
-            event.preventDefault();
-            
-            Swal.fire({
-                title: '{{ __("dashboard.lectures.show.delete_confirm_title") }}',
-                text: '{{ __("dashboard.lectures.show.delete_confirm") }}',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#3085d6',
-                confirmButtonText: '{{ __("dashboard.lectures.show.delete") }}',
-                cancelButtonText: '{{ __("dashboard.lectures.show.cancel") }}'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Create a form and submit it
-                    const form = document.createElement('form');
-                    form.method = 'POST';
-                    // Use the route template and replace the placeholder
-                    form.action = deleteRouteTemplate.replace(':id', lectureId);
-                    
-                    // Add CSRF token
-                    const csrfToken = document.createElement('input');
-                    csrfToken.type = 'hidden';
-                    csrfToken.name = '_token';
-                    csrfToken.value = '{{ csrf_token() }}';
-                    form.appendChild(csrfToken);
-                    
-                    // Add method field
-                    const methodField = document.createElement('input');
-                    methodField.type = 'hidden';
-                    methodField.name = '_method';
-                    methodField.value = 'DELETE';
-                    form.appendChild(methodField);
-                    
-                    // Submit form
-                    document.body.appendChild(form);
-                    form.submit();
-                }
-            });
-        }
-
-        // Mark as delivered confirmation
-        function confirmMarkDelivered() {
-            return confirm('{{ __("dashboard.lectures.show.mark_delivered_confirm") }}');
-        }
-
-        // Copy to clipboard function
-        function copyToClipboard(text) {
-            navigator.clipboard.writeText(text).then(function() {
-                Swal.fire({
-                    icon: 'success',
-                    title: '{{ __("dashboard.lectures.show.link_copied") }}',
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000
-                });
-            }, function() {
-                Swal.fire({
-                    icon: 'error',
-                    title: '{{ __("dashboard.lectures.show.copy_failed") }}',
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3000
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.delete-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '{{ __("dashboard.lectures.show.delete_confirm_title") }}',
+                        text: '{{ __("dashboard.lectures.show.delete_confirm") }}',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: '{{ __("dashboard.lectures.show.delete") }}',
+                        cancelButtonText: '{{ __("dashboard.lectures.show.cancel") }}',
+                        reverseButtons: true,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
                 });
             });
-        }
-
-        // Show note modal
-        function showNoteModal(studentName, note) {
-            document.getElementById('noteModalTitle').innerHTML = 
-                '{{ __("dashboard.lectures.show.note_for") }} ' + studentName;
-            document.getElementById('noteModalContent').innerHTML = note.replace(/\\n/g, '<br>');
             
-            // Create and show modal without Bootstrap
-            const modal = document.getElementById('noteModal');
-            modal.style.display = 'block';
-            modal.classList.add('show');
-            document.body.classList.add('modal-open');
-            
-            // Add backdrop
-            if (!document.getElementById('modal-backdrop')) {
-                const backdrop = document.createElement('div');
-                backdrop.id = 'modal-backdrop';
-                backdrop.className = 'modal-backdrop fade show';
-                document.body.appendChild(backdrop);
-            }
-        }
-
-        // Close modal function
-        function closeModal() {
-            const modal = document.getElementById('noteModal');
-            modal.style.display = 'none';
-            modal.classList.remove('show');
-            document.body.classList.remove('modal-open');
-            
-            // Remove backdrop
-            const backdrop = document.getElementById('modal-backdrop');
-            if (backdrop) {
-                backdrop.remove();
-            }
-        }
-
-        // Close modal when clicking on backdrop
-        document.addEventListener('click', function(event) {
-            if (event.target.id === 'modal-backdrop') {
-                closeModal();
-            }
-        });
-
-        // Close modal when clicking the close button
-        document.addEventListener('click', function(event) {
-            if (event.target.classList.contains('btn-close')) {
-                closeModal();
-            }
-        });
-
-        // Close modal when pressing the Escape key
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                const modal = document.getElementById('noteModal');
-                if (modal.style.display === 'block') {
-                    closeModal();
-                }
-            }
-        });
-
-        // Check for success/error messages in URL
-        window.addEventListener('load', function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            
-            if (urlParams.get('success')) {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Success',
-                    text: urlParams.get('success'),
-                    timer: 3000,
-                    showConfirmButton: false
+            document.querySelectorAll('.mark-delivered-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '{{ __("dashboard.lectures.show.mark_delivered_confirm_title") ?? "Mark as Delivered?" }}',
+                        text: '{{ __("dashboard.lectures.show.mark_delivered_confirm") }}',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#28a745',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '{{ __("dashboard.lectures.show.yes_mark_delivered") ?? "Yes, mark as delivered" }}',
+                        cancelButtonText: '{{ __("dashboard.lectures.show.cancel") }}',
+                        reverseButtons: true,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
                 });
-            }
+            });
             
-            if (urlParams.get('error')) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error',
-                    text: urlParams.get('error'),
-                    timer: 3000,
-                    showConfirmButton: false
+            document.querySelectorAll('.cancel-lecture-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '{{ __("dashboard.lectures.show.cancel_lecture_confirm_title") ?? "Cancel Lecture?" }}',
+                        text: '{{ __("dashboard.lectures.show.cancel_lecture_confirm") ?? "Are you sure you want to cancel this lecture?" }}',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#f59f00',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '{{ __("dashboard.lectures.show.yes_cancel") ?? "Yes, cancel" }}',
+                        cancelButtonText: '{{ __("dashboard.lectures.show.cancel") }}',
+                        reverseButtons: true,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
                 });
-            }
+            });
         });
     </script>
 @endpush

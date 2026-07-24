@@ -55,4 +55,10 @@ return [
         'postponed' => 'Postponed',
         'in_progress' => 'In Progress',
     ],
+    'attendance-statuses' => [
+        'present' => 'حاضر',
+        'absent' => 'غائب',
+        'late' => 'متأخر',
+        'excused' => 'معذور',
+    ],
 ];

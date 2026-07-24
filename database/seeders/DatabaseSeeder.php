@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             InstallmentSeeder::class,
             PaymentSeeder::class,
             ExpenseSeeder::class,
+            LectureAttendanceSeeder::class,
         ]);
     }
 }

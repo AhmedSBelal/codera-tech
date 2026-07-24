@@ -1,26 +1,29 @@
 <?php
-use App\Models\EmailTemplate;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Dashboard\LeadController;
-use App\Http\Controllers\Dashboard\RoleController;
-use App\Http\Controllers\Dashboard\UserController;
-use App\Http\Controllers\Dashboard\EmailController;
-use App\Http\Controllers\Dashboard\GroupController;
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
-use App\Http\Controllers\Dashboard\ReportController;
+use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\EmailController;
+use App\Http\Controllers\Dashboard\EmailTemplateController;
 use App\Http\Controllers\Dashboard\ExpenseController;
+use App\Http\Controllers\Dashboard\GroupController;
+use App\Http\Controllers\Dashboard\GroupMemberController;
+use App\Http\Controllers\Dashboard\GroupScheduleController;
+use App\Http\Controllers\Dashboard\InstallmentController;
+use App\Http\Controllers\Dashboard\InstructorEvaluationController;
+use App\Http\Controllers\Dashboard\LeadController;
+use App\Http\Controllers\Dashboard\LectureAttendanceController;
 use App\Http\Controllers\Dashboard\LectureController;
 use App\Http\Controllers\Dashboard\PartnerController;
 use App\Http\Controllers\Dashboard\PaymentController;
-use App\Http\Controllers\Dashboard\ProfileController;
-use App\Http\Controllers\Dashboard\StudentController;
-use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\PermissionController;
-use App\Http\Controllers\Dashboard\GroupMemberController;
-use App\Http\Controllers\Dashboard\InstallmentController;
-use App\Http\Controllers\Dashboard\EmailTemplateController;
-use App\Http\Controllers\Dashboard\GroupScheduleController;
+use App\Http\Controllers\Dashboard\ProfileController;
+use App\Http\Controllers\Dashboard\ReportController;
+use App\Http\Controllers\Dashboard\RoleController;
+use App\Http\Controllers\Dashboard\StudentController;
+use App\Http\Controllers\Dashboard\StudentEvaluationController;
+use App\Http\Controllers\Dashboard\UserController;
+use App\Models\EmailTemplate;
+use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 /*
@@ -210,6 +213,50 @@ Route::prefix('dashboard')
         // ================================================================
         Route::resource('lectures', LectureController::class);
 
+        // ================================================================
+        // LECTURE ATTENDANCE ROUTES
+        // ================================================================
+        Route::prefix('lectures/{lecture:slug}')->name('lectures.')->group(function () {
+            Route::get('attendance', [LectureAttendanceController::class, 'index'])
+                ->name('attendance.index');
+            Route::post('attendance', [LectureAttendanceController::class, 'store'])
+                ->name('attendance.store');
+            Route::put('attendance/{attendance}', [LectureAttendanceController::class, 'update'])
+                ->name('attendance.update');
+            Route::delete('attendance/{attendance}', [LectureAttendanceController::class, 'destroy'])
+                ->name('attendance.destroy');
+            Route::post('attendance/regenerate', [LectureAttendanceController::class, 'regenerate'])
+                ->name('attendance.regenerate');
+            // Student Evaluations Routes
+            Route::prefix('student-evaluations')->name('student-evaluations.')->group(function () {
+                Route::get('/', [StudentEvaluationController::class, 'index'])->name('index');
+                Route::get('/{evaluation}', [StudentEvaluationController::class, 'show'])->name('show');
+                Route::delete('/{evaluation}', [StudentEvaluationController::class, 'destroy'])->name('destroy');
+                Route::post('/{evaluation}/regenerate-token', [StudentEvaluationController::class, 'regenerateToken'])->name('regenerate-token');
+            });
+
+            // Instructor Evaluations Routes
+            Route::prefix('instructor-evaluations')->name('instructor-evaluations.')->group(function () {
+                Route::get('/', [InstructorEvaluationController::class, 'index'])->name('index');
+                Route::get('/{evaluation}', [InstructorEvaluationController::class, 'show'])->name('show');
+                Route::post('/', [InstructorEvaluationController::class, 'store'])->name('store');
+                Route::post('/bulk', [InstructorEvaluationController::class, 'bulkStore'])->name('bulk-store');
+                Route::put('/{evaluation}', [InstructorEvaluationController::class, 'update'])->name('update');
+                Route::delete('/{evaluation}', [InstructorEvaluationController::class, 'destroy'])->name('destroy');
+            });
+        });
+        
+        Route::prefix('lectures/{lecture:slug}')->name('lectures.')->group(function () {
+            Route::get('attendance', [LectureAttendanceController::class, 'index'])->name('attendance.index');
+            Route::post('attendance', [LectureAttendanceController::class, 'store'])->name('attendance.store');
+            Route::post('attendance/regenerate', [LectureAttendanceController::class, 'regenerate'])->name('attendance.regenerate');
+            Route::delete('attendance/{attendance}', [LectureAttendanceController::class, 'destroy'])->name('attendance.destroy');
+            Route::post('mark-delivered', [LectureController::class, 'markAsDelivered'])->name('mark-delivered');
+            Route::post('cancel', [LectureController::class, 'cancel'])->name('cancel');
+        });
+
+        
+
         // Partners Management
         Route::resource('partners', PartnerController::class);
 
@@ -227,7 +274,7 @@ Route::prefix('dashboard')
             Route::post('/mark-overdue', [InstallmentController::class, 'markAsOverdue'])->name('mark-overdue');
             Route::get('/{installment}', [InstallmentController::class, 'show'])->name('show');
             Route::patch('/{installment}/status', [InstallmentController::class, 'updateStatus'])->name('update-status');
-             Route::post('/send-reminder', [InstallmentController::class, 'sendReminder'])->name('send-reminder');
+            Route::post('/send-reminder', [InstallmentController::class, 'sendReminder'])->name('send-reminder');
         });
 
         // Payments routes
@@ -256,7 +303,7 @@ Route::prefix('dashboard')
             Route::get('branch/{branch}', [ReportController::class, 'branch'])->name('branch');
             Route::get('campaign/{campaign}', [ReportController::class, 'campaign'])->name('campaign');
             Route::get('instructor/{instructor}', [ReportController::class, 'instructor'])->name('instructor');
-    
+
             Route::get('/member-payment-status', [ReportController::class, 'memberPaymentStatus'])->name('member-payment-status');
             Route::get('/instructor-earnings/{group}', [ReportController::class, 'instructorEarnings'])->name('instructor-earnings');
             Route::get('/group-profit/{group}', [ReportController::class, 'groupProfit'])->name('group-profit');
@@ -281,10 +328,10 @@ Route::prefix('dashboard')
         Route::post('instructor-payments/{payment}/pay', [InstructorPaymentController::class, 'pay'])
             ->name('instructor-payments.pay');
 
-            // ================================================================
-            // MARKETING CAMPAIGNS
-            // ================================================================
-            Route::resource('marketing-campaigns', MarketingCampaignController::class);
+        // ================================================================
+        // MARKETING CAMPAIGNS
+        // ================================================================
+        Route::resource('marketing-campaigns', MarketingCampaignController::class);
 
 
     });

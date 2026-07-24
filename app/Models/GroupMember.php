@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AttendanceStatus;
 use App\Enums\GroupMemberStatus;
 use App\Enums\PaymentMethodType;
 use App\Models\Invoice;
@@ -73,6 +74,12 @@ class GroupMember extends Model
         return $this->payments->sum('amount');
     }
 
+    public function attendances()
+    {
+        return $this->hasMany(LectureAttendance::class);
+    }
+
+
     // ✅ Accessors محسّنة باستخدام الـ Enum
     public function getStatusLabelAttribute(): string
     {
@@ -111,7 +118,8 @@ class GroupMember extends Model
 
     public function getPaymentPercentageAttribute(): float
     {
-        if ($this->total_cost <= 0) return 0;
+        if ($this->total_cost <= 0)
+            return 0;
         return round(($this->paid_amount / $this->total_cost) * 100, 1);
     }
 
@@ -126,6 +134,19 @@ class GroupMember extends Model
             ->where('status', '!=', 'paid')
             ->where('due_date', '<', now())
             ->exists();
+    }
+
+    public function getAttendanceRateAttribute(): float
+    {
+        $total = $this->attendances()->count();
+        if ($total === 0)
+            return 0;
+
+        $present = $this->attendances()
+            ->whereIn('status', [AttendanceStatus::Present, AttendanceStatus::Late])
+            ->count();
+
+        return round(($present / $total) * 100, 1);
     }
 
     // ✅ Scopes محسّنة باستخدام الـ Enum
