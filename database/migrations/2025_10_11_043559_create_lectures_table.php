@@ -22,6 +22,8 @@ return new class extends Migration {
                 ->constrained('group_schedules')
                 ->onDelete('set null');
 
+            $table->boolean('is_manual')->default(false);
+
             $table->integer('lecture_number');
 
             $table->date('date');

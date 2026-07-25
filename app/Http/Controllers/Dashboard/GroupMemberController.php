@@ -316,7 +316,7 @@ class GroupMemberController extends Controller
                 'student_id' => $validated['student_id'],
                 'joined_at' => $validated['joined_at'] ?? now(),
                 'status' => 'active',
-                'discount_amount' => $totalDiscount, // إجمالي الخصم المطبق فعلياً
+                'discount_amount' => $manualDiscount, // الخصم اليدوي اللي حصل علية الطالب عند تسجيلة في الجروب
                 'total_cost' => $totalCost,
                 'total_paid' => 0,
                 'payment_method' => $validated['payment_method'],

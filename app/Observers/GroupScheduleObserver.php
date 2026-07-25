@@ -11,7 +11,7 @@ class GroupScheduleObserver
      */
     public function created(GroupSchedule $groupSchedule): void
     {
-        $groupSchedule->generateLectures();
+        $groupSchedule->syncLectures();
     }
 
     /**
@@ -20,7 +20,7 @@ class GroupScheduleObserver
     public function updated(GroupSchedule $groupSchedule): void
     {
         if ($groupSchedule->isDirty(['day_of_week', 'start_time', 'end_time', 'room', 'online_link'])) {
-            $groupSchedule->updateRelatedLectures();
+            $groupSchedule->syncLectures();
         }
     }
 
@@ -29,7 +29,7 @@ class GroupScheduleObserver
      */
     public function deleted(GroupSchedule $groupSchedule): void
     {
-        $groupSchedule->deleteRelatedLectures();
+        $groupSchedule->syncLecturesExcluding($groupSchedule->id);
     }
 
     /**

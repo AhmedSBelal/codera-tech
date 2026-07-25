@@ -164,7 +164,7 @@
         </li>
         @endcan
 
-        <!-- Group Schedules Management -->
+        {{-- <!-- Group Schedules Management -->
         @can(App\Enums\Permission::VIEW_GROUP_SCHEDULES->value)
           <li class="nav-item {{ request()->routeIs('dashboard.group-schedules.*') ? 'active' : '' }}">
             <a class="nav-link" href="{{ route('dashboard.group-schedules.index') }}">
@@ -182,7 +182,7 @@
               <span class="nav-link-title">{{ __('dashboard.sidebar.group_schedules') }}</span>
             </a>
           </li>
-        @endcan
+        @endcan --}}
 
         <!-- Lectures Management -->
         @can(App\Enums\Permission::VIEW_LECTURES->value)
@@ -201,7 +201,7 @@
           </li>
         @endcan
 
-        <li class="nav-item my-2"></li>
+        {{-- <li class="nav-item my-2"></li>
         <div class="nav-text text-uppercase text-muted fw-bold small px-3 mb-2">{{ __('dashboard.sidebar.communication') }}</div>
 
         <!-- Email Management -->
@@ -225,7 +225,7 @@
               <a class="dropdown-item" href="{{ route('dashboard.email-templates.index') }}">{{ __('dashboard.sidebar.email_templates') }}</a>
             </div>
           </li>
-        @endcan
+        @endcan --}}
 
         <li class="nav-item my-2"></li>
         <div class="nav-text text-uppercase text-muted fw-bold small px-3 mb-2">{{ __('dashboard.sidebar.business_management') }}</div>
