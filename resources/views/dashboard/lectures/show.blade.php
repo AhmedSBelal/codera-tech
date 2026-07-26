@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard/lectures/show.blade.php --}}
+<!-- resources/views/dashboard/lectures/show.blade.php -->
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.lectures.show.lecture_details') . ' #' . $lecture->lecture_number)
@@ -10,7 +10,8 @@
 
 @section('page-actions')
     <a href="{{ route('dashboard.lectures.edit', $lecture->slug) }}" class="btn btn-primary">
-        <i class="ti ti-edit me-2"></i>{{ __('dashboard.lectures.show.edit') }}
+        <x-icon name="edit" class="icon me-2" />
+        {{ __('dashboard.lectures.show.edit') }}
     </a>
     
     @php
@@ -19,21 +20,21 @@
         $actions[] = [
             'type' => 'link',
             'url' => route('dashboard.lectures.attendance.index', $lecture->slug),
-            'icon' => 'ti-calendar-check',
+            'icon' => 'clipboard-check',
             'text' => __('dashboard.lectures.show.mark_attendance'),
         ];
         
         $actions[] = [
             'type' => 'link',
             'url' => route('dashboard.lectures.student-evaluations.index', $lecture->slug),
-            'icon' => 'ti-star',
+            'icon' => 'star',
             'text' => __('dashboard.lectures.show.student_evaluations'),
         ];
         
         $actions[] = [
             'type' => 'link',
             'url' => route('dashboard.lectures.instructor-evaluations.index', $lecture->slug),
-            'icon' => 'ti-user-check',
+            'icon' => 'user-check',
             'text' => __('dashboard.lectures.show.instructor_evaluations'),
         ];
         
@@ -42,7 +43,7 @@
                 'type' => 'form',
                 'url' => route('dashboard.lectures.mark-delivered', $lecture->slug),
                 'method' => 'POST',
-                'icon' => 'ti-check',
+                'icon' => 'check',
                 'text' => __('dashboard.lectures.show.mark_delivered'),
                 'class' => 'mark-delivered-form',
                 'color' => 'success',
@@ -54,7 +55,7 @@
                 'type' => 'form',
                 'url' => route('dashboard.lectures.cancel', $lecture->slug),
                 'method' => 'POST',
-                'icon' => 'ti-calendar-off',
+                'icon' => 'calendar-off',
                 'text' => __('dashboard.lectures.show.cancel_lecture'),
                 'class' => 'cancel-lecture-form',
                 'color' => 'warning',
@@ -65,7 +66,7 @@
             'type' => 'form',
             'url' => route('dashboard.lectures.destroy', $lecture->slug),
             'method' => 'DELETE',
-            'icon' => 'ti-trash',
+            'icon' => 'trash',
             'text' => __('dashboard.lectures.show.delete'),
             'class' => 'delete-form',
             'color' => 'danger',
@@ -82,7 +83,8 @@
             
             @if($action['type'] === 'link')
                 <a href="{{ $action['url'] }}" class="btn btn-ghost-secondary">
-                    <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
+                    <x-icon name="{{ $action['icon'] }}" class="icon me-1" />
+                    {{ $action['text'] }}
                 </a>
             @else
                 <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}">
@@ -91,7 +93,8 @@
                         @method($action['method'])
                     @endif
                     <button type="submit" class="btn btn-ghost-{{ $action['color'] ?? 'secondary' }}">
-                        <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
+                        <x-icon name="{{ $action['icon'] }}" class="icon me-1" />
+                        {{ $action['text'] }}
                     </button>
                 </form>
             @endif
@@ -100,7 +103,7 @@
         @if($hasDropdown)
             <div class="dropdown">
                 <button class="btn btn-ghost-secondary dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="ti ti-dots-vertical"></i>
+                    <x-icon name="dots-vertical" class="icon" />
                 </button>
                 <div class="dropdown-menu dropdown-menu-end">
                     @for ($i = $visibleCount; $i < $totalActions; $i++)
@@ -108,7 +111,8 @@
                         
                         @if($action['type'] === 'link')
                             <a class="dropdown-item" href="{{ $action['url'] }}">
-                                <i class="ti ti-{{ $action['icon'] }} me-2"></i>{{ $action['text'] }}
+                                <x-icon name="{{ $action['icon'] }}" class="icon me-2" />
+                                {{ $action['text'] }}
                             </a>
                         @else
                             <form action="{{ $action['url'] }}" method="POST" class="{{ $action['class'] }}">
@@ -117,7 +121,8 @@
                                     @method($action['method'])
                                 @endif
                                 <button type="submit" class="dropdown-item">
-                                    <i class="ti ti-{{ $action['icon'] }} me-2"></i>{{ $action['text'] }}
+                                    <x-icon name="{{ $action['icon'] }}" class="icon me-2" />
+                                    {{ $action['text'] }}
                                 </button>
                             </form>
                         @endif
@@ -131,7 +136,8 @@
             
             @if($action['type'] === 'link')
                 <a href="{{ $action['url'] }}" class="btn btn-ghost-secondary">
-                    <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
+                    <x-icon name="{{ $action['icon'] }}" class="icon me-1" />
+                    {{ $action['text'] }}
                 </a>
             @else
                 <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}">
@@ -140,7 +146,8 @@
                         @method($action['method'])
                     @endif
                     <button type="submit" class="btn btn-ghost-{{ $action['color'] ?? 'secondary' }}">
-                        <i class="ti ti-{{ $action['icon'] }} me-1"></i>{{ $action['text'] }}
+                        <x-icon name="{{ $action['icon'] }}" class="icon me-1" />
+                        {{ $action['text'] }}
                     </button>
                 </form>
             @endif
@@ -148,58 +155,50 @@
     </div>
     
     <a href="{{ route('dashboard.lectures.index') }}" class="btn btn-ghost-secondary">
-        <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.lectures.show.back') }}
+        <x-icon name="arrow-left" class="icon me-2" />
+        {{ __('dashboard.lectures.show.back') }}
     </a>
 @endsection
 
 @section('content')
     @php
-        $statusColors = [
-            'scheduled' => 'primary',
-            'delivered' => 'success',
-            'cancelled' => 'danger',
-            'postponed' => 'warning',
-            'in_progress' => 'info',
-        ];
-        $statusIcons = [
-            'scheduled' => 'calendar-event',
-            'delivered' => 'circle-check',
-            'cancelled' => 'circle-x',
-            'postponed' => 'clock-pause',
-            'in_progress' => 'player-play',
-        ];
-        $statusValue = $lecture->status->value;
-        $statusColor = $statusColors[$statusValue] ?? 'secondary';
-        $statusIcon = $statusIcons[$statusValue] ?? 'help-circle';
+        $lectureStatus = $lecture->status instanceof \App\Enums\LectureStatus 
+            ? $lecture->status 
+            : \App\Enums\LectureStatus::tryFrom($lecture->status->value ?? $lecture->status);
     @endphp
 
-    {{-- ════════════════════════════════════════════════════
+    <!-- ════════════════════════════════════════════════════
         1. معلومات المحاضرة
-    ════════════════════════════════════════════════════ --}}
+    ═══════════════════════════════════════════════════ -->
     <div class="row row-deck row-cards mb-3">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="ti ti-info-circle me-2"></i>
+                        <x-icon name="info-circle" class="icon me-2" />
                         {{ __('dashboard.lectures.show.lecture_information') }}
                     </h3>
                     <div class="card-actions">
-                        <span class="badge bg-{{ $statusColor }}-lt text-{{ $statusColor }}">
-                            <i class="ti ti-{{ $statusIcon }} me-1"></i>
-                            {{ $lecture->status->label() }}
-                        </span>
+                        @if($lectureStatus)
+                            <span class="badge bg-{{ $lectureStatus->color() }}-lt text-{{ $lectureStatus->color() }}">
+                                <x-icon name="{{ $lectureStatus->icon() }}" class="icon icon-sm me-1" />
+                                {{ $lectureStatus->label() }}
+                            </span>
+                        @else
+                            <span class="badge bg-secondary-lt text-secondary">
+                                {{ $lecture->status->label() ?? ucfirst($lecture->status->value ?? $lecture->status) }}
+                            </span>
+                        @endif
                     </div>
                 </div>
                 <div class="card-body">
-                    {{-- Basic Details --}}
+                    <!-- Basic Details -->
                     <h4 class="mb-3">{{ __('dashboard.lectures.show.basic_details') }}</h4>
                     <div class="row g-3 mb-4">
-                        {{-- ✅ كل الكروت بنفس الـ style: bg-light + border-start --}}
                         <div class="col-md-6">
-                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-primary">
+                            <div class="d-flex align-items-center p-3 bg-light-lt rounded border-start border-4 border-primary">
                                 <div class="avatar avatar-md bg-primary-lt text-primary me-3">
-                                    <i class="ti ti-book"></i>
+                                    <x-icon name="book" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -211,7 +210,8 @@
                                         </a>
                                         @if($lecture->group->course)
                                             <small class="text-muted text-truncate d-block" title="{{ $lecture->group->course->title }}">
-                                                <i class="ti ti-book me-1"></i>{{ Str::limit($lecture->group->course->title ?? '-', 30) }}
+                                                <x-icon name="book" class="icon icon-sm me-1" />
+                                                {{ Str::limit($lecture->group->course->title ?? '-', 30) }}
                                             </small>
                                         @endif
                                     </div>
@@ -220,9 +220,9 @@
                         </div>
                         
                         <div class="col-md-6">
-                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-secondary">
+                            <div class="d-flex align-items-center p-3 bg-light-lt rounded border-start border-4 border-secondary">
                                 <div class="avatar avatar-md bg-secondary-lt text-secondary me-3">
-                                    <i class="ti ti-hash"></i>
+                                    <x-icon name="hash" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -236,9 +236,9 @@
                         </div>
                         
                         <div class="col-md-4">
-                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-success">
+                            <div class="d-flex align-items-center p-3 bg-light-lt rounded border-start border-4 border-success">
                                 <div class="avatar avatar-md bg-success-lt text-success me-3">
-                                    <i class="ti ti-calendar"></i>
+                                    <x-icon name="calendar" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -253,9 +253,9 @@
                         </div>
                         
                         <div class="col-md-4">
-                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-warning">
+                            <div class="d-flex align-items-center p-3 bg-light-lt rounded border-start border-4 border-warning">
                                 <div class="avatar avatar-md bg-warning-lt text-warning me-3">
-                                    <i class="ti ti-clock"></i>
+                                    <x-icon name="clock" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -270,9 +270,9 @@
                         </div>
                         
                         <div class="col-md-4">
-                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-info">
+                            <div class="d-flex align-items-center p-3 bg-light-lt rounded border-start border-4 border-info">
                                 <div class="avatar avatar-md bg-info-lt text-info me-3">
-                                    <i class="ti ti-hourglass"></i>
+                                    <x-icon name="hourglass" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -286,14 +286,14 @@
                         </div>
                     </div>
 
-                    {{-- Additional Details --}}
+                    <!-- Additional Details -->
                     <h4 class="mb-3">{{ __('dashboard.lectures.show.additional_details') }}</h4>
                     <div class="row g-3">
-                        {{-- Instructor --}}
+                        <!-- Instructor -->
                         <div class="col-12">
-                            <div class="d-flex align-items-center p-3 bg-azure-lt rounded border-start border-4 border-primary">
+                            <div class="d-flex align-items-center p-3 bg-light-lt rounded border-start border-4 border-primary">
                                 <div class="avatar avatar-md bg-primary-lt text-primary me-3">
-                                    <i class="ti ti-user"></i>
+                                    <x-icon name="user" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -306,7 +306,7 @@
                                         </div>
                                     @else
                                         <div class="mt-1 text-muted">
-                                            <i class="ti ti-user-off me-1"></i>
+                                            <x-icon name="user-off" class="icon icon-sm me-1" />
                                             {{ __('dashboard.lectures.show.not_assigned') }}
                                         </div>
                                     @endif
@@ -314,11 +314,17 @@
                             </div>
                         </div>
                         
-                        {{-- Location --}}
+                        <!-- Location -->
                         <div class="col-sm-6">
-                            <div class="d-flex align-items-start p-3 bg-azure-lt rounded border-start border-4 border-purple h-100">
+                            <div class="d-flex align-items-start p-3 bg-light-lt rounded border-start border-4 border-purple h-100">
                                 <div class="avatar avatar-md bg-purple-lt text-purple me-3">
-                                    <i class="ti ti-{{ $lecture->effective_room ? 'building' : ($lecture->meeting_link ? 'video' : 'map-pin') }}"></i>
+                                    @if($lecture->effective_room)
+                                        <x-icon name="building" class="icon" />
+                                    @elseif($lecture->meeting_link)
+                                        <x-icon name="video" class="icon" />
+                                    @else
+                                        <x-icon name="map-pin" class="icon" />
+                                    @endif
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -328,21 +334,23 @@
                                         @if($lecture->effective_room)
                                             <div class="fw-bold">{{ $lecture->effective_room }}</div>
                                             <small class="text-muted">
-                                                <i class="ti ti-building me-1"></i>{{ __('dashboard.lectures.show.offline') }}
+                                                <x-icon name="building" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.lectures.show.offline') }}
                                             </small>
                                         @elseif($lecture->meeting_link)
                                             <a href="{{ $lecture->meeting_link }}" target="_blank" class="fw-bold text-decoration-none">
-                                                <i class="ti ti-external-link me-1"></i>
+                                                <x-icon name="external-link" class="icon icon-sm me-1" />
                                                 {{ __('dashboard.lectures.show.online_meeting') }}
                                             </a>
                                             <div class="mt-1">
                                                 <a href="{{ $lecture->meeting_link }}" target="_blank" class="btn btn-sm btn-ghost-primary">
-                                                    <i class="ti ti-video me-1"></i>{{ __('dashboard.lectures.show.join_meeting') }}
+                                                    <x-icon name="video" class="icon me-1" />
+                                                    {{ __('dashboard.lectures.show.join_meeting') }}
                                                 </a>
                                             </div>
                                         @else
                                             <span class="text-muted">
-                                                <i class="ti ti-map-pin-off me-1"></i>
+                                                <x-icon name="map-pin-off" class="icon icon-sm me-1" />
                                                 {{ __('dashboard.lectures.show.not_set') }}
                                             </span>
                                         @endif
@@ -351,11 +359,11 @@
                             </div>
                         </div>
                         
-                        {{-- Created By --}}
+                        <!-- Created By -->
                         <div class="col-sm-6">
-                            <div class="d-flex align-items-start p-3 bg-azure-lt rounded border-start border-4 border-secondary h-100">
+                            <div class="d-flex align-items-start p-3 bg-light-lt rounded border-start border-4 border-secondary h-100">
                                 <div class="avatar avatar-md bg-secondary-lt text-secondary me-3">
-                                    <i class="ti ti-user-plus"></i>
+                                    <x-icon name="user-plus" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -365,11 +373,13 @@
                                         @if($lecture->creator)
                                             <div class="fw-bold text-truncate">{{ $lecture->creator->name }}</div>
                                             <small class="text-muted">
-                                                <i class="ti ti-clock me-1"></i>{{ $lecture->created_at->diffForHumans() }}
+                                                <x-icon name="clock" class="icon icon-sm me-1" />
+                                                {{ $lecture->created_at->diffForHumans() }}
                                             </small>
                                         @else
                                             <span class="text-muted">
-                                                <i class="ti ti-settings me-1"></i>{{ __('dashboard.lectures.show.system') }}
+                                                <x-icon name="settings" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.lectures.show.system') }}
                                             </span>
                                         @endif
                                     </div>
@@ -377,11 +387,11 @@
                             </div>
                         </div>
                         
-                        {{-- Updated By --}}
+                        <!-- Updated By -->
                         <div class="col-sm-6">
-                            <div class="d-flex align-items-start p-3 bg-azure-lt rounded border-start border-4 border-warning h-100">
+                            <div class="d-flex align-items-start p-3 bg-light-lt rounded border-start border-4 border-warning h-100">
                                 <div class="avatar avatar-md bg-warning-lt text-warning me-3">
-                                    <i class="ti ti-edit"></i>
+                                    <x-icon name="edit" class="icon" />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
                                     <div class="text-muted small text-uppercase fw-bold">
@@ -391,11 +401,13 @@
                                         @if($lecture->updater)
                                             <div class="fw-bold text-truncate">{{ $lecture->updater->name }}</div>
                                             <small class="text-muted">
-                                                <i class="ti ti-clock me-1"></i>{{ $lecture->updated_at->diffForHumans() }}
+                                                <x-icon name="clock" class="icon icon-sm me-1" />
+                                                {{ $lecture->updated_at->diffForHumans() }}
                                             </small>
                                         @else
                                             <span class="text-muted">
-                                                <i class="ti ti-minus me-1"></i>{{ __('dashboard.lectures.show.never_updated') }}
+                                                <x-icon name="minus" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.lectures.show.never_updated') }}
                                             </span>
                                         @endif
                                     </div>
@@ -404,18 +416,18 @@
                         </div>
                     </div>
                     
-                    {{-- Topics Covered - أخف وأهدأ --}}
+                    <!-- Topics Covered -->
                     @if($lecture->topics_covered)
                         <div class="mt-4">
                             <h4 class="mb-3">
-                                <i class="ti ti-list-check me-2 text-muted"></i>
+                                <x-icon name="list-check" class="icon me-2 text-muted" />
                                 {{ __('dashboard.lectures.show.topics_covered') }}
                             </h4>
-                            <div class="card bg-azure-lt border-start border-4 border-primary">
+                            <div class="card bg-light-lt border-start border-4 border-primary">
                                 <div class="card-body">
                                     <div class="d-flex align-items-start">
                                         <div class="avatar avatar-md bg-primary-lt text-primary me-3 flex-shrink-0">
-                                            <i class="ti ti-list-details"></i>
+                                            <x-icon name="list-details" class="icon" />
                                         </div>
                                         <div class="flex-grow-1">
                                             <p class="mb-0" style="white-space: pre-wrap; line-height: 1.6;">{{ $lecture->topics_covered }}</p>
@@ -426,18 +438,18 @@
                         </div>
                     @endif
 
-                    {{-- Notes - أخف وأهدأ --}}
+                    <!-- Notes -->
                     @if($lecture->notes)
                         <div class="mt-4">
                             <h4 class="mb-3">
-                                <i class="ti ti-note me-2 text-muted"></i>
+                                <x-icon name="note" class="icon me-2 text-muted" />
                                 {{ __('dashboard.lectures.show.notes') }}
                             </h4>
-                            <div class="card bg-azure-lt border-start border-4 border-info">
+                            <div class="card bg-light-lt border-start border-4 border-info">
                                 <div class="card-body">
                                     <div class="d-flex align-items-start">
                                         <div class="avatar avatar-md bg-info-lt text-info me-3 flex-shrink-0">
-                                            <i class="ti ti-file-text"></i>
+                                            <x-icon name="file-text" class="icon" />
                                         </div>
                                         <div class="flex-grow-1">
                                             <p class="mb-0" style="white-space: pre-wrap; line-height: 1.6;">{{ $lecture->notes }}</p>
@@ -448,18 +460,18 @@
                         </div>
                     @endif
                     
-                    {{-- Cancel Reason --}}
+                    <!-- Cancel Reason -->
                     @if($lecture->cancel_reason)
                         <div class="mt-4">
                             <h4 class="mb-3 text-danger">
-                                <i class="ti ti-alert-circle me-1"></i>
+                                <x-icon name="alert-circle" class="icon me-1" />
                                 {{ __('dashboard.lectures.show.cancellation_reason') }}
                             </h4>
-                            <div class="card bg-azure-lt border-start border-4 border-danger">
+                            <div class="card bg-light-lt border-start border-4 border-danger">
                                 <div class="card-body">
                                     <div class="d-flex align-items-start">
                                         <div class="avatar avatar-md bg-danger-lt text-danger me-3 flex-shrink-0">
-                                            <i class="ti ti-alert-triangle"></i>
+                                            <x-icon name="alert-triangle" class="icon" />
                                         </div>
                                         <div class="flex-grow-1">
                                             <p class="mb-0">{{ $lecture->cancel_reason }}</p>
@@ -474,21 +486,22 @@
         </div>
     </div>
 
-    {{-- ════════════════════════════════════════════════════
+    <!-- ════════════════════════════════════════════════════
         2. Attendance Card
-    ════════════════════════════════════════════════════ --}}
+    ════════════════════════════════════════════════════ -->
     @if($lecture->status->value === 'delivered' && $lecture->attendances->count() > 0)
         <div class="row row-deck row-cards mb-3">
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">
-                            <i class="ti ti-calendar-check me-2"></i>
+                            <x-icon name="clipboard-check" class="icon me-2" />
                             {{ __('dashboard.lectures.show.attendance_summary') }}
                         </h3>
                         <div class="card-actions">
                             <a href="{{ route('dashboard.lectures.attendance.index', $lecture->slug) }}" class="btn btn-sm btn-ghost-primary">
-                                <i class="ti ti-eye me-1"></i>{{ __('dashboard.lectures.show.view_details') }}
+                                <x-icon name="eye" class="icon me-1" />
+                                {{ __('dashboard.lectures.show.view_details') }}
                             </a>
                         </div>
                     </div>
@@ -498,7 +511,7 @@
                         @endphp
                         <div class="row g-3">
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt">
+                                <div class="card bg-light-lt">
                                     <div class="card-body text-center">
                                         <div class="h1 mb-1 text-primary">{{ $attendanceStats['total'] }}</div>
                                         <div class="text-muted small">{{ __('dashboard.lectures.show.total_students') }}</div>
@@ -506,7 +519,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt">
+                                <div class="card bg-light-lt">
                                     <div class="card-body text-center">
                                         <div class="h1 mb-1 text-success">{{ $attendanceStats['present'] }}</div>
                                         <div class="text-muted small">{{ __('dashboard.lectures.show.present') }}</div>
@@ -514,7 +527,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt">
+                                <div class="card bg-light-lt">
                                     <div class="card-body text-center">
                                         <div class="h1 mb-1 text-warning">{{ $attendanceStats['late'] }}</div>
                                         <div class="text-muted small">{{ __('dashboard.lectures.show.late') }}</div>
@@ -522,7 +535,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt">
+                                <div class="card bg-light-lt">
                                     <div class="card-body text-center">
                                         <div class="h1 mb-1 text-danger">{{ $attendanceStats['absent'] }}</div>
                                         <div class="text-muted small">{{ __('dashboard.lectures.show.absent') }}</div>
@@ -544,26 +557,26 @@
         </div>
     @endif
     
-    {{-- ════════════════════════════════════════════════════
+    <!-- ════════════════════════════════════════════════════
         3. حالة التقييم
-    ════════════════════════════════════════════════════ --}}
+    ════════════════════════════════════════════════════ -->
     @if($lecture->status->value === 'delivered')
         <div class="row row-deck row-cards mb-3">
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">
-                            <i class="ti ti-clipboard-list me-2"></i>
+                            <x-icon name="clipboard-list" class="icon me-2" />
                             {{ __('dashboard.lectures.show.evaluation_status') }}
                         </h3>
                     </div>
                     <div class="card-body">
                         <div class="row g-4">
-                            {{-- Instructor Evaluations --}}
+                            <!-- Instructor Evaluations -->
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">
-                                        <i class="ti ti-user-check me-1 text-muted"></i>
+                                        <x-icon name="user-check" class="icon icon-sm me-1 text-muted" />
                                         {{ __('dashboard.lectures.show.instructor_evaluation_status') }}
                                     </label>
                                     @php
@@ -579,22 +592,24 @@
                                     <small class="form-text text-muted">
                                         @if($lecture->isInstructorEvaluationComplete())
                                             <span class="text-success">
-                                                <i class="ti ti-check me-1"></i>{{ __('dashboard.lectures.show.evaluation_complete') }}
+                                                <x-icon name="check" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.lectures.show.evaluation_complete') }}
                                             </span>
                                         @else
                                             <span class="text-warning">
-                                                <i class="ti ti-clock me-1"></i>{{ __('dashboard.lectures.show.evaluation_pending') }}
+                                                <x-icon name="clock" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.lectures.show.evaluation_pending') }}
                                             </span>
                                         @endif
                                     </small>
                                 </div>
                             </div>
                             
-                            {{-- Student Evaluations --}}
+                            <!-- Student Evaluations -->
                             <div class="col-md-6">
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">
-                                        <i class="ti ti-star me-1 text-muted"></i>
+                                        <x-icon name="star" class="icon icon-sm me-1 text-muted" />
                                         {{ __('dashboard.lectures.show.student_evaluation_status') }}
                                     </label>
                                     @php
@@ -609,11 +624,13 @@
                                     <small class="form-text text-muted">
                                         @if($lecture->isStudentEvaluationComplete())
                                             <span class="text-success">
-                                                <i class="ti ti-check me-1"></i>{{ __('dashboard.lectures.show.evaluation_complete') }}
+                                                <x-icon name="check" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.lectures.show.evaluation_complete') }}
                                             </span>
                                         @else
                                             <span class="text-warning">
-                                                <i class="ti ti-clock me-1"></i>{{ __('dashboard.lectures.show.evaluation_pending') }}
+                                                <x-icon name="clock" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.lectures.show.evaluation_pending') }}
                                             </span>
                                         @endif
                                     </small>
@@ -625,19 +642,20 @@
             </div>
         </div>
         
-        {{-- Student Evaluations Summary --}}
+        <!-- Student Evaluations Summary -->
         @if($lecture->studentEvaluations->whereNotNull('submitted_at')->count() > 0)
             <div class="row row-deck row-cards mb-3">
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">
-                                <i class="ti ti-star me-2"></i>
+                                <x-icon name="star" class="icon me-2" />
                                 {{ __('dashboard.lectures.show.student_evaluations_summary') }}
                             </h3>
                             <div class="card-actions">
                                 <a href="{{ route('dashboard.lectures.student-evaluations.index', $lecture->slug) }}" class="btn btn-sm btn-ghost-primary">
-                                    <i class="ti ti-eye me-1"></i>{{ __('dashboard.lectures.show.view_all') }}
+                                    <x-icon name="eye" class="icon me-1" />
+                                    {{ __('dashboard.lectures.show.view_all') }}
                                 </a>
                             </div>
                         </div>
@@ -652,16 +670,16 @@
                                 @endphp
                                 
                                 <div class="col-md-3">
-                                    <div class="card bg-azure-lt">
+                                    <div class="card bg-light-lt">
                                         <div class="card-body text-center">
                                             <div class="h1 mb-1 text-primary">{{ number_format($avgClarity, 1) }}</div>
                                             <div class="text-muted small">{{ __('dashboard.lectures.show.clarity_score') }}</div>
                                             <div class="mt-2">
                                                 @for($i = 1; $i <= 5; $i++)
                                                     @if($i <= round($avgClarity))
-                                                        <i class="ti ti-star-filled text-primary"></i>
+                                                        <x-icon name="star-filled" class="icon text-primary" />
                                                     @else
-                                                        <i class="ti ti-star text-muted"></i>
+                                                        <x-icon name="star" class="icon text-muted" />
                                                     @endif
                                                 @endfor
                                             </div>
@@ -670,16 +688,16 @@
                                 </div>
                                 
                                 <div class="col-md-3">
-                                    <div class="card bg-azure-lt">
+                                    <div class="card bg-light-lt">
                                         <div class="card-body text-center">
                                             <div class="h1 mb-1 text-success">{{ number_format($avgEngagement, 1) }}</div>
                                             <div class="text-muted small">{{ __('dashboard.lectures.show.engagement_score') }}</div>
                                             <div class="mt-2">
                                                 @for($i = 1; $i <= 5; $i++)
                                                     @if($i <= round($avgEngagement))
-                                                        <i class="ti ti-star-filled text-success"></i>
+                                                        <x-icon name="star-filled" class="icon text-success" />
                                                     @else
-                                                        <i class="ti ti-star text-muted"></i>
+                                                        <x-icon name="star" class="icon text-muted" />
                                                     @endif
                                                 @endfor
                                             </div>
@@ -688,16 +706,16 @@
                                 </div>
                                 
                                 <div class="col-md-3">
-                                    <div class="card bg-azure-lt">
+                                    <div class="card bg-light-lt">
                                         <div class="card-body text-center">
                                             <div class="h1 mb-1 text-info">{{ number_format($avgTimeManagement, 1) }}</div>
                                             <div class="text-muted small">{{ __('dashboard.lectures.show.time_management_score') }}</div>
                                             <div class="mt-2">
                                                 @for($i = 1; $i <= 5; $i++)
                                                     @if($i <= round($avgTimeManagement))
-                                                        <i class="ti ti-star-filled text-info"></i>
+                                                        <x-icon name="star-filled" class="icon text-info" />
                                                     @else
-                                                        <i class="ti ti-star text-muted"></i>
+                                                        <x-icon name="star" class="icon text-muted" />
                                                     @endif
                                                 @endfor
                                             </div>
@@ -706,16 +724,16 @@
                                 </div>
                                 
                                 <div class="col-md-3">
-                                    <div class="card bg-azure-lt">
+                                    <div class="card bg-light-lt">
                                         <div class="card-body text-center">
                                             <div class="h1 mb-1 text-warning">{{ number_format($avgOverall, 1) }}</div>
                                             <div class="text-muted small">{{ __('dashboard.lectures.show.overall_satisfaction') }}</div>
                                             <div class="mt-2">
                                                 @for($i = 1; $i <= 5; $i++)
                                                     @if($i <= round($avgOverall))
-                                                        <i class="ti ti-star-filled text-warning"></i>
+                                                        <x-icon name="star-filled" class="icon text-warning" />
                                                     @else
-                                                        <i class="ti ti-star text-muted"></i>
+                                                        <x-icon name="star" class="icon text-muted" />
                                                     @endif
                                                 @endfor
                                             </div>
@@ -730,15 +748,15 @@
         @endif
     @endif
 
-    {{-- ════════════════════════════════════════════════════
+    <!-- ════════════════════════════════════════════════════
         4. الجدول الزمني
-    ════════════════════════════════════════════════════ --}}
+    ════════════════════════════════════════════════════ -->
     <div class="row row-deck row-cards mb-3">
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="ti ti-clock me-2"></i>
+                        <x-icon name="clock" class="icon me-2" />
                         {{ __('dashboard.lectures.show.timeline') }}
                     </h3>
                 </div>
@@ -793,23 +811,23 @@
         </div>
     </div>
 
-    {{-- ════════════════════════════════════════════════════
+    <!-- ═══════════════════════════════════════════════════
         5. إحصائيات سريعة
-    ═══════════════════════════════════════════════════ --}}
+    ═══════════════════════════════════════════════════ -->
     @if($lecture->status->value === 'delivered')
         <div class="row row-deck row-cards mb-3">
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
                         <h3 class="card-title">
-                            <i class="ti ti-chart-bar me-2"></i>
+                            <x-icon name="chart-bar" class="icon me-2" />
                             {{ __('dashboard.lectures.show.quick_stats') }}
                         </h3>
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt text-center">
+                                <div class="card bg-light-lt text-center">
                                     <div class="card-body">
                                         <div class="h1 mb-1 text-primary">
                                             @if($lecture->attendances->count() > 0)
@@ -823,7 +841,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt text-center">
+                                <div class="card bg-light-lt text-center">
                                     <div class="card-body">
                                         <div class="h1 mb-1 text-purple">
                                             {{ $lecture->instructorEvaluations->count() }} / {{ $lecture->group->activeMembers->count() }}
@@ -833,7 +851,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt text-center">
+                                <div class="card bg-light-lt text-center">
                                     <div class="card-body">
                                         <div class="h1 mb-1 text-warning">
                                             {{ $lecture->studentEvaluations->whereNotNull('submitted_at')->count() }} / {{ $lecture->group->activeMembers->count() }}
@@ -843,7 +861,7 @@
                                 </div>
                             </div>
                             <div class="col-md-3">
-                                <div class="card bg-azure-lt text-center">
+                                <div class="card bg-light-lt text-center">
                                     <div class="card-body">
                                         <div class="h1 mb-1 text-success">
                                             @if($lecture->studentEvaluations->whereNotNull('submitted_at')->count() > 0)

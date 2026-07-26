@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard/lectures/index.blade.php --}}
+<!-- resources/views/dashboard/lectures/index.blade.php -->
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.lectures.index.title'))
@@ -9,9 +9,10 @@
 @endsection
 
 @section('page-actions')
-    {{-- <a href="{{ route('dashboard.lectures.create') }}" class="btn btn-primary">
-        <i class="ti ti-plus me-2"></i>{{ __('dashboard.lectures.index.add_new') }}
-    </a> --}}
+    <a href="{{ route('dashboard.lectures.create') }}" class="btn btn-primary">
+        <x-icon name="plus" class="icon me-2" />
+        {{ __('dashboard.lectures.index.add_new') }}
+    </a>
 @endsection
 
 @section('content')
@@ -24,7 +25,7 @@
                     :action="route('dashboard.lectures.index')"
                     :search-placeholder="__('dashboard.lectures.index.search_lectures')"
                 >
-                    {{-- ✅ Group Filter مع Tom Select --}}
+                    <!-- ✅ Group Filter مع Tom Select -->
                     <div class="col-md-3">
                         <label for="group_id" class="form-label">{{ __('dashboard.lectures.index.group') }}</label>
                         <select name="group_id" id="group-filter" class="form-select" data-control="tom-select" data-placeholder="{{ __('dashboard.lectures.index.all_groups') }}">
@@ -37,7 +38,7 @@
                         </select>
                     </div>
 
-                    {{-- ✅ Instructor Filter مع Tom Select --}}
+                    <!-- ✅ Instructor Filter مع Tom Select -->
                     <div class="col-md-3">
                         <label for="instructor_id" class="form-label">{{ __('dashboard.lectures.index.instructor') }}</label>
                         <select name="instructor_id" id="instructor-filter" class="form-select" data-control="tom-select" data-placeholder="{{ __('dashboard.lectures.index.all_instructors') }}">
@@ -50,7 +51,7 @@
                         </select>
                     </div>
 
-                    {{-- ✅ Status Filter --}}
+                    <!-- ✅ Status Filter -->
                     <div class="col-md-2">
                         <label for="status" class="form-label">{{ __('dashboard.lectures.index.status') }}</label>
                         <select name="status" class="form-select">
@@ -70,13 +71,13 @@
                         </select>
                     </div>
 
-                    {{-- ✅ Date From --}}
+                    <!-- ✅ Date From -->
                     <div class="col-md-2">
                         <label for="date_from" class="form-label">{{ __('dashboard.lectures.index.date_from') }}</label>
                         <input type="date" name="date_from" class="form-control" value="{{ request('date_from') }}">
                     </div>
 
-                    {{-- ✅ Date To --}}
+                    <!-- ✅ Date To -->
                     <div class="col-md-2">
                         <label for="date_to" class="form-label">{{ __('dashboard.lectures.index.date_to') }}</label>
                         <input type="date" name="date_to" class="form-control" value="{{ request('date_to') }}">
@@ -101,34 +102,21 @@
                     </x-slot:header>
 
                     <x-slot:emptyIcon>
-                        <i class="ti ti-calendar-off display-4 text-muted"></i>
+                        <x-icon name="calendar-off" class="icon icon-4x text-muted" />
                     </x-slot:emptyIcon>
 
                     <x-slot:emptyAction>
                         <a href="{{ route('dashboard.lectures.create') }}" class="btn btn-primary">
-                            <i class="ti ti-plus me-2"></i>{{ __('dashboard.lectures.index.add_first_lecture') }}
+                            <x-icon name="plus" class="icon me-2" />
+                            {{ __('dashboard.lectures.index.add_first_lecture') }}
                         </a>
                     </x-slot:emptyAction>
 
                     @foreach($lectures as $lecture)
                         @php
-                            $statusColors = [
-                                'scheduled' => 'primary',
-                                'delivered' => 'success',
-                                'cancelled' => 'danger',
-                                'postponed' => 'warning',
-                                'in_progress' => 'info',
-                            ];
-                            $statusIcons = [
-                                'scheduled' => 'calendar-event',
-                                'delivered' => 'circle-check',
-                                'cancelled' => 'circle-x',
-                                'postponed' => 'clock-pause',
-                                'in_progress' => 'player-play',
-                            ];
-                            $statusValue = $lecture->status->value ?? $lecture->status;
-                            $statusColor = $statusColors[$statusValue] ?? 'secondary';
-                            $statusIcon = $statusIcons[$statusValue] ?? 'help-circle';
+                            $lectureStatus = $lecture->status instanceof \App\Enums\LectureStatus 
+                                ? $lecture->status 
+                                : \App\Enums\LectureStatus::tryFrom($lecture->status->value ?? $lecture->status);
                         @endphp
                         <tr>
                             <!-- Group -->
@@ -167,7 +155,7 @@
                             <td>
                                 <div>
                                     <div class="text-nowrap">
-                                        <i class="ti ti-clock me-1 text-muted"></i>
+                                        <x-icon name="clock" class="icon icon-sm me-1 text-muted" />
                                         {{ $lecture->time_range }}
                                     </div>
                                     <div class="text-muted small">{{ $lecture->duration_in_minutes }} {{ __('dashboard.lectures.index.minutes') }}</div>
@@ -179,12 +167,12 @@
                                 @if($lecture->instructor)
                                     <div class="d-flex align-items-center">
                                         <span class="avatar avatar-sm me-2"
-                                            style="background-image: url({{ $lecture->instructor->avatar ?? asset('defaults/images/user-placeholder.jpg') }})"></span>
+                                            style="background-image: url({{ $lecture->instructor->avatar ?? asset('defaults/images/user-default.png') }})"></span>
                                         <span>{{ $lecture->instructor->name }}</span>
                                     </div>
                                 @else
                                     <span class="text-muted">
-                                        <i class="ti ti-user-off me-1"></i>
+                                        <x-icon name="user-off" class="icon icon-sm me-1" />
                                         {{ __('dashboard.lectures.index.not_assigned') }}
                                     </span>
                                 @endif
@@ -192,10 +180,16 @@
 
                             <!-- ✅ Status Badge محسّن -->
                             <td>
-                                <span class="badge bg-{{ $statusColor }}-lt text-{{ $statusColor }}">
-                                    <i class="ti ti-{{ $statusIcon }} me-1"></i>
-                                    {{ $lecture->status->label() ?? ucfirst($statusValue) }}
-                                </span>
+                                @if($lectureStatus)
+                                    <span class="badge bg-{{ $lectureStatus->color() }}-lt text-{{ $lectureStatus->color() }}">
+                                        <x-icon name="{{ $lectureStatus->icon() }}" class="icon icon-sm me-1" />
+                                        {{ $lectureStatus->label() }}
+                                    </span>
+                                @else
+                                    <span class="badge bg-secondary-lt text-secondary">
+                                        {{ $lecture->status->label() ?? ucfirst($lecture->status->value ?? $lecture->status) }}
+                                    </span>
+                                @endif
                                 
                                 <!-- ✅ إحصائيات الحضور لو المحاضرة اتشرحت -->
                                 @if($lecture->status->value === 'delivered' && $lecture->attendances->count() > 0)
@@ -204,7 +198,7 @@
                                     @endphp
                                     <div class="mt-1">
                                         <small class="text-muted">
-                                            <i class="ti ti-users me-1"></i>
+                                            <x-icon name="users" class="icon icon-sm me-1" />
                                             {{ $attendanceStats['present'] }}/{{ $attendanceStats['total'] }}
                                         </small>
                                     </div>
@@ -221,55 +215,50 @@
                                     $actions[] = [
                                         'type' => 'link',
                                         'url' => route('dashboard.lectures.show', $lecture->slug),
-                                        'class' => 'btn btn-sm btn-icon btn-primary',
+                                        'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.lectures.index.view'),
-                                        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/></svg>',
+                                        'icon' => 'eye',
                                         'text' => __('dashboard.lectures.index.view'),
-                                        'show_text' => false,
                                     ];
                                     
                                     // 2. زر Edit (دائماً موجود)
                                     $actions[] = [
                                         'type' => 'link',
                                         'url' => route('dashboard.lectures.edit', $lecture->slug),
-                                        'class' => 'btn btn-sm btn-icon btn-outline-primary',
+                                        'class' => 'btn btn-sm btn-icon btn-ghost-primary',
                                         'title' => __('dashboard.lectures.index.edit'),
-                                        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/><path d="M16 5l3 3"/></svg>',
+                                        'icon' => 'edit',
                                         'text' => __('dashboard.lectures.index.edit'),
-                                        'show_text' => false,
                                     ];
                                     
                                     // 3. تسجيل الحضور
                                     $actions[] = [
                                         'type' => 'link',
                                         'url' => route('dashboard.lectures.attendance.index', $lecture->slug),
-                                        'class' => 'btn btn-sm btn-icon btn-outline-info',
+                                        'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.lectures.index.mark_attendance'),
-                                        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M15 10l-4 4l-2 -2"/><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/></svg>',
+                                        'icon' => 'clipboard-check',
                                         'text' => __('dashboard.lectures.index.mark_attendance'),
-                                        'show_text' => false,
                                     ];
                                     
                                     // 4. تقييم الطلاب للمدرب
                                     $actions[] = [
                                         'type' => 'link',
                                         'url' => route('dashboard.lectures.student-evaluations.index', $lecture->slug),
-                                        'class' => 'btn btn-sm btn-icon btn-outline-warning',
+                                        'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.lectures.index.student_evaluations'),
-                                        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/></svg>',
+                                        'icon' => 'star',
                                         'text' => __('dashboard.lectures.index.student_evaluations'),
-                                        'show_text' => false,
                                     ];
                                     
                                     // 5. تقييم المدرب للطلاب
                                     $actions[] = [
                                         'type' => 'link',
                                         'url' => route('dashboard.lectures.instructor-evaluations.index', $lecture->slug),
-                                        'class' => 'btn btn-sm btn-icon btn-outline-purple text-purple',
+                                        'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.lectures.index.instructor_evaluations'),
-                                        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 11l3 3l8 -8"/><path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9"/></svg>',
+                                        'icon' => 'user-check',
                                         'text' => __('dashboard.lectures.index.instructor_evaluations'),
-                                        'show_text' => false,
                                     ];
                                     
                                     // 6. Mark as Delivered (بس لو scheduled)
@@ -279,11 +268,10 @@
                                             'url' => route('dashboard.lectures.mark-delivered', $lecture->slug),
                                             'method' => 'POST',
                                             'class' => 'mark-delivered-form',
-                                            'button_class' => 'btn btn-sm btn-icon btn-outline-success',
+                                            'button_class' => 'btn btn-sm btn-icon btn-ghost-success',
                                             'title' => __('dashboard.lectures.index.mark_delivered'),
-                                            'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l5 5l10 -10"/></svg>',
+                                            'icon' => 'check',
                                             'text' => __('dashboard.lectures.index.mark_delivered'),
-                                            'show_text' => false,
                                         ];
                                     }
                                     
@@ -294,11 +282,10 @@
                                             'url' => route('dashboard.lectures.cancel', $lecture->slug),
                                             'method' => 'POST',
                                             'class' => 'cancel-lecture-form',
-                                            'button_class' => 'btn btn-sm btn-icon btn-outline-warning',
+                                            'button_class' => 'btn btn-sm btn-icon btn-ghost-warning',
                                             'title' => __('dashboard.lectures.index.cancel_lecture'),
-                                            'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 12a8 8 0 1 0 16 0a8 8 0 0 0 -16 0"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+                                            'icon' => 'x',
                                             'text' => __('dashboard.lectures.index.cancel_lecture'),
-                                            'show_text' => false,
                                         ];
                                     }
                                     
@@ -308,11 +295,10 @@
                                         'url' => route('dashboard.lectures.destroy', $lecture->slug),
                                         'method' => 'DELETE',
                                         'class' => 'delete-form',
-                                        'button_class' => 'btn btn-sm btn-icon btn-outline-danger',
+                                        'button_class' => 'btn btn-sm btn-icon btn-ghost-danger',
                                         'title' => __('dashboard.lectures.index.delete'),
-                                        'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg>',
+                                        'icon' => 'trash',
                                         'text' => __('dashboard.lectures.index.delete'),
-                                        'show_text' => false,
                                     ];
                                     
                                     $totalActions = count($actions);
@@ -321,7 +307,7 @@
                                 @endphp
 
                                 <div class="btn-list flex-nowrap">
-                                    {{-- ✅ عرض أول 2 إجراءات كـ buttons --}}
+                                    <!-- ✅ عرض أول 2 إجراءات كـ buttons -->
                                     @for ($i = 0; $i < $visibleCount; $i++)
                                         @php $action = $actions[$i]; @endphp
                                         
@@ -331,7 +317,7 @@
                                             title="{{ $action['title'] }}"
                                             data-bs-toggle="tooltip" 
                                             data-bs-placement="top">
-                                                {!! $action['icon'] !!}
+                                                <x-icon name="{{ $action['icon'] }}" class="icon" />
                                             </a>
                                         @else
                                             <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}">
@@ -344,13 +330,13 @@
                                                         title="{{ $action['title'] }}"
                                                         data-bs-toggle="tooltip" 
                                                         data-bs-placement="top">
-                                                    {!! $action['icon'] !!}
+                                                    <x-icon name="{{ $action['icon'] }}" class="icon" />
                                                 </button>
                                             </form>
                                         @endif
                                     @endfor
 
-                                    {{-- ✅ Dropdown فيه باقي الإجراءات (لو في أكتر من 3) --}}
+                                    <!-- ✅ Dropdown فيه باقي الإجراءات (لو في أكتر من 3) -->
                                     @if($hasDropdown)
                                         <div class="dropdown">
                                             <button class="btn btn-outline-secondary btn-sm dropdown-toggle" 
@@ -359,21 +345,16 @@
                                                     title="{{ __('dashboard.lectures.index.more_actions') ?? 'More Actions' }}"
                                                     data-bs-toggle="tooltip"
                                                     data-bs-placement="top">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-                                                </svg>
+                                                <x-icon name="dots-vertical" class="icon" />
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
-                                                {{-- ✅ عرض باقي الإجراءات في الـ dropdown --}}
+                                                <!-- ✅ عرض باقي الإجراءات في الـ dropdown -->
                                                 @for ($i = $visibleCount; $i < $totalActions; $i++)
                                                     @php $action = $actions[$i]; @endphp
                                                     
                                                     @if($action['type'] === 'link')
                                                         <a class="dropdown-item" href="{{ $action['url'] }}">
-                                                            {!! str_replace('class="icon"', 'class="icon dropdown-item-icon me-2"', $action['icon']) !!}
+                                                            <x-icon name="{{ $action['icon'] }}" class="icon me-2" />
                                                             {{ $action['text'] }}
                                                         </a>
                                                     @else
@@ -383,13 +364,13 @@
                                                                 @method($action['method'])
                                                             @endif
                                                             <button type="submit" class="dropdown-item">
-                                                                {!! str_replace('class="icon"', 'class="icon dropdown-item-icon me-2"', $action['icon']) !!}
+                                                                <x-icon name="{{ $action['icon'] }}" class="icon me-2" />
                                                                 {{ $action['text'] }}
                                                             </button>
                                                         </form>
                                                     @endif
                                                     
-                                                    {{-- ✅ Divider قبل الإجراءات الخطرة --}}
+                                                    <!-- ✅ Divider قبل الإجراءات الخطرة -->
                                                     @if(in_array($action['text'], [__('dashboard.lectures.index.mark_delivered'), __('dashboard.lectures.index.cancel_lecture')]) && $i < $totalActions - 1)
                                                         <div class="dropdown-divider"></div>
                                                     @endif
@@ -398,7 +379,7 @@
                                         </div>
                                     @endif
 
-                                    {{-- ✅ لو في 3 إجراءات بس، عرض التالتة كـ button --}}
+                                    <!-- ✅ لو في 3 إجراءات بس، عرض التالتة كـ button -->
                                     @if($totalActions === 3)
                                         @php $action = $actions[2]; @endphp
                                         
@@ -408,7 +389,7 @@
                                             title="{{ $action['title'] }}"
                                             data-bs-toggle="tooltip" 
                                             data-bs-placement="top">
-                                                {!! $action['icon'] !!}
+                                                <x-icon name="{{ $action['icon'] }}" class="icon" />
                                             </a>
                                         @else
                                             <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}">
@@ -421,7 +402,7 @@
                                                         title="{{ $action['title'] }}"
                                                         data-bs-toggle="tooltip" 
                                                         data-bs-placement="top">
-                                                    {!! $action['icon'] !!}
+                                                    <x-icon name="{{ $action['icon'] }}" class="icon" />
                                                 </button>
                                             </form>
                                         @endif

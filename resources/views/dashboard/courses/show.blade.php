@@ -1,4 +1,4 @@
-{{-- dashboard.courses.show --}}
+{{-- resources/views/dashboard/courses/show.blade.php --}}
 @extends('layouts.app')
 
 @section('page-title', $course->title)
@@ -10,26 +10,12 @@
 
 @section('page-actions')
     <a href="{{ route('dashboard.courses.edit', $course->id) }}" class="btn btn-primary">
-        <i class="ti ti-edit me-2"></i>{{ __('dashboard.courses.show.edit_course') }}
+        <x-icon name="edit" class="icon me-2" />
+        {{ __('dashboard.courses.show.edit_course') }}
     </a>
-    <div class="dropdown">
-        <button class="btn dropdown-toggle align-text-top" data-bs-toggle="dropdown">{{ __('dashboard.courses.show.actions') }}</button>
-        <div class="dropdown-menu">
-            <form action="{{ route('dashboard.courses.toggle-status', $course->id) }}" method="POST" class="d-inline">
-                @csrf
-                <button type="submit" class="dropdown-item">
-                    <i class="ti ti-toggle-{{ $course->is_active ? 'off' : 'on' }} me-2"></i>
-                    {{ $course->is_active ? __('dashboard.courses.show.deactivate') : __('dashboard.courses.show.activate') }}
-                </button>
-            </form>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item text-danger" href="#" onclick="confirmDelete('{{ route('dashboard.courses.destroy', $course->id) }}')">
-                <i class="ti ti-trash me-2"></i>{{ __('dashboard.courses.show.delete_course') }}
-            </a>
-        </div>
-    </div>
-    <a href="{{ route('dashboard.courses.index') }}" class="btn btn-secondary">
-        <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.courses.show.back_to_courses') }}
+    <a href="{{ route('dashboard.courses.index') }}" class="btn btn-ghost-secondary">
+        <x-icon name="arrow-left" class="icon me-2" />
+        {{ __('dashboard.courses.show.back_to_courses') }}
     </a>
 @endsection
 
@@ -41,25 +27,33 @@
             <div class="col-md-8">
                 <div class="d-flex align-items-center mb-3">
                     <div class="me-3">
-                        <img src="{{ asset('defaults/images/course-placeholder.jpg') }}" alt="{{ $course->title }}" class="rounded" style="width: 100px; height: 100px; object-fit: cover;">
+                        <div class="avatar avatar-lg bg-primary-lt text-primary">
+                            <x-icon name="book" class="icon" />
+                        </div>
                     </div>
                     <div>
                         <h2 class="mb-1">{{ $course->title }}</h2>
                         <p class="text-muted mb-2">{{ $course->short_description }}</p>
                         <div class="d-flex gap-2 flex-wrap">
                             @if($course->is_active)
-                                <span class="badge bg-success">{{ __('dashboard.courses.show.active') }}</span>
+                                <span class="badge bg-green-lt text-green">
+                                    <x-icon name="circle-check" class="icon icon-sm me-1" />
+                                    {{ __('dashboard.courses.show.active') }}
+                                </span>
                             @else
-                                <span class="badge bg-secondary">{{ __('dashboard.courses.show.inactive') }}</span>
+                                <span class="badge bg-secondary-lt text-secondary">
+                                    <x-icon name="circle-x" class="icon icon-sm me-1" />
+                                    {{ __('dashboard.courses.show.inactive') }}
+                                </span>
                             @endif
                             @foreach($course->deliveryModes as $deliveryMode)
                                 @php
                                     $badgeClass = match($deliveryMode->mode) {
-                                        'online' => 'bg-blue',
-                                        'offline' => 'bg-orange',
-                                        'hybrid' => 'bg-purple',
-                                        'workshop' => 'bg-teal',
-                                        default => 'bg-secondary',
+                                        'online' => 'bg-info-lt text-info',
+                                        'offline' => 'bg-warning-lt text-warning',
+                                        'hybrid' => 'bg-purple-lt text-purple',
+                                        'workshop' => 'bg-teal-lt text-teal',
+                                        default => 'bg-secondary-lt text-secondary',
                                     };
                                     $icon = match($deliveryMode->mode) {
                                         'online' => 'world',
@@ -70,7 +64,7 @@
                                     };
                                 @endphp
                                 <span class="badge {{ $badgeClass }}">
-                                    <i class="ti ti-{{ $icon }} me-1"></i>
+                                    <x-icon name="{{ $icon }}" class="icon icon-sm me-1" />
                                     {{ __('dashboard.courses.show.' . $deliveryMode->mode) }}
                                 </span>
                             @endforeach
@@ -80,21 +74,16 @@
             </div>
             <div class="col-md-4 text-md-end">
                 <div class="d-flex flex-column align-items-md-end">
-                    <div class="display-4 fw-bold text-primary">${{ number_format($course->default_price, 2) }}</div>
+                    <div class="display-4 fw-bold text-primary">{{ number_format($course->default_price, 2) }} <small class="text-muted fs-6">EGP</small></div>
                     <div class="text-muted">{{ __('dashboard.courses.show.default_price') }}</div>
                     @if($course->lectures_count)
                         <div class="mt-2">
-                            <span class="badge bg-info">
-                                <i class="ti ti-book me-1"></i>
+                            <span class="badge bg-primary-lt text-primary">
+                                <x-icon name="book" class="icon icon-sm me-1" />
                                 {{ $course->lectures_count }} {{ __('dashboard.courses.show.lectures') }}
                             </span>
                         </div>
                     @endif
-                    <div class="mt-3">
-                        <a href="{{ route('dashboard.courses.edit', $course->id) }}" class="btn btn-primary">
-                            <i class="ti ti-edit me-2"></i>{{ __('dashboard.courses.show.edit_course') }}
-                        </a>
-                    </div>
                 </div>
             </div>
         </div>
@@ -107,32 +96,38 @@
         <ul class="nav nav-tabs card-header-tabs" data-bs-toggle="tabs">
             <li class="nav-item">
                 <a href="#overview-tab" class="nav-link active" data-bs-toggle="tab">
-                    <i class="ti ti-info-circle me-2"></i>{{ __('dashboard.courses.show.overview') }}
+                    <x-icon name="info-circle" class="icon me-2" />
+                    {{ __('dashboard.courses.show.overview') }}
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#content-tab" class="nav-link" data-bs-toggle="tab">
-                    <i class="ti ti-file-text me-2"></i>{{ __('dashboard.courses.show.content') }}
+                    <x-icon name="file-text" class="icon me-2" />
+                    {{ __('dashboard.courses.show.content') }}
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#outline-tab" class="nav-link" data-bs-toggle="tab">
-                    <i class="ti ti-list me-2"></i>{{ __('dashboard.courses.show.outline') }}
+                    <x-icon name="list" class="icon me-2" />
+                    {{ __('dashboard.courses.show.outline') }}
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#pricing-tab" class="nav-link" data-bs-toggle="tab">
-                    <i class="ti ti-currency-dollar me-2"></i>{{ __('dashboard.courses.show.pricing') }}
+                    <x-icon name="currency-dollar" class="icon me-2" />
+                    {{ __('dashboard.courses.show.pricing') }}
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#additional-info-tab" class="nav-link" data-bs-toggle="tab">
-                    <i class="ti ti-info-square me-2"></i>{{ __('dashboard.courses.show.additional_info') }}
+                    <x-icon name="info-square" class="icon me-2" />
+                    {{ __('dashboard.courses.show.additional_info') }}
                 </a>
             </li>
             <li class="nav-item">
                 <a href="#details-tab" class="nav-link" data-bs-toggle="tab">
-                    <i class="ti ti-settings me-2"></i>{{ __('dashboard.courses.show.details') }}
+                    <x-icon name="settings" class="icon me-2" />
+                    {{ __('dashboard.courses.show.details') }}
                 </a>
             </li>
         </ul>
@@ -149,7 +144,7 @@
                         @if($course->final_output)
                             <h4 class="mb-3 mt-4">{{ __('dashboard.courses.show.final_output') }}</h4>
                             <div class="alert alert-info">
-                                <i class="ti ti-award me-2"></i>
+                                <x-icon name="award" class="icon me-2" />
                                 {{ $course->final_output }}
                             </div>
                         @endif
@@ -160,7 +155,7 @@
                                 @foreach($course->course_goals as $goal)
                                     <div class="col-md-6 mb-3">
                                         <div class="d-flex">
-                                            <i class="ti ti-circle-check text-success me-2 mt-1"></i>
+                                            <x-icon name="circle-check" class="icon text-success me-2 mt-1" />
                                             <span>{{ $goal }}</span>
                                         </div>
                                     </div>
@@ -176,17 +171,21 @@
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-center mb-3">
                                     <div>
-                                        <div class="text-muted">{{ __('dashboard.courses.show.groups') }}</div>
-                                        <div class="h3 mb-0">{{ $course->groups_count ?? 0 }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.courses.show.groups') }}</div>
+                                        <div class="h3 mb-0 text-primary">{{ $course->groups_count ?? 0 }}</div>
                                     </div>
-                                    <i class="ti ti-users display-4 text-muted"></i>
+                                    <div class="avatar avatar-md bg-primary-lt text-primary">
+                                        <x-icon name="users" class="icon" />
+                                    </div>
                                 </div>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <div>
-                                        <div class="text-muted">{{ __('dashboard.courses.show.leads') }}</div>
-                                        <div class="h3 mb-0">{{ $course->leads_count ?? 0 }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.courses.show.leads') }}</div>
+                                        <div class="h3 mb-0 text-info">{{ $course->leads_count ?? 0 }}</div>
                                     </div>
-                                    <i class="ti ti-user-star display-4 text-muted"></i>
+                                    <div class="avatar avatar-md bg-info-lt text-info">
+                                        <x-icon name="user-star" class="icon" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -195,25 +194,64 @@
                             <div class="card-header">
                                 <h4 class="card-title">{{ __('dashboard.courses.show.quick_actions') }}</h4>
                             </div>
-                            <div class="card-body">
-                                <div class="d-grid gap-2">
-                                    <a href="{{ route('dashboard.courses.edit', $course->id) }}" class="btn btn-primary">
-                                        <i class="ti ti-edit me-2"></i>{{ __('dashboard.courses.show.edit_course') }}
-                                    </a>
-                                    <form action="{{ route('dashboard.courses.toggle-status', $course->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn btn-outline-primary w-100">
-                                            <i class="ti ti-toggle-{{ $course->is_active ? 'off' : 'on' }} me-2"></i>
-                                            {{ $course->is_active ? __('dashboard.courses.show.deactivate') : __('dashboard.courses.show.activate') }}
-                                        </button>
-                                    </form>
-                                    <button type="button" class="btn btn-outline-secondary w-100" onclick="duplicateCourse()">
-                                        <i class="ti ti-copy me-2"></i>{{ __('dashboard.courses.show.duplicate_course') }}
+                            <div class="list-group list-group-flush">
+                                <a href="{{ route('dashboard.courses.edit', $course->id) }}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar avatar-sm bg-primary-lt text-primary me-3">
+                                            <x-icon name="edit" class="icon" />
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="fw-medium">{{ __('dashboard.courses.show.edit_course') }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.courses.show.update_course_info') }}</div>
+                                        </div>
+                                    </div>
+                                </a>
+                                <form action="{{ route('dashboard.courses.toggle-status', $course->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="list-group-item list-group-item-action w-100">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar avatar-sm {{ $course->is_active ? 'bg-warning-lt text-warning' : 'bg-success-lt text-success' }} me-3">
+                                                @if($course->is_active)
+                                                    <x-icon name="toggle-off" class="icon" />
+                                                @else
+                                                    <x-icon name="toggle-on" class="icon" />
+                                                @endif
+                                            </div>
+                                            <div class="flex-grow-1 text-start">
+                                                <div class="fw-medium">
+                                                    @if($course->is_active)
+                                                        {{ __('dashboard.courses.show.deactivate') }}
+                                                    @else
+                                                        {{ __('dashboard.courses.show.activate') }}
+                                                    @endif
+                                                </div>
+                                                <div class="text-muted small">{{ __('dashboard.courses.show.change_course_status') }}</div>
+                                            </div>
+                                        </div>
                                     </button>
-                                    <button type="button" class="btn btn-outline-danger w-100" onclick="confirmDelete('{{ route('dashboard.courses.destroy', $course->id) }}')">
-                                        <i class="ti ti-trash me-2"></i>{{ __('dashboard.courses.show.delete_course') }}
-                                    </button>
-                                </div>
+                                </form>
+                                <button type="button" class="list-group-item list-group-item-action" onclick="duplicateCourse()">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar avatar-sm bg-secondary-lt text-secondary me-3">
+                                            <x-icon name="copy" class="icon" />
+                                        </div>
+                                        <div class="flex-grow-1 text-start">
+                                            <div class="fw-medium">{{ __('dashboard.courses.show.duplicate_course') }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.courses.show.create_course_copy') }}</div>
+                                        </div>
+                                    </div>
+                                </button>
+                                <button type="button" class="list-group-item list-group-item-action delete-btn" data-url="{{ route('dashboard.courses.destroy', $course->id) }}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar avatar-sm bg-danger-lt text-danger me-3">
+                                            <x-icon name="trash" class="icon" />
+                                        </div>
+                                        <div class="flex-grow-1 text-start">
+                                            <div class="fw-medium text-danger">{{ __('dashboard.courses.show.delete_course') }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.courses.show.permanently_delete_course') }}</div>
+                                        </div>
+                                    </div>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -228,7 +266,7 @@
                     </div>
                 @else
                     <div class="text-center py-5">
-                        <i class="ti ti-file-off display-4 text-muted"></i>
+                        <x-icon name="file-off" class="icon icon-4x text-muted" />
                         <p class="mt-2 text-muted">{{ __('dashboard.courses.show.no_content_available') }}</p>
                     </div>
                 @endif
@@ -250,7 +288,7 @@
                     </div>
                 @else
                     <div class="text-center py-5">
-                        <i class="ti ti-list-off display-4 text-muted"></i>
+                        <x-icon name="list-off" class="icon icon-4x text-muted" />
                         <p class="mt-2 text-muted">{{ __('dashboard.courses.show.no_outline_available') }}</p>
                     </div>
                 @endif
@@ -261,12 +299,19 @@
                 <div class="row">
                     @foreach($course->deliveryModes as $deliveryMode)
                         @php
-                            $cardClass = match($deliveryMode->mode) {
-                                'online' => 'bg-blue',
-                                'offline' => 'bg-orange',
-                                'hybrid' => 'bg-purple',
-                                'workshop' => 'bg-teal',
-                                default => 'bg-secondary',
+                            $headerClass = match($deliveryMode->mode) {
+                                'online' => 'bg-info-lt',
+                                'offline' => 'bg-warning-lt',
+                                'hybrid' => 'bg-purple-lt',
+                                'workshop' => 'bg-teal-lt',
+                                default => 'bg-secondary-lt',
+                            };
+                            $textClass = match($deliveryMode->mode) {
+                                'online' => 'text-info',
+                                'offline' => 'text-warning',
+                                'hybrid' => 'text-purple',
+                                'workshop' => 'text-teal',
+                                default => 'text-secondary',
                             };
                             $icon = match($deliveryMode->mode) {
                                 'online' => 'world',
@@ -278,26 +323,26 @@
                         @endphp
                         <div class="col-md-4 mb-3">
                             <div class="card">
-                                <div class="card-header {{ $cardClass }} text-white">
-                                    <h4 class="card-title">
-                                        <i class="ti ti-{{ $icon }} me-2"></i>
+                                <div class="card-header {{ $headerClass }}">
+                                    <h4 class="card-title {{ $textClass }}">
+                                        <x-icon name="{{ $icon }}" class="icon me-2" />
                                         {{ __('dashboard.courses.show.' . $deliveryMode->mode) }}
                                     </h4>
                                 </div>
                                 <div class="card-body text-center">
-                                    <div class="display-4 fw-bold">${{ number_format($deliveryMode->price, 2) }}</div>
+                                    <div class="display-4 fw-bold {{ $textClass }}">{{ number_format($deliveryMode->price, 2) }} <small class="text-muted fs-6">EGP</small></div>
                                     <div class="text-muted mb-3">{{ __('dashboard.courses.show.price') }}</div>
                                     
                                     @if($deliveryMode->installments_count > 1)
                                         <div class="alert alert-info mb-3">
-                                            <i class="ti ti-credit-card me-2"></i>
+                                            <x-icon name="credit-card" class="icon me-2" />
                                             {{ __('dashboard.courses.show.installments_available', ['count' => $deliveryMode->installments_count]) }}
                                         </div>
                                     @endif
                                     
                                     @if($deliveryMode->default_discount_type && $deliveryMode->default_discount_value)
                                         <div class="alert alert-success mb-3">
-                                            <i class="ti ti-discount me-2"></i>
+                                            <x-icon name="discount" class="icon me-2" />
                                             @if($deliveryMode->default_discount_type === 'percentage')
                                                 {{ __('dashboard.courses.show.built_in_discount_percentage', ['value' => $deliveryMode->default_discount_value]) }}
                                             @else
@@ -307,9 +352,18 @@
                                     @endif
                                     
                                     <ul class="list-unstyled text-start">
-                                        <li class="mb-2"><i class="ti ti-check text-success me-2"></i>{{ __('dashboard.courses.show.' . $deliveryMode->mode . '_benefit_1') }}</li>
-                                        <li class="mb-2"><i class="ti ti-check text-success me-2"></i>{{ __('dashboard.courses.show.' . $deliveryMode->mode . '_benefit_2') }}</li>
-                                        <li class="mb-2"><i class="ti ti-check text-success me-2"></i>{{ __('dashboard.courses.show.' . $deliveryMode->mode . '_benefit_3') }}</li>
+                                        <li class="mb-2">
+                                            <x-icon name="check" class="icon text-success me-2" />
+                                            {{ __('dashboard.courses.show.' . $deliveryMode->mode . '_benefit_1') }}
+                                        </li>
+                                        <li class="mb-2">
+                                            <x-icon name="check" class="icon text-success me-2" />
+                                            {{ __('dashboard.courses.show.' . $deliveryMode->mode . '_benefit_2') }}
+                                        </li>
+                                        <li class="mb-2">
+                                            <x-icon name="check" class="icon text-success me-2" />
+                                            {{ __('dashboard.courses.show.' . $deliveryMode->mode . '_benefit_3') }}
+                                        </li>
                                     </ul>
                                 </div>
                             </div>
@@ -339,30 +393,44 @@
                                         @foreach($course->discounts as $discount)
                                             <tr>
                                                 <td>
-                                                    <span class="badge bg-{{ $discount->type === 'percentage' ? 'blue' : 'green' }}">
-                                                        {{ $discount->type === 'percentage' ? __('dashboard.courses.show.percentage') : __('dashboard.courses.show.fixed') }}
-                                                    </span>
+                                                    @if($discount->type === 'percentage')
+                                                        <span class="badge bg-info-lt text-info">
+                                                            <x-icon name="percentage" class="icon icon-sm me-1" />
+                                                            {{ __('dashboard.courses.show.percentage') }}
+                                                        </span>
+                                                    @else
+                                                        <span class="badge bg-success-lt text-success">
+                                                            <x-icon name="cash" class="icon icon-sm me-1" />
+                                                            {{ __('dashboard.courses.show.fixed') }}
+                                                        </span>
+                                                    @endif
                                                 </td>
-                                                <td>
+                                                <td class="fw-bold">
                                                     @if($discount->type === 'percentage')
                                                         {{ $discount->value }}%
                                                     @else
-                                                        ${{ number_format($discount->value, 2) }}
+                                                        {{ number_format($discount->value, 2) }} EGP
                                                     @endif
                                                 </td>
                                                 <td>{{ $discount->reason ?? '-' }}</td>
                                                 <td>
                                                     @if($discount->valid_from && $discount->valid_to)
-                                                        {{ $discount->valid_from->format('Y-m-d') }} - {{ $discount->valid_to->format('Y-m-d') }}
+                                                        <span class="text-muted">{{ $discount->valid_from->format('Y-m-d') }} - {{ $discount->valid_to->format('Y-m-d') }}</span>
                                                     @else
-                                                        -
+                                                        <span class="text-muted">-</span>
                                                     @endif
                                                 </td>
                                                 <td>
                                                     @if($discount->is_active)
-                                                        <span class="badge bg-success">{{ __('dashboard.courses.show.active') }}</span>
+                                                        <span class="badge bg-green-lt text-green">
+                                                            <x-icon name="circle-check" class="icon icon-sm me-1" />
+                                                            {{ __('dashboard.courses.show.active') }}
+                                                        </span>
                                                     @else
-                                                        <span class="badge bg-secondary">{{ __('dashboard.courses.show.inactive') }}</span>
+                                                        <span class="badge bg-secondary-lt text-secondary">
+                                                            <x-icon name="circle-x" class="icon icon-sm me-1" />
+                                                            {{ __('dashboard.courses.show.inactive') }}
+                                                        </span>
                                                     @endif
                                                 </td>
                                             </tr>
@@ -375,7 +443,7 @@
                 @endif
             </div>
             
-            <!-- Additional Info Tab (NEW) -->
+            <!-- Additional Info Tab -->
             <div class="tab-pane" id="additional-info-tab">
                 <div class="row g-3">
                     @if($course->lectures_count)
@@ -384,10 +452,12 @@
                                 <div class="card-body">
                                     <div class="d-flex align-items-center">
                                         <div class="flex-grow-1">
-                                            <div class="text-muted">{{ __('dashboard.courses.show.lectures_count') }}</div>
-                                            <div class="fw-bold">{{ $course->lectures_count }} {{ __('dashboard.courses.show.lectures') }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.courses.show.lectures_count') }}</div>
+                                            <div class="h3 mb-0 text-primary">{{ $course->lectures_count }} {{ __('dashboard.courses.show.lectures') }}</div>
                                         </div>
-                                        <i class="ti ti-book display-4 text-muted"></i>
+                                        <div class="avatar avatar-md bg-primary-lt text-primary">
+                                            <x-icon name="book" class="icon" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -400,10 +470,12 @@
                                 <div class="card-body">
                                     <div class="d-flex align-items-center">
                                         <div class="flex-grow-1">
-                                            <div class="text-muted">{{ __('dashboard.courses.show.duration') }}</div>
-                                            <div class="fw-bold">{{ $course->duration }}</div>
+                                            <div class="text-muted small">{{ __('dashboard.courses.show.duration') }}</div>
+                                            <div class="h3 mb-0 text-info">{{ $course->duration }}</div>
                                         </div>
-                                        <i class="ti ti-clock display-4 text-muted"></i>
+                                        <div class="avatar avatar-md bg-info-lt text-info">
+                                            <x-icon name="clock" class="icon" />
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -444,7 +516,7 @@
                                 </div>
                                 <div class="card-body">
                                     <div class="alert alert-info mb-0">
-                                        <i class="ti ti-certificate me-2"></i>
+                                        <x-icon name="certificate" class="icon me-2" />
                                         {!! nl2br(e($course->certificate)) !!}
                                     </div>
                                 </div>
@@ -455,7 +527,7 @@
                     @if(!$course->lectures_count && !$course->duration && !$course->prerequisites && !$course->target_audience && !$course->certificate)
                         <div class="col-12">
                             <div class="text-center py-5">
-                                <i class="ti ti-info-square-off display-4 text-muted"></i>
+                                <x-icon name="info-square-off" class="icon icon-4x text-muted" />
                                 <p class="mt-2 text-muted">{{ __('dashboard.courses.show.no_additional_info') }}</p>
                             </div>
                         </div>
@@ -471,10 +543,12 @@
                             <div class="card-body">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-grow-1">
-                                        <div class="text-muted">{{ __('dashboard.courses.show.slug') }}</div>
-                                        <div class="fw-bold">{{ $course->slug }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.courses.show.slug') }}</div>
+                                        <div class="fw-bold"><code class="text-primary">{{ $course->slug }}</code></div>
                                     </div>
-                                    <i class="ti ti-link text-muted"></i>
+                                    <div class="avatar avatar-md bg-secondary-lt text-secondary">
+                                        <x-icon name="link" class="icon" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -485,10 +559,12 @@
                             <div class="card-body">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-grow-1">
-                                        <div class="text-muted">{{ __('dashboard.courses.show.default_price') }}</div>
-                                        <div class="fw-bold">${{ number_format($course->default_price, 2) }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.courses.show.default_price') }}</div>
+                                        <div class="fw-bold">{{ number_format($course->default_price, 2) }} EGP</div>
                                     </div>
-                                    <i class="ti ti-currency-dollar text-muted"></i>
+                                    <div class="avatar avatar-md bg-success-lt text-success">
+                                        <x-icon name="currency-dollar" class="icon" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -499,10 +575,13 @@
                             <div class="card-body">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-grow-1">
-                                        <div class="text-muted">{{ __('dashboard.courses.show.created_at') }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.courses.show.created_at') }}</div>
                                         <div class="fw-bold">{{ $course->created_at->format('Y-m-d H:i') }}</div>
+                                        <small class="text-muted">{{ $course->created_at->diffForHumans() }}</small>
                                     </div>
-                                    <i class="ti ti-calendar-plus text-muted"></i>
+                                    <div class="avatar avatar-md bg-purple-lt text-purple">
+                                        <x-icon name="calendar-plus" class="icon" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -513,10 +592,13 @@
                             <div class="card-body">
                                 <div class="d-flex align-items-center">
                                     <div class="flex-grow-1">
-                                        <div class="text-muted">{{ __('dashboard.courses.show.updated_at') }}</div>
+                                        <div class="text-muted small">{{ __('dashboard.courses.show.updated_at') }}</div>
                                         <div class="fw-bold">{{ $course->updated_at->format('Y-m-d H:i') }}</div>
+                                        <small class="text-muted">{{ $course->updated_at->diffForHumans() }}</small>
                                     </div>
-                                    <i class="ti ti-calendar-check text-muted"></i>
+                                    <div class="avatar avatar-md bg-purple-lt text-purple">
+                                        <x-icon name="calendar-check" class="icon" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -528,16 +610,18 @@
                         <h4 class="card-title">{{ __('dashboard.courses.show.translations') }}</h4>
                     </div>
                     <div class="card-body">
-                        <div class="row">
+                        <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="card">
                                     <div class="card-body">
                                         <div class="d-flex align-items-center">
                                             <div class="flex-grow-1">
                                                 <div class="fw-bold">{{ __('dashboard.courses.show.arabic') }}</div>
-                                                <div class="text-muted">{{ __('dashboard.courses.show.available') }}</div>
+                                                <div class="text-muted small">{{ __('dashboard.courses.show.available') }}</div>
                                             </div>
-                                            <i class="ti ti-world-ar"></i>
+                                            <div class="avatar avatar-md bg-primary-lt text-primary">
+                                                <x-icon name="world" class="icon" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -548,9 +632,11 @@
                                         <div class="d-flex align-items-center">
                                             <div class="flex-grow-1">
                                                 <div class="fw-bold">{{ __('dashboard.courses.show.english') }}</div>
-                                                <div class="text-muted">{{ __('dashboard.courses.show.available') }}</div>
+                                                <div class="text-muted small">{{ __('dashboard.courses.show.available') }}</div>
                                             </div>
-                                            <i class="ti ti-world"></i>
+                                            <div class="avatar avatar-md bg-info-lt text-info">
+                                                <x-icon name="world" class="icon" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -570,7 +656,7 @@
         <h3 class="card-title">{{ __('dashboard.courses.show.related_data') }}</h3>
     </div>
     <div class="card-body">
-        <div class="row">
+        <div class="row g-3">
             @if($course->groups_count > 0)
                 <div class="col-md-6">
                     <div class="card">
@@ -581,10 +667,12 @@
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="flex-grow-1">
-                                    <div class="h1 mb-1">{{ $course->groups_count }}</div>
-                                    <div class="text-muted">{{ __('dashboard.courses.show.groups_found') }}</div>
+                                    <div class="h1 mb-1 text-primary">{{ $course->groups_count }}</div>
+                                    <div class="text-muted small">{{ __('dashboard.courses.show.groups_found') }}</div>
                                 </div>
-                                <i class="ti ti-users display-4 text-muted"></i>
+                                <div class="avatar avatar-lg bg-primary-lt text-primary">
+                                    <x-icon name="users" class="icon" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -601,10 +689,12 @@
                         <div class="card-body">
                             <div class="d-flex align-items-center">
                                 <div class="flex-grow-1">
-                                    <div class="h1 mb-1">{{ $course->leads_count }}</div>
-                                    <div class="text-muted">{{ __('dashboard.courses.show.leads_found') }}</div>
+                                    <div class="h1 mb-1 text-info">{{ $course->leads_count }}</div>
+                                    <div class="text-muted small">{{ __('dashboard.courses.show.leads_found') }}</div>
                                 </div>
-                                <i class="ti ti-user-star display-4 text-muted"></i>
+                                <div class="avatar avatar-lg bg-info-lt text-info">
+                                    <x-icon name="user-star" class="icon" />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -618,41 +708,46 @@
 
 @push('js')
 <script>
-// Delete confirmation
-function confirmDelete(url) {
-    Swal.fire({
-        title: '{{ __("dashboard.courses.show.are_you_sure") }}',
-        text: "{{ __("dashboard.courses.show.delete_course_warning") }}",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: '{{ __("dashboard.courses.show.yes_delete") }}',
-        cancelButtonText: '{{ __("dashboard.courses.show.cancel") }}'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            const form = document.createElement('form');
-            form.method = 'POST';
-            form.action = url;
-            
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            const csrfInput = document.createElement('input');
-            csrfInput.type = 'hidden';
-            csrfInput.name = '_token';
-            csrfInput.value = csrfToken;
-            
-            const methodInput = document.createElement('input');
-            methodInput.type = 'hidden';
-            methodInput.name = '_method';
-            methodInput.value = 'DELETE';
-            
-            form.appendChild(csrfInput);
-            form.appendChild(methodInput);
-            document.body.appendChild(form);
-            form.submit();
-        }
+// Delete confirmation for all delete buttons
+document.querySelectorAll('.delete-btn').forEach(button => {
+    button.addEventListener('click', function(e) {
+        e.preventDefault();
+        const url = this.getAttribute('data-url');
+        
+        Swal.fire({
+            title: '{{ __("dashboard.courses.show.are_you_sure") }}',
+            text: "{{ __("dashboard.courses.show.delete_course_warning") }}",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: '{{ __("dashboard.courses.show.yes_delete") }}',
+            cancelButtonText: '{{ __("dashboard.courses.show.cancel") }}'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = url;
+                
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_token';
+                csrfInput.value = csrfToken;
+                
+                const methodInput = document.createElement('input');
+                methodInput.type = 'hidden';
+                methodInput.name = '_method';
+                methodInput.value = 'DELETE';
+                
+                form.appendChild(csrfInput);
+                form.appendChild(methodInput);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
     });
-}
+});
 
 // Duplicate course (placeholder function)
 function duplicateCourse() {

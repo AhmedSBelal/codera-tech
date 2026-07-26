@@ -1,4 +1,4 @@
-{{-- dashboard.branches.index --}}
+{{-- resources/views/dashboard/branches/index.blade.php --}}
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.branches.index.page_title'))
@@ -10,11 +10,7 @@
 
 @section('page-actions')
   <a href="{{ route('dashboard.branches.create') }}" class="btn btn-primary">
-    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M12 5l0 14" />
-      <path d="M5 12l14 0" />
-    </svg>
+    <x-icon name="plus" class="icon me-2" />
     {{ __('dashboard.branches.index.create_branch') }}
   </a>
 @endsection
@@ -42,13 +38,6 @@
           </div>
       </x-table-filter>
 
-      <!-- ════════════════════════════════════════════════════
-           DATA TABLE
-           · id              → used by JS to target this table
-           · show-checkboxes → false (no bulk actions needed)
-           · has-rows        → false triggers the empty state
-           · empty-colspan   → must equal total column count (7)
-      ════════════════════════════════════════════════════ -->
       <x-data-table
           id="branches-table"
           :show-checkboxes="false"
@@ -57,7 +46,6 @@
           :empty-subtitle="__('dashboard.branches.index.try_adjusting_search')"
           :empty-colspan="7"
       >
-          <!-- ── Header ──────────────────────────────────── -->
           <x-slot:header>
               <th>{{ __('dashboard.branches.index.number') }}</th>
               <th>{{ __('dashboard.branches.index.name') }}</th>
@@ -68,31 +56,17 @@
               <th class="w-1">{{ __('dashboard.branches.index.actions') }}</th>
           </x-slot:header>
 
-          <!-- ── Empty-state icon ────────────────────────── -->
           <x-slot:emptyIcon>
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-4x text-muted" width="128" height="128" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                  <path d="M3 21l18 0" />
-                  <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" />
-                  <path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4" />
-                  <path d="M10 9l4 0" />
-                  <path d="M12 7l0 4" />
-              </svg>
+              <x-icon name="building" class="icon icon-4x text-muted" />
           </x-slot:emptyIcon>
 
-          <!-- ── Empty-state action ──────────────────────── -->
           <x-slot:emptyAction>
               <a href="{{ route('dashboard.branches.create') }}" class="btn btn-primary">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                      <path d="M12 5l0 14" />
-                      <path d="M5 12l14 0" />
-                  </svg>
+                  <x-icon name="plus" class="icon me-2" />
                   {{ __('dashboard.branches.index.create_first_branch') }}
               </a>
           </x-slot:emptyAction>
 
-          <!-- ── Rows ────────────────────────────────────── -->
           @foreach($branches as $branch)
               <tr>
                   <td>{{ $loop->iteration }}</td>
@@ -114,49 +88,129 @@
                   </td>
                   <td>{{ $branch->phone ?? '-' }}</td>
                   <td>{{ $branch->email ?? '-' }}</td>
+
+                  {{-- Status --}}
                   <td>
                       <form action="{{ route('dashboard.branches.toggle-status', $branch) }}" method="POST" class="d-inline">
                           @csrf
-                          <button type="submit" class="btn btn-sm btn-ghost-secondary">
+                          <button type="submit" class="btn btn-sm btn-ghost-secondary" title="{{ __('dashboard.branches.index.click_to_toggle') }}">
                               @if($branch->is_active)
-                                  <span class="badge bg-success">{{ __('dashboard.branches.index.active') }}</span>
+                                  <span class="badge bg-green-lt text-green">
+                                      <x-icon name="circle-check" class="icon icon-sm me-1" />
+                                      {{ __('dashboard.branches.index.active') }}
+                                  </span>
                               @else
-                                  <span class="badge bg-danger">{{ __('dashboard.branches.index.inactive') }}</span>
+                                  <span class="badge bg-secondary-lt text-secondary">
+                                      <x-icon name="circle-x" class="icon icon-sm me-1" />
+                                      {{ __('dashboard.branches.index.inactive') }}
+                                  </span>
                               @endif
                           </button>
                       </form>
                   </td>
+
+                  {{-- Actions --}}
                   <td>
+                      @php
+                          $actions = [];
+
+                          $actions[] = [
+                              'key'  => 'view',
+                              'type' => 'link',
+                              'url'  => route('dashboard.branches.show', $branch),
+                              'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
+                              'title' => __('dashboard.branches.index.view'),
+                              'icon' => 'eye',
+                          ];
+
+                          $actions[] = [
+                              'key'  => 'edit',
+                              'type' => 'link',
+                              'url'  => route('dashboard.branches.edit', $branch),
+                              'class' => 'btn btn-sm btn-icon btn-ghost-primary',
+                              'title' => __('dashboard.branches.index.edit'),
+                              'icon' => 'edit',
+                          ];
+
+                          $actions[] = [
+                              'key'  => 'delete',
+                              'type' => 'form',
+                              'url'  => route('dashboard.branches.destroy', $branch),
+                              'method' => 'DELETE',
+                              'class' => 'btn btn-sm btn-icon btn-ghost-danger delete-btn',
+                              'title' => __('dashboard.branches.index.delete'),
+                              'icon' => 'trash',
+                          ];
+
+                          $threshold   = 3;
+                          $total       = count($actions);
+                          $useDropdown = $total > $threshold;
+
+                          if ($useDropdown) {
+                              $inlineActions   = array_slice($actions, 0, 2);
+                              $dropdownActions = array_slice($actions, 2);
+                          } else {
+                              $inlineActions   = $actions;
+                              $dropdownActions = [];
+                          }
+                      @endphp
+
                       <div class="btn-list flex-nowrap">
-                          <a href="{{ route('dashboard.branches.show', $branch) }}" class="btn btn-sm btn-ghost-primary" title="{{ __('dashboard.branches.index.view') }}">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                  <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                                  <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
-                              </svg>
-                          </a>
-                          <a href="{{ route('dashboard.branches.edit', $branch) }}" class="btn btn-sm btn-ghost-warning" title="{{ __('dashboard.branches.index.edit') }}">
-                              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                  <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
-                                  <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
-                                  <path d="M16 5l3 3" />
-                              </svg>
-                          </a>
-                          <form action="{{ route('dashboard.branches.destroy', $branch) }}" method="POST" class="d-inline delete-form">
-                              @csrf
-                              @method('DELETE')
-                              <button type="submit" class="btn btn-sm btn-ghost-danger delete-btn" title="{{ __('dashboard.branches.index.delete') }}">
-                                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                      <path d="M4 7l16 0" />
-                                      <path d="M10 11l0 6" />
-                                      <path d="M14 11l0 6" />
-                                      <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                                      <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-                                  </svg>
-                              </button>
-                          </form>
+
+                          {{-- Inline buttons --}}
+                          @foreach($inlineActions as $action)
+                              @if($action['type'] === 'link')
+                                  <a href="{{ $action['url'] }}"
+                                     class="{{ $action['class'] }}"
+                                     title="{{ $action['title'] }}"
+                                     aria-label="{{ $action['title'] }} {{ $branch->getTranslation('name', 'ar') }}">
+                                      <x-icon :name="$action['icon']" class="icon" />
+                                  </a>
+                              @elseif($action['type'] === 'form')
+                                  <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}">
+                                      @csrf
+                                      @method($action['method'])
+                                      <button type="submit"
+                                              class="{{ $action['class'] }}"
+                                              title="{{ $action['title'] }}"
+                                              aria-label="{{ $action['title'] }} {{ $branch->getTranslation('name', 'ar') }}">
+                                          <x-icon :name="$action['icon']" class="icon" />
+                                      </button>
+                                  </form>
+                              @endif
+                          @endforeach
+
+                          {{-- Dropdown for remaining actions --}}
+                          @if($useDropdown)
+                              <div class="dropdown">
+                                  <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                          data-bs-toggle="dropdown" aria-expanded="false"
+                                          title="{{ __('dashboard.branches.index.more_actions') }}">
+                                      <x-icon name="dots-vertical" class="icon" />
+                                  </button>
+                                  <div class="dropdown-menu dropdown-menu-end">
+                                      @foreach($dropdownActions as $action)
+                                          @if($action['key'] === 'delete')
+                                              <div class="dropdown-divider"></div>
+                                              <form action="{{ $action['url'] }}" method="POST" class="d-block">
+                                                  @csrf
+                                                  @method($action['method'])
+                                                  <button type="submit" class="dropdown-item text-danger delete-btn">
+                                                      <x-icon :name="$action['icon']" class="icon me-2" />
+                                                      {{ __('dashboard.branches.index.delete') }}
+                                                  </button>
+                                              </form>
+                                          @elseif($action['type'] === 'link')
+                                              <a class="dropdown-item" href="{{ $action['url'] }}">
+                                                  <x-icon :name="$action['icon']" class="icon me-2" />
+                                                  {{ $action['title'] }}
+                                              </a>
+                                          @endif
+                                      @endforeach
+                                  </div>
+                              </div>
+                          @endif
+
                       </div>
                   </td>
               </tr>
@@ -175,7 +229,7 @@
   document.querySelectorAll('.delete-btn').forEach(button => {
     button.addEventListener('click', function(e) {
       e.preventDefault();
-      const form = this.closest('.delete-form');
+      const form = this.closest('.delete-form') || this.closest('form');
       
       Swal.fire({
         title: '{{ __("dashboard.branches.index.are_you_sure") }}',

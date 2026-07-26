@@ -1,4 +1,3 @@
-
 {{-- resources/views/dashboard/groups/members/index.blade.php --}}
 @extends('layouts.app')
 
@@ -11,18 +10,20 @@
 
 @section('page-actions')
     <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
-        <i class="ti ti-user-plus me-2"></i>{{ __('dashboard.groups.members.enroll_student') }}
+        <x-icon name="user-plus" class="icon me-2" />
+        {{ __('dashboard.groups.members.enroll_student') }}
     </a>
-    <a href="{{ route('dashboard.groups.show', $group) }}" class="btn btn-secondary">
-        <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.groups.members.back_to_group') }}
+    <a href="{{ route('dashboard.groups.show', $group) }}" class="btn btn-ghost-secondary">
+        <x-icon name="arrow-left" class="icon me-2" />
+        {{ __('dashboard.groups.members.back_to_group') }}
     </a>
 @endsection
 
 @section('content')
     <div class="row row-deck row-cards">
-        <!-- ════════════════════════════════════════════════════
-             Statistics Cards (بدون تعديل)
-        ════════════════════════════════════════════════════ -->
+        {{-- ════════════════════════════════════════════════════
+             Statistics Cards
+        ════════════════════════════════════════════════════ --}}
         <div class="col-sm-6 col-lg-3">
             <div class="card">
                 <div class="card-body">
@@ -32,8 +33,8 @@
                             <div class="h1 mb-0">{{ $members->total() }}</div>
                         </div>
                         <div class="ms-3">
-                            <div class="avatar avatar-md bg-blue-lt">
-                                <i class="ti ti-users"></i>
+                            <div class="avatar avatar-md bg-blue-lt text-blue">
+                                <x-icon name="users" class="icon" />
                             </div>
                         </div>
                     </div>
@@ -54,8 +55,8 @@
                             <div class="h1 mb-0">{{ number_format($stats['total_expected'], 0) }} EGP</div>
                         </div>
                         <div class="ms-3">
-                            <div class="avatar avatar-md bg-primary-lt">
-                                <i class="ti ti-coin"></i>
+                            <div class="avatar avatar-md bg-primary-lt text-primary">
+                                <x-icon name="coin" class="icon" />
                             </div>
                         </div>
                     </div>
@@ -75,8 +76,8 @@
                             <div class="h1 mb-0 text-success">{{ number_format($stats['total_paid'], 0) }} EGP</div>
                         </div>
                         <div class="ms-3">
-                            <div class="avatar avatar-md bg-green-lt">
-                                <i class="ti ti-cash"></i>
+                            <div class="avatar avatar-md bg-green-lt text-green">
+                                <x-icon name="cash" class="icon" />
                             </div>
                         </div>
                     </div>
@@ -105,8 +106,8 @@
                             <div class="h1 mb-0 text-danger">{{ number_format($stats['total_remaining'], 0) }} EGP</div>
                         </div>
                         <div class="ms-3">
-                            <div class="avatar avatar-md bg-red-lt">
-                                <i class="ti ti-alert-circle"></i>
+                            <div class="avatar avatar-md bg-red-lt text-red">
+                                <x-icon name="alert-circle" class="icon" />
                             </div>
                         </div>
                     </div>
@@ -118,9 +119,9 @@
             </div>
         </div>
 
-        <!-- ════════════════════════════════════════════════════
+        {{-- ════════════════════════════════════════════════════
              Members Table
-        ════════════════════════════════════════════════════ -->
+        ════════════════════════════════════════════════════ --}}
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
@@ -144,11 +145,9 @@
                     </div>
                 </div>
 
-                {{-- ═══════ استبدلنا الـ form اليدوي بالـ x-table-filter ═══════ --}}
                 <x-table-filter :action="route('dashboard.groups.members.index', $group)" search-name="search"
                     :search-placeholder="__('dashboard.groups.members.search_placeholder')"
                     :clear-route="route('dashboard.groups.members.index', $group)" trans-prefix="dashboard.groups.members">
-                    {{-- Status --}}
                     <div class="col-md-2">
                         <label class="form-label">{{ __('dashboard.groups.members.status') }}</label>
                         <select name="status" class="form-select">
@@ -165,7 +164,6 @@
                         </select>
                     </div>
 
-                    {{-- Payment Method --}}
                     <div class="col-md-2">
                         <label class="form-label">{{ __('dashboard.groups.members.payment_method') }}</label>
                         <select name="payment_method" class="form-select">
@@ -179,7 +177,6 @@
                         </select>
                     </div>
 
-                    {{-- Payment Status --}}
                     <div class="col-md-2">
                         <label class="form-label">{{ __('dashboard.groups.members.payment_status') }}</label>
                         <select name="payment_status" class="form-select">
@@ -196,7 +193,6 @@
                         </select>
                     </div>
 
-                    {{-- Overdue --}}
                     <div class="col-md-2">
                         <label class="form-label">{{ __('dashboard.groups.members.overdue_status') }}</label>
                         <select name="has_overdue" class="form-select">
@@ -223,12 +219,13 @@
                     </x-slot:header>
 
                     <x-slot:emptyIcon>
-                        <i class="ti ti-users display-4 text-muted"></i>
+                        <x-icon name="users" class="icon icon-4x text-muted" />
                     </x-slot:emptyIcon>
 
                     <x-slot:emptyAction>
                         <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
-                            <i class="ti ti-user-plus me-2"></i>{{ __('dashboard.groups.members.enroll_first_student') }}
+                            <x-icon name="user-plus" class="icon me-2" />
+                            {{ __('dashboard.groups.members.enroll_first_student') }}
                         </a>
                     </x-slot:emptyAction>
 
@@ -248,25 +245,21 @@
                         <tr data-status="{{ $member->status }}" data-paid="{{ $isFullyPaid ? 'yes' : 'no' }}"
                             data-has-balance="{{ $remainingAmount > 0 ? 'yes' : 'no' }}">
 
-                            <!-- Student -->
+                            {{-- Student --}}
                             <td>
                                 <div class="d-flex py-1 align-items-center">
-                                    <span class="avatar me-2"
-                                        style="background-image: url({{ asset('defaults/images/student-placeholder.jpeg') }})"></span>
+                                    <span class="avatar me-2 bg-secondary-lt text-secondary">
+                                        <x-icon name="user" class="icon" />
+                                    </span>
                                     <div class="flex-fill">
                                         <div class="font-weight-medium">
-                                            {{-- @dd($member->student->id)  
-                                            <a href="{{ route('dashboard.students.show', $member->student->id) }}"
-                                                class="text-reset">
-                                                {{ $member->student->name ?? '-' }}
-                                            </a> --}}
                                             @if($member->student)
                                                 <a href="{{ route('dashboard.students.show', $member->student->id) }}" class="text-reset">
                                                     {{ $member->student->name }}
                                                 </a>
                                             @else
                                                 <span class="text-muted">
-                                                    <i class="ti ti-user-off me-1"></i>
+                                                    <x-icon name="user-off" class="icon icon-sm me-1" />
                                                     {{ __('dashboard.groups.members.index.student_deleted') ?? 'Student deleted' }}
                                                 </span>
                                             @endif
@@ -275,7 +268,8 @@
                                     </div>
                                 </div>
                             </td>
-                            <!-- Status -->
+
+                            {{-- Status --}}
                             <td>
                                 @php
                                     $statusColors = [
@@ -287,8 +281,8 @@
                                     ];
                                     $statusIcons = [
                                         'active' => 'circle-check',
-                                        'left' => 'exit',
-                                        'completed' => 'award',
+                                        'left' => 'log-out',
+                                        'completed' => 'trophy',
                                         'suspended' => 'pause',
                                         'pending' => 'clock',
                                     ];
@@ -297,28 +291,31 @@
                                     $statusIcon = $statusIcons[$statusValue] ?? 'help-circle';
                                 @endphp
                                 <span class="badge bg-{{ $statusColor }}-lt text-{{ $statusColor }}">
-                                    <i class="ti ti-{{ $statusIcon }} me-1"></i>
+                                    <x-icon name="{{ $statusIcon }}" class="icon icon-sm me-1" />
                                     {{ $member->status_label ?? ucfirst($statusValue) }}
                                 </span>
                                 @if($hasOverdue)
                                     <div class="mt-1">
                                         <span class="badge bg-danger-lt text-danger"
                                             title="{{ __('dashboard.groups.members.has_overdue') }}">
-                                            <i class="ti ti-alert-triangle me-1"></i>{{ __('dashboard.groups.members.overdue') }}
+                                            <x-icon name="alert-triangle" class="icon icon-sm me-1" />
+                                            {{ __('dashboard.groups.members.overdue') }}
                                         </span>
                                     </div>
                                 @endif
                             </td>
 
-                            <!-- Payment Method -->
+                            {{-- Payment Method --}}
                             <td>
                                 @if($member->payment_method == 'full')
-                                    <span class="badge bg-blue-lt">
-                                        <i class="ti ti-credit-card me-1"></i>{{ __('dashboard.groups.members.full_payment') }}
+                                    <span class="badge bg-blue-lt text-blue">
+                                        <x-icon name="credit-card" class="icon icon-sm me-1" />
+                                        {{ __('dashboard.groups.members.full_payment') }}
                                     </span>
                                 @else
-                                    <span class="badge bg-purple-lt">
-                                        <i class="ti ti-calendar-time me-1"></i>{{ __('dashboard.groups.members.installments') }}
+                                    <span class="badge bg-purple-lt text-purple">
+                                        <x-icon name="calendar-event" class="icon icon-sm me-1" />
+                                        {{ __('dashboard.groups.members.installments') }}
                                     </span>
                                     <div class="text-muted small mt-1">
                                         {{ $member->installments()->count() }}
@@ -327,17 +324,18 @@
                                 @endif
                             </td>
 
-                            <!-- Total Cost -->
+                            {{-- Total Cost --}}
                             <td class="fw-bold">
                                 {{ number_format($member->total_cost, 0) }} EGP
                                 @if($member->discount_amount > 0)
                                     <div class="text-danger small">
-                                        <i class="ti ti-discount-2 me-1"></i>-{{ number_format($member->discount_amount, 0) }}
+                                        <x-icon name="discount" class="icon icon-sm me-1" />
+                                        -{{ number_format($member->discount_amount, 0) }}
                                     </div>
                                 @endif
                             </td>
 
-                            <!-- Paid -->
+                            {{-- Paid --}}
                             <td class="text-success fw-bold">
                                 {{ number_format($paidAmount, 0) }} EGP
                                 <div class="progress progress-sm mt-1" style="width: 80px;">
@@ -346,23 +344,24 @@
                                 <small class="text-muted">{{ number_format($paymentPercentage, 0) }}%</small>
                             </td>
 
-                            <!-- Remaining -->
+                            {{-- Remaining --}}
                             <td class="text-danger fw-bold">
                                 @if($remainingAmount > 0)
                                     {{ number_format($remainingAmount, 0) }} EGP
                                 @else
                                     <span class="text-success">
-                                        <i class="ti ti-circle-check"></i> {{ __('dashboard.groups.members.paid') }}
+                                        <x-icon name="circle-check" class="icon icon-sm" />
+                                        {{ __('dashboard.groups.members.paid') }}
                                     </span>
                                 @endif
                             </td>
 
-                            <!-- Joined At -->
+                            {{-- Joined At --}}
                             <td>
                                 <span class="text-muted">{{ $member->joined_at->format('Y-m-d') }}</span>
                             </td>
 
-                            <!-- Last Payment -->
+                            {{-- Last Payment --}}
                             <td>
                                 @if($member->last_payment_at)
                                     <span class="text-muted">{{ $member->last_payment_at->diffForHumans() }}</span>
@@ -371,144 +370,83 @@
                                 @endif
                             </td>
 
-                            <!-- Actions -->
-                            {{-- <td>
-                                <div class="btn-list flex-nowrap">
-                                    <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
-                                        class="btn btn-sm btn-icon btn-ghost-secondary"
-                                        title="{{ __('dashboard.groups.members.show_details') }}">
-                                        <i class="ti ti-eye"></i>
-                                    </a>
-
-                                    <a href="{{ route('dashboard.groups.members.edit', [$group, $member]) }}"
-                                        class="btn btn-sm btn-icon btn-ghost-primary"
-                                        title="{{ __('dashboard.groups.members.edit') }}">
-                                        <i class="ti ti-edit"></i>
-                                    </a>
-
-                                    <a href="{{ route('dashboard.invoices.create', ['group_member_id' => $member->id]) }}"
-                                        class="btn btn-sm btn-icon btn-ghost-primary"
-                                        title="{{ __('dashboard.groups.members.create_invoice') }}">
-                                        <i class="ti ti-receipt"></i>
-                                    </a>
-
-                                    @if($member->status == 'active')
-                                        <form action="{{ route('dashboard.groups.members.toggle-status', [$group, $member]) }}"
-                                            method="POST" class="d-inline">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-icon btn-ghost-warning"
-                                                title="{{ __('dashboard.groups.members.toggle_status') }}">
-                                                <i class="ti ti-toggle-left"></i>
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
-                            </td> --}}
-
-
-                            <!-- Actions -->
+                            {{-- Actions --}}
                             <td>
                                 <div class="btn-list flex-nowrap">
 
-                                    {{-- زر عرض التفاصيل --}}
-                                    {{-- @can(App\Enums\Permission::VIEW_GROUP_MEMBER_DETAILS->value) --}}
-                                        <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
-                                            class="btn btn-sm btn-icon btn-primary"
-                                            title="{{ __('dashboard.groups.members.index.show_details') }}">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                                                <path
-                                                    d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
-                                            </svg>
-                                        </a>
-                                    {{-- @endcan --}}
+                                    {{-- View --}}
+                                    <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
+                                        class="btn btn-sm btn-icon btn-ghost-secondary"
+                                        title="{{ __('dashboard.groups.members.index.show_details') }}">
+                                        <x-icon name="eye" class="icon" />
+                                    </a>
 
-                                    {{-- زر تغيير الحالة (تفعيل/إلغاء تفعيل) --}}
-                                    {{-- @can(App\Enums\Permission::EDIT_GROUP_MEMBERS->value) --}}
+                                    {{-- Toggle Status --}}
+                                    @if($member->status->value === 'active')
                                         <form action="{{ route('dashboard.groups.members.toggle-status', [$group, $member]) }}"
                                             method="POST" class="d-inline">
                                             @csrf
                                             <button type="submit"
-                                                class="btn btn-sm btn-icon btn-{{ $member->status == 'active' ? 'warning' : 'success' }} toggle-status"
-                                                title="{{ $member->status == 'active' ? __('dashboard.groups.members.deactivate') : __('dashboard.groups.members.activate') }}">
-                                                @if($member->status == 'active')
-                                                    {{-- أيقونة القفل (Lock) --}}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path
-                                                            d="M6 19a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2" />
-                                                        <path d="M9 13v-7a3 3 0 0 1 6 0v7" />
-                                                    </svg>
-                                                @else
-                                                    {{-- أيقونة الفتح (Unlock) --}}
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path
-                                                            d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-4z" />
-                                                        <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" />
-                                                        <path d="M8 11v-5a4 4 0 0 1 8 0" />
-                                                    </svg>
-                                                @endif
+                                                class="btn btn-sm btn-icon btn-ghost-warning toggle-status"
+                                                title="{{ __('dashboard.groups.members.index.deactivate') }}">
+                                                <x-icon name="lock" class="icon" />
                                             </button>
                                         </form>
-                                    {{-- @endcan --}}
+                                    @elseif($member->status->value === 'inactive' || $member->status->value === 'suspended')
+                                        <form action="{{ route('dashboard.groups.members.toggle-status', [$group, $member]) }}"
+                                            method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit"
+                                                class="btn btn-sm btn-icon btn-ghost-success toggle-status"
+                                                title="{{ __('dashboard.groups.members.index.activate') }}">
+                                                <x-icon name="unlock" class="icon" />
+                                            </button>
+                                        </form>
+                                    @endif
 
-                                    {{-- القائمة المنسدلة للإجراءات الأخرى --}}
+                                    {{-- Dropdown --}}
                                     <div class="dropdown">
-                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                        <button class="btn btn-sm btn-icon btn-ghost-secondary dropdown-toggle"
                                             data-bs-toggle="dropdown" aria-expanded="false">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                            </svg>
+                                            <x-icon name="dots-vertical" class="icon" />
                                         </button>
-                                        <div class="dropdown-menu">
+                                        <div class="dropdown-menu dropdown-menu-end">
 
-                                            {{-- زر التعديل --}}
-                                            {{-- @can(App\Enums\Permission::EDIT_GROUP_MEMBERS->value) --}}
-                                                <a class="dropdown-item"
-                                                    href="{{ route('dashboard.groups.members.edit', [$group, $member]) }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
-                                                        <path
-                                                            d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
-                                                        <path d="M16 5l3 3" />
-                                                    </svg>
-                                                    {{ __('dashboard.groups.members.index.edit') }}
-                                                </a>
-                                            {{-- @endcan --}}
+                                            {{-- Edit --}}
+                                            <a class="dropdown-item"
+                                                href="{{ route('dashboard.groups.members.edit', [$group, $member]) }}">
+                                                <x-icon name="edit" class="icon me-2" />
+                                                {{ __('dashboard.groups.members.index.edit') }}
+                                            </a>
 
-                                            {{-- زر إنشاء فاتورة --}}
-                                            {{-- @can(App\Enums\Permission::MANAGE_INVOICES->value) --}}
-                                                <a class="dropdown-item"
-                                                    href="{{ route('dashboard.invoices.create', ['group_member_id' => $member->id]) }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24"
-                                                        viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                        stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path
-                                                            d="M5 21l1.5 -1.5l1.5 1.5l1.5 -1.5l1.5 1.5l1.5 -1.5l1.5 1.5l1.5 -1.5l1.5 1.5v-16l-1.5 1.5l-1.5 -1.5l-1.5 1.5l-1.5 -1.5l-1.5 1.5l-1.5 -1.5l-1.5 1.5l-1.5 -1.5v16z" />
-                                                        <path d="M9 7h6" />
-                                                        <path d="M9 11h6" />
-                                                        <path d="M9 15h4" />
-                                                    </svg>
-                                                    {{ __('dashboard.groups.members.create_invoice') }}
-                                                </a>
-                                            {{-- @endcan --}}
+                                            {{-- Create Invoice --}}
+                                            <a class="dropdown-item"
+                                                href="{{ route('dashboard.invoices.create', ['group_member_id' => $member->id]) }}">
+                                                <x-icon name="file-invoice" class="icon me-2" />
+                                                {{ __('dashboard.groups.members.create_invoice') }}
+                                            </a>
+
+                                            {{-- Add Payment --}}
+                                            <a class="dropdown-item"
+                                                href="{{ route('dashboard.payments.create', ['group_member_id' => $member->id]) }}">
+                                                <x-icon name="cash" class="icon me-2" />
+                                                {{ __('dashboard.groups.members.index.add_payment') }}
+                                            </a>
+
+                                            <div class="dropdown-divider"></div>
+
+                                            {{-- Remove from Group --}}
+                                            @if($member->status->value === 'active')
+                                                <form action="{{ route('dashboard.groups.members.destroy', [$group, $member]) }}" 
+                                                    method="POST" class="d-inline remove-member-form">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="dropdown-item text-danger">
+                                                        <x-icon name="user-off" class="icon me-2" />
+                                                        {{ __('dashboard.groups.members.index.remove_from_group') }}
+                                                    </button>
+                                                </form>
+                                            @endif
 
                                         </div>
                                     </div>
@@ -528,7 +466,6 @@
 
 @push('js')
     <script>
-        // Filter members
         function filterMembers(filter) {
             const rows = document.querySelectorAll('tbody tr[data-status]');
 
@@ -567,6 +504,29 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             filterMembers('all');
+
+            // تأكيد إزالة الطالب
+            document.querySelectorAll('.remove-member-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    Swal.fire({
+                        title: '{{ __("dashboard.groups.members.index.remove_confirm_title") ?? "إزالة الطالب؟" }}',
+                        text: '{{ __("dashboard.groups.members.index.remove_confirm_text") ?? "هل أنت متأكد من إزالة هذا الطالب من المجموعة؟" }}',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: '{{ __("dashboard.groups.members.index.yes_remove") ?? "نعم، إزالة" }}',
+                        cancelButtonText: '{{ __("dashboard.groups.members.cancel") ?? "إلغاء" }}',
+                        reverseButtons: true,
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            });
         });
     </script>
 @endpush

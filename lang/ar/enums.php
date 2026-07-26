@@ -47,6 +47,8 @@ return [
         'completed' => 'مكتمل',
         'cancelled' => 'ملغى',
         'postponed' => 'مؤجل',
+        'on_hold' => 'متوقف مؤقتاً',
+
     ],
     'lectures-statuses' => [
         'scheduled' => 'مجدول',
@@ -61,4 +63,15 @@ return [
         'late' => 'متأخر',
         'excused' => 'معذور',
     ],
+    'installment-statuses' => [
+        'pending' => 'معلق',
+        'paid' => 'مدفوع',
+        'overdue' => 'متأخر',
+        'partially_paid' => 'مدفوع جزئياً',
+    ],
+    'delivery-modes' => [
+        'hybrid' => 'هجين',
+        'online' => 'أونلاين',
+        'offline' => 'حضوري',
+    ]
 ];

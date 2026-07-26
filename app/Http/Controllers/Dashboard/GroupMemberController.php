@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\GroupMemberStatus;
 use App\Enums\InstallmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Group;
@@ -593,15 +594,16 @@ class GroupMemberController extends Controller
             abort(404);
         }
 
-        if ($member->status === 'active') {
+        // ✅ استخدام الـ enum بشكل صحيح
+        if ($member->status === GroupMemberStatus::Active) {
             $member->update([
-                'status' => 'inactive',
+                'status' => GroupMemberStatus::Suspended,
                 'left_at' => now(),
             ]);
-            $message = __('dashboard.groups.members.member_deactivated');
+            $message = __('dashboard.groups.members.member_suspended');
         } else {
             $member->update([
-                'status' => 'active',
+                'status' => GroupMemberStatus::Active,
                 'left_at' => null,
             ]);
             $message = __('dashboard.groups.members.member_activated');

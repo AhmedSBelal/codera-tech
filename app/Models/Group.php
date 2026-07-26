@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\DeliveryMode;
 use App\Enums\GroupMemberStatus;
+use App\Enums\GroupStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,6 +33,9 @@ class Group extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'capacity' => 'integer',
+        'delivery_mode' => DeliveryMode::class,
+        'status' => GroupStatus::class,
+
     ];
 
     // Constants for status

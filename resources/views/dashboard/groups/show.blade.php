@@ -10,35 +10,45 @@
 
 @section('page-actions')
     <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-primary">
-        <i class="ti ti-edit me-2"></i>{{ __('dashboard.groups.show.edit_group') }}
+        <x-icon name="edit" class="icon me-2" />
+        {{ __('dashboard.groups.show.edit_group') }}
     </a>
     <div class="dropdown page-actions-dropdown">
         <button class="btn dropdown-toggle align-text-top"
             onclick="toggleDropdown('actions-dropdown')">{{ __('dashboard.groups.show.actions') }}</button>
         <div class="dropdown-menu" id="actions-dropdown">
             <a href="{{ route('dashboard.groups.members.index', $group->id) }}" class="dropdown-item">
-                <i class="ti ti-users me-2"></i>{{ __('dashboard.groups.show.view_members') }}
+                <x-icon name="users" class="icon me-2" />
+                {{ __('dashboard.groups.show.view_members') }}
             </a>
             <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="dropdown-item">
-                <i class="ti ti-calendar me-2"></i>{{ __('dashboard.groups.show.view_schedules') }}
+                <x-icon name="calendar" class="icon me-2" />
+                {{ __('dashboard.groups.show.view_schedules') }}
             </a>
             <div class="dropdown-divider"></div>
             <form action="{{ route('dashboard.groups.toggle-status', $group->id) }}" method="POST" class="d-inline">
                 @csrf
                 <button type="submit" class="dropdown-item">
-                    <i class="ti ti-toggle-{{ $group->status == 'active' ? 'off' : 'on' }} me-2"></i>
-                    {{ $group->status == 'active' ? __('dashboard.groups.show.deactivate') : __('dashboard.groups.show.activate') }}
+                    @php
+                        $groupStatus = $group->status instanceof \App\Enums\GroupStatus 
+                            ? $group->status 
+                            : \App\Enums\GroupStatus::tryFrom($group->status);
+                    @endphp
+                    <x-icon name="{{ $groupStatus && $groupStatus === \App\Enums\GroupStatus::Active ? 'toggle-off' : 'toggle-on' }}" class="icon me-2" />
+                    {{ $groupStatus && $groupStatus === \App\Enums\GroupStatus::Active ? __('dashboard.groups.show.deactivate') : __('dashboard.groups.show.activate') }}
                 </button>
             </form>
             <div class="dropdown-divider"></div>
             <a class="dropdown-item text-danger" href="#"
                 onclick="confirmDelete('{{ route('dashboard.groups.destroy', $group->id) }}')">
-                <i class="ti ti-trash me-2"></i>{{ __('dashboard.groups.show.delete_group') }}
+                <x-icon name="trash" class="icon me-2" />
+                {{ __('dashboard.groups.show.delete_group') }}
             </a>
         </div>
     </div>
-    <a href="{{ route('dashboard.groups.index') }}" class="btn btn-secondary">
-        <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.groups.show.back_to_groups') }}
+    <a href="{{ route('dashboard.groups.index') }}" class="btn btn-ghost-secondary">
+        <x-icon name="arrow-left" class="icon me-2" />
+        {{ __('dashboard.groups.show.back_to_groups') }}
     </a>
 @endsection
 
@@ -49,13 +59,10 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row align-items-center">
-                        <!-- ════════════════════════════════════════════════════
-                            Group Info (Left Side)
-                        ════════════════════════════════════════════════════ -->
                         <div class="col-md-8 mb-3 mb-md-0">
                             <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start">
-                                <div class="avatar avatar-xl mb-3 mb-md-0 me-md-4"
-                                    style="background-image: url({{ asset('defaults/images/group-placeholder.jpeg') }})">
+                                <div class="avatar avatar-xl mb-3 mb-md-0 me-md-4 bg-primary-lt text-primary">
+                                    <x-icon name="users" class="icon" style="width: 32px; height: 32px;" />
                                 </div>
 
                                 <div class="text-center text-md-start w-100 min-w-0">
@@ -68,66 +75,63 @@
                                     @endif
 
                                     <div class="d-flex gap-2 justify-content-center justify-content-md-start flex-wrap">
-                                        {{-- ✅ Group Status Badge - ألوان محسّنة --}}
+                                        {{-- ✅ Group Status Badge - باستخدام الـ Enum --}}
                                         @php
-                                            $statusColors = [
-                                                'active' => 'bg-success-lt text-success',
-                                                'planned' => 'bg-info-lt text-info',
-                                                'completed' => 'bg-teal-lt text-teal',
-                                                'cancelled' => 'bg-danger-lt text-danger',
-                                                'postponed' => 'bg-warning-lt text-warning',
-                                            ];
-                                            $statusIcons = [
-                                                'active' => 'circle-check',
-                                                'planned' => 'calendar-event',
-                                                'completed' => 'circle-check-filled',
-                                                'cancelled' => 'circle-x',
-                                                'postponed' => 'clock-pause',
-                                            ];
+                                            $groupStatus = $group->status instanceof \App\Enums\GroupStatus 
+                                                ? $group->status 
+                                                : \App\Enums\GroupStatus::tryFrom($group->status);
                                         @endphp
-                                        <span class="badge {{ $statusColors[$group->status] ?? 'bg-secondary-lt text-secondary' }}">
-                                            <i class="ti ti-{{ $statusIcons[$group->status] ?? 'help-circle' }} me-1"></i>
-                                            {{ $group->status_label }}
-                                        </span>
+                                        @if($groupStatus)
+                                            <span class="badge bg-{{ $groupStatus->color() }}-lt text-{{ $groupStatus->color() }}">
+                                                <x-icon name="{{ $groupStatus->icon() }}" class="icon icon-sm me-1" />
+                                                {{ $groupStatus->label() }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary-lt text-secondary">
+                                                <x-icon name="help-circle" class="icon icon-sm me-1" />
+                                                {{ $group->status_label ?? $group->status }}
+                                            </span>
+                                        @endif
 
-                                        {{-- ✅ Delivery Mode Badge - ألوان محسّنة --}}
+                                        {{-- ✅ Delivery Mode Badge --}}
                                         @php
-                                            $deliveryColors = [
-                                                'online' => 'bg-primary-lt text-primary',
-                                                'offline' => 'bg-orange-lt text-orange',
-                                                'hybrid' => 'bg-purple-lt text-purple',
-                                            ];
-                                            $deliveryIcons = [
-                                                'online' => 'world',
-                                                'offline' => 'building',
-                                                'hybrid' => 'device-laptop',
-                                            ];
+                                            $deliveryMode = $group->delivery_mode instanceof \App\Enums\DeliveryMode 
+                                                ? $group->delivery_mode 
+                                                : \App\Enums\DeliveryMode::tryFrom($group->delivery_mode);
                                         @endphp
-                                        <span class="badge {{ $deliveryColors[$group->delivery_mode] ?? 'bg-secondary-lt text-secondary' }}">
-                                            <i class="ti ti-{{ $deliveryIcons[$group->delivery_mode] ?? 'help-circle' }} me-1"></i>
-                                            {{ __('dashboard.groups.show.' . $group->delivery_mode) }}
-                                        </span>
+
+                                        @if($deliveryMode)
+                                            <span class="badge bg-{{ $deliveryMode->color() }}-lt text-{{ $deliveryMode->color() }}">
+                                                <x-icon name="{{ $deliveryMode->icon() }}" class="icon icon-sm me-1" />
+                                                {{ $deliveryMode->label() }}
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary-lt text-secondary">
+                                                <x-icon name="help-circle" class="icon icon-sm me-1" />
+                                                {{ __('dashboard.groups.show.unknown') }}
+                                            </span>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- ════════════════════════════════════════════════════
-                            Actions Buttons (Right Side)
-                        ════════════════════════════════════════════════════ -->
                         <div class="col-md-4">
                             <div class="d-flex flex-column gap-2 w-100">
                                 <div class="d-flex gap-2 flex-wrap">
                                     <a href="{{ route('dashboard.groups.members.index', $group->id) }}" class="btn btn-primary flex-fill text-nowrap">
-                                        <i class="ti ti-users me-1"></i>{{ __('dashboard.groups.show.manage_members') }}
+                                        <x-icon name="users" class="icon me-1" />
+                                        {{ __('dashboard.groups.show.manage_members') }}
                                     </a>
                                     <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="btn btn-outline-primary flex-fill text-nowrap">
-                                        <i class="ti ti-calendar me-1"></i>{{ __('dashboard.groups.show.manage_schedules') }}
+                                        <x-icon name="calendar" class="icon me-1" />
+                                        {{ __('dashboard.groups.show.manage_schedules') }}
                                     </a>
                                 </div>
 
                                 <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-outline-secondary w-100">
-                                    <i class="ti ti-user-plus me-1"></i>{{ __('dashboard.groups.show.enroll_student') }}
+                                    <x-icon name="user-plus" class="icon me-1" />
+                                    {{ __('dashboard.groups.show.enroll_student') }}
                                 </a>
                             </div>
                         </div>
@@ -146,8 +150,8 @@
                             <div class="h1 mb-0">{{ $group->activeMembers()->count() }}</div>
                         </div>
                         <div class="ms-3">
-                            <div class="avatar avatar-md bg-blue-lt">
-                                <i class="ti ti-users"></i>
+                            <div class="avatar avatar-md bg-blue-lt text-blue">
+                                <x-icon name="users" class="icon" />
                             </div>
                         </div>
                     </div>
@@ -164,8 +168,8 @@
                             <div class="h1 mb-1">{{ $group->capacity_remaining }}</div>
                         </div>
                         <div class="ms-3">
-                            <div class="avatar avatar-md bg-green-lt">
-                                <i class="ti ti-user-plus"></i>
+                            <div class="avatar avatar-md bg-green-lt text-green">
+                                <x-icon name="user-plus" class="icon" />
                             </div>
                         </div>
                     </div>
@@ -190,8 +194,8 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="me-3">
-                            <div class="avatar avatar-md bg-orange-lt">
-                                <i class="ti ti-book"></i>
+                            <div class="avatar avatar-md bg-orange-lt text-orange">
+                                <x-icon name="book" class="icon" />
                             </div>
                         </div>
                         <div class="flex-grow-1 min-w-0">
@@ -211,8 +215,8 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="me-3">
-                            <div class="avatar avatar-md bg-purple-lt">
-                                <i class="ti ti-user"></i>
+                            <div class="avatar avatar-md bg-purple-lt text-purple">
+                                <x-icon name="user" class="icon" />
                             </div>
                         </div>
                         <div class="flex-grow-1 min-w-0">
@@ -238,30 +242,35 @@
                     <ul class="nav nav-tabs card-header-tabs">
                         <li class="nav-item">
                             <a href="#overview-tab" class="nav-link active" onclick="showTab('overview-tab')">
-                                <i class="ti ti-info-circle me-2"></i>{{ __('dashboard.groups.show.overview') }}
+                                <x-icon name="info-circle" class="icon me-2" />
+                                {{ __('dashboard.groups.show.overview') }}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="#members-tab" class="nav-link" onclick="showTab('members-tab')">
-                                <i class="ti ti-users me-2"></i>{{ __('dashboard.groups.show.members') }}
+                                <x-icon name="users" class="icon me-2" />
+                                {{ __('dashboard.groups.show.members') }}
                             </a>
                         </li>
                         <li class="nav-item">
                             <a href="#schedules-tab" class="nav-link" onclick="showTab('schedules-tab')">
-                                <i class="ti ti-calendar me-2"></i>{{ __('dashboard.groups.show.schedules') }}
+                                <x-icon name="calendar" class="icon me-2" />
+                                {{ __('dashboard.groups.show.schedules') }}
                             </a>
                         </li>
                         @if($group->getTranslation('notes', app()->getLocale()))
                             <li class="nav-item">
                                 <a href="#notes-tab" class="nav-link" onclick="showTab('notes-tab')">
-                                    <i class="ti ti-note me-2"></i>{{ __('dashboard.groups.show.notes') }}
+                                    <x-icon name="note" class="icon me-2" />
+                                    {{ __('dashboard.groups.show.notes') }}
                                 </a>
                             </li>
                         @endif
                         @if($group->discounts->isNotEmpty())
                             <li class="nav-item">
                                 <a href="#discounts-tab" class="nav-link" onclick="showTab('discounts-tab')">
-                                    <i class="ti ti-discount-2 me-2"></i>{{ __('dashboard.groups.show.discounts') }}
+                                    <x-icon name="discount" class="icon me-2" />
+                                    {{ __('dashboard.groups.show.discounts') }}
                                 </a>
                             </li>
                         @endif
@@ -303,6 +312,20 @@
                                                         @endif
                                                     </td>
                                                 </tr>
+                                                {{-- ✅ Group Status Row --}}
+                                                <tr>
+                                                    <td>{{ __('dashboard.groups.show.status') }}</td>
+                                                    <td>
+                                                        @if($groupStatus)
+                                                            <span class="badge bg-{{ $groupStatus->color() }}-lt text-{{ $groupStatus->color() }}">
+                                                                <x-icon name="{{ $groupStatus->icon() }}" class="icon icon-sm me-1" />
+                                                                {{ $groupStatus->label() }}
+                                                            </span>
+                                                        @else
+                                                            {{ $group->status_label ?? $group->status }}
+                                                        @endif
+                                                    </td>
+                                                </tr>
                                                 @if($group->getTranslation('description', app()->getLocale()))
                                                     <tr>
                                                         <td>{{ __('dashboard.groups.show.description') }}</td>
@@ -333,14 +356,14 @@
                                                             <div class="text-muted">{{ __('dashboard.groups.show.online') }}</div>
                                                         @endif
                                                     </div>
-                                                    <i class="ti ti-calendar-event text-muted ms-3"></i>
+                                                    <x-icon name="calendar-event" class="icon text-muted ms-3" />
                                                 </div>
                                             </div>
                                         </div>
                                     @else
                                         <div class="card">
                                             <div class="card-body text-center">
-                                                <i class="ti ti-calendar-off display-4 text-muted"></i>
+                                                <x-icon name="calendar-off" class="icon icon-4x text-muted" />
                                                 <p class="mt-2 text-muted">
                                                     {{ __('dashboard.groups.show.no_upcoming_schedule') }}</p>
                                             </div>
@@ -355,7 +378,8 @@
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h4 class="m-0">{{ __('dashboard.groups.show.group_members') }}</h4>
                                 <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary btn-sm">
-                                    <i class="ti ti-user-plus me-1"></i>{{ __('dashboard.groups.show.enroll_student') }}
+                                    <x-icon name="user-plus" class="icon me-1" />
+                                    {{ __('dashboard.groups.show.enroll_student') }}
                                 </a>
                             </div>
                             <div class="table-responsive">
@@ -373,32 +397,28 @@
                                             <tr>
                                                 <td>
                                                     <div class="d-flex py-1 align-items-center">
-                                                        <span class="avatar me-2"
-                                                            style="background-image: url({{ asset('defaults/images/student-placeholder.jpeg') }})"></span>
+                                                        <span class="avatar me-2 bg-secondary-lt text-secondary">
+                                                            <x-icon name="user" class="icon" />
+                                                        </span>
                                                         <div>{{ $member->student->name ?? '-' }}</div>
                                                     </div>
                                                 </td>
                                                 <td>
-                                                    {{-- ✅ Member Status Badge - ألوان محسّنة --}}
                                                     @php
-                                                        $memberStatusColors = [
-                                                            'active' => 'bg-success-lt text-success',
-                                                            'inactive' => 'bg-secondary-lt text-secondary',
-                                                            'suspended' => 'bg-warning-lt text-warning',
-                                                            'graduated' => 'bg-info-lt text-info',
-                                                        ];
-                                                        $memberStatusIcons = [
-                                                            'active' => 'circle-check',
-                                                            'inactive' => 'circle-x',
-                                                            'suspended' => 'pause',
-                                                            'graduated' => 'award',
-                                                        ];
-                                                        $memberStatus = $member->status->value ?? 'active';
+                                                        $memberStatus = $member->status instanceof \App\Enums\GroupMemberStatus 
+                                                            ? $member->status 
+                                                            : \App\Enums\GroupMemberStatus::tryFrom($member->status->value ?? $member->status);
                                                     @endphp
-                                                    <span class="badge {{ $memberStatusColors[$memberStatus] ?? 'bg-secondary-lt text-secondary' }}">
-                                                        <i class="ti ti-{{ $memberStatusIcons[$memberStatus] ?? 'help-circle' }} me-1"></i>
-                                                        {{ $member->status_label ?? ucfirst($memberStatus) }}
-                                                    </span>
+                                                    @if($memberStatus)
+                                                        <span class="badge bg-{{ $memberStatus->color() }}-lt text-{{ $memberStatus->color() }}">
+                                                            <x-icon name="{{ $memberStatus->icon() }}" class="icon icon-sm me-1" />
+                                                            {{ $memberStatus->label() }}
+                                                        </span>
+                                                    @else
+                                                        <span class="badge bg-secondary-lt text-secondary">
+                                                            {{ $member->status_label ?? ucfirst($member->status->value ?? $member->status) }}
+                                                        </span>
+                                                    @endif
                                                 </td>
                                                 <td>{{ $member->joined_at->format('Y-m-d') ?? '-' }}</td>
                                                 <td>
@@ -407,7 +427,7 @@
                                                             class="btn btn-sm btn-outline-primary"
                                                             title="{{ __('dashboard.groups.show.view_member_details') }}"
                                                             data-bs-toggle="tooltip" data-bs-placement="top">
-                                                            <i class="ti ti-eye me-1"></i>
+                                                            <x-icon name="eye" class="icon me-1" />
                                                             {{ __('dashboard.groups.show.view') }}
                                                         </a>
                                                     </div>
@@ -416,10 +436,11 @@
                                         @empty
                                             <tr>
                                                 <td colspan="4" class="text-center py-4">
-                                                    <i class="ti ti-users display-4 text-muted"></i>
+                                                    <x-icon name="users" class="icon icon-4x text-muted" />
                                                     <p class="mt-2 text-muted">{{ __('dashboard.groups.show.no_members') }}</p>
                                                     <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
-                                                        <i class="ti ti-user-plus me-2"></i>{{ __('dashboard.groups.show.enroll_first_student') }}
+                                                        <x-icon name="user-plus" class="icon me-2" />
+                                                        {{ __('dashboard.groups.show.enroll_first_student') }}
                                                     </a>
                                                 </td>
                                             </tr>
@@ -443,7 +464,8 @@
                                 <h4 class="m-0">{{ __('dashboard.groups.show.group_schedules') }}</h4>
                                 <a href="{{ route('dashboard.groups.schedules', $group->id) }}"
                                     class="btn btn-primary btn-sm">
-                                    <i class="ti ti-calendar-plus me-1"></i>{{ __('dashboard.groups.show.manage_schedules') }}
+                                    <x-icon name="calendar-plus" class="icon me-1" />
+                                    {{ __('dashboard.groups.show.manage_schedules') }}
                                 </a>
                             </div>
                             @php
@@ -460,13 +482,13 @@
                                                 <div class="timeline-body">
                                                     @if($schedule->room)
                                                         <div class="d-flex align-items-center mb-2">
-                                                            <i class="ti ti-building me-2 text-muted"></i>
+                                                            <x-icon name="building" class="icon me-2 text-muted" />
                                                             <span>{{ __('dashboard.groups.show.room') }}: {{ $schedule->room }}</span>
                                                         </div>
                                                     @endif
                                                     @if($schedule->online_link)
                                                         <div class="d-flex align-items-center mb-2">
-                                                            <i class="ti ti-world me-2 text-muted"></i>
+                                                            <x-icon name="world" class="icon me-2 text-muted" />
                                                             <a href="{{ $schedule->online_link }}"
                                                                 target="_blank">{{ __('dashboard.groups.show.online_link') }}</a>
                                                         </div>
@@ -478,16 +500,17 @@
                                 </div>
                             @else
                                 <div class="text-center py-8">
-                                    <i class="ti ti-calendar-off display-1 text-muted"></i>
+                                    <x-icon name="calendar-off" class="icon icon-4x text-muted" />
                                     <p class="mt-2 text-muted">{{ __('dashboard.groups.show.no_schedules') }}</p>
                                     <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="btn btn-primary">
-                                        <i class="ti ti-calendar-plus me-2"></i>{{ __('dashboard.groups.show.add_first_schedule') }}
+                                        <x-icon name="calendar-plus" class="icon me-2" />
+                                        {{ __('dashboard.groups.show.add_first_schedule') }}
                                     </a>
                                 </div>
                             @endif
                         </div>
 
-                        <!-- Notes Tab (only if notes exist) -->
+                        <!-- Notes Tab -->
                         @if($group->getTranslation('notes', app()->getLocale()))
                             <div class="tab-pane" id="notes-tab">
                                 <h4 class="mb-3">{{ __('dashboard.groups.show.notes') }}</h4>
@@ -499,7 +522,8 @@
                                 </div>
                                 <div class="mt-3">
                                     <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-outline-primary">
-                                        <i class="ti ti-edit me-2"></i>{{ __('dashboard.groups.show.edit_notes') }}
+                                        <x-icon name="edit" class="icon me-2" />
+                                        {{ __('dashboard.groups.show.edit_notes') }}
                                     </a>
                                 </div>
                             </div>
@@ -511,7 +535,8 @@
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h4 class="m-0">{{ __('dashboard.groups.show.group_discounts') }}</h4>
                                 <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-primary btn-sm">
-                                    <i class="ti ti-edit me-1"></i>{{ __('dashboard.groups.show.manage_discounts') }}
+                                    <x-icon name="edit" class="icon me-1" />
+                                    {{ __('dashboard.groups.show.manage_discounts') }}
                                 </a>
                             </div>
                             
@@ -531,27 +556,27 @@
                                         @foreach($group->discounts as $discount)
                                             @php
                                                 $isExpired = $discount->valid_to && $discount->valid_to->isPast();
+                                                $discountTypeValue = $discount->type instanceof \App\Enums\DiscountType 
+                                                    ? $discount->type->value 
+                                                    : (string) $discount->type;
+                                                $discountTypeColors = [
+                                                    'percentage' => 'bg-primary-lt text-primary',
+                                                    'fixed' => 'bg-indigo-lt text-indigo',
+                                                ];
+                                                $discountTypeIcons = [
+                                                    'percentage' => 'percentage',
+                                                    'fixed' => 'currency-dollar',
+                                                ];
                                             @endphp
                                             <tr>
                                                 <td>
-                                                    {{-- ✅ Discount Type Badge - ألوان محسّنة --}}
-                                                    @php
-                                                        $discountTypeColors = [
-                                                            'percentage' => 'bg-primary-lt text-primary',
-                                                            'fixed' => 'bg-indigo-lt text-indigo',
-                                                        ];
-                                                        $discountTypeIcons = [
-                                                            'percentage' => 'percent',
-                                                            'fixed' => 'currency-dollar',
-                                                        ];
-                                                    @endphp
-                                                    <span class="badge {{ $discountTypeColors[$discount->type->value] ?? 'bg-secondary-lt text-secondary' }}">
-                                                        <i class="ti ti-{{ $discountTypeIcons[$discount->type->value] ?? 'help-circle' }} me-1"></i>
-                                                        {{ $discount->type->value == 'percentage' ? __('dashboard.groups.show.percentage') : __('dashboard.groups.show.fixed') }}
+                                                    <span class="badge {{ $discountTypeColors[$discountTypeValue] ?? 'bg-secondary-lt text-secondary' }}">
+                                                        <x-icon name="{{ $discountTypeIcons[$discountTypeValue] ?? 'help-circle' }}" class="icon icon-sm me-1" />
+                                                        {{ $discountTypeValue === 'percentage' ? __('dashboard.groups.show.percentage') : __('dashboard.groups.show.fixed') }}
                                                     </span>
                                                 </td>
                                                 <td class="fw-bold">
-                                                    @if($discount->type == 'percentage')
+                                                    @if($discountTypeValue === 'percentage')
                                                         {{ $discount->value }}%
                                                     @else
                                                         {{ number_format($discount->value, 2) }}
@@ -560,7 +585,7 @@
                                                 <td>{{ $discount->reason ?? '-' }}</td>
                                                 <td>
                                                     @if($discount->valid_from)
-                                                        <i class="ti ti-calendar me-1 text-muted"></i>
+                                                        <x-icon name="calendar" class="icon me-1 text-muted" />
                                                         {{ $discount->valid_from->format('Y-m-d H:i') }}
                                                     @else
                                                         <span class="text-muted">{{ __('dashboard.groups.show.not_set') }}</span>
@@ -568,27 +593,26 @@
                                                 </td>
                                                 <td>
                                                     @if($discount->valid_to)
-                                                        <i class="ti ti-calendar me-1 text-muted"></i>
+                                                        <x-icon name="calendar" class="icon me-1 text-muted" />
                                                         {{ $discount->valid_to->format('Y-m-d H:i') }}
                                                     @else
                                                         <span class="text-muted">{{ __('dashboard.groups.show.not_set') }}</span>
                                                     @endif
                                                 </td>
                                                 <td>
-                                                    {{-- ✅ Discount Status Badge - ألوان محسّنة --}}
                                                     @if($isExpired)
                                                         <span class="badge bg-danger-lt text-danger">
-                                                            <i class="ti ti-clock-off me-1"></i>
+                                                            <x-icon name="clock" class="icon icon-sm me-1" />
                                                             {{ __('dashboard.groups.show.expired') }}
                                                         </span>
                                                     @elseif($discount->is_active)
                                                         <span class="badge bg-success-lt text-success">
-                                                            <i class="ti ti-circle-check me-1"></i>
+                                                            <x-icon name="circle-check" class="icon icon-sm me-1" />
                                                             {{ __('dashboard.groups.show.active') }}
                                                         </span>
                                                     @else
                                                         <span class="badge bg-secondary-lt text-secondary">
-                                                            <i class="ti ti-circle-off me-1"></i>
+                                                            <x-icon name="circle-x" class="icon icon-sm me-1" />
                                                             {{ __('dashboard.groups.show.inactive') }}
                                                         </span>
                                                     @endif
@@ -610,7 +634,6 @@
 
 @push('js')
     <script>
-        // Tab functionality
         function showTab(tabId) {
             event.preventDefault();
 
@@ -632,7 +655,6 @@
             event.target.classList.add('active');
         }
 
-        // Dropdown functionality
         function toggleDropdown(dropdownId) {
             const dropdown = document.getElementById(dropdownId);
 
@@ -663,7 +685,6 @@
             }
         });
 
-        // Delete confirmation with SweetAlert2
         function confirmDelete(url) {
             if (typeof Swal !== 'undefined') {
                 Swal.fire({
@@ -700,7 +721,6 @@
                     }
                 });
             } else {
-                // Fallback للـ confirm العادي
                 if (confirm('{{ __("dashboard.groups.show.delete_confirm") }}')) {
                     const form = document.createElement('form');
                     form.method = 'POST';

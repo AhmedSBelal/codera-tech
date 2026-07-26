@@ -188,13 +188,6 @@
             </div>
         </x-table-filter>
         
-        <!-- ════════════════════════════════════════════════════
-             DATA TABLE
-             · id            → used by JS to target this table
-             · has-rows      → false triggers the empty state
-             · empty-colspan → must equal total column count
-                               (checkbox col + 7 data cols = 8)
-        ════════════════════════════════════════════════════ -->
         <x-data-table
             id="permissions-table"
             :has-rows="$permissions->isNotEmpty()"
@@ -203,7 +196,6 @@
             :empty-colspan="8"
             :selected-text="__('dashboard.permissions.index.selected')"
         >
-            <!-- ── Header ──────────────────────────────────── -->
             <x-slot:header>
                 <th>{{ __('dashboard.permissions.index.name') }}</th>
                 <th>{{ __('dashboard.permissions.index.module') }}</th>
@@ -214,7 +206,6 @@
                 <th class="w-1">{{ __('dashboard.permissions.index.actions') }}</th>
             </x-slot:header>
 
-            <!-- ── Bulk-actions slot ───────────────────────── -->
             <x-slot:bulkActions>
                 <button type="button" class="btn btn-danger btn-sm" onclick="bulkDeletePermissions()" aria-label="{{ __('dashboard.permissions.index.delete_selected') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -229,7 +220,6 @@
                 </button>
             </x-slot:bulkActions>
 
-            <!-- ── Empty-state icon ────────────────────────── -->
             <x-slot:emptyIcon>
                 <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-4x text-muted" width="128" height="128" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
                     <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -237,7 +227,6 @@
                 </svg>
             </x-slot:emptyIcon>
 
-            <!-- ── Empty-state action ──────────────────────── -->
             <x-slot:emptyAction>
                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPermissionModal" aria-label="{{ __('dashboard.permissions.index.create_permission') }}">
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -249,10 +238,8 @@
                 </button>
             </x-slot:emptyAction>
 
-            <!-- ── Rows ────────────────────────────────────── -->
             @foreach($permissions as $permission)
                 <tr>
-                    <!-- Checkbox: class="row-checkbox" + data-id are required by the component -->
                     <td>
                         <input type="checkbox"
                                class="form-check-input row-checkbox"
@@ -260,19 +247,16 @@
                                aria-label="{{ __('dashboard.permissions.index.select_permission') }} {{ $permission->name }}">
                     </td>
 
-                    <!-- Name -->
                     <td>
                         <code class="text-primary">{{ $permission->name }}</code>
                     </td>
 
-                    <!-- Module -->
                     <td>
                         <span class="module-badge bg-azure-lt">
                             {{ ucfirst($permission->module) }}
                         </span>
                     </td>
 
-                    <!-- Label -->
                     <td>
                         <div>
                             <strong>{{ $permission->label ?? '-' }}</strong>
@@ -282,12 +266,10 @@
                         </div>
                     </td>
 
-                    <!-- Guard -->
                     <td>
                         <span class="badge bg-blue-lt text-blue">{{ $permission->guard_name }}</span>
                     </td>
 
-                    <!-- Status -->
                     <td>
                         @if($permission->is_active)
                             <span class="badge bg-green-lt text-green">{{ __('dashboard.permissions.index.active') }}</span>
@@ -296,63 +278,131 @@
                         @endif
                     </td>
 
-                    <!-- Created -->
                     <td>
                         <span title="{{ $permission->created_at->format('Y-m-d H:i:s') }}">
                             {{ $permission->created_at->format('Y-m-d') }}
                         </span>
                     </td>
 
-                    <!-- Actions -->
+                    {{-- ════════════════════════════════════════════════════
+                         Actions (Smart inline / dropdown based on count)
+                    ════════════════════════════════════════════════════ --}}
                     <td>
-                        <div class="btn-list">
-                            <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary" 
-                                    onclick="viewPermission({{ $permission->id }})"
-                                    title="{{ __('dashboard.permissions.index.view_details') }}"
-                                    aria-label="{{ __('dashboard.permissions.index.view_permission_details') }} {{ $permission->name }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                    <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                                    <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
-                                </svg>
-                            </button>
-                            
-                            <button type="button" class="btn btn-sm btn-icon btn-ghost-primary" 
-                                    onclick="editPermission({{ $permission->id }})"
-                                    title="{{ __('dashboard.permissions.index.edit') }}"
-                                    aria-label="{{ __('dashboard.permissions.index.edit_permission') }} {{ $permission->name }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                    <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
-                                    <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
-                                    <path d="M16 5l3 3" />
-                                </svg>
-                            </button>
-                            
-                            <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary toggle-status-btn" 
-                                    onclick="togglePermissionStatus({{ $permission->id }}, this)"
-                                    title="{{ __('dashboard.permissions.index.toggle_status') }}"
-                                    aria-label="{{ __('dashboard.permissions.index.toggle_permission_status') }} {{ $permission->name }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                    <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
-                                    <path d="M8 12l2 2l4 -4" />
-                                </svg>
-                            </button>
-                            
-                            <button type="button" class="btn btn-sm btn-icon btn-ghost-danger delete-btn" 
-                                    onclick="deletePermission({{ $permission->id }}, this)"
-                                    title="{{ __('dashboard.permissions.index.delete') }}"
-                                    aria-label="{{ __('dashboard.permissions.index.delete_permission') }} {{ $permission->name }}">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                    <path d="M4 7l16 0" />
-                                    <path d="M10 11l0 6" />
-                                    <path d="M14 11l0 6" />
-                                    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-                                </svg>
-                            </button>
+                        @php
+                            /* ── Collect available actions for this permission ──────── */
+                            $actions = [];
+
+                            // 1) View — always available
+                            $actions[] = [
+                                'key'  => 'view',
+                                'type' => 'button',
+                                'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
+                                'onclick' => "viewPermission({$permission->id})",
+                                'title' => __('dashboard.permissions.index.view_details'),
+                                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg>',
+                            ];
+
+                            // 2) Edit — always available
+                            $actions[] = [
+                                'key'  => 'edit',
+                                'type' => 'button',
+                                'class' => 'btn btn-sm btn-icon btn-ghost-primary',
+                                'onclick' => "editPermission({$permission->id})",
+                                'title' => __('dashboard.permissions.index.edit'),
+                                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" /><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" /><path d="M16 5l3 3" /></svg>',
+                            ];
+
+                            // 3) Toggle Status — always available
+                            $actions[] = [
+                                'key'  => 'toggle',
+                                'type' => 'button',
+                                'class' => 'btn btn-sm btn-icon btn-ghost-secondary toggle-status-btn',
+                                'onclick' => "togglePermissionStatus({$permission->id}, this)",
+                                'title' => __('dashboard.permissions.index.toggle_status'),
+                                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M8 12l2 2l4 -4" /></svg>',
+                            ];
+
+                            // 4) Delete — always available
+                            $actions[] = [
+                                'key'  => 'delete',
+                                'type' => 'button',
+                                'class' => 'btn btn-sm btn-icon btn-ghost-danger delete-btn',
+                                'onclick' => "deletePermission({$permission->id}, this)",
+                                'title' => __('dashboard.permissions.index.delete'),
+                                'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg>',
+                            ];
+
+                            /* ── Threshold: if total actions > 3 → use dropdown ─ */
+                            $threshold   = 3;
+                            $total       = count($actions);
+                            $useDropdown = $total > $threshold;
+
+                            if ($useDropdown) {
+                                // First 2 actions shown inline
+                                $inlineActions = array_slice($actions, 0, 2);
+                                $dropdownActions = array_slice($actions, 2);
+                            } else {
+                                $inlineActions   = $actions;
+                                $dropdownActions = [];
+                            }
+                        @endphp
+
+                        <div class="btn-list flex-nowrap">
+
+                            {{-- ─ Inline buttons ──────────────────────────── --}}
+                            @foreach($inlineActions as $action)
+                                <button type="button"
+                                        class="{{ $action['class'] }}"
+                                        onclick="{{ $action['onclick'] }}"
+                                        title="{{ $action['title'] }}"
+                                        aria-label="{{ $action['title'] }} {{ $permission->name }}">
+                                    {!! $action['icon'] !!}
+                                </button>
+                            @endforeach
+
+                            {{-- ── Dropdown for remaining actions ──────────── --}}
+                            @if($useDropdown)
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                            data-bs-toggle="dropdown" aria-expanded="false"
+                                            title="{{ __('dashboard.permissions.index.more_actions') }}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                            <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                            <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                            <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
+                                        </svg>
+                                    </button>
+                                    <div class="dropdown-menu dropdown-menu-end">
+                                        @foreach($dropdownActions as $action)
+                                            @if($action['key'] === 'toggle')
+                                                <button type="button" class="dropdown-item" onclick="togglePermissionStatus({{ $permission->id }}, this)">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                        <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+                                                        <path d="M8 12l2 2l4 -4" />
+                                                    </svg>
+                                                    {{ __('dashboard.permissions.index.toggle_status') }}
+                                                </button>
+                                            @elseif($action['key'] === 'delete')
+                                                <div class="dropdown-divider"></div>
+                                                <button type="button" class="dropdown-item text-danger" onclick="deletePermission({{ $permission->id }}, this)">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                        <path d="M4 7l16 0" />
+                                                        <path d="M10 11l0 6" />
+                                                        <path d="M14 11l0 6" />
+                                                        <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+                                                        <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+                                                    </svg>
+                                                    {{ __('dashboard.permissions.index.delete') }}
+                                                </button>
+                                            @endif
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
                         </div>
                     </td>
                 </tr>
@@ -367,11 +417,6 @@
     @include('dashboard.permissions.partials.modal-show')
 @endsection
 
-<!-- ════════════════════════════════════════════════════════════════════════
-     PAGE-SPECIFIC SCRIPTS
-     The component handles: select-all, row-checkboxes, bulk-bar show/hide.
-     This section only handles: bulk-delete, toggle-status, delete-single, export.
-════════════════════════════════════════════════════════════════════════ -->
 @push('js')
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -388,30 +433,6 @@
                     timerProgressBar: true
                 });
                 return;
-            }
-
-            // Utility function to escape HTML
-            function escapeHtml(str) {
-                if (!str) return '';
-                const div = document.createElement('div');
-                div.textContent = str;
-                return div.innerHTML;
-            }
-
-            // Utility function to format dates
-            function formatDate(dateStr) {
-                if (!dateStr) return '-';
-                try {
-                    return new Date(dateStr).toLocaleString('{{ app()->getLocale() }}', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: '2-digit',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    });
-                } catch (e) {
-                    return dateStr;
-                }
             }
 
             // Toggle Permission Status
@@ -560,7 +581,6 @@
             // Bulk Delete Permissions
             window.bulkDeletePermissions = function() {
                 const permissionsTable = document.getElementById('permissions-table');
-                // Use the public API exposed by initDataTable()
                 const selectedIds = permissionsTable ? permissionsTable._getSelectedIds() : [];
                 
                 if (selectedIds.length === 0) {

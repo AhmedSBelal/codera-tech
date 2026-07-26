@@ -135,7 +135,7 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">{{ __('dashboard.groups.members.create.delivery_mode') }}</label>
-                                <input type="text" class="form-control" value="{{ ucfirst($group->delivery_mode) }}" disabled>
+                                <input type="text" class="form-control" value="{{ $group->delivery_mode->label() }}" disabled>
                             </div>
                         </div>
 
@@ -168,7 +168,7 @@
                                 <tr>
                                     <td>
                                         {{ __('dashboard.groups.members.create.base_price') }}
-                                        <span class="text-muted">({{ ucfirst($group->delivery_mode) }})</span>
+                                        <span class="text-muted">({{ $group->delivery_mode->label() }})</span>
                                     </td>
                                     <td class="text-end fw-bold">{{ number_format($basePrice, 2) }}</td>
                                 </tr>
