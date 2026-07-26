@@ -195,6 +195,7 @@
                     <!-- Basic Details -->
                     <h4 class="mb-3">{{ __('dashboard.lectures.show.basic_details') }}</h4>
                     <div class="row g-3 mb-4">
+                        
                         <div class="col-md-6">
                             <div class="d-flex align-items-center p-3 bg-light-lt rounded border-start border-4 border-primary">
                                 <div class="avatar avatar-md bg-primary-lt text-primary me-3">

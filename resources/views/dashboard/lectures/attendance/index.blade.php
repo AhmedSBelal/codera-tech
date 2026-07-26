@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard/lectures/attendance/index.blade.php --}}
+<!-- resources/views/dashboard/lectures/attendance/index.blade.php -->
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.lectures.attendance.index.title') . ' - ' . $lecture->group->code . ' #' . $lecture->lecture_number)
@@ -10,28 +10,12 @@
 
 @section('page-actions')
   <a href="{{ route('dashboard.lectures.show', $lecture->slug) }}" class="btn btn-ghost-secondary">
-    <i class="ti ti-arrow-left me-2"></i>{{ __('dashboard.lectures.attendance.index.back_to_lecture') }}
+    <x-icon name="arrow-left" class="icon me-2" />
+    {{ __('dashboard.lectures.attendance.index.back_to_lecture') }}
   </a>
 @endsection
 
 @section('content')
-  <!-- ════════════════════════════════════════════════════
-            Success/Error Messages
-        ═══════════════════════════════════════════════════ -->
-  {{-- @if(session('success'))
-    <div class="alert alert-success alert-dismissible" role="alert">
-      <i class="ti ti-check me-2"></i>{{ session('success') }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  @endif
-
-  @if(session('error'))
-    <div class="alert alert-danger alert-dismissible" role="alert">
-      <i class="ti ti-alert-circle me-2"></i>{{ session('error') }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-    </div>
-  @endif --}}
-
   <!-- ════════════════════════════════════════════════════
             Lecture Info Banner
         ════════════════════════════════════════════════════ -->
@@ -43,7 +27,7 @@
             <div class="col-md-6">
               <div class="d-flex align-items-center">
                 <div class="avatar avatar-lg bg-primary-lt text-primary me-3">
-                  <i class="ti ti-book"></i>
+                  <x-icon name="book" class="icon" />
                 </div>
                 <div>
                   <div class="fw-bold">{{ $lecture->group->code }} - {{ $lecture->group->course->title ?? '' }}</div>
@@ -57,17 +41,20 @@
             </div>
             <div class="col-md-6 text-md-end mt-2 mt-md-0">
               @php
-                $statusColors = [
-                  'scheduled' => 'primary',
-                  'delivered' => 'success',
-                  'cancelled' => 'danger',
-                  'postponed' => 'warning',
-                ];
+                $lectureStatus = $lecture->status instanceof \App\Enums\LectureStatus 
+                    ? $lecture->status 
+                    : \App\Enums\LectureStatus::tryFrom($lecture->status->value ?? $lecture->status);
               @endphp
-              <span
-                class="badge bg-{{ $statusColors[$lecture->status->value] ?? 'secondary' }}-lt text-{{ $statusColors[$lecture->status->value] ?? 'secondary' }}">
-                {{ $lecture->status->label() }}
-              </span>
+              @if($lectureStatus)
+                <span class="badge bg-{{ $lectureStatus->color() }}-lt text-{{ $lectureStatus->color() }}">
+                  <x-icon name="{{ $lectureStatus->icon() }}" class="icon icon-sm me-1" />
+                  {{ $lectureStatus->label() }}
+                </span>
+              @else
+                <span class="badge bg-secondary-lt text-secondary">
+                  {{ $lecture->status->label() ?? ucfirst($lecture->status->value ?? $lecture->status) }}
+                </span>
+              @endif
             </div>
           </div>
         </div>
@@ -75,7 +62,7 @@
     </div>
   </div>
 
-  <!-- ════════════════════════════════════════════════════
+  <!-- ═══════════════════════════════════════════════════
             Stats Cards
         ════════════════════════════════════════════════════ -->
   <div class="row row-deck row-cards mb-3">
@@ -84,13 +71,12 @@
         <div class="card-body">
           <div class="d-flex align-items-center">
             <div class="flex-grow-1">
-              <div class="text-truncate text-muted small">{{ __('dashboard.lectures.attendance.index.total_students') }}
-              </div>
+              <div class="text-truncate text-muted small">{{ __('dashboard.lectures.attendance.index.total_students') }}</div>
               <div class="h1 mb-0">{{ $stats['total'] }}</div>
             </div>
             <div class="ms-3">
-              <div class="avatar avatar-md bg-light text-muted">
-                <i class="ti ti-users"></i>
+              <div class="avatar avatar-md bg-primary-lt text-primary">
+                <x-icon name="users" class="icon" />
               </div>
             </div>
           </div>
@@ -108,7 +94,7 @@
             </div>
             <div class="ms-3">
               <div class="avatar avatar-md bg-success-lt text-success">
-                <i class="ti ti-check"></i>
+                <x-icon name="check" class="icon" />
               </div>
             </div>
           </div>
@@ -126,7 +112,7 @@
             </div>
             <div class="ms-3">
               <div class="avatar avatar-md bg-warning-lt text-warning">
-                <i class="ti ti-clock"></i>
+                <x-icon name="clock" class="icon" />
               </div>
             </div>
           </div>
@@ -144,7 +130,7 @@
             </div>
             <div class="ms-3">
               <div class="avatar avatar-md bg-danger-lt text-danger">
-                <i class="ti ti-x"></i>
+                <x-icon name="x" class="icon" />
               </div>
             </div>
           </div>
@@ -179,7 +165,7 @@
   </div>
 
   <!-- ════════════════════════════════════════════════════
-            Attendance Form (كل العمليات من هنا)
+            Attendance Form
         ════════════════════════════════════════════════════ -->
   <div class="row row-deck row-cards mb-3">
     <div class="col-12">
@@ -190,24 +176,23 @@
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">
-              <i class="ti ti-calendar-check me-2"></i>
+              <x-icon name="clipboard-check" class="icon me-2" />
               {{ __('dashboard.lectures.attendance.index.attendance_records') }}
             </h3>
             <div class="card-actions">
               <button type="button" class="btn btn-sm btn-ghost-success" id="mark-all-present">
-                <i class="ti ti-check me-1"></i>{{ __('dashboard.lectures.attendance.index.mark_all_present') }}
+                <x-icon name="check" class="icon me-1" />
+                {{ __('dashboard.lectures.attendance.index.mark_all_present') }}
               </button>
               <button type="button" class="btn btn-sm btn-ghost-danger" id="mark-all-absent">
-                <i class="ti ti-x me-1"></i>{{ __('dashboard.lectures.attendance.index.mark_all_absent') }}
+                <x-icon name="x" class="icon me-1" />
+                {{ __('dashboard.lectures.attendance.index.mark_all_absent') }}
               </button>
-              {{-- <form action="{{ route('dashboard.lectures.attendance.regenerate', $lecture->slug) }}" method="POST"
-                class="d-inline ms-2">
-                @csrf
-                <button type="submit" class="btn btn-sm btn-ghost-secondary"
-                  onclick="return confirm('{{ __('dashboard.lectures.attendance.index.confirm_regenerate') }}')">
-                  <i class="ti ti-refresh me-1"></i>{{ __('dashboard.lectures.attendance.index.regenerate_records') }}
-                </button>
-              </form> --}}
+              {{-- ✅ زر Regenerate - type="button" عشان نتجنب nested forms --}}
+              <button type="button" class="btn btn-sm btn-ghost-secondary ms-2" id="regenerate-btn">
+                <x-icon name="refresh" class="icon me-1" />
+                {{ __('dashboard.lectures.attendance.index.regenerate_records') }}
+              </button>
             </div>
           </div>
           <div class="card-body">
@@ -218,20 +203,23 @@
                     <tr>
                       <th style="width: 22%;">{{ __('dashboard.lectures.attendance.index.student') }}</th>
                       <th class="text-center" style="width: 10%;">
-                        <i class="ti ti-check text-success"></i> {{ __('dashboard.lectures.attendance.index.present') }}
+                        <x-icon name="check" class="icon icon-sm text-success" />
+                        {{ __('dashboard.lectures.attendance.index.present') }}
                       </th>
                       <th class="text-center" style="width: 10%;">
-                        <i class="ti ti-clock text-warning"></i> {{ __('dashboard.lectures.attendance.index.late') }}
+                        <x-icon name="clock" class="icon icon-sm text-warning" />
+                        {{ __('dashboard.lectures.attendance.index.late') }}
                       </th>
                       <th class="text-center" style="width: 10%;">
-                        <i class="ti ti-x text-danger"></i> {{ __('dashboard.lectures.attendance.index.absent') }}
+                        <x-icon name="x" class="icon icon-sm text-danger" />
+                        {{ __('dashboard.lectures.attendance.index.absent') }}
                       </th>
                       <th class="text-center" style="width: 10%;">
-                        <i class="ti ti-shield-check text-info"></i> {{ __('dashboard.lectures.attendance.index.excused') }}
+                        <x-icon name="shield-check" class="icon icon-sm text-info" />
+                        {{ __('dashboard.lectures.attendance.index.excused') }}
                       </th>
                       <th style="width: 10%;">{{ __('dashboard.lectures.attendance.index.minutes_late') }}</th>
                       <th style="width: 18%;">{{ __('dashboard.lectures.attendance.index.notes') }}</th>
-                      {{-- <th class="w-1">{{ __('dashboard.lectures.attendance.index.actions') }}</th> --}}
                     </tr>
                   </thead>
                   <tbody>
@@ -244,8 +232,9 @@
                         <tr>
                           <td>
                             <div class="d-flex align-items-center">
-                              <span class="avatar avatar-sm me-2"
-                                style="background-image: url({{ $member->student->avatar ?? asset('defaults/images/user-default.png') }})"></span>
+                              <span class="avatar avatar-sm me-2 bg-secondary-lt text-secondary">
+                                <x-icon name="user" class="icon" />
+                              </span>
                               <div>
                                 <div class="fw-bold">{{ $member->student->name }}</div>
                                 <small class="text-muted">{{ $member->student->email ?? '' }}</small>
@@ -280,21 +269,7 @@
                               name="attendances[{{ $loop->index }}][notes]" rows="2"
                               placeholder="{{ __('dashboard.lectures.attendance.index.optional') }}"
                               style="resize: vertical; min-height: 60px;">{{ $attendance?->notes ?? '' }}</textarea>
-                          {{-- </td>
-                          <td>
-                            @if($attendance)
-                              <form
-                                action="{{ route('dashboard.lectures.attendance.destroy', [$lecture->slug, $attendance->id]) }}"
-                                method="POST" class="d-inline delete-form">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-icon btn-ghost-danger"
-                                  title="{{ __('dashboard.lectures.attendance.index.delete') }}" data-bs-toggle="tooltip">
-                                  <i class="ti ti-trash"></i>
-                                </button>
-                              </form>
-                            @endif
-                          </td> --}}
+                          </td>
                         </tr>
                       @endif
                     @endforeach
@@ -303,7 +278,7 @@
               </div>
             @else
               <div class="text-center py-5">
-                <i class="ti ti-users-off display-1 text-muted"></i>
+                <x-icon name="users-off" class="icon icon-4x text-muted" />
                 <p class="mt-3 text-muted">{{ __('dashboard.lectures.attendance.index.no_students') }}</p>
               </div>
             @endif
@@ -311,7 +286,8 @@
           <div class="card-footer">
             <div class="d-flex justify-content-end">
               <button type="submit" class="btn btn-primary" id="submit-btn">
-                <i class="ti ti-device-floppy me-2"></i>{{ __('dashboard.lectures.attendance.index.save_attendance') }}
+                <x-icon name="save" class="icon me-2" />
+                {{ __('dashboard.lectures.attendance.index.save_attendance') }}
               </button>
             </div>
           </div>
@@ -319,6 +295,11 @@
       </form>
     </div>
   </div>
+
+  {{-- ✅ Form الـ Regenerate منفصل بره الـ attendance-form --}}
+  <form id="regenerate-form" action="{{ route('dashboard.lectures.attendance.regenerate', $lecture->slug) }}" method="POST" class="d-none">
+    @csrf
+  </form>
 @endsection
 
 @push('js')
@@ -326,6 +307,8 @@
     document.addEventListener('DOMContentLoaded', function () {
       const form = document.getElementById('attendance-form');
       const submitBtn = document.getElementById('submit-btn');
+      const regenerateForm = document.getElementById('regenerate-form');
+      const regenerateBtn = document.getElementById('regenerate-btn');
 
       // Mark All Present
       document.getElementById('mark-all-present')?.addEventListener('click', function () {
@@ -344,6 +327,36 @@
         });
         document.querySelectorAll('.minutes-late-input').forEach(input => {
           input.value = '';
+        });
+      });
+
+      // ✅ Regenerate with SweetAlert2
+      regenerateBtn?.addEventListener('click', function () {
+        Swal.fire({
+          title: '{{ __("dashboard.lectures.attendance.index.regenerate_confirm_title") ?? "إعادة إنشاء سجلات الحضور؟" }}',
+          text: '{{ __("dashboard.lectures.attendance.index.regenerate_confirm_text") ?? "سيتم إضافة الطلاب الجدد فقط. السجلات الموجودة لن تتأثر." }}',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#206bc4',
+          cancelButtonColor: '#6c757d',
+          confirmButtonText: '{{ __("dashboard.lectures.attendance.index.yes_regenerate") ?? "نعم، إعادة الإنشاء" }}',
+          cancelButtonText: '{{ __("dashboard.lectures.attendance.index.cancel") ?? "إلغاء" }}',
+          reverseButtons: true,
+        }).then((result) => {
+          if (result.isConfirmed) {
+            // إظهار loading
+            Swal.fire({
+              title: '{{ __("dashboard.lectures.attendance.index.regenerating") ?? "جاري إعادة الإنشاء..." }}',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+              didOpen: () => {
+                Swal.showLoading();
+              }
+            });
+            
+            // Submit الـ form
+            regenerateForm.submit();
+          }
         });
       });
 

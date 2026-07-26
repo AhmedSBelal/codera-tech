@@ -230,19 +230,16 @@ Route::prefix('dashboard')
             // Student Evaluations Routes
             Route::prefix('student-evaluations')->name('student-evaluations.')->group(function () {
                 Route::get('/', [StudentEvaluationController::class, 'index'])->name('index');
-                Route::get('/{evaluation}', [StudentEvaluationController::class, 'show'])->name('show');
-                Route::delete('/{evaluation}', [StudentEvaluationController::class, 'destroy'])->name('destroy');
+                Route::post('/', [StudentEvaluationController::class, 'store'])->name('store');
+                Route::put('/{evaluation}', [StudentEvaluationController::class, 'update'])->name('update');
                 Route::post('/{evaluation}/regenerate-token', [StudentEvaluationController::class, 'regenerateToken'])->name('regenerate-token');
             });
 
             // Instructor Evaluations Routes
             Route::prefix('instructor-evaluations')->name('instructor-evaluations.')->group(function () {
-                Route::get('/', [InstructorEvaluationController::class, 'index'])->name('index');
-                Route::get('/{evaluation}', [InstructorEvaluationController::class, 'show'])->name('show');
-                Route::post('/', [InstructorEvaluationController::class, 'store'])->name('store');
-                Route::post('/bulk', [InstructorEvaluationController::class, 'bulkStore'])->name('bulk-store');
-                Route::put('/{evaluation}', [InstructorEvaluationController::class, 'update'])->name('update');
-                Route::delete('/{evaluation}', [InstructorEvaluationController::class, 'destroy'])->name('destroy');
+                Route::get('/', [\App\Http\Controllers\Dashboard\InstructorEvaluationController::class, 'index'])->name('index');
+                Route::post('/', [\App\Http\Controllers\Dashboard\InstructorEvaluationController::class, 'store'])->name('store');
+                Route::put('/{evaluationId}', [\App\Http\Controllers\Dashboard\InstructorEvaluationController::class, 'update'])->name('update');
             });
         });
         

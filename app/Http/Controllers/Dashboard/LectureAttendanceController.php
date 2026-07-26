@@ -155,26 +155,26 @@ class LectureAttendanceController extends Controller
     /**
      * إعادة توليد سجلات الحضور
      */
-    // public function regenerate(Request $request, Lecture $lecture)
-    // {
-    //     // abort_unless(auth()->user()->can('manage-attendance'), 403);
+    public function regenerate(Request $request, Lecture $lecture)
+    {
+        // abort_unless(auth()->user()->can('manage-attendance'), 403);
 
-    //     try {
-    //         $createdCount = $lecture->generateAttendanceRecords();
+        try {
+            $createdCount = $lecture->generateAttendanceRecords();
 
-    //         return redirect()
-    //             ->back()
-    //             ->with('success', __('dashboard.lectures.attendance.attendance_regenerated_successfully', ['count' => $createdCount]));
+            return redirect()
+                ->back()
+                ->with('success', __('dashboard.lectures.attendance.attendance_regenerated_successfully', ['count' => $createdCount]));
 
-    //     } catch (\Exception $e) {
-    //         \Log::error('Attendance regeneration failed', [
-    //             'lecture_id' => $lecture->id,
-    //             'error' => $e->getMessage(),
-    //         ]);
+        } catch (\Exception $e) {
+            \Log::error('Attendance regeneration failed', [
+                'lecture_id' => $lecture->id,
+                'error' => $e->getMessage(),
+            ]);
 
-    //         return redirect()
-    //             ->back()
-    //             ->with('error', __('dashboard.lectures.attendance.attendance_regeneration_failed'));
-    //     }
-    // }
+            return redirect()
+                ->back()
+                ->with('error', __('dashboard.lectures.attendance.attendance_regeneration_failed'));
+        }
+    }
 }

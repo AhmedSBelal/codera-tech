@@ -26,6 +26,8 @@ return new class extends Migration
             $table->text('student_feedback')->nullable(); // ملاحظات الطالب على المحاضر
             $table->string('evaluation_token')->nullable();
             $table->timestamp('token_expires_at')->nullable();
+            $table->timestamp('submitted_at')->nullable();
+
             
             $table->timestamps();
             $table->softDeletes();
