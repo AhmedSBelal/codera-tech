@@ -19,7 +19,7 @@ return new class extends Migration {
             $table->date('payment_date');
             $table->string('payment_method'); // تم التغيير إلى string
             $table->string('transaction_id')->nullable();
-                     $table->string('receipt_image')->nullable(); 
+            $table->string('receipt_image')->nullable(); 
             $table->text('notes')->nullable();
 
             $table->unsignedBigInteger('received_by')->nullable();

@@ -2,70 +2,125 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\GroupMember;
-use App\Models\Installment;
-use App\Models\Group;
-use Illuminate\Http\Request;
 use App\Enums\InstallmentStatus;
-use Illuminate\Http\JsonResponse;
+use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
+use App\Models\Group;
+use App\Models\Installment;
+use App\Models\Payment;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class InstallmentController extends Controller
 {
     public function index(Request $request)
     {
-
         abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_INSTALLMENTS->value), 403);
 
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
-        $installments = Installment::with(['groupMember', 'groupMember.group', 'payment'])
-            ->when($request->status, function ($query, $status) {
-                return $query->where('status', $status);
+
+        $installments = Installment::query()
+            ->select('installments.*')
+            ->with(['groupMember', 'groupMember.group', 'groupMember.student', 'payments'])
+            // ═══ Joins عشان نقدر نرتب على تاريخ المحاضرة الحقيقي ═══
+            ->leftJoin('group_members', 'group_members.id', '=', 'installments.group_member_id')
+            ->leftJoin('groups', 'groups.id', '=', 'group_members.group_id')
+            ->leftJoin('lectures', function ($join) {
+                $join->on('lectures.group_id', '=', 'groups.id')
+                    ->on('lectures.lecture_number', '=', 'installments.due_on_lecture_number');
             })
+            // ✅ Status Filter
+            ->when($request->status, function ($query, $status) {
+                return $query->where('installments.status', $status);
+            })
+            // ✅ Group Filter
             ->when($request->group_id, function ($query, $groupId) {
-                return $query->whereHas('groupMember', function ($q) use ($groupId) {
-                    $q->where('group_id', $groupId);
+                return $query->where('group_members.group_id', $groupId);
+            })
+            // ✅ Search Filter (اسم الطالب + الإيميل + رقم القسط) - اتحطت جوه مجموعة واحدة
+            //    عشان ما تكسرش باقي الفلاتر (كانت orWhere على مستوى الكويري كله قبل كده وده باغ)
+            ->when($request->search, function ($query, $search) {
+                return $query->where(function ($q) use ($search) {
+                    $q->whereHas('groupMember.student', function ($qq) use ($search) {
+                        $qq->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                    })
+                        ->orWhere('installments.installment_number', 'like', "%{$search}%");
                 });
             })
-            ->orderBy('due_on_lecture_number')
-            ->paginate($perPage);
+            // ═══ الترتيب المطلوب ═══
+            // 1) المدفوع بالكامل (paid) دايمًا آخر حاجة
+            ->orderByRaw("CASE WHEN installments.status = 'paid' THEN 1 ELSE 0 END ASC")
+            // 2) اللي معاهوش تاريخ استحقاق (مفيش محاضرة مرتبطة) يتحط بعد اللي ليه تاريخ
+            ->orderByRaw('lectures.date IS NULL')
+            // 3) الأقرب في التاريخ الأول
+            ->orderBy('lectures.date', 'asc')
+            // 4) لو نفس اليوم: اللي المتبقي عليه أكتر (يعني المفروض يدفع أكتر) الأول
+            ->orderBy('installments.remaining_amount', 'desc')
+            ->paginate($perPage)
+            ->withQueryString();
 
-        // Get all groups for the filter dropdown
         $groups = Group::all();
 
-        // Get count of overdue installments
+        // ═══ Stats ═══
+        $totalInstallments = Installment::count();
+        $paidCount = Installment::where('status', InstallmentStatus::PAID->value)->count();
         $overdueCount = Installment::where('status', InstallmentStatus::OVERDUE->value)->count();
 
-        return view('dashboard.installments.index', compact('installments', 'groups', 'overdueCount'));
+        $paymentRate = $totalInstallments > 0
+            ? round(($paidCount / $totalInstallments) * 100, 1)
+            : 0;
+
+        $stats = [
+            'total' => $totalInstallments,
+            'paid' => $paidCount,
+            'overdue' => $overdueCount,
+            'payment_rate' => $paymentRate,
+            'total_due' => (float) Installment::sum('due_amount'),
+            'total_collected' => (float) Installment::sum('paid_amount'),
+            'total_outstanding' => (float) Installment::sum('remaining_amount'),
+        ];
+
+        return view('dashboard.installments.index', compact('installments', 'groups', 'overdueCount', 'stats'));
     }
 
-    public function show(Installment $installment)
-    {
-        $installment->load([
-            'groupMember',
-            'groupMember.group',
-            'groupMember.group.course', // Load course with translations
-            'payment'
-        ]);
 
-        return view('dashboard.installments.show', compact('installment'));
-    }
-
-    public function updateStatus(Request $request, Installment $installment): JsonResponse
+    public function addPayment(Request $request, Installment $installment): JsonResponse
     {
+        if ($installment->isPaid()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This installment is already fully paid.',
+            ], 422);
+        }
+
         $request->validate([
-            'status' => 'required|in:' . implode(',', array_column(InstallmentStatus::cases(), 'value')),
-            'paid_at' => 'nullable|date'
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:' . (float) $installment->remaining_amount],
+            'payment_method' => 'required|in:' . implode(',', array_column(PaymentMethod::cases(), 'value')),
+            'payment_date' => 'required|date',
+            'transaction_id' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:500',
         ]);
 
-        $installment->update([
-            'status' => $request->status,
-            'paid_at' => $request->status === InstallmentStatus::PAID->value ?
-                ($request->paid_at ?? now()) : null
+        Payment::create([
+            'group_member_id' => $installment->group_member_id,
+            'installment_id' => $installment->id,
+            'amount' => $request->amount,
+            'payment_date' => $request->payment_date,
+            'payment_method' => $request->payment_method,
+            'transaction_id' => $request->transaction_id,
+            'notes' => $request->notes,
+            'received_by' => auth()->id(),
         ]);
 
-        return response()->json(['message' => 'Installment status updated successfully']);
+        $installment->registerPayment((float) $request->amount);
+
+        return response()->json([
+            'success' => true,
+            'message' => __('dashboard.installment.controller.payment_recorded_successfully'),
+            'status' => $installment->status->value,
+        ]);
     }
 
     public function getOverdueInstallments(): JsonResponse
@@ -80,13 +135,11 @@ class InstallmentController extends Controller
 
     public function markAsOverdue(): JsonResponse
     {
-        // Get current lecture number for each group
-        $groups = \App\Models\Group::with('lectures')->get();
+        $groups = Group::with('lectures')->get();
 
         foreach ($groups as $group) {
             $currentLectureNumber = $group->lectures()->where('status', 'completed')->count();
 
-            // Mark installments as overdue if their due lecture has passed
             Installment::whereHas('groupMember', function ($query) use ($group) {
                 $query->where('group_id', $group->id);
             })
@@ -130,12 +183,10 @@ class InstallmentController extends Controller
                 $installment = Installment::with(['groupMember', 'groupMember.student'])->findOrFail($installmentId);
                 $student = $installment->groupMember->student;
 
-                // Prepare message
                 $message = $customMessage ?: $this->getDefaultReminderMessage($installment);
 
                 $reminderSent = false;
 
-                // Send email if needed
                 if ($reminderMethod === 'email' || $reminderMethod === 'both') {
                     if ($student->email) {
                         \Mail::to($student->email)->send(new \App\Mail\InstallmentReminder($installment, $message));
@@ -145,7 +196,6 @@ class InstallmentController extends Controller
                     }
                 }
 
-                // Send SMS if needed
                 if ($reminderMethod === 'sms' || $reminderMethod === 'both') {
                     if ($student->phone) {
                         $this->sendSMS($student->phone, $message);
@@ -155,14 +205,12 @@ class InstallmentController extends Controller
                     }
                 }
 
-                // Count success only if at least one reminder was sent
                 if ($reminderSent) {
                     $successCount++;
                 } else {
                     $errorCount++;
                 }
 
-                // Log the reminder
                 $installment->reminders()->create([
                     'method' => $reminderMethod,
                     'message' => $message,
@@ -187,7 +235,7 @@ class InstallmentController extends Controller
         return response()->json([
             'success' => $successCount > 0,
             'message' => $responseMessage,
-            'errors' => $errors
+            'errors' => $errors,
         ]);
     }
 
@@ -202,18 +250,6 @@ class InstallmentController extends Controller
 
     private function sendSMS($phoneNumber, $message)
     {
-        // Implement your SMS sending logic here
-        // This could be using a service like Twilio, Nexmo, etc.
-        // For example:
-
-        // $twilio = new \Twilio\Rest\Client(config('services.twilio.sid'), config('services.twilio.token'));
-        // $twilio->messages->create(
-        //     $phoneNumber,
-        //     config('services.twilio.from'),
-        //     $message
-        // );
-
-        // For now, we'll just log it
         \Log::info("SMS sent to {$phoneNumber}: {$message}");
     }
 }

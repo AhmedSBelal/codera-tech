@@ -53,8 +53,6 @@ class LectureGeneratorService
         $existingLecturesCount = $group->lectures()->count(); // موجود فعلاً (ماضي + مستقبل بعد التنضيف)
         $lecturesToGenerate = $totalLecturesNeeded - $existingLecturesCount;
 
-        Log::debug($lecturesToGenerate);
-
         if ($lecturesToGenerate <= 0) {
             return; // العدد المطلوب خلص أو اتخطى، مفيش داعي نولّد
         }
@@ -69,7 +67,7 @@ class LectureGeneratorService
 
         $currentLectureNumber = (int) ($group->lectures()->withTrashed()->max('lecture_number') ?? 0);
         $currentDate = $startDate->copy();
-        $generatedCount = 0; // 👈 العداد الحقيقي بتاع المحاضرات اللي اتعملت فعلاً
+        $generatedCount = 0;
 
         while ($currentDate->lte($endDate) && $generatedCount < $lecturesToGenerate) {
             foreach ($schedules as $schedule) {

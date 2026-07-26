@@ -13,7 +13,6 @@ enum PaymentMethod: string
     case InstaPay = 'instapay';
     case CreditCard = 'credit_card';
     case Check = 'check';
-
     case Other = 'other';
 
     public function label(): string
@@ -28,28 +27,39 @@ enum PaymentMethod: string
             self::InstaPay => 'إنستا باي',
             self::CreditCard => 'بطاقة ائتمان',
             self::Check => 'شيك',
+            self::Other => 'أخرى',  // ✅ أضف ده
         };
     }
 
     public function icon(): string
     {
         return match($this) {
-            self::Cash => 'ti-wallet',
-            self::VodafoneCash => 'ti-device-mobile',
-            self::BankTransfer => 'ti-building-bank',
-            self::InstaPay => 'ti-credit-card',
-            default => 'ti-credit-card',
+            self::Cash => 'cash',
+            self::VodafoneCash => 'device-mobile',
+            self::OrangeCash => 'device-mobile',
+            self::EtisalatCash => 'device-mobile',
+            self::WePay => 'device-mobile',
+            self::BankTransfer => 'building-bank',
+            self::InstaPay => 'credit-card',
+            self::CreditCard => 'credit-card',
+            self::Check => 'check',
+            self::Other => 'help-circle',
         };
     }
 
     public function color(): string
     {
         return match($this) {
-            self::Cash => 'bg-green-lt',
-            self::VodafoneCash => 'bg-red-lt',
-            self::BankTransfer => 'bg-blue-lt',
-            self::InstaPay => 'bg-purple-lt',
-            default => 'bg-secondary-lt',
+            self::Cash => 'success',
+            self::VodafoneCash => 'danger',
+            self::OrangeCash => 'warning',
+            self::EtisalatCash => 'info',
+            self::WePay => 'primary',
+            self::BankTransfer => 'azure',
+            self::InstaPay => 'purple',
+            self::CreditCard => 'indigo',
+            self::Check => 'teal',
+            self::Other => 'secondary',
         };
     }
 

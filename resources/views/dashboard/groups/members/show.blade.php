@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard/groups/members/show.blade.php --}}
+<!-- resources/views/dashboard/groups/members/show.blade.php -->
 @extends('layouts.app')
 
 @section('page-pretitle', $group->code)
@@ -9,7 +9,7 @@
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.groups.members.edit', [$group->id, $member->id]) }}" class="btn btn-primary">
+    <a href="{{ route('dashboard.groups.members.edit', [$group, $member]) }}" class="btn btn-primary">
         <x-icon name="edit" class="icon me-2" />
         {{ __('dashboard.groups.members.edit.edit') }}
     </a>
@@ -23,9 +23,9 @@
 @section('content')
 <div class="row row-deck row-cards">
 
-    {{-- ─────────────────────────────────────────────
+    <!-- ─────────────────────────────────────────────
          Summary strip
-    ───────────────────────────────────────────── --}}
+    ───────────────────────────────────────────── -->
     <div class="col-12">
         <div class="card">
             <div class="card-body">
@@ -80,9 +80,9 @@
         </div>
     </div>
 
-    {{-- ─────────────────────────────────────────────
+    <!-- ─────────────────────────────────────────────
          Quick stat cards
-    ───────────────────────────────────────────── --}}
+    ───────────────────────────────────────────── -->
     <div class="col-sm-6 col-lg-3">
         <div class="card">
             <div class="card-body">
@@ -168,9 +168,9 @@
         </div>
     </div>
 
-    {{-- ─────────────────────────────────────────────
+    <!-- ─────────────────────────────────────────────
          Tabs
-    ───────────────────────────────────────────── --}}
+    ───────────────────────────────────────────── -->
     <div class="col-12">
         <div class="card">
             <div class="card-header">
@@ -211,7 +211,7 @@
             <div class="card-body">
                 <div class="tab-content">
 
-                    {{-- ── Overview ─────────────────────────────── --}}
+                    <!-- ── Overview ─────────────────────────────── -->
                     <div class="tab-pane active show" id="tab-overview">
                         <div class="row">
                             <div class="col-lg-6">
@@ -288,7 +288,7 @@
                         </div>
                     </div>
 
-                    {{-- ── Installments ─────────────────────────── --}}
+                    <!-- ── Installments ─────────────────────────── -->
                     <div class="tab-pane" id="tab-installments">
                         <x-data-table
                             id="installments-table"
@@ -347,7 +347,7 @@
                         </x-data-table>
                     </div>
 
-                    {{-- ── Payments ─────────────────────────────── --}}
+                    <!-- ── Payments ─────────────────────────────── -->
                     <div class="tab-pane" id="tab-payments">
                         <x-data-table
                             id="payments-table"
@@ -417,7 +417,7 @@
                         </x-data-table>
                     </div>
 
-                    {{-- ── Attendance ────────────────────────────── --}}
+                    <!-- ── Attendance ────────────────────────────── -->
                     <div class="tab-pane" id="tab-attendance">
                         <div class="row mb-3 g-2">
                             <div class="col-auto">
@@ -505,7 +505,7 @@
                         </x-data-table>
                     </div>
 
-                    {{-- ── Discounts ─────────────────────────────── --}}
+                    <!-- ── Discounts ─────────────────────────────── -->
                     <div class="tab-pane" id="tab-discounts">
                         <h4>{{ __('dashboard.groups.members.group_discounts') }}</h4>
                         @if($group->discounts->isEmpty())

@@ -1,434 +1,635 @@
-{{-- resources/views/dashboard/installments/index.blade.php --}}
+<!-- resources/views/dashboard/installments/index.blade.php -->
 @extends('layouts.app')
 
-@section('page-title', __('Installments'))
-@section('page-pretitle', __('Financial Management'))
+@section('page-title', __('dashboard.installment.index.installments'))
+@section('page-pretitle', __('dashboard.installment.index.financial_management'))
 
 @section('page-header')
-    <!-- This ensures the section has content -->
+  <!-- This ensures the section has content -->
 @endsection
 
 @section('page-actions')
-  <a href="{{ route('dashboard.installments.overdue') }}" class="btn btn-danger me-2">
-    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-      <path d="M12 3c7.2 0 9 1.66 9 5c0 1.97 -1.46 3.5 -3.62 4.46" />
-      <path d="M12 3c-7.2 0 -9 1.66 -9 5c0 1.97 1.46 3.5 3.62 4.46" />
-      <path d="M12 12v9" />
-    </svg>
-    {{ __('Overdue Installments') }}
-    @if ($overdueCount > 0)
-      <span class="badge bg-red ms-1">{{ $overdueCount }}</span>
-    @endif
-  </a>
+<!-- -->
 @endsection
 
 @section('content')
-<div class="row">
-  <div class="col-12">
-    <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">{{ __('Installments List') }}</h3>
-        <div class="card-actions">
-          <div class="dropdown">
-            <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-              </svg>
-            </a>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a href="{{ route('dashboard.installments.index', ['export' => 'csv']) }}" class="dropdown-item">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon dropdown-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                </svg>
-                {{ __('Export to CSV') }}
-              </a>
-              <a href="{{ route('dashboard.installments.index', ['export' => 'pdf']) }}" class="dropdown-item">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon dropdown-item-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                  <path d="M14 3v4a1 1 0 0 0 1 1h4" />
-                  <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" />
-                </svg>
-                {{ __('Export to PDF') }}
-              </a>
+  <!-- ═══ Stats Cards ═══ -->
+  <div class="row row-deck row-cards mb-3">
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <div class="text-truncate">{{ __('dashboard.installment.index.payment_rate') ?? 'Payment Rate' }}</div>
+              <div class="h1 mb-0 text-primary">{{ $stats['payment_rate'] }}%</div>
             </div>
+            <div class="ms-3">
+              <div class="avatar avatar-md bg-primary-lt text-primary">
+                <x-icon name="percentage" class="icon" />
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 text-muted small">
+            {{ $stats['paid'] }} / {{ $stats['total'] }} {{ __('dashboard.installment.index.paid') }}
           </div>
         </div>
       </div>
-      
-      <div class="card-body border-bottom py-3">
-        <div class="d-flex">
-          <div class="text-muted">
-            {{ __('Show') }}
-            <div class="mx-2 d-inline-block">
-              <select class="form-select form-select-sm" id="perPage">
-                <option value="10" {{ request('per_page', 10) == 10 ? 'selected' : '' }}>10</option>
-                <option value="25" {{ request('per_page', 10) == 25 ? 'selected' : '' }}>25</option>
-                <option value="50" {{ request('per_page', 10) == 50 ? 'selected' : '' }}>50</option>
-                <option value="100" {{ request('per_page', 10) == 100 ? 'selected' : '' }}>100</option>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <div class="text-truncate">{{ __('dashboard.installment.index.total_collected') ?? 'Total Collected' }}
+              </div>
+              <div class="h1 mb-0 text-success">{{ number_format($stats['total_collected'], 2) }}</div>
+            </div>
+            <div class="ms-3">
+              <div class="avatar avatar-md bg-success-lt text-success">
+                <x-icon name="cash" class="icon" />
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 text-muted small">EGP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <div class="text-truncate">{{ __('dashboard.installment.index.total_outstanding') ?? 'Outstanding' }}</div>
+              <div class="h1 mb-0 text-info">{{ number_format($stats['total_outstanding'], 2) }}</div>
+            </div>
+            <div class="ms-3">
+              <div class="avatar avatar-md bg-info-lt text-info">
+                <x-icon name="wallet" class="icon" />
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 text-muted small">EGP</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-grow-1">
+              <div class="text-truncate">{{ __('dashboard.installment.index.overdue') }}</div>
+              <div class="h1 mb-0 text-danger">{{ $stats['overdue'] }}</div>
+            </div>
+            <div class="ms-3">
+              <div class="avatar avatar-md bg-danger-lt text-danger">
+                <x-icon name="alert-triangle" class="icon" />
+              </div>
+            </div>
+          </div>
+          <div class="mt-2 text-muted small">
+            {{ __('dashboard.installment.index.out_of') ?? 'out of' }} {{ $stats['total'] }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Filters ═══ -->
+  <x-table-filter :action="route('dashboard.installments.index')"
+    :search-placeholder="__('dashboard.installment.index.Search...')">
+    <div class="col-md-3">
+      <label class="form-label">{{ __('dashboard.installment.index.status') }}</label>
+      <select name="status" class="form-select">
+        <option value="">{{ __('dashboard.installment.index.all') }}</option>
+        <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>
+          {{ __('dashboard.installment.index.pending') }}</option>
+        <option value="partially_paid" {{ request('status') == 'partially_paid' ? 'selected' : '' }}>
+          {{ __('dashboard.installment.index.partially_paid') ?? 'Partially Paid' }}</option>
+        <option value="paid" {{ request('status') == 'paid' ? 'selected' : '' }}>
+          {{ __('dashboard.installment.index.paid') }}</option>
+        <option value="overdue" {{ request('status') == 'overdue' ? 'selected' : '' }}>
+          {{ __('dashboard.installment.index.overdue') }}</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">{{ __('dashboard.installment.index.group') }}</label>
+      <select name="group_id" class="form-select">
+        <option value="">{{ __('dashboard.installment.index.all_groups') }}</option>
+        @foreach($groups as $group)
+          <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>{{ $group->code }}
+          </option>
+        @endforeach
+      </select>
+    </div>
+  </x-table-filter>
+
+  <!-- ═══ Installments Table ═══ -->
+  <div class="row row-deck row-cards mb-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            <x-icon name="cash" class="icon me-2" />
+            {{ __('dashboard.installment.index.installments_list') }}
+          </h3>
+        </div>
+
+        <x-data-table id="installments-table" :show-checkboxes="false" :has-rows="$installments->isNotEmpty()"
+          :empty-title="__('dashboard.installment.index.no_installments_found')"
+          :empty-subtitle="__('dashboard.installment.index.try_adjusting_filters')" :empty-colspan="8">
+          <x-slot:header>
+            <th>{{ __('dashboard.installment.index.student_name') }}</th>
+            <th>{{ __('dashboard.installment.index.group') }}</th>
+            <th class="text-center">{{ __('dashboard.installment.index.installment_number') }}</th>
+            <th>{{ __('dashboard.installment.index.due_amount') }}</th>
+            <th>{{ __('dashboard.installment.index.status') }}</th>
+            <th>{{ __('dashboard.installment.index.due_date') }}</th>
+            <th>{{ __('dashboard.installment.index.paid_date') }}</th>
+            <th class="w-1">{{ __('dashboard.installment.index.actions') }}</th>
+          </x-slot:header>
+
+          <x-slot:emptyIcon>
+            <x-icon name="cash" class="icon icon-4x text-muted" />
+          </x-slot:emptyIcon>
+
+          <x-slot:emptyAction>
+            <a href="{{ route('dashboard.installments.index') }}" class="btn btn-primary">
+              <x-icon name="refresh" class="icon me-2" />
+              {{ __('dashboard.installment.index.reset') }}
+            </a>
+          </x-slot:emptyAction>
+          {{-- @dd($installments) --}}
+          @foreach($installments as $installment)
+            @php
+              // ✅ استخدام الـ Enum مباشرة
+              $installmentStatus = $installment->status instanceof \App\Enums\InstallmentStatus
+                ? $installment->status
+                : \App\Enums\InstallmentStatus::tryFrom($installment->status->value ?? $installment->status);
+
+              // كل الدفعات المسجلة على القسط ده
+              $paymentsPayload = collect($installment->payments ?? [])->map(function ($p) {
+                  return [
+                      'amount'         => number_format($p->amount, 2),
+                      'method'         => $p->payment_method->value ?? $p->payment_method,
+                      'date'           => optional($p->payment_date)->format('d M Y'),
+                      'transaction_id' => $p->transaction_id,
+                      'notes'          => $p->notes,
+                  ];
+              });
+            @endphp
+            <tr>
+              <td>
+                @if($installment->groupMember?->student)
+                  <div class="d-flex align-items-center">
+                    <span class="avatar avatar-sm me-2 bg-secondary-lt text-secondary">
+                      <x-icon name="user" class="icon" />
+                    </span>
+                    <div>
+                      <div class="fw-bold">{{ $installment->groupMember->student->name }}</div>
+                      <small class="text-muted">{{ $installment->groupMember?->student?->email ?? '' }}</small>
+                    </div>
+                  </div>
+                @else
+                  <span class="text-muted">{{ __('dashboard.installment.index.student_deleted') }}</span>
+                @endif
+              </td>
+
+              <td>
+                @if($installment->groupMember?->group)
+                  <span class="badge bg-azure-lt text-azure">{{ $installment->groupMember->group->code }}</span>
+                @else
+                  <span class="text-muted">-</span>
+                @endif
+              </td>
+
+              <td class="text-center">
+                <span class="badge bg-primary-lt text-primary">#{{ $installment->installment_number }}</span>
+              </td>
+
+              <td class="fw-bold">
+                {{ number_format($installment->due_amount, 2) }} <small class="text-muted">EGP</small>
+              </td>
+
+              <td>
+                <!-- ✅ استخدام الـ Enum methods -->
+                @if($installmentStatus)
+                  <span class="badge bg-{{ $installmentStatus->color() }}-lt text-{{ $installmentStatus->color() }}">
+                    <x-icon name="{{ $installmentStatus->icon() }}" class="icon icon-sm me-1" />
+                    {{ $installmentStatus->label() }}
+                  </span>
+
+                  <!-- عرض المبلغ المدفوع لو Partially Paid -->
+                  @if($installmentStatus === \App\Enums\InstallmentStatus::PartiallyPaid)
+                    <div class="mt-1">
+                      <small class="text-muted">
+                        {{ number_format($installment->paid_amount, 2) }} / {{ number_format($installment->due_amount, 2) }}
+                      </small>
+                    </div>
+                  @endif
+                @else
+                  <span class="badge bg-secondary-lt text-secondary">
+                    <x-icon name="help-circle" class="icon icon-sm me-1" />
+                    {{ ucfirst($installment->status->value ?? $installment->status) }}
+                  </span>
+                @endif
+              </td>
+               
+              <td>
+                @if($installment->due_date)
+                  <div class="text-nowrap">
+                    <x-icon name="calendar" class="icon icon-sm me-1 text-muted" />
+                    {{ $installment->due_date->format('Y-m-d') }}
+                  </div>
+                  @if($installment->due_date->isPast() && $installmentStatus !== \App\Enums\InstallmentStatus::PAID)
+                    <small class="text-danger">{{ $installment->due_date->diffForHumans() }}</small>
+                  @else
+                    <small class="text-muted">{{ $installment->due_date->diffForHumans() }}</small>
+                  @endif
+                @else
+                  <span class="text-muted">-</span>
+                @endif
+              </td>
+
+              <td>
+                @if($installment->paid_at)
+                  <div class="text-nowrap">
+                    <x-icon name="calendar-check" class="icon icon-sm me-1 text-success" />
+                    {{ $installment->paid_at->format('Y-m-d') }}
+                  </div>
+                  <small class="text-muted">{{ $installment->paid_at->diffForHumans() }}</small>
+                @else
+                  <span class="text-muted">-</span>
+                @endif
+              </td>
+
+              <td>
+                <div class="btn-list flex-nowrap">
+                  <!-- View Button (Modal) -->
+                  <button type="button" class="btn btn-sm btn-icon btn-ghost-secondary view-installment-btn"
+                    data-student-name="{{ $installment->groupMember->student->name ?? '-' }}"
+                    data-student-email="{{ $installment->groupMember->student->email ?? '' }}"
+                    data-group-name="{{ $installment->groupMember->group->code ?? '-' }}"
+                    data-installment-number="{{ $installment->installment_number }}"
+                    data-due-amount="{{ number_format($installment->due_amount, 2) }}"
+                    data-paid-amount="{{ number_format($installment->paid_amount, 2) }}"
+                    data-remaining-amount="{{ number_format($installment->remaining_amount, 2) }}"
+                    data-status="{{ $installmentStatus?->value ?? '' }}"
+                    data-due-date="{{ optional($installment->due_date)->format('d M Y') ?? '-' }}"
+                    data-paid-date="{{ optional($installment->paid_at)->format('d M Y - H:i') ?? '-' }}"
+                    data-payments="{{ $paymentsPayload->toJson() }}"
+                    title="{{ __('dashboard.installment.index.view_details') }}">
+                    <x-icon name="eye" class="icon" />
+                  </button>
+
+                  <!-- Add Payment Button (Modal) -->
+                  @if($installmentStatus !== \App\Enums\InstallmentStatus::PAID)
+                    <button type="button" class="btn btn-sm btn-icon btn-ghost-primary add-payment-btn"
+                      data-id="{{ $installment->id }}" data-remaining-amount="{{ (float) $installment->remaining_amount }}"
+                      data-remaining-amount-formatted="{{ number_format($installment->remaining_amount, 2) }}"
+                      title="{{ __('dashboard.installment.index.add_payment') ?? 'Add Payment' }}">
+                      <x-icon name="cash-banknote" class="icon" />
+                    </button>
+                  @endif
+                </div>
+              </td>
+            </tr>
+          @endforeach
+
+        </x-data-table>
+
+        <x-pagination :paginator="$installments" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+              View Installment Modal
+          ════════════════════════════════════════════════════ -->
+  <div class="modal modal-blur fade" id="view-installment-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <x-icon name="eye" class="icon me-2" />
+            {{ __('dashboard.installment.index.installment_details') ?? 'Installment Details' }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Student Info -->
+          <div class="d-flex align-items-center mb-4 p-3 bg-light-lt rounded">
+            <div class="avatar avatar-lg me-3 bg-primary-lt text-primary">
+              <x-icon name="user" class="icon" />
+            </div>
+            <div>
+              <h5 class="mb-1" id="view-student-name">-</h5>
+              <div class="text-muted" id="view-student-email">-</div>
+              <span class="badge bg-azure-lt text-azure mt-1" id="view-group-name">-</span>
+            </div>
+          </div>
+
+          <!-- Amounts -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <div class="p-3 bg-light-lt rounded">
+                <div class="text-muted small mb-1">{{ __('dashboard.installment.index.due_amount') }}</div>
+                <div class="fw-bold" id="view-due-amount">0</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 bg-light-lt rounded">
+                <div class="text-muted small mb-1">{{ __('dashboard.installment.index.paid_amount') ?? 'Paid' }}</div>
+                <div class="fw-bold text-success" id="view-paid-amount">0</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="p-3 bg-light-lt rounded">
+                <div class="text-muted small mb-1">{{ __('dashboard.installment.index.remaining_amount') ?? 'Remaining' }}
+                </div>
+                <div class="fw-bold text-danger" id="view-remaining-amount">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status -->
+          <div class="mb-4">
+            <div class="text-muted small mb-2">{{ __('dashboard.installment.index.status') }}</div>
+            <div id="view-status"></div>
+          </div>
+
+          <!-- Payments History -->
+          <div class="mb-4">
+            <div class="text-muted small mb-2">
+              {{ __('dashboard.installment.index.payments_history') ?? 'Payments History' }}</div>
+            <div class="table-responsive">
+              <table class="table table-sm table-vcenter">
+                <thead>
+                  <tr>
+                    <th>{{ __('dashboard.installment.index.paid_date') }}</th>
+                    <th>{{ __('dashboard.installment.index.due_amount') }}</th>
+                    <th>{{ __('dashboard.installment.index.payment_method') ?? 'Method' }}</th>
+                    <th>{{ __('dashboard.installment.index.transaction_id') ?? 'Transaction ID' }}</th>
+                    <th>{{ __('dashboard.installment.index.notes') ?? 'Notes' }}</th>
+                  </tr>
+                </thead>
+                <tbody id="view-payments-body">
+                  <tr>
+                    <td colspan="5" class="text-center text-muted">-</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Dates -->
+          <div class="row border-top pt-3">
+            <div class="col-md-6">
+              <div class="text-muted small">{{ __('dashboard.installment.index.due_date') }}</div>
+              <div class="fw-bold" id="view-due-date">-</div>
+            </div>
+            <div class="col-md-6">
+              <div class="text-muted small">{{ __('dashboard.installment.index.paid_date') }}</div>
+              <div class="fw-bold" id="view-paid-date">-</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">
+            {{ __('dashboard.installment.index.close') ?? 'Close' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════
+              Add Payment Modal
+          ════════════════════════════════════════════════════ -->
+  <div class="modal modal-blur fade" id="add-payment-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <form id="add-payment-form" method="POST" action="#">
+          @csrf
+          @method('PATCH')
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <x-icon name="cash-banknote" class="icon me-2" />
+              {{ __('dashboard.installment.index.add_payment') ?? 'Add Payment' }}
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="paymentInstallmentId" name="installment_id">
+
+            <div class="alert alert-info" role="alert">
+              {{ __('dashboard.installment.index.remaining_amount') ?? 'Remaining amount' }}:
+              <strong id="remainingAmountLabel">0</strong> EGP
+            </div>
+
+            <div class="mb-3">
+              <label for="amount"
+                class="form-label required">{{ __('dashboard.installment.index.amount_paid') ?? 'Amount Paid' }}</label>
+              <input type="number" step="0.01" min="0.01" class="form-control" id="amount" name="amount" required>
+              <div class="form-text">
+                {{ __('dashboard.installment.index.partial_payment_hint') ?? 'You can enter a partial amount if the student is paying in parts.' }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="payment_method"
+                class="form-label required">{{ __('dashboard.installment.index.payment_method') ?? 'Payment Method' }}</label>
+              <select class="form-select" id="payment_method" name="payment_method" required>
+                <option value="">{{ __('dashboard.installment.index.select_method') ?? 'Select a method' }}</option>
+                @foreach(\App\Enums\PaymentMethod::cases() as $method)
+                  <option value="{{ $method->value }}">
+                    {{ $method->label() }}
+                  </option>
+                @endforeach
               </select>
             </div>
-            {{ __('entries') }}
-          </div>
-          <div class="ms-auto text-muted">
-            {{ __('Search') }}:
-            <div class="ms-2 d-inline-block">
-              <input type="text" class="form-control form-control-sm" id="searchInput" value="{{ request('search') }}" placeholder="{{ __('Search...') }}">
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="payment_date"
+                  class="form-label required">{{ __('dashboard.installment.index.payment_date') ?? 'Payment Date' }}</label>
+                <input type="date" class="form-control" id="payment_date" name="payment_date" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="transaction_id"
+                  class="form-label">{{ __('dashboard.installment.index.transaction_id') ?? 'Transaction ID' }}</label>
+                <input type="text" class="form-control" id="transaction_id" name="transaction_id">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="payment_notes"
+                class="form-label">{{ __('dashboard.installment.index.notes') ?? 'Notes' }}</label>
+              <textarea class="form-control" id="payment_notes" name="notes" rows="3"></textarea>
             </div>
           </div>
-        </div>
-      </div>
-      
-      <div class="card-body border-bottom py-3">
-        <div class="row g-2 align-items-center">
-          <div class="col-md-3">
-            <label class="form-label">{{ __('Status') }}</label>
-            <select class="form-select" id="statusFilter">
-              <option value="">{{ __('All') }}</option>
-              <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>{{ __('Pending') }}</option>
-              <option value="paid" {{ request('status') == 'paid' ? 'selected' : '' }}>{{ __('Paid') }}</option>
-              <option value="overdue" {{ request('status') == 'overdue' ? 'selected' : '' }}>{{ __('Overdue') }}</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">{{ __('Group') }}</label>
-            <select class="form-select" id="groupFilter">
-              <option value="">{{ __('All Groups') }}</option>
-              @foreach($groups as $group)
-                <option value="{{ $group->id }}" {{ request('group_id') == $group->id ? 'selected' : '' }}>{{ $group->name }}</option>
-              @endforeach
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">{{ __('Due Date From') }}</label>
-            <input type="date" class="form-control" id="dueDateFrom" value="{{ request('due_date_from') }}">
-          </div>
-          <div class="col-md-3">
-            <label class="form-label">{{ __('Due Date To') }}</label>
-            <input type="date" class="form-control" id="dueDateTo" value="{{ request('due_date_to') }}">
-          </div>
-        </div>
-        <div class="row mt-3">
-          <div class="col-12">
-            <button type="button" id="applyFilters" class="btn btn-primary">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                <path d="M5 12l5 5l10 -10" />
-              </svg>
-              {{ __('Apply Filters') }}
-            </button>
-            <a href="{{ route('dashboard.installments.index') }}" class="btn btn-secondary">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                <path d="M18 6l-12 12" />
-                <path d="M6 6l12 12" />
-              </svg>
-              {{ __('Reset') }}
-            </a>
-          </div>
-        </div>
-      </div>
-      
-      <div class="table-responsive">
-        <table class="table table-vcenter table-hover">
-          <thead>
-            <tr>
-              <th>{{ __('Student Name') }}</th>
-              <th>{{ __('Group') }}</th>
-              <th>{{ __('Installment Number') }}</th>
-              <th>{{ __('Due Amount') }}</th>
-              <th>{{ __('Status') }}</th>
-              <th>{{ __('Due Date') }}</th>
-              <th>{{ __('Paid Date') }}</th>
-              <th class="w-1">{{ __('Actions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse ($installments as $installment)
-              <tr>
-                <td>{{ $installment->groupMember->student->name }}</td>
-                <td>{{ $installment->groupMember->group->name }}</td>
-                <td>{{ $installment->installment_number }}</td>
-                <td>{{ number_format($installment->due_amount, 2) }}</td>
-                <td>
-                  <span class="badge 
-                    @switch($installment->status->value)
-                      @case('pending')
-                        bg-yellow
-                        @break
-                      @case('paid')
-                        bg-green
-                        @break
-                      @case('overdue')
-                        bg-red
-                        @break
-                    @endswitch
-                  ">
-                    {{ $installment->status->label() }}
-                  </span>
-                </td>
-                <td>{{ $installment->due_date ? $installment->due_date->format('Y-m-d') : '-' }}</td>
-                <td>{{ $installment->paid_at ? $installment->paid_at->format('Y-m-d') : '-' }}</td>
-                <td>
-                  <div class="btn-list flex-nowrap">
-                    <a href="{{ route('dashboard.installments.show', $installment->id) }}" class="btn btn-icon btn-sm" title="{{ __('View Details') }}">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                        <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                        <path d="M12 3c7.2 0 9 1.66 9 5c0 1.97 -1.46 3.5 -3.62 4.46" />
-                        <path d="M12 3c-7.2 0 -9 1.66 -9 5c0 1.97 1.46 3.5 3.62 4.46" />
-                        <path d="M12 12v9" />
-                      </svg>
-                    </a>
-                    @if ($installment->status !== 'paid')
-                      <button type="button" class="btn btn-icon btn-sm" data-bs-toggle="modal" data-bs-target="#updateStatusModal" data-id="{{ $installment->id }}" data-status="{{ $installment->status }}" title="{{ __('Update Status') }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                          <path d="M10 12h4" />
-                          <path d="M12 10v4" />
-                          <path d="M12 3a9 9 0 1 0 9 9" />
-                        </svg>
-                      </button>
-                    @endif
-                  </div>
-                </td>
-              </tr>
-            @empty
-              <tr>
-                <td colspan="8" class="text-center py-4">
-                  <div class="empty">
-                    <div class="empty-img"><img src="{{ asset('tabler/dist/illustrations/undraw-empty.svg') }}" height="128" alt="">
-                    </div>
-                    <p class="empty-title">{{ __('No installments found') }}</p>
-                    <p class="empty-subtitle text-muted">
-                      {{ __('Try adjusting your search or filter criteria') }}
-                    </p>
-                  </div>
-                </td>
-              </tr>
-            @endforelse
-          </tbody>
-        </table>
-      </div>
-    
-      <x-pagination :paginator="$installments" />
-
-    </div>
-  </div>
-</div>
-
-<!-- Update Status Modal -->
-<div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateStatusModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="updateStatusModalLabel">{{ __('Update Installment Status') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <form id="updateStatusForm" action="#" method="POST">
-          @csrf
-          @method('PATCH')  <!-- Add this line -->
-          <div class="modal-body">
-              <input type="hidden" id="installmentId" name="installment_id">
-              <div class="mb-3">
-                  <label for="status" class="form-label">{{ __('Status') }}</label>
-                  <select class="form-select" id="status" name="status" required>
-                      <option value="pending">{{ __('Pending') }}</option>
-                      <option value="paid">{{ __('Paid') }}</option>
-                      <option value="overdue">{{ __('Overdue') }}</option>
-                  </select>
-              </div>
-              <div class="mb-3" id="paidAtField" style="display: none;">
-                  <label for="paid_at" class="form-label">{{ __('Paid Date') }}</label>
-                  <input type="date" class="form-control" id="paid_at" name="paid_at">
-              </div>
-          </div>
           <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
-              <button type="submit" class="btn btn-primary">{{ __('Update') }}</button>
+            <button type="button" class="btn btn-ghost-secondary" data-bs-dismiss="modal">
+              {{ __('dashboard.installment.index.cancel') }}
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <x-icon name="check" class="icon me-2" />
+              {{ __('dashboard.installment.index.save_payment') ?? 'Save Payment' }}
+            </button>
           </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
-</div>
+
+  <!-- Hidden trigger buttons -->
+  <button type="button" class="d-none" id="viewInstallmentModalTrigger" data-bs-toggle="modal"
+    data-bs-target="#view-installment-modal"></button>
+  <button type="button" class="d-none" id="addPaymentModalTrigger" data-bs-toggle="modal"
+    data-bs-target="#add-payment-modal"></button>
 @endsection
 
 @push('js')
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  // Handle status filter change
-  document.getElementById('statusFilter').addEventListener('change', function() {
-    applyFilters();
-  });
-  
-  // Handle group filter change
-  document.getElementById('groupFilter').addEventListener('change', function() {
-    applyFilters();
-  });
-  
-  // Handle search input
-  document.getElementById('searchInput').addEventListener('keyup', function(e) {
-    if (e.key === 'Enter') {
-      applyFilters();
-    }
-  });
-  
-  // Handle per page change
-  document.getElementById('perPage').addEventListener('change', function() {
-    applyFilters();
-  });
-  
-  // Apply filters button
-  document.getElementById('applyFilters').addEventListener('click', function() {
-    applyFilters();
-  });
-  
-  // Function to apply filters
-  function applyFilters() {
-    const status = document.getElementById('statusFilter').value;
-    const groupId = document.getElementById('groupFilter').value;
-    const search = document.getElementById('searchInput').value;
-    const perPage = document.getElementById('perPage').value;
-    const dueDateFrom = document.getElementById('dueDateFrom').value;
-    const dueDateTo = document.getElementById('dueDateTo').value;
-    
-    const params = new URLSearchParams();
-    
-    if (status) params.append('status', status);
-    if (groupId) params.append('group_id', groupId);
-    if (search) params.append('search', search);
-    if (perPage) params.append('per_page', perPage);
-    if (dueDateFrom) params.append('due_date_from', dueDateFrom);
-    if (dueDateTo) params.append('due_date_to', dueDateTo);
-    
-    window.location.href = `{{ route('dashboard.installments.index') }}?${params.toString()}`;
-  }
-  
-  // Update Status Modal
-  const updateStatusModal = document.getElementById('updateStatusModal');
-  const updateStatusForm = document.getElementById('updateStatusForm');
-  const statusSelect = document.getElementById('status');
-  const paidAtField = document.getElementById('paidAtField');
-  
-  // When modal is shown, set the form action and populate fields
-  updateStatusModal.addEventListener('show.bs.modal', function(event) {
-      const button = event.relatedTarget;
-      const installmentId = button.getAttribute('data-id');
-      const currentStatus = button.getAttribute('data-status');
-      
-      document.getElementById('installmentId').value = installmentId;
-      statusSelect.value = currentStatus;
-      
-      // Show/hide paid date field based on status
-      if (currentStatus === 'paid') {
-          paidAtField.style.display = 'block';
-          document.getElementById('paid_at').value = new Date().toISOString().split('T')[0];
-      } else {
-          paidAtField.style.display = 'none';
-      }
-      
-      // Set form action
-      updateStatusForm.action = `{{ route('dashboard.installments.update-status', ':id') }}`.replace(':id', installmentId);
-  });
-  
-  
-  // Alternative approach using event delegation if the above doesn't work
-  document.addEventListener('click', function(e) {
-      if (e.target.hasAttribute('data-bs-toggle') && e.target.getAttribute('data-bs-toggle') === 'modal' && 
-          e.target.getAttribute('data-bs-target') === '#updateStatusModal') {
-          
-          const installmentId = e.target.getAttribute('data-id');
-          const currentStatus = e.target.getAttribute('data-status');
-          
-          document.getElementById('installmentId').value = installmentId;
-          statusSelect.value = currentStatus;
-          
-          // Show/hide paid date field based on status
-          if (currentStatus === 'paid') {
-              paidAtField.style.display = 'block';
-              document.getElementById('paid_at').value = new Date().toISOString().split('T')[0];
-          } else {
-              paidAtField.style.display = 'none';
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      const statusColors = {
+        pending: 'warning',
+        paid: 'success',
+        overdue: 'danger',
+        partially_paid: 'info',
+      };
+      const statusLabels = {
+        pending: '{{ __("dashboard.installment.index.pending") }}',
+        paid: '{{ __("dashboard.installment.index.paid") }}',
+        overdue: '{{ __("dashboard.installment.index.overdue") }}',
+        partially_paid: '{{ __("dashboard.installment.index.partially_paid") ?? "Partially Paid" }}',
+      };
+
+      // ════════════════════════════════════════════════════
+      // View Installment Modal
+      // ════════════════════════════════════════════════════
+      document.querySelectorAll('.view-installment-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          document.getElementById('view-student-name').textContent = this.dataset.studentName;
+          document.getElementById('view-student-email').textContent = this.dataset.studentEmail;
+          document.getElementById('view-group-name').textContent = this.dataset.groupName;
+
+          document.getElementById('view-due-amount').textContent = `${this.dataset.dueAmount} EGP`;
+          document.getElementById('view-paid-amount').textContent = `${this.dataset.paidAmount} EGP`;
+          document.getElementById('view-remaining-amount').textContent = `${this.dataset.remainingAmount} EGP`;
+
+          const status = this.dataset.status;
+          const color = statusColors[status] || 'secondary';
+          const label = statusLabels[status] || status;
+          document.getElementById('view-status').innerHTML =
+            `<span class="badge bg-${color}-lt text-${color}">${label}</span>`;
+
+          document.getElementById('view-due-date').textContent = this.dataset.dueDate || '-';
+          document.getElementById('view-paid-date').textContent = this.dataset.paidDate || '-';
+
+          // Payments history table
+          let payments = [];
+          try {
+            payments = JSON.parse(this.dataset.payments || '[]');
+          } catch (e) {
+            payments = [];
           }
-          
-          // Set form action
-          updateStatusForm.action = `{{ route('dashboard.installments.update-status', ':id') }}`.replace(':id', installmentId);
-      }
-  });
-  
-  // Handle form submission
-  updateStatusForm.addEventListener('submit', function(e) {
-      e.preventDefault();
-      
-      const formData = new FormData(this);
-      const installmentId = document.getElementById('installmentId').value;
-      
-      fetch(`{{ route('dashboard.installments.update-status', ':id') }}`.replace(':id', installmentId), {
+
+          const tbody = document.getElementById('view-payments-body');
+          if (payments.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">-</td></tr>';
+          } else {
+            tbody.innerHTML = payments.map(p => `
+                <tr>
+                  <td>${p.date || '-'}</td>
+                  <td>${p.amount} EGP</td>
+                  <td>${p.method || '-'}</td>
+                  <td>${p.transaction_id || '-'}</td>
+                  <td>${p.notes || '-'}</td>
+                </tr>
+              `).join('');
+          }
+
+          document.getElementById('viewInstallmentModalTrigger').click();
+        });
+      });
+
+      // ════════════════════════════════════════════════════
+      // Add Payment Modal
+      // ════════════════════════════════════════════════════
+      const addPaymentForm = document.getElementById('add-payment-form');
+      const amountInput = document.getElementById('amount');
+
+      document.querySelectorAll('.add-payment-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const installmentId = this.dataset.id;
+          const remaining = this.dataset.remainingAmount;
+          const remainingFormatted = this.dataset.remainingAmountFormatted;
+
+          document.getElementById('paymentInstallmentId').value = installmentId;
+          document.getElementById('remainingAmountLabel').textContent = remainingFormatted;
+
+          amountInput.max = remaining;
+          amountInput.value = '';
+
+          document.getElementById('payment_method').value = '';
+          document.getElementById('transaction_id').value = '';
+          document.getElementById('payment_notes').value = '';
+          document.getElementById('payment_date').value = new Date().toISOString().split('T')[0];
+
+          addPaymentForm.action =
+            `{{ route('dashboard.installments.add-payment', ':id') }}`.replace(':id', installmentId);
+
+          document.getElementById('addPaymentModalTrigger').click();
+        });
+      });
+
+      addPaymentForm?.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        fetch(this.action, {
           method: 'POST',
           headers: {
-              'X-CSRF-TOKEN': '{{ csrf_token() }}',
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'X-HTTP-Method-Override': 'PATCH',
+            'Accept': 'application/json',
           },
-          body: JSON.stringify(Object.fromEntries(formData))
-      })
-      .then(response => response.json())
-      .then(data => {
-          if (data.message) {
-              // Close modal
-              const modal = document.getElementById('updateStatusModal');
-              modal.classList.remove('show');
-              modal.style.display = 'none';
-              document.body.classList.remove('modal-open');
-              
-              // Remove backdrop
-              const backdrop = document.querySelector('.modal-backdrop');
-              if (backdrop) {
-                  backdrop.remove();
-              }
-              
-              // Show success message
+          body: formData
+        })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
               Swal.fire({
-                  icon: 'success',
-                  title: '{{ __("Success") }}',
-                  text: data.message,
-                  toast: true,
-                  position: 'top-end',
-                  showConfirmButton: false,
-                  timer: 3000,
-                  timerProgressBar: true
+                icon: 'success',
+                title: '{{ __("dashboard.installment.index.success") ?? "Success" }}',
+                text: data.message,
+                timer: 2000,
+                showConfirmButton: false
+              }).then(() => {
+                location.reload();
               });
-              
-              // Reload page after a short delay
-              setTimeout(() => {
-                  window.location.reload();
-              }, 1500);
-          } else {
-              // Show error message
+            } else {
               Swal.fire({
-                  icon: 'error',
-                  title: '{{ __("Error") }}',
-                  text: '{{ __("Something went wrong. Please try again.") }}',
-                  confirmButtonText: '{{ __("OK") }}'
+                icon: 'error',
+                title: '{{ __("dashboard.installment.index.Error") ?? "Error" }}',
+                text: data.message
               });
-          }
-      })
-      .catch(error => {
-          console.error('Error:', error);
-          Swal.fire({
+            }
+          })
+          .catch(() => {
+            Swal.fire({
               icon: 'error',
-              title: '{{ __("Error") }}',
-              text: '{{ __("Something went wrong. Please try again.") }}',
-              confirmButtonText: '{{ __("OK") }}'
+              title: '{{ __("dashboard.installment.index.Error") ?? "Error" }}',
+              text: '{{ __("dashboard.installment.index.Something went wrong") ?? "Something went wrong. Please try again." }}'
+            });
           });
       });
-  });
-});
-</script>
+    });
+  </script>
 @endpush

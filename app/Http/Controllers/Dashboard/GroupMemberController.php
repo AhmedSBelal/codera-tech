@@ -437,7 +437,12 @@ class GroupMemberController extends Controller
      */
     public function show(Group $group, GroupMember $member)
     {
-        abort_unless($member->group_id === $group->id, 404);
+        abort_unless(
+            $member->group_id !== null &&
+            $group->id !== null &&
+            $member->group_id === $group->id,
+            404
+        );
 
         $member->load([
             'student',

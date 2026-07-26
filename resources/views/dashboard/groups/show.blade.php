@@ -423,7 +423,7 @@
                                                 <td>{{ $member->joined_at->format('Y-m-d') ?? '-' }}</td>
                                                 <td>
                                                     <div class="btn-list flex-nowrap">
-                                                        <a href="{{ route('dashboard.group-members.show', $member->id) }}"
+                                                        <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
                                                             class="btn btn-sm btn-outline-primary"
                                                             title="{{ __('dashboard.groups.show.view_member_details') }}"
                                                             data-bs-toggle="tooltip" data-bs-placement="top">

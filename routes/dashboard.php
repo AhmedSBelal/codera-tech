@@ -261,17 +261,20 @@ Route::prefix('dashboard')
         Route::resource('leads', LeadController::class);
         Route::post('leads/{lead}/convert', [LeadController::class, 'convertToStudent'])->name('leads.convert');
 
-
-
         // Installments routes
         Route::prefix('installments')->name('installments.')->group(function () {
+            // List Views
             Route::get('/', [InstallmentController::class, 'index'])->name('index');
             Route::get('/overdue', [InstallmentController::class, 'overdue'])->name('overdue');
-            // Route::get('/overdue', [InstallmentController::class, 'getOverdueInstallments'])->name('overdue');
+            
+            // Bulk Actions
             Route::post('/mark-overdue', [InstallmentController::class, 'markAsOverdue'])->name('mark-overdue');
+            Route::post('/send-reminder', [InstallmentController::class, 'sendReminder'])->name('send-reminder');
+            
+            // Single Installment
             Route::get('/{installment}', [InstallmentController::class, 'show'])->name('show');
             Route::patch('/{installment}/status', [InstallmentController::class, 'updateStatus'])->name('update-status');
-            Route::post('/send-reminder', [InstallmentController::class, 'sendReminder'])->name('send-reminder');
+            Route::patch('/{installment}/add-payment', [InstallmentController::class, 'addPayment'])->name('add-payment');
         });
 
         // Payments routes
