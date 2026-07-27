@@ -2,13 +2,26 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\Partner;
 use App\Enums\PartnerType;
-use Illuminate\Http\Request;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
+use App\Models\Partner;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 
 class PartnerController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_PARTNERS->value, only: ['index', 'show']),
+            new Middleware('can:' . Permission::CREATE_PARTNERS->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_PARTNERS->value, only: ['edit', 'update']),
+            new Middleware('can:' . Permission::DELETE_PARTNERS->value, only: ['destroy']),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */

@@ -741,6 +741,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EmailController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            
+        ];
+    }
+
     public function index(Request $request)
     {
         $query = CustomEmail::with('recipients')

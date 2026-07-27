@@ -4,16 +4,30 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\GroupMemberStatus;
 use App\Enums\InstallmentStatus;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Models\GroupMember;
 use App\Models\Installment;
 use App\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 
 class GroupMemberController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_GROUP_MEMBERS->value, only: ['index', 'show']),
+            new Middleware('can:' . Permission::CREATE_GROUP_MEMBERS->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_GROUP_MEMBERS->value, only: ['edit', 'update']),
+            new Middleware('can:' . Permission::DELETE_GROUP_MEMBERS->value, only: ['destroy']),
+            new Middleware('can:' . Permission::SUSPEND_GROUP_MEMBERS->value, only: ['toggleStatus']),
+        ];
+    }
+
     /**
      * Display a listing of group members with financial statistics
      */

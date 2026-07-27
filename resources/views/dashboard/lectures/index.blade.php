@@ -9,10 +9,12 @@
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.lectures.create') }}" class="btn btn-primary">
-        <x-icon name="plus" class="icon me-2" />
-        {{ __('dashboard.lectures.index.add_new') }}
-    </a>
+    @can(\App\Enums\Permission::CREATE_LECTURES->value)
+        <a href="{{ route('dashboard.lectures.create') }}" class="btn btn-primary">
+            <x-icon name="plus" class="icon me-2" />
+            {{ __('dashboard.lectures.index.add_new') }}
+        </a>
+    @endcan
 @endsection
 
 @section('content')
@@ -106,10 +108,12 @@
                     </x-slot:emptyIcon>
 
                     <x-slot:emptyAction>
-                        <a href="{{ route('dashboard.lectures.create') }}" class="btn btn-primary">
-                            <x-icon name="plus" class="icon me-2" />
-                            {{ __('dashboard.lectures.index.add_first_lecture') }}
-                        </a>
+                        @can(\App\Enums\Permission::CREATE_LECTURES->value)
+                            <a href="{{ route('dashboard.lectures.create') }}" class="btn btn-primary">
+                                <x-icon name="plus" class="icon me-2" />
+                                {{ __('dashboard.lectures.index.add_first_lecture') }}
+                            </a>
+                        @endcan
                     </x-slot:emptyAction>
 
                     @foreach($lectures as $lecture)
@@ -205,13 +209,12 @@
                                 @endif
                             </td>
 
-                            <!-- ✅ Actions محسّنة - عرض ذكي حسب عدد الإجراءات -->
+                            <!-- ✅ Actions محسّنة مع Permissions -->
                             <td>
                                 @php
-                                    // ✅ نحسب عدد الإجراءات المتاحة
                                     $actions = [];
                                     
-                                    // 1. زر View (دائماً موجود)
+                                    // 1. زر View
                                     $actions[] = [
                                         'type' => 'link',
                                         'url' => route('dashboard.lectures.show', $lecture->slug),
@@ -219,9 +222,10 @@
                                         'title' => __('dashboard.lectures.index.view'),
                                         'icon' => 'eye',
                                         'text' => __('dashboard.lectures.index.view'),
+                                        'permission' => \App\Enums\Permission::VIEW_LECTURES->value,
                                     ];
                                     
-                                    // 2. زر Edit (دائماً موجود)
+                                    // 2. زر Edit
                                     $actions[] = [
                                         'type' => 'link',
                                         'url' => route('dashboard.lectures.edit', $lecture->slug),
@@ -229,6 +233,7 @@
                                         'title' => __('dashboard.lectures.index.edit'),
                                         'icon' => 'edit',
                                         'text' => __('dashboard.lectures.index.edit'),
+                                        'permission' => \App\Enums\Permission::EDIT_LECTURES->value,
                                     ];
                                     
                                     // 3. تسجيل الحضور
@@ -239,6 +244,7 @@
                                         'title' => __('dashboard.lectures.index.mark_attendance'),
                                         'icon' => 'clipboard-check',
                                         'text' => __('dashboard.lectures.index.mark_attendance'),
+                                        'permission' => \App\Enums\Permission::EDIT_LECTURES->value,
                                     ];
                                     
                                     // 4. تقييم الطلاب للمدرب
@@ -249,6 +255,7 @@
                                         'title' => __('dashboard.lectures.index.student_evaluations'),
                                         'icon' => 'star',
                                         'text' => __('dashboard.lectures.index.student_evaluations'),
+                                        'permission' => \App\Enums\Permission::EVALUATE_STUDENTS_IN_LECTURES->value,
                                     ];
                                     
                                     // 5. تقييم المدرب للطلاب
@@ -259,6 +266,7 @@
                                         'title' => __('dashboard.lectures.index.instructor_evaluations'),
                                         'icon' => 'user-check',
                                         'text' => __('dashboard.lectures.index.instructor_evaluations'),
+                                        'permission' => \App\Enums\Permission::EVALUATE_STUDENTS_IN_LECTURES->value,
                                     ];
                                     
                                     // 6. Mark as Delivered (بس لو scheduled)
@@ -272,6 +280,7 @@
                                             'title' => __('dashboard.lectures.index.mark_delivered'),
                                             'icon' => 'check',
                                             'text' => __('dashboard.lectures.index.mark_delivered'),
+                                            'permission' => \App\Enums\Permission::MARK_LECTURES_AS_DELIVERED->value,
                                         ];
                                     }
                                     
@@ -286,10 +295,11 @@
                                             'title' => __('dashboard.lectures.index.cancel_lecture'),
                                             'icon' => 'x',
                                             'text' => __('dashboard.lectures.index.cancel_lecture'),
+                                            'permission' => \App\Enums\Permission::EDIT_LECTURES->value,
                                         ];
                                     }
                                     
-                                    // 8. Delete (دائماً موجود)
+                                    // 8. Delete
                                     $actions[] = [
                                         'type' => 'form',
                                         'url' => route('dashboard.lectures.destroy', $lecture->slug),
@@ -299,14 +309,26 @@
                                         'title' => __('dashboard.lectures.index.delete'),
                                         'icon' => 'trash',
                                         'text' => __('dashboard.lectures.index.delete'),
+                                        'permission' => \App\Enums\Permission::DELETE_LECTURES->value,
                                     ];
                                     
+                                    // ✅ فلتر حسب الصلاحيات
+                                    $actions = array_filter($actions, function ($action) {
+                                        return auth()->user()->can($action['permission']);
+                                    });
+                                    $actions = array_values($actions);
+                                    
                                     $totalActions = count($actions);
-                                    $visibleCount = min(2, $totalActions); // أول 2 buttons
+                                    $visibleCount = min(2, $totalActions);
                                     $hasDropdown = $totalActions > 3;
                                 @endphp
 
                                 <div class="btn-list flex-nowrap">
+
+                                    @if($totalActions === 0)
+                                        <span class="text-muted">—</span>
+                                    @endif
+
                                     <!-- ✅ عرض أول 2 إجراءات كـ buttons -->
                                     @for ($i = 0; $i < $visibleCount; $i++)
                                         @php $action = $actions[$i]; @endphp
@@ -348,9 +370,12 @@
                                                 <x-icon name="dots-vertical" class="icon" />
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
-                                                <!-- ✅ عرض باقي الإجراءات في الـ dropdown -->
                                                 @for ($i = $visibleCount; $i < $totalActions; $i++)
                                                     @php $action = $actions[$i]; @endphp
+                                                    
+                                                    @if($action['text'] === __('dashboard.lectures.index.delete'))
+                                                        <div class="dropdown-divider"></div>
+                                                    @endif
                                                     
                                                     @if($action['type'] === 'link')
                                                         <a class="dropdown-item" href="{{ $action['url'] }}">
@@ -368,11 +393,6 @@
                                                                 {{ $action['text'] }}
                                                             </button>
                                                         </form>
-                                                    @endif
-                                                    
-                                                    <!-- ✅ Divider قبل الإجراءات الخطرة -->
-                                                    @if(in_array($action['text'], [__('dashboard.lectures.index.mark_delivered'), __('dashboard.lectures.index.cancel_lecture')]) && $i < $totalActions - 1)
-                                                        <div class="dropdown-divider"></div>
                                                     @endif
                                                 @endfor
                                             </div>
@@ -409,6 +429,7 @@
                                     @endif
                                 </div>
                             </td>
+                            
                         </tr>
                     @endforeach
                 </x-data-table>

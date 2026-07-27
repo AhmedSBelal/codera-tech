@@ -10,7 +10,7 @@
 
     <!-- BEGIN NAVBAR LOGO -->
     <div class="text-center mb-1 d-none d-md-block logo-visible-above-990">
-      <a href="{{ route('home') }}" class="navbar-brand">
+      <a href="{{ route('dashboard.index') }}" class="navbar-brand">
         <div style="background-color: var(--tblr-primary); padding: 0.1rem 0.25rem; border-radius: 0.2rem;">
           <img src="{{ asset('defaults/images/picsvg_download.svg') }}" alt="Codera Tech" width="60" height="18">
         </div>

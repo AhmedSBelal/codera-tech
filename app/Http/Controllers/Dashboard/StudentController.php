@@ -2,19 +2,31 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\Branch;
-use App\Models\Student;
-use Illuminate\Http\Request;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
+use App\Models\Branch;
+use App\Models\Student;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 
 class StudentController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_STUDENTS->value, only: ['index', 'show']),
+            new Middleware('can:' . Permission::CREATE_STUDENTS->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_STUDENTS->value, only: ['edit', 'update']),
+            new Middleware('can:' . Permission::DELETE_STUDENTS->value, only: ['destroy']),
+            new Middleware('can:' . Permission::TOGGLE_STUDENT_STATUS->value, only: ['toggleStatus']),
+        ];
+    }
+
     public function index(Request $request)
     {
-
-        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_STUDENTS->value), 403);
 
         $query = Student::with(['profile', 'branches']);
 
@@ -42,7 +54,6 @@ class StudentController extends Controller
 
     public function create()
     {
-        abort_unless(auth()->user()->can(\App\Enums\Permission::CREATE_STUDENTS->value), 403);
 
         $branches = Branch::where('is_active', true)->get();
         return view('dashboard.students.create', compact('branches'));
@@ -50,8 +61,6 @@ class StudentController extends Controller
 
     public function store(StoreStudentRequest $request)
     {
-
-        abort_unless(auth()->user()->can(\App\Enums\Permission::CREATE_STUDENTS->value), 403);
 
         try {
             $student = Student::create($request->only([
@@ -93,7 +102,6 @@ class StudentController extends Controller
 
     public function edit(Student $student)
     {
-        abort_unless(auth()->user()->can(\App\Enums\Permission::EDIT_STUDENTS->value), 403);
 
         $student->load(['profile', 'branches']);
         $branches = Branch::where('is_active', true)->get();
@@ -102,7 +110,6 @@ class StudentController extends Controller
 
     public function update(UpdateStudentRequest $request, Student $student)
     {
-        abort_unless(auth()->user()->can(\App\Enums\Permission::EDIT_STUDENTS->value), 403);
 
         try {
             $student->update($request->only([

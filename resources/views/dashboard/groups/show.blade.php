@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard/groups/show.blade.php --}}
+<!-- resources/views/dashboard/groups/show.blade.php -->
 @extends('layouts.app')
 
 @section('page-title', $group->code)
@@ -9,43 +9,57 @@
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-primary">
-        <x-icon name="edit" class="icon me-2" />
-        {{ __('dashboard.groups.show.edit_group') }}
-    </a>
+    @can(\App\Enums\Permission::EDIT_GROUPS->value)
+        <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-primary">
+            <x-icon name="edit" class="icon me-2" />
+            {{ __('dashboard.groups.show.edit_group') }}
+        </a>
+    @endcan
+
     <div class="dropdown page-actions-dropdown">
         <button class="btn dropdown-toggle align-text-top"
             onclick="toggleDropdown('actions-dropdown')">{{ __('dashboard.groups.show.actions') }}</button>
         <div class="dropdown-menu" id="actions-dropdown">
-            <a href="{{ route('dashboard.groups.members.index', $group->id) }}" class="dropdown-item">
-                <x-icon name="users" class="icon me-2" />
-                {{ __('dashboard.groups.show.view_members') }}
-            </a>
-            <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="dropdown-item">
-                <x-icon name="calendar" class="icon me-2" />
-                {{ __('dashboard.groups.show.view_schedules') }}
-            </a>
-            <div class="dropdown-divider"></div>
-            <form action="{{ route('dashboard.groups.toggle-status', $group->id) }}" method="POST" class="d-inline">
-                @csrf
-                <button type="submit" class="dropdown-item">
-                    @php
-                        $groupStatus = $group->status instanceof \App\Enums\GroupStatus 
-                            ? $group->status 
-                            : \App\Enums\GroupStatus::tryFrom($group->status);
-                    @endphp
-                    <x-icon name="{{ $groupStatus && $groupStatus === \App\Enums\GroupStatus::Active ? 'toggle-off' : 'toggle-on' }}" class="icon me-2" />
-                    {{ $groupStatus && $groupStatus === \App\Enums\GroupStatus::Active ? __('dashboard.groups.show.deactivate') : __('dashboard.groups.show.activate') }}
-                </button>
-            </form>
-            <div class="dropdown-divider"></div>
-            <a class="dropdown-item text-danger" href="#"
-                onclick="confirmDelete('{{ route('dashboard.groups.destroy', $group->id) }}')">
-                <x-icon name="trash" class="icon me-2" />
-                {{ __('dashboard.groups.show.delete_group') }}
-            </a>
+            @can(\App\Enums\Permission::VIEW_GROUP_MEMBERS->value)
+                <a href="{{ route('dashboard.groups.members.index', $group->id) }}" class="dropdown-item">
+                    <x-icon name="users" class="icon me-2" />
+                    {{ __('dashboard.groups.show.view_members') }}
+                </a>
+            @endcan
+            @can(\App\Enums\Permission::VIEW_GROUP_SCHEDULES->value)
+                <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="dropdown-item">
+                    <x-icon name="calendar" class="icon me-2" />
+                    {{ __('dashboard.groups.show.view_schedules') }}
+                </a>
+            @endcan
+
+            @can(\App\Enums\Permission::TOGGLE_GROUP_STATUS->value)
+                <div class="dropdown-divider"></div>
+                <form action="{{ route('dashboard.groups.toggle-status', $group->id) }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="dropdown-item">
+                        @php
+                            $groupStatus = $group->status instanceof \App\Enums\GroupStatus 
+                                ? $group->status 
+                                : \App\Enums\GroupStatus::tryFrom($group->status);
+                        @endphp
+                        <x-icon name="{{ $groupStatus && $groupStatus === \App\Enums\GroupStatus::Active ? 'toggle-off' : 'toggle-on' }}" class="icon me-2" />
+                        {{ $groupStatus && $groupStatus === \App\Enums\GroupStatus::Active ? __('dashboard.groups.show.deactivate') : __('dashboard.groups.show.activate') }}
+                    </button>
+                </form>
+            @endcan
+
+            @can(\App\Enums\Permission::DELETE_GROUPS->value)
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item text-danger" href="#"
+                    onclick="confirmDelete('{{ route('dashboard.groups.destroy', $group->id) }}')">
+                    <x-icon name="trash" class="icon me-2" />
+                    {{ __('dashboard.groups.show.delete_group') }}
+                </a>
+            @endcan
         </div>
     </div>
+
     <a href="{{ route('dashboard.groups.index') }}" class="btn btn-ghost-secondary">
         <x-icon name="arrow-left" class="icon me-2" />
         {{ __('dashboard.groups.show.back_to_groups') }}
@@ -75,7 +89,7 @@
                                     @endif
 
                                     <div class="d-flex gap-2 justify-content-center justify-content-md-start flex-wrap">
-                                        {{-- ✅ Group Status Badge - باستخدام الـ Enum --}}
+                                        <!-- ✅ Group Status Badge - باستخدام الـ Enum -->
                                         @php
                                             $groupStatus = $group->status instanceof \App\Enums\GroupStatus 
                                                 ? $group->status 
@@ -93,7 +107,7 @@
                                             </span>
                                         @endif
 
-                                        {{-- ✅ Delivery Mode Badge --}}
+                                        <!-- ✅ Delivery Mode Badge -->
                                         @php
                                             $deliveryMode = $group->delivery_mode instanceof \App\Enums\DeliveryMode 
                                                 ? $group->delivery_mode 
@@ -119,22 +133,29 @@
                         <div class="col-md-4">
                             <div class="d-flex flex-column gap-2 w-100">
                                 <div class="d-flex gap-2 flex-wrap">
-                                    <a href="{{ route('dashboard.groups.members.index', $group->id) }}" class="btn btn-primary flex-fill text-nowrap">
-                                        <x-icon name="users" class="icon me-1" />
-                                        {{ __('dashboard.groups.show.manage_members') }}
-                                    </a>
-                                    <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="btn btn-outline-primary flex-fill text-nowrap">
-                                        <x-icon name="calendar" class="icon me-1" />
-                                        {{ __('dashboard.groups.show.manage_schedules') }}
-                                    </a>
+                                    @can(\App\Enums\Permission::VIEW_GROUP_MEMBERS->value)
+                                        <a href="{{ route('dashboard.groups.members.index', $group->id) }}" class="btn btn-primary flex-fill text-nowrap">
+                                            <x-icon name="users" class="icon me-1" />
+                                            {{ __('dashboard.groups.show.manage_members') }}
+                                        </a>
+                                    @endcan
+                                    @can(\App\Enums\Permission::VIEW_GROUP_SCHEDULES->value)
+                                        <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="btn btn-outline-primary flex-fill text-nowrap">
+                                            <x-icon name="calendar" class="icon me-1" />
+                                            {{ __('dashboard.groups.show.manage_schedules') }}
+                                        </a>
+                                    @endcan
                                 </div>
 
-                                <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-outline-secondary w-100">
-                                    <x-icon name="user-plus" class="icon me-1" />
-                                    {{ __('dashboard.groups.show.enroll_student') }}
-                                </a>
+                                @can(\App\Enums\Permission::ENROLL_STUDENTS_IN_GROUPS->value)
+                                    <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-outline-secondary w-100">
+                                        <x-icon name="user-plus" class="icon me-1" />
+                                        {{ __('dashboard.groups.show.enroll_student') }}
+                                    </a>
+                                @endcan
                             </div>
                         </div>
+
                     </div>
                 </div>
             </div>
@@ -312,7 +333,7 @@
                                                         @endif
                                                     </td>
                                                 </tr>
-                                                {{-- ✅ Group Status Row --}}
+                                                <!-- ✅ Group Status Row -->
                                                 <tr>
                                                     <td>{{ __('dashboard.groups.show.status') }}</td>
                                                     <td>
@@ -377,10 +398,12 @@
                         <div class="tab-pane" id="members-tab">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h4 class="m-0">{{ __('dashboard.groups.show.group_members') }}</h4>
-                                <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary btn-sm">
-                                    <x-icon name="user-plus" class="icon me-1" />
-                                    {{ __('dashboard.groups.show.enroll_student') }}
-                                </a>
+                                @can(\App\Enums\Permission::ENROLL_STUDENTS_IN_GROUPS->value)
+                                    <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary btn-sm">
+                                        <x-icon name="user-plus" class="icon me-1" />
+                                        {{ __('dashboard.groups.show.enroll_student') }}
+                                    </a>
+                                @endcan
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-vcenter">
@@ -423,13 +446,15 @@
                                                 <td>{{ $member->joined_at->format('Y-m-d') ?? '-' }}</td>
                                                 <td>
                                                     <div class="btn-list flex-nowrap">
-                                                        <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
-                                                            class="btn btn-sm btn-outline-primary"
-                                                            title="{{ __('dashboard.groups.show.view_member_details') }}"
-                                                            data-bs-toggle="tooltip" data-bs-placement="top">
-                                                            <x-icon name="eye" class="icon me-1" />
-                                                            {{ __('dashboard.groups.show.view') }}
-                                                        </a>
+                                                        @can(\App\Enums\Permission::VIEW_GROUP_MEMBERS->value)
+                                                            <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
+                                                                class="btn btn-sm btn-outline-primary"
+                                                                title="{{ __('dashboard.groups.show.view_member_details') }}"
+                                                                data-bs-toggle="tooltip" data-bs-placement="top">
+                                                                <x-icon name="eye" class="icon me-1" />
+                                                                {{ __('dashboard.groups.show.view') }}
+                                                            </a>
+                                                        @endcan
                                                     </div>
                                                 </td>
                                             </tr>
@@ -438,10 +463,12 @@
                                                 <td colspan="4" class="text-center py-4">
                                                     <x-icon name="users" class="icon icon-4x text-muted" />
                                                     <p class="mt-2 text-muted">{{ __('dashboard.groups.show.no_members') }}</p>
-                                                    <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
-                                                        <x-icon name="user-plus" class="icon me-2" />
-                                                        {{ __('dashboard.groups.show.enroll_first_student') }}
-                                                    </a>
+                                                    @can(\App\Enums\Permission::ENROLL_STUDENTS_IN_GROUPS->value)
+                                                        <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
+                                                            <x-icon name="user-plus" class="icon me-2" />
+                                                            {{ __('dashboard.groups.show.enroll_first_student') }}
+                                                        </a>
+                                                    @endcan
                                                 </td>
                                             </tr>
                                         @endforelse
@@ -450,10 +477,12 @@
                             </div>
                             @if($group->activeMembers()->count() > 5)
                                 <div class="text-center mt-3">
-                                    <a href="{{ route('dashboard.groups.members.index', $group->id) }}"
-                                        class="btn btn-outline-primary">
-                                        {{ __('dashboard.groups.show.view_all_members') }}
-                                    </a>
+                                    @can(\App\Enums\Permission::VIEW_GROUP_MEMBERS->value)
+                                        <a href="{{ route('dashboard.groups.members.index', $group->id) }}"
+                                            class="btn btn-outline-primary">
+                                            {{ __('dashboard.groups.show.view_all_members') }}
+                                        </a>
+                                    @endcan
                                 </div>
                             @endif
                         </div>
@@ -462,11 +491,13 @@
                         <div class="tab-pane" id="schedules-tab">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h4 class="m-0">{{ __('dashboard.groups.show.group_schedules') }}</h4>
-                                <a href="{{ route('dashboard.groups.schedules', $group->id) }}"
-                                    class="btn btn-primary btn-sm">
-                                    <x-icon name="calendar-plus" class="icon me-1" />
-                                    {{ __('dashboard.groups.show.manage_schedules') }}
-                                </a>
+                                @can(\App\Enums\Permission::VIEW_GROUP_SCHEDULES->value)
+                                    <a href="{{ route('dashboard.groups.schedules', $group->id) }}"
+                                        class="btn btn-primary btn-sm">
+                                        <x-icon name="calendar-plus" class="icon me-1" />
+                                        {{ __('dashboard.groups.show.manage_schedules') }}
+                                    </a>
+                                @endcan
                             </div>
                             @php
                                 $schedules = $group->schedules()->orderBy('day_of_week')->get();
@@ -502,10 +533,12 @@
                                 <div class="text-center py-8">
                                     <x-icon name="calendar-off" class="icon icon-4x text-muted" />
                                     <p class="mt-2 text-muted">{{ __('dashboard.groups.show.no_schedules') }}</p>
-                                    <a href="{{ route('dashboard.groups.schedules', $group->id) }}" class="btn btn-primary">
-                                        <x-icon name="calendar-plus" class="icon me-2" />
-                                        {{ __('dashboard.groups.show.add_first_schedule') }}
-                                    </a>
+                                    @canany([\App\Enums\Permission::CREATE_GROUP_SCHEDULES->value, \App\Enums\Permission::VIEW_GROUP_SCHEDULES->value])
+                                        <a href="{{ route('dashboard.group-schedules.store', $group->id) }}" class="btn btn-primary">
+                                            <x-icon name="calendar-plus" class="icon me-2" />
+                                            {{ __('dashboard.groups.show.add_first_schedule') }}
+                                        </a>
+                                    @endcanany
                                 </div>
                             @endif
                         </div>
@@ -520,12 +553,14 @@
                                             {{ $group->getTranslation('notes', app()->getLocale()) }}</p>
                                     </div>
                                 </div>
-                                <div class="mt-3">
-                                    <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-outline-primary">
-                                        <x-icon name="edit" class="icon me-2" />
-                                        {{ __('dashboard.groups.show.edit_notes') }}
-                                    </a>
-                                </div>
+                                @can(\App\Enums\Permission::EDIT_GROUPS->value)
+                                    <div class="mt-3">
+                                        <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-outline-primary">
+                                            <x-icon name="edit" class="icon me-2" />
+                                            {{ __('dashboard.groups.show.edit_notes') }}
+                                        </a>
+                                    </div>
+                                @endcan
                             </div>
                         @endif
 
@@ -534,10 +569,12 @@
                         <div class="tab-pane" id="discounts-tab">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h4 class="m-0">{{ __('dashboard.groups.show.group_discounts') }}</h4>
-                                <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-primary btn-sm">
-                                    <x-icon name="edit" class="icon me-1" />
-                                    {{ __('dashboard.groups.show.manage_discounts') }}
-                                </a>
+                                @can(\App\Enums\Permission::EDIT_GROUPS->value)
+                                    <a href="{{ route('dashboard.groups.edit', $group->id) }}" class="btn btn-primary btn-sm">
+                                        <x-icon name="edit" class="icon me-1" />
+                                        {{ __('dashboard.groups.show.manage_discounts') }}
+                                    </a>
+                                @endcan
                             </div>
                             
                             <div class="table-responsive">

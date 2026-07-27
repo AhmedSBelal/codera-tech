@@ -8,6 +8,14 @@ use App\Models\CustomEmail;
 
 class DashboardController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            
+        ];
+    }
+
     /**
      * Show the dashboard overview.
      */

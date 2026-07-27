@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Dashboard;
 use App\Enums\AttendanceStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Lecture;
-use App\Models\LectureAttendance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -121,36 +120,6 @@ class LectureAttendanceController extends Controller
                 ->with('error', __('dashboard.lectures.attendance.attendance_marking_failed'));
         }
     }
-
-    /**
-     * حذف سجل حضور
-     */
-    // public function destroy(Request $request, Lecture $lecture, LectureAttendance $attendance)
-    // {
-    //     // abort_unless(auth()->user()->can('manage-attendance'), 403);
-
-    //     if ($attendance->lecture_id !== $lecture->id) {
-    //         abort(404);
-    //     }
-
-    //     try {
-    //         $attendance->delete();
-
-    //         return redirect()
-    //             ->back()
-    //             ->with('success', __('dashboard.lectures.attendance.attendance_deleted_successfully'));
-
-    //     } catch (\Exception $e) {
-    //         \Log::error('Attendance deletion failed', [
-    //             'attendance_id' => $attendance->id,
-    //             'error' => $e->getMessage(),
-    //         ]);
-
-    //         return redirect()
-    //             ->back()
-    //             ->with('error', __('dashboard.lectures.attendance.attendance_deletion_failed'));
-    //     }
-    // }
 
     /**
      * إعادة توليد سجلات الحضور

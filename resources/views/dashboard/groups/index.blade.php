@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard/groups/index.blade.php --}}
+<!-- resources/views/dashboard/groups/index.blade.php -->
 @extends('layouts.app')
 
 @push('css')
@@ -173,10 +173,12 @@
 
 @section('page-actions')
     <div class="page-actions d-flex gap-2">
-        <a href="{{ route('dashboard.groups.create') }}" class="btn-primary">
-            <x-icon name="plus" class="icon me-2" />
-            {{ __('dashboard.groups.index.create_group') }}
-        </a>
+        @can(\App\Enums\Permission::CREATE_GROUPS->value)
+            <a href="{{ route('dashboard.groups.create') }}" class="btn-primary">
+                <x-icon name="plus" class="icon me-2" />
+                {{ __('dashboard.groups.index.create_group') }}
+            </a>
+        @endcan
     </div>
 @endsection
 
@@ -570,10 +572,12 @@
                     </x-slot:emptyIcon>
 
                     <x-slot:emptyAction>
-                        <a href="{{ route('dashboard.groups.create') }}" class="btn btn-primary">
-                            <x-icon name="plus" class="icon me-2" />
-                            {{ __('dashboard.groups.index.create_first_group') }}
-                        </a>
+                        @can(\App\Enums\Permission::CREATE_GROUPS->value)
+                            <a href="{{ route('dashboard.groups.create') }}" class="btn btn-primary">
+                                <x-icon name="plus" class="icon me-2" />
+                                {{ __('dashboard.groups.index.create_first_group') }}
+                            </a>
+                        @endcan
                     </x-slot:emptyAction>
 
                     @foreach($groups as $group)
@@ -585,10 +589,14 @@
                                         <x-icon name="users" class="icon" />
                                     </span>
                                     <div class="flex-fill">
-                                        <a href="{{ route('dashboard.groups.show', $group->id) }}"
-                                            class="text-reset text-decoration-none">
+                                        @can(\App\Enums\Permission::VIEW_GROUPS->value)
+                                            <a href="{{ route('dashboard.groups.show', $group->id) }}"
+                                                class="text-reset text-decoration-none">
+                                                <div class="font-weight-medium">{{ $group->code }}</div>
+                                            </a>
+                                        @else
                                             <div class="font-weight-medium">{{ $group->code }}</div>
-                                        </a>
+                                        @endcan
                                         <div class="text-secondary small">{{ $group->name }}</div>
                                     </div>
                                 </div>
@@ -703,6 +711,7 @@
                                 @php
                                     $actions = [];
 
+                                    // View action
                                     $actions[] = [
                                         'key' => 'view',
                                         'type' => 'link',
@@ -710,8 +719,10 @@
                                         'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.groups.index.view'),
                                         'icon' => 'eye',
+                                        'permission' => \App\Enums\Permission::VIEW_GROUPS->value,
                                     ];
 
+                                    // Edit action
                                     $actions[] = [
                                         'key' => 'edit',
                                         'type' => 'link',
@@ -719,8 +730,10 @@
                                         'class' => 'btn btn-sm btn-icon btn-ghost-primary',
                                         'title' => __('dashboard.groups.index.edit'),
                                         'icon' => 'edit',
+                                        'permission' => \App\Enums\Permission::EDIT_GROUPS->value,
                                     ];
 
+                                    // Members action
                                     $actions[] = [
                                         'key' => 'members',
                                         'type' => 'link',
@@ -728,8 +741,10 @@
                                         'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.groups.index.manage_members'),
                                         'icon' => 'users',
+                                        'permission' => \App\Enums\Permission::VIEW_GROUPS->value,
                                     ];
 
+                                    // Schedules action
                                     $actions[] = [
                                         'key' => 'schedules',
                                         'type' => 'link',
@@ -737,8 +752,10 @@
                                         'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.groups.index.manage_schedules'),
                                         'icon' => 'calendar-check',
+                                        'permission' => \App\Enums\Permission::VIEW_GROUPS->value,
                                     ];
 
+                                    // Toggle status action
                                     $actions[] = [
                                         'key' => 'toggle',
                                         'type' => 'form',
@@ -749,8 +766,10 @@
                                         'icon' => $group->status === 'active' ? 'toggle-off' : 'toggle-on',
                                         'data-group-name' => $group->code,
                                         'data-current-status' => $group->status,
+                                        'permission' => \App\Enums\Permission::TOGGLE_GROUP_STATUS->value,
                                     ];
 
+                                    // Delete action
                                     $actions[] = [
                                         'key' => 'delete',
                                         'type' => 'form',
@@ -759,7 +778,14 @@
                                         'class' => 'btn btn-sm btn-icon btn-ghost-danger delete-btn',
                                         'title' => __('dashboard.groups.index.delete'),
                                         'icon' => 'trash',
+                                        'permission' => \App\Enums\Permission::DELETE_GROUPS->value,
                                     ];
+
+                                    // ✅ فلتر حسب الصلاحيات
+                                    $actions = array_filter($actions, function ($action) {
+                                        return auth()->user()->can($action['permission']);
+                                    });
+                                    $actions = array_values($actions);
 
                                     $threshold = 3;
                                     $total = count($actions);
@@ -775,22 +801,27 @@
                                 @endphp
 
                                 <div class="btn-list flex-nowrap">
+
+                                    @if(count($actions) === 0)
+                                        <span class="text-muted">—</span>
+                                    @endif
+
                                     @foreach($inlineActions as $action)
                                         @if($action['type'] === 'link')
                                             <a href="{{ $action['url'] }}"
-                                               class="{{ $action['class'] }}"
-                                               title="{{ $action['title'] }}"
-                                               aria-label="{{ $action['title'] }} {{ $group->code }}">
+                                            class="{{ $action['class'] }}"
+                                            title="{{ $action['title'] }}"
+                                            aria-label="{{ $action['title'] }} {{ $group->code }}">
                                                 <x-icon :name="$action['icon']" class="icon" />
                                             </a>
                                         @elseif($action['type'] === 'form')
                                             <form action="{{ $action['url'] }}" method="POST" class="d-inline {{ $action['class'] }}"
-                                                  @if(isset($action['data-group-name']))
-                                                  data-group-name="{{ $action['data-group-name'] }}"
-                                                  @endif
-                                                  @if(isset($action['data-current-status']))
-                                                  data-current-status="{{ $action['data-current-status'] }}"
-                                                  @endif>
+                                                @if(isset($action['data-group-name']))
+                                                data-group-name="{{ $action['data-group-name'] }}"
+                                                @endif
+                                                @if(isset($action['data-current-status']))
+                                                data-current-status="{{ $action['data-current-status'] }}"
+                                                @endif>
                                                 @csrf
                                                 @if($action['method'] !== 'POST')
                                                     @method($action['method'])

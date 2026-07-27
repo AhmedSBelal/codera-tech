@@ -9,9 +9,11 @@
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.partners.create') }}" class="btn btn-primary">
-        <i class="ti ti-plus me-2"></i>{{ __('dashboard.partners.index.add_new') }}
-    </a>
+    @can(\App\Enums\Permission::CREATE_PARTNERS->value)
+        <a href="{{ route('dashboard.partners.create') }}" class="btn btn-primary">
+            <i class="ti ti-plus me-2"></i>{{ __('dashboard.partners.index.add_new') }}
+        </a>
+    @endcan
 @endsection
 
 @section('content')
@@ -73,17 +75,23 @@
                     </x-slot:emptyIcon>
 
                     <x-slot:emptyAction>
-                        <a href="{{ route('dashboard.partners.create') }}" class="btn btn-primary">
-                            <i class="ti ti-plus me-2"></i>{{ __('dashboard.partners.index.add_first_partner') }}
-                        </a>
+                        @can(\App\Enums\Permission::CREATE_PARTNERS->value)
+                            <a href="{{ route('dashboard.partners.create') }}" class="btn btn-primary">
+                                <i class="ti ti-plus me-2"></i>{{ __('dashboard.partners.index.add_first_partner') }}
+                            </a>
+                        @endcan
                     </x-slot:emptyAction>
 
                     @foreach($partners as $partner)
                         <tr>
                             <td>
-                                <a href="{{ route('dashboard.partners.show', $partner) }}" class="text-reset text-decoration-none">
+                                @can(\App\Enums\Permission::VIEW_PARTNERS->value)
+                                    <a href="{{ route('dashboard.partners.show', $partner) }}" class="text-reset text-decoration-none">
+                                        <strong>{{ $partner->name }}</strong>
+                                    </a>
+                                @else
                                     <strong>{{ $partner->name }}</strong>
-                                </a>
+                                @endcan
                             </td>
                             <td>
                                 @php
@@ -147,6 +155,7 @@
                                         'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
                                         'title' => __('dashboard.partners.index.view'),
                                         'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg>',
+                                        'permission' => \App\Enums\Permission::VIEW_PARTNERS->value,
                                     ];
 
                                     $actions[] = [
@@ -156,6 +165,7 @@
                                         'class' => 'btn btn-sm btn-icon btn-ghost-primary',
                                         'title' => __('dashboard.partners.index.edit'),
                                         'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" /><path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" /><path d="M16 5l3 3" /></svg>',
+                                        'permission' => \App\Enums\Permission::EDIT_PARTNERS->value,
                                     ];
 
                                     $actions[] = [
@@ -165,7 +175,14 @@
                                         'title' => __('dashboard.partners.index.delete'),
                                         'data-url' => route('dashboard.partners.destroy', $partner),
                                         'icon' => '<svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></svg>',
+                                        'permission' => \App\Enums\Permission::DELETE_PARTNERS->value,
                                     ];
+
+                                    // ✅ فلتر حسب الصلاحيات
+                                    $actions = array_filter($actions, function ($action) {
+                                        return auth()->user()->can($action['permission']);
+                                    });
+                                    $actions = array_values($actions);
 
                                     $threshold   = 3;
                                     $total       = count($actions);
@@ -181,12 +198,17 @@
                                 @endphp
 
                                 <div class="btn-list flex-nowrap">
+
+                                    @if(count($actions) === 0)
+                                        <span class="text-muted">—</span>
+                                    @endif
+
                                     @foreach($inlineActions as $action)
                                         @if($action['type'] === 'link')
                                             <a href="{{ $action['url'] }}"
-                                               class="{{ $action['class'] }}"
-                                               title="{{ $action['title'] }}"
-                                               aria-label="{{ $action['title'] }} {{ $partner->name }}">
+                                            class="{{ $action['class'] }}"
+                                            title="{{ $action['title'] }}"
+                                            aria-label="{{ $action['title'] }} {{ $partner->name }}">
                                                 {!! $action['icon'] !!}
                                             </a>
                                         @elseif($action['type'] === 'button')
@@ -234,6 +256,7 @@
                                     @endif
                                 </div>
                             </td>
+                            
                         </tr>
                     @endforeach
                 </x-data-table>

@@ -26,11 +26,13 @@
 @endsection
 
 @section('page-actions')
-    <div class="page-actions">
-        <a href="{{ route('dashboard.leads.create') }}" class="btn-primary">
-            <i class="ti ti-plus me-2"></i>{{ __('dashboard.leads.index.add_new') }}
-        </a>
-    </div>
+    @can(\App\Enums\Permission::CREATE_LEADS->value)
+        <div class="page-actions">
+            <a href="{{ route('dashboard.leads.create') }}" class="btn-primary">
+                <i class="ti ti-plus me-2"></i>{{ __('dashboard.leads.index.add_new') }}
+            </a>
+        </div>
+    @endcan
 @endsection
 
 @section('content')
@@ -112,9 +114,11 @@
 
                 <!-- ── Empty-state action ──────────────────────── -->
                 <x-slot:emptyAction>
-                    <a href="{{ route('dashboard.leads.create') }}" class="btn btn-primary">
-                        <i class="ti ti-plus me-2"></i>{{ __('dashboard.leads.index.add_first_lead') }}
-                    </a>
+                    @can(\App\Enums\Permission::CREATE_LEADS->value)
+                        <a href="{{ route('dashboard.leads.create') }}" class="btn btn-primary">
+                            <i class="ti ti-plus me-2"></i>{{ __('dashboard.leads.index.add_first_lead') }}
+                        </a>
+                    @endcan
                 </x-slot:emptyAction>
 
                 <!-- ── Rows ────────────────────────────────────── -->
@@ -122,9 +126,13 @@
                     <tr>
                         <!-- Full Name -->
                         <td>
-                            <a href="{{ route('dashboard.leads.show', $lead) }}" class="text-reset text-decoration-none">
+                            @can(\App\Enums\Permission::VIEW_LEADS->value)
+                                <a href="{{ route('dashboard.leads.show', $lead) }}" class="text-reset text-decoration-none">
+                                    <strong>{{ $lead->full_name }}</strong>
+                                </a>
+                            @else
                                 <strong>{{ $lead->full_name }}</strong>
-                            </a>
+                            @endcan
                         </td>
 
                         <!-- Email -->
@@ -181,87 +189,98 @@
                         <!-- Actions (smart inline / dropdown based on count) -->
                         <td>
                             @php
+                                /* ── Check permissions ──────────────────────────── */
+                                $canView = auth()->user()->can(\App\Enums\Permission::VIEW_LEADS->value);
+                                $canEdit = auth()->user()->can(\App\Enums\Permission::EDIT_LEADS->value);
+                                $canDelete = auth()->user()->can(\App\Enums\Permission::DELETE_LEADS->value);
+
                                 /* ── Collect available actions for this lead ──────── */
                                 $actions = [];
 
-                                // 1) View — always available
-                                $actions[] = [
-                                    'key'   => 'view',
-                                    'html'  => '<a href="' . e(route('dashboard.leads.show', $lead)) . '"
-                                                class="btn btn-sm btn-icon btn-primary"
-                                                title="' . e(__('dashboard.leads.index.view')) . '">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                    <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
-                                                    <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
-                                                </svg>
-                                            </a>',
-                                ];
+                                // 1) View
+                                if ($canView) {
+                                    $actions[] = [
+                                        'key'   => 'view',
+                                        'html'  => '<a href="' . e(route('dashboard.leads.show', $lead)) . '"
+                                                    class="btn btn-sm btn-icon btn-primary"
+                                                    title="' . e(__('dashboard.leads.index.view')) . '">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                        <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
+                                                        <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
+                                                    </svg>
+                                                </a>',
+                                    ];
+                                }
 
-                                // 2) Edit — only if not enrolled
-                                if ($lead->status->value !== \App\Enums\LeadStatus::Enrolled->value) {
+                                // 2) Edit — only if not enrolled AND has permission
+                                if ($canEdit && $lead->status->value !== \App\Enums\LeadStatus::Enrolled->value) {
                                     $actions[] = [
                                         'key'  => 'edit',
                                         'html' => '<a href="' . e(route('dashboard.leads.edit', $lead)) . '"
-                                                   class="btn btn-sm btn-icon btn-outline-primary"
-                                                   title="' . e(__('dashboard.leads.index.edit')) . '">
-                                                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                       <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
-                                                       <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
-                                                       <path d="M16 5l3 3"/>
-                                                   </svg>
-                                               </a>',
+                                                class="btn btn-sm btn-icon btn-outline-primary"
+                                                title="' . e(__('dashboard.leads.index.edit')) . '">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
+                                                    <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
+                                                    <path d="M16 5l3 3"/>
+                                                </svg>
+                                            </a>',
                                     ];
                                 }
 
                                 // 3) Convert OR View Student
                                 if ($lead->status->value !== \App\Enums\LeadStatus::Enrolled->value && !$lead->student) {
-                                    $actions[] = [
-                                        'key'  => 'convert',
-                                        'html' => '<form action="' . e(route('dashboard.leads.convert', $lead)) . '" method="POST" class="convert-form d-inline" data-name="' . e($lead->full_name) . '">
-                                                   ' . csrf_field() . '
-                                                   <button type="submit"
-                                                           class="btn btn-sm btn-icon btn-outline-success"
-                                                           title="' . e(__('dashboard.leads.index.convert_to_student')) . '">
-                                                       <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                           <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                           <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
-                                                       </svg>
-                                                   </button>
-                                               </form>',
-                                    ];
-                                } elseif ($lead->student) {
+                                    if ($canEdit) {
+                                        $actions[] = [
+                                            'key'  => 'convert',
+                                            'html' => '<form action="' . e(route('dashboard.leads.convert', $lead)) . '" method="POST" class="convert-form d-inline" data-name="' . e($lead->full_name) . '">
+                                                    ' . csrf_field() . '
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-icon btn-outline-success"
+                                                            title="' . e(__('dashboard.leads.index.convert_to_student')) . '">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                            <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
+                                                        </svg>
+                                                    </button>
+                                                </form>',
+                                        ];
+                                    }
+                                } elseif ($lead->student && $canView) {
                                     $actions[] = [
                                         'key'  => 'view_student',
                                         'html' => '<a href="' . e(route('dashboard.students.show', $lead->student->id)) . '"
-                                                   class="btn btn-sm btn-icon btn-outline-success"
-                                                   title="' . e(__('dashboard.leads.index.view_student')) . '">
-                                                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                       <path d="M5 12l5 5l10 -10"/>
-                                                   </svg>
-                                               </a>',
+                                                class="btn btn-sm btn-icon btn-outline-success"
+                                                title="' . e(__('dashboard.leads.index.view_student')) . '">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                    <path d="M5 12l5 5l10 -10"/>
+                                                </svg>
+                                            </a>',
                                     ];
                                 }
 
-                                // 4) Delete — always available
-                                $actions[] = [
-                                    'key'  => 'delete',
-                                    'html' => '<form action="' . e(route('dashboard.leads.destroy', $lead)) . '" method="POST" class="delete-form d-inline">
-                                               ' . csrf_field() . method_field('DELETE') . '
-                                               <button type="submit"
-                                                       class="btn btn-sm btn-icon btn-outline-danger"
-                                                       title="' . e(__('dashboard.leads.index.delete')) . '">
-                                                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                       <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
-                                                       <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
-                                                       <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
-                                                   </svg>
-                                               </button>
-                                           </form>',
-                                ];
+                                // 4) Delete
+                                if ($canDelete) {
+                                    $actions[] = [
+                                        'key'  => 'delete',
+                                        'html' => '<form action="' . e(route('dashboard.leads.destroy', $lead)) . '" method="POST" class="delete-form d-inline">
+                                                ' . csrf_field() . method_field('DELETE') . '
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-icon btn-outline-danger"
+                                                        title="' . e(__('dashboard.leads.index.delete')) . '">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+                                                        <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
+                                                        <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
+                                                        <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
+                                                    </svg>
+                                                </button>
+                                            </form>',
+                                    ];
+                                }
 
                                 /* ── Threshold: if total actions > 3 → use dropdown ─ */
                                 $threshold   = 3;
@@ -269,7 +288,6 @@
                                 $useDropdown = $total > $threshold;
 
                                 if ($useDropdown) {
-                                    // First 2 actions shown inline (View + Edit/Convert)
                                     $inlineActions = array_slice($actions, 0, 2);
                                     $dropdownActions = array_slice($actions, 2);
                                 } else {
@@ -279,6 +297,10 @@
                             @endphp
 
                             <div class="btn-list flex-nowrap">
+
+                                @if(count($actions) === 0)
+                                    <span class="text-muted">—</span>
+                                @endif
 
                                 {{-- ── Inline buttons ──────────────────────────── --}}
                                 @foreach($inlineActions as $action)
@@ -352,6 +374,7 @@
 
                             </div>
                         </td>
+                        
                     </tr>
                 @endforeach
             </x-data-table>

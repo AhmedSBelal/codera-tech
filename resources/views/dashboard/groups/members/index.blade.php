@@ -1,4 +1,4 @@
-{{-- resources/views/dashboard/groups/members/index.blade.php --}}
+<!-- resources/views/dashboard/groups/members/index.blade.php -->
 @extends('layouts.app')
 
 @section('page-title', __('dashboard.groups.members.group_members'))
@@ -9,10 +9,12 @@
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
-        <x-icon name="user-plus" class="icon me-2" />
-        {{ __('dashboard.groups.members.enroll_student') }}
-    </a>
+    @can(\App\Enums\Permission::CREATE_GROUP_MEMBERS->value)
+        <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
+            <x-icon name="user-plus" class="icon me-2" />
+            {{ __('dashboard.groups.members.enroll_student') }}
+        </a>
+    @endcan
     <a href="{{ route('dashboard.groups.show', $group) }}" class="btn btn-ghost-secondary">
         <x-icon name="arrow-left" class="icon me-2" />
         {{ __('dashboard.groups.members.back_to_group') }}
@@ -21,9 +23,9 @@
 
 @section('content')
     <div class="row row-deck row-cards">
-        {{-- ════════════════════════════════════════════════════
+        <!-- ════════════════════════════════════════════════════
              Statistics Cards
-        ════════════════════════════════════════════════════ --}}
+        ════════════════════════════════════════════════════ -->
         <div class="col-sm-6 col-lg-3">
             <div class="card">
                 <div class="card-body">
@@ -119,9 +121,9 @@
             </div>
         </div>
 
-        {{-- ════════════════════════════════════════════════════
+        <!-- ════════════════════════════════════════════════════
              Members Table
-        ════════════════════════════════════════════════════ --}}
+        ════════════════════════════════════════════════════ -->
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
@@ -223,10 +225,12 @@
                     </x-slot:emptyIcon>
 
                     <x-slot:emptyAction>
-                        <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
-                            <x-icon name="user-plus" class="icon me-2" />
-                            {{ __('dashboard.groups.members.enroll_first_student') }}
-                        </a>
+                        @can(\App\Enums\Permission::CREATE_GROUP_MEMBERS->value)
+                            <a href="{{ route('dashboard.groups.members.create', $group) }}" class="btn btn-primary">
+                                <x-icon name="user-plus" class="icon me-2" />
+                                {{ __('dashboard.groups.members.enroll_first_student') }}
+                            </a>
+                        @endcan
                     </x-slot:emptyAction>
 
                     @foreach($members as $member)
@@ -245,7 +249,7 @@
                         <tr data-status="{{ $member->status }}" data-paid="{{ $isFullyPaid ? 'yes' : 'no' }}"
                             data-has-balance="{{ $remainingAmount > 0 ? 'yes' : 'no' }}">
 
-                            {{-- Student --}}
+                            <!-- Student -->
                             <td>
                                 <div class="d-flex py-1 align-items-center">
                                     <span class="avatar me-2 bg-secondary-lt text-secondary">
@@ -254,9 +258,13 @@
                                     <div class="flex-fill">
                                         <div class="font-weight-medium">
                                             @if($member->student)
-                                                <a href="{{ route('dashboard.students.show', $member->student->id) }}" class="text-reset">
+                                                @can(\App\Enums\Permission::VIEW_GROUP_MEMBERS->value)
+                                                    <a href="{{ route('dashboard.students.show', $member->student->id) }}" class="text-reset">
+                                                        {{ $member->student->name }}
+                                                    </a>
+                                                @else
                                                     {{ $member->student->name }}
-                                                </a>
+                                                @endcan
                                             @else
                                                 <span class="text-muted">
                                                     <x-icon name="user-off" class="icon icon-sm me-1" />
@@ -269,7 +277,7 @@
                                 </div>
                             </td>
 
-                            {{-- Status --}}
+                            <!-- Status -->
                             <td>
                                 @php
                                     $statusColors = [
@@ -305,7 +313,7 @@
                                 @endif
                             </td>
 
-                            {{-- Payment Method --}}
+                            <!-- Payment Method -->
                             <td>
                                 @if($member->payment_method == 'full')
                                     <span class="badge bg-blue-lt text-blue">
@@ -324,7 +332,7 @@
                                 @endif
                             </td>
 
-                            {{-- Total Cost --}}
+                            <!-- Total Cost -->
                             <td class="fw-bold">
                                 {{ number_format($member->total_cost, 0) }} EGP
                                 @if($member->discount_amount > 0)
@@ -335,7 +343,7 @@
                                 @endif
                             </td>
 
-                            {{-- Paid --}}
+                            <!-- Paid -->
                             <td class="text-success fw-bold">
                                 {{ number_format($paidAmount, 0) }} EGP
                                 <div class="progress progress-sm mt-1" style="width: 80px;">
@@ -344,7 +352,7 @@
                                 <small class="text-muted">{{ number_format($paymentPercentage, 0) }}%</small>
                             </td>
 
-                            {{-- Remaining --}}
+                            <!-- Remaining -->
                             <td class="text-danger fw-bold">
                                 @if($remainingAmount > 0)
                                     {{ number_format($remainingAmount, 0) }} EGP
@@ -356,12 +364,12 @@
                                 @endif
                             </td>
 
-                            {{-- Joined At --}}
+                            <!-- Joined At -->
                             <td>
                                 <span class="text-muted">{{ $member->joined_at->format('Y-m-d') }}</span>
                             </td>
 
-                            {{-- Last Payment --}}
+                            <!-- Last Payment -->
                             <td>
                                 @if($member->last_payment_at)
                                     <span class="text-muted">{{ $member->last_payment_at->diffForHumans() }}</span>
@@ -370,86 +378,178 @@
                                 @endif
                             </td>
 
-                            {{-- Actions --}}
+                            <!-- Actions -->
                             <td>
+                                @php
+                                    $actions = [];
+
+                                    // View action
+                                    $actions[] = [
+                                        'key' => 'view',
+                                        'type' => 'link',
+                                        'url' => route('dashboard.groups.members.show', [$group, $member]),
+                                        'class' => 'btn btn-sm btn-icon btn-ghost-secondary',
+                                        'title' => __('dashboard.groups.members.index.show_details'),
+                                        'icon' => 'eye',
+                                        'permission' => \App\Enums\Permission::VIEW_GROUP_MEMBERS->value,
+                                    ];
+
+                                    // Toggle Status action (suspend/activate)
+                                    $statusValue = $member->status->value ?? $member->status;
+                                    if ($statusValue === 'active') {
+                                        $actions[] = [
+                                            'key' => 'toggle',
+                                            'type' => 'form',
+                                            'url' => route('dashboard.groups.members.toggle-status', [$group, $member]),
+                                            'method' => 'POST',
+                                            'class' => 'btn btn-sm btn-icon btn-ghost-warning toggle-status',
+                                            'title' => __('dashboard.groups.members.index.deactivate'),
+                                            'icon' => 'lock',
+                                            'permission' => \App\Enums\Permission::SUSPEND_GROUP_MEMBERS->value,
+                                        ];
+                                    } elseif ($statusValue === 'inactive' || $statusValue === 'suspended') {
+                                        $actions[] = [
+                                            'key' => 'toggle',
+                                            'type' => 'form',
+                                            'url' => route('dashboard.groups.members.toggle-status', [$group, $member]),
+                                            'method' => 'POST',
+                                            'class' => 'btn btn-sm btn-icon btn-ghost-success toggle-status',
+                                            'title' => __('dashboard.groups.members.index.activate'),
+                                            'icon' => 'unlock',
+                                            'permission' => \App\Enums\Permission::REACTIVATE_GROUP_MEMBERS->value,
+                                        ];
+                                    }
+
+                                    // Edit action (dropdown)
+                                    $actions[] = [
+                                        'key' => 'edit',
+                                        'type' => 'link',
+                                        'url' => route('dashboard.groups.members.edit', [$group, $member]),
+                                        'class' => 'dropdown-item',
+                                        'title' => __('dashboard.groups.members.index.edit'),
+                                        'icon' => 'edit',
+                                        'permission' => \App\Enums\Permission::EDIT_GROUP_MEMBERS->value,
+                                        'dropdown' => true,
+                                    ];
+
+                                    // Create Invoice action (dropdown)
+                                    $actions[] = [
+                                        'key' => 'invoice',
+                                        'type' => 'link',
+                                        'url' => route('dashboard.invoices.create', ['group_member_id' => $member->id]),
+                                        'class' => 'dropdown-item',
+                                        'title' => __('dashboard.groups.members.create_invoice'),
+                                        'icon' => 'file-invoice',
+                                        'permission' => \App\Enums\Permission::EDIT_GROUP_MEMBERS->value,
+                                        'dropdown' => true,
+                                    ];
+
+                                    // Add Payment action (dropdown)
+                                    $actions[] = [
+                                        'key' => 'payment',
+                                        'type' => 'link',
+                                        'url' => route('dashboard.payments.create', ['group_member_id' => $member->id]),
+                                        'class' => 'dropdown-item',
+                                        'title' => __('dashboard.groups.members.index.add_payment'),
+                                        'icon' => 'cash',
+                                        'permission' => \App\Enums\Permission::EDIT_GROUP_MEMBERS->value,
+                                        'dropdown' => true,
+                                    ];
+
+                                    // Remove from Group action (dropdown)
+                                    if ($statusValue === 'active') {
+                                        $actions[] = [
+                                            'key' => 'remove',
+                                            'type' => 'form',
+                                            'url' => route('dashboard.groups.members.destroy', [$group, $member]),
+                                            'method' => 'DELETE',
+                                            'class' => 'dropdown-item text-danger',
+                                            'title' => __('dashboard.groups.members.index.remove_from_group'),
+                                            'icon' => 'user-off',
+                                            'permission' => \App\Enums\Permission::DELETE_GROUP_MEMBERS->value,
+                                            'dropdown' => true,
+                                            'has-divider' => true,
+                                        ];
+                                    }
+
+                                    // ✅ فلتر حسب الصلاحيات
+                                    $actions = array_filter($actions, function ($action) {
+                                        return auth()->user()->can($action['permission']);
+                                    });
+                                    $actions = array_values($actions);
+
+                                    // افصل الـ inline عن الـ dropdown
+                                    $inlineActions = array_filter($actions, fn($a) => !($a['dropdown'] ?? false));
+                                    $dropdownActions = array_filter($actions, fn($a) => $a['dropdown'] ?? false);
+                                    $inlineActions = array_values($inlineActions);
+                                    $dropdownActions = array_values($dropdownActions);
+                                @endphp
+
                                 <div class="btn-list flex-nowrap">
 
-                                    {{-- View --}}
-                                    <a href="{{ route('dashboard.groups.members.show', [$group, $member]) }}"
-                                        class="btn btn-sm btn-icon btn-ghost-secondary"
-                                        title="{{ __('dashboard.groups.members.index.show_details') }}">
-                                        <x-icon name="eye" class="icon" />
-                                    </a>
-
-                                    {{-- Toggle Status --}}
-                                    @if($member->status->value === 'active')
-                                        <form action="{{ route('dashboard.groups.members.toggle-status', [$group, $member]) }}"
-                                            method="POST" class="d-inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="btn btn-sm btn-icon btn-ghost-warning toggle-status"
-                                                title="{{ __('dashboard.groups.members.index.deactivate') }}">
-                                                <x-icon name="lock" class="icon" />
-                                            </button>
-                                        </form>
-                                    @elseif($member->status->value === 'inactive' || $member->status->value === 'suspended')
-                                        <form action="{{ route('dashboard.groups.members.toggle-status', [$group, $member]) }}"
-                                            method="POST" class="d-inline">
-                                            @csrf
-                                            <button type="submit"
-                                                class="btn btn-sm btn-icon btn-ghost-success toggle-status"
-                                                title="{{ __('dashboard.groups.members.index.activate') }}">
-                                                <x-icon name="unlock" class="icon" />
-                                            </button>
-                                        </form>
+                                    @if(count($actions) === 0)
+                                        <span class="text-muted">—</span>
                                     @endif
 
-                                    {{-- Dropdown --}}
-                                    <div class="dropdown">
-                                        <button class="btn btn-sm btn-icon btn-ghost-secondary dropdown-toggle"
-                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                            <x-icon name="dots-vertical" class="icon" />
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-end">
-
-                                            {{-- Edit --}}
-                                            <a class="dropdown-item"
-                                                href="{{ route('dashboard.groups.members.edit', [$group, $member]) }}">
-                                                <x-icon name="edit" class="icon me-2" />
-                                                {{ __('dashboard.groups.members.index.edit') }}
+                                    <!-- ── Inline buttons ──────────────────────────── -->
+                                    @foreach($inlineActions as $action)
+                                        @if($action['type'] === 'link')
+                                            <a href="{{ $action['url'] }}"
+                                            class="{{ $action['class'] }}"
+                                            title="{{ $action['title'] }}"
+                                            aria-label="{{ $action['title'] }}">
+                                                <x-icon :name="$action['icon']" class="icon" />
                                             </a>
+                                        @elseif($action['type'] === 'form')
+                                            <form action="{{ $action['url'] }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @if($action['method'] !== 'POST')
+                                                    @method($action['method'])
+                                                @endif
+                                                <button type="submit"
+                                                        class="{{ $action['class'] }}"
+                                                        title="{{ $action['title'] }}"
+                                                        aria-label="{{ $action['title'] }}">
+                                                    <x-icon :name="$action['icon']" class="icon" />
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endforeach
 
-                                            {{-- Create Invoice --}}
-                                            <a class="dropdown-item"
-                                                href="{{ route('dashboard.invoices.create', ['group_member_id' => $member->id]) }}">
-                                                <x-icon name="file-invoice" class="icon me-2" />
-                                                {{ __('dashboard.groups.members.create_invoice') }}
-                                            </a>
+                                    <!-- ── Dropdown ──────────────────────────── -->
+                                    @if(count($dropdownActions) > 0)
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-icon btn-ghost-secondary dropdown-toggle"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                                <x-icon name="dots-vertical" class="icon" />
+                                            </button>
+                                            <div class="dropdown-menu dropdown-menu-end">
+                                                @foreach($dropdownActions as $action)
+                                                    @if(isset($action['has-divider']) && $action['has-divider'])
+                                                        <div class="dropdown-divider"></div>
+                                                    @endif
 
-                                            {{-- Add Payment --}}
-                                            <a class="dropdown-item"
-                                                href="{{ route('dashboard.payments.create', ['group_member_id' => $member->id]) }}">
-                                                <x-icon name="cash" class="icon me-2" />
-                                                {{ __('dashboard.groups.members.index.add_payment') }}
-                                            </a>
-
-                                            <div class="dropdown-divider"></div>
-
-                                            {{-- Remove from Group --}}
-                                            @if($member->status->value === 'active')
-                                                <form action="{{ route('dashboard.groups.members.destroy', [$group, $member]) }}" 
-                                                    method="POST" class="d-inline remove-member-form">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="dropdown-item text-danger">
-                                                        <x-icon name="user-off" class="icon me-2" />
-                                                        {{ __('dashboard.groups.members.index.remove_from_group') }}
-                                                    </button>
-                                                </form>
-                                            @endif
-
+                                                    @if($action['type'] === 'link')
+                                                        <a class="{{ $action['class'] }}" href="{{ $action['url'] }}">
+                                                            <x-icon :name="$action['icon']" class="icon me-2" />
+                                                            {{ $action['title'] }}
+                                                        </a>
+                                                    @elseif($action['type'] === 'form')
+                                                        <form action="{{ $action['url'] }}" method="POST" class="d-block remove-member-form">
+                                                            @csrf
+                                                            @if($action['method'] !== 'POST')
+                                                                @method($action['method'])
+                                                            @endif
+                                                            <button type="submit" class="{{ $action['class'] }}">
+                                                                <x-icon :name="$action['icon']" class="icon me-2" />
+                                                                {{ $action['title'] }}
+                                                            </button>
+                                                        </form>
+                                                    @endif
+                                                @endforeach
+                                            </div>
                                         </div>
-                                    </div>
+                                    @endif
 
                                 </div>
                             </td>

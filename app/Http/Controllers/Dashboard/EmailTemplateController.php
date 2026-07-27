@@ -657,6 +657,14 @@ use Illuminate\Support\Facades\DB;
 
 class EmailTemplateController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            
+        ];
+    }
+
     public function index(Request $request)
     {
         try {

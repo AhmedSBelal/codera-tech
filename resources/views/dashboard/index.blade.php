@@ -1,356 +1,214 @@
-{{-- dashboard.index --}}
+{{-- resources/views/dashboard/statistics/index.blade.php --}}
 @extends('layouts.app')
 
-@section('page-title', __('Dashboard'))
-@section('page-pretitle', __('Overview'))
-
+@section('page-title', __('dashboard.index.statistics'))
+@section('page-pretitle', __('dashboard.index.overview'))
 @section('page-header', true)
-
-@section('page-actions')
-  <span class="d-none d-sm-inline">
-    <a href="#" class="btn">
-      {{ __('New view') }}
-    </a>
-  </span>
-  <a href="#" class="btn btn-primary d-none d-sm-inline-block" data-bs-toggle="modal" data-bs-target="#modal-report">
-    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 5l0 14" />
-      <path d="M5 12l14 0" />
-    </svg>
-    {{ __('Create new report') }}
-  </a>
-  <a href="#" class="btn btn-primary d-sm-none btn-icon" data-bs-toggle="modal" data-bs-target="#modal-report" aria-label="{{ __('Create new report') }}">
-    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 5l0 14" />
-      <path d="M5 12l14 0" />
-    </svg>
-  </a>
-@endsection
-
-@push('page-styles')
-<link href="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/jsvectormap.css') }}" rel="stylesheet">
-@endpush
 
 @section('content')
 <div class="row row-deck row-cards">
-  <!-- Stats Cards -->
+
+  <!-- ======================= بطاقات سريعة - Groups ======================= -->
   <div class="col-12">
     <div class="row row-cards">
       <div class="col-sm-6 col-lg-3">
         <div class="card card-sm">
           <div class="card-body">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <span class="bg-primary text-white avatar">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>
-                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                    <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>
-                  </svg>
-                </span>
-              </div>
-              <div class="col">
-                <div class="font-weight-medium">
-                  {{ number_format($totalUsers ?? 0) }} {{ __('Users') }}
-                </div>
-                <div class="text-secondary">
-                  {{ $newUsersThisWeek ?? 0 }} {{ __('new this week') }}
-                </div>
-              </div>
+            <div class="text-secondary">{{ __('dashboard.index.total_groups') }}</div>
+            <div class="h1 mb-0">{{ number_format($groups['total']) }}</div>
+            <div class="text-secondary">{{ $groups['avg_per_month'] }} {{ __('dashboard.index.groups_per_month_avg') }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card card-sm">
+          <div class="card-body">
+            <div class="text-secondary">{{ __('dashboard.index.online_offline_hybrid') }}</div>
+            <div class="h2 mb-0">{{ $groups['online'] }} / {{ $groups['offline'] }} / {{ $groups['hybrid'] }}</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card card-sm">
+          <div class="card-body">
+            <div class="text-secondary">{{ __('dashboard.index.avg_members_per_group') }}</div>
+            <div class="h1 mb-0">{{ $groups['avg_members_per_group'] }}</div>
+            <div class="text-secondary">
+              {{ __('dashboard.index.biggest_group', ['count' => $groups['biggest_group']->members_count ?? 0]) }}
             </div>
           </div>
         </div>
       </div>
-      
       <div class="col-sm-6 col-lg-3">
         <div class="card card-sm">
           <div class="card-body">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <span class="bg-green text-white avatar">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2"/>
-                    <path d="M2 6l10 6l10-6"/>
-                  </svg>
-                </span>
-              </div>
-              <div class="col">
-                <div class="font-weight-medium">
-                  {{ number_format($totalEmails ?? 0) }} {{ __('Emails') }}
-                </div>
-                <div class="text-secondary">
-                  {{ $emailsSentToday ?? 0 }} {{ __('sent today') }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <div class="col-sm-6 col-lg-3">
-        <div class="card card-sm">
-          <div class="card-body">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <span class="bg-yellow text-white avatar">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 8l4 0l0 -3l0 0a4.5 4.5 0 0 1 9 0l0 0l0 3l4 0"/>
-                    <path d="M8 12l0 9"/>
-                    <path d="M16 12l0 9"/>
-                    <path d="M7 16l10 0"/>
-                  </svg>
-                </span>
-              </div>
-              <div class="col">
-                <div class="font-weight-medium">
-                  {{ number_format($totalTemplates ?? 0) }} {{ __('Templates') }}
-                </div>
-                <div class="text-secondary">
-                  {{ $activeTemplates ?? 0 }} {{ __('active') }}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <div class="col-sm-6 col-lg-3">
-        <div class="card card-sm">
-          <div class="card-body">
-            <div class="row align-items-center">
-              <div class="col-auto">
-                <span class="bg-red text-white avatar">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/>
-                    <path d="M12 7v5l3 3"/>
-                  </svg>
-                </span>
-              </div>
-              <div class="col">
-                <div class="font-weight-medium">
-                  {{ number_format($pendingTasks ?? 0) }} {{ __('Pending') }}
-                </div>
-                <div class="text-secondary">
-                  {{ $completedToday ?? 0 }} {{ __('completed today') }}
-                </div>
-              </div>
-            </div>
+            <div class="text-secondary">{{ __('dashboard.index.capacity_utilization') }}</div>
+            <div class="h1 mb-0">{{ $groups['capacity_utilization'] }}%</div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Charts Row -->
-  <div class="col-lg-8">
-    <div class="card">
-      <div class="card-body">
-        <h3 class="card-title">{{ __('Traffic overview') }}</h3>
-        <div id="chart-visitors"></div>
-      </div>
-    </div>
-  </div>
-  
+  <!-- ======================= توزيع نوع الجروب + حالة الجروبات ======================= -->
   <div class="col-lg-4">
     <div class="card">
       <div class="card-body">
-        <h3 class="card-title">{{ __('Active Users') }}</h3>
-        <div id="chart-active-users-3"></div>
-        <div class="text-center mt-3">
-          <div class="text-h3 text-primary">78%</div>
-          <div class="text-secondary">{{ __('Active users') }}</div>
-        </div>
+        <h3 class="card-title">{{ __('dashboard.index.groups_by_type') }}</h3>
+        <div id="chart-delivery-mode"></div>
       </div>
     </div>
   </div>
 
-  <!-- Recent Activity -->
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.groups_by_status') }}</h3>
+        <div id="chart-group-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.new_groups_monthly') }}</h3>
+        <div id="chart-groups-trend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= الكورسات ======================= -->
   <div class="col-lg-6">
     <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">{{ __('Recent Users') }}</h3>
-      </div>
+      <div class="card-header"><h3 class="card-title">{{ __('dashboard.index.top_earning_courses') }}</h3></div>
       <div class="card-body">
-        @if(isset($recentUsers) && $recentUsers->count() > 0)
-        <div class="divide-y">
-          @foreach($recentUsers as $user)
-          <div class="row align-items-center py-2">
-            <div class="col-auto">
-              @if($user->profile_photo_path)
-                <img src="{{ $user->profile_photo_url }}" alt="{{ $user->name }}" class="avatar">
-              @else
-                <span class="avatar">{{ substr($user->name, 0, 2) }}</span>
-              @endif
-            </div>
-            <div class="col">
-              <div class="text-truncate">
-                <strong>{{ $user->name }}</strong>
-              </div>
-              <div class="text-secondary">{{ $user->email }}</div>
-            </div>
-            <div class="col-auto">
-              <span class="badge bg-{{ $user->email_verified_at ? 'green' : 'red' }}">
-                {{ $user->email_verified_at ? __('Active') : __('Inactive') }}
-              </span>
-            </div>
-          </div>
-          @endforeach
-        </div>
-        @else
-        <div class="empty">
-          <div class="empty-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="9" cy="7" r="4"/>
-              <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-              <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>
-            </svg>
-          </div>
-          <p class="empty-title">{{ __('No users found') }}</p>
-          <p class="empty-subtitle text-secondary">
-            {{ __('Get started by creating your first user') }}
-          </p>
-          @can('create users')
-          <div class="empty-action">
-            <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-              </svg>
-              {{ __('Add your first user') }}
-            </a>
-          </div>
-          @endcan
-        </div>
-        @endif
+        <div id="chart-top-courses"></div>
       </div>
     </div>
   </div>
 
-  <!-- Quick Actions -->
   <div class="col-lg-6">
     <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">{{ __('Quick Actions') }}</h3>
-      </div>
+      <div class="card-header"><h3 class="card-title">{{ __('dashboard.index.most_popular_courses') }}</h3></div>
       <div class="card-body">
-        <div class="row g-2">
-          @can('create users')
-          <div class="col-6">
-            <a href="{{ route('dashboard.users.create') }}" class="btn btn-outline-primary w-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9" cy="7" r="4"/>
-                <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/>
-              </svg>
-              {{ __('Add User') }}
-            </a>
-          </div>
-          @endcan
-          
-          @can('manage emails')
-          <div class="col-6">
-            <a href="{{ route('dashboard.emails.create') }}" class="btn btn-outline-success w-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2"/>
-                <path d="M2 6l10 6l10-6"/>
-              </svg>
-              {{ __('Send Email') }}
-            </a>
-          </div>
-          @endcan
-          
-          @can('manage email-templates')
-          <div class="col-6">
-            <a href="{{ route('dashboard.email-templates.create') }}" class="btn btn-outline-info w-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 8l4 0l0 -3l0 0a4.5 4.5 0 0 1 9 0l0 0l0 3l4 0"/>
-                <path d="M8 12l0 9"/>
-                <path d="M16 12l0 9"/>
-                <path d="M7 16l10 0"/>
-              </svg>
-              {{ __('New Template') }}
-            </a>
-          </div>
-          @endcan
-          
-          <div class="col-6">
-            <a href="{{ route('dashboard.profile.show') }}" class="btn btn-outline-secondary w-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
-              {{ __('Settings') }}
-            </a>
-          </div>
-        </div>
+        <table class="table table-vcenter card-table">
+          <thead>
+            <tr><th>{{ __('dashboard.index.course') }}</th><th class="text-end">{{ __('dashboard.index.students_count') }}</th></tr>
+          </thead>
+          <tbody>
+            @forelse($courses['most_popular'] as $c)
+              <tr>
+                <td>{{ $c->slug }}</td>
+                <td class="text-end">{{ $c->students_count }}</td>
+              </tr>
+            @empty
+              <tr><td colspan="2" class="text-secondary text-center">{{ __('dashboard.index.no_data') }}</td></tr>
+            @endforelse
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
-</div>
 
-<!-- Sample Modal -->
-<div class="modal modal-blur fade" id="modal-report" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">{{ __('New report') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
+  <!-- ======================= الطلاب: الأعمار ======================= -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.age_distribution', ['avg' => $students['avg_age']]) }}</h3>
+        <div id="chart-age-buckets"></div>
       </div>
-      <form method="POST" action="#">
-        @csrf
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">{{ __('Name') }}</label>
-            <input type="text" class="form-control" name="name" placeholder="{{ __('Your report name') }}" required />
-          </div>
-          <div class="mb-3">
-            <label class="form-label">{{ __('Report type') }}</label>
-            <div class="form-selectgroup-boxes row">
-              <div class="col-lg-6">
-                <label class="form-selectgroup-item">
-                  <input type="radio" name="report-type" value="simple" class="form-selectgroup-input" checked />
-                  <span class="form-selectgroup-label d-flex align-items-center p-3">
-                    <span class="me-3">
-                      <span class="form-selectgroup-check"></span>
-                    </span>
-                    <span class="form-selectgroup-label-content">
-                      <span class="form-selectgroup-title strong mb-1">{{ __('Simple') }}</span>
-                      <span class="d-block text-secondary">{{ __('Provide only basic data needed for the report') }}</span>
-                    </span>
-                  </span>
-                </label>
-              </div>
-              <div class="col-lg-6">
-                <label class="form-selectgroup-item">
-                  <input type="radio" name="report-type" value="advanced" class="form-selectgroup-input" />
-                  <span class="form-selectgroup-label d-flex align-items-center p-3">
-                    <span class="me-3">
-                      <span class="form-selectgroup-check"></span>
-                    </span>
-                    <span class="form-selectgroup-label-content">
-                      <span class="form-selectgroup-title strong mb-1">{{ __('Advanced') }}</span>
-                      <span class="d-block text-secondary">{{ __('Insert charts and additional advanced analyses') }}</span>
-                    </span>
-                  </span>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <a href="#" class="btn btn-link link-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</a>
-          <button type="submit" class="btn btn-primary ms-auto">
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 5l0 14" />
-              <path d="M5 12l14 0" />
-            </svg>
-            {{ __('Create new report') }}
-          </button>
-        </div>
-      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.new_students_monthly') }}</h3>
+        <div id="chart-students-trend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= Leads ======================= -->
+  <div class="col-sm-6 col-lg-3">
+    <div class="card card-sm">
+      <div class="card-body">
+        <div class="text-secondary">{{ __('dashboard.index.total_leads') }}</div>
+        <div class="h1 mb-0">{{ number_format($leads['total']) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card card-sm">
+      <div class="card-body">
+        <div class="text-secondary">{{ __('dashboard.index.conversion_rate') }}</div>
+        <div class="h1 mb-0">{{ $leads['conversion_rate'] }}%</div>
+        <div class="text-secondary">{{ __('dashboard.index.converted_to_students', ['count' => $leads['converted']]) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card card-sm">
+      <div class="card-body">
+        <div class="text-secondary">{{ __('dashboard.index.total_revenue') }}</div>
+        <div class="h1 mb-0">{{ number_format($financial['total_revenue'], 0) }}</div>
+        <div class="text-secondary">{{ __('dashboard.index.revenue_this_month', ['amount' => number_format($financial['revenue_this_month'], 0)]) }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card card-sm">
+      <div class="card-body">
+        <div class="text-secondary">{{ __('dashboard.index.outstanding_overdue') }}</div>
+        <div class="h1 mb-0">{{ number_format($financial['outstanding'], 0) }}</div>
+        <div class="text-secondary">{{ __('dashboard.index.overdue_installments', ['count' => $financial['overdue_installments']]) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.leads_by_status') }}</h3>
+        <div id="chart-leads-status"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.leads_by_source') }}</h3>
+        <div id="chart-leads-source"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= الإيرادات ======================= -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.monthly_revenue') }}</h3>
+        <div id="chart-revenue-trend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= الحضور والفروع ======================= -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.attendance_rate', ['rate' => $attendance['attendance_rate']]) }}</h3>
+        <div id="chart-attendance"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ __('dashboard.index.groups_by_branch') }}</h3>
+        <div id="chart-branches"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -358,71 +216,130 @@
 
 @push('js')
 <script src="{{ asset('tabler/dist/dist/libs/apexcharts/dist/apexcharts.min.js') }}"></script>
-<script src="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/jsvectormap.min.js') }}"></script>
-<script src="{{ asset('tabler/dist/dist/libs/jsvectormap/dist/maps/world.js') }}"></script>
-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-  // Visitors Chart
-  if (document.getElementById("chart-visitors")) {
-    window.ApexCharts && new ApexCharts(document.getElementById("chart-visitors"), {
-      chart: {
-        type: "line",
-        fontFamily: "inherit",
-        height: 200,
-        sparkline: { enabled: true },
-        animations: { enabled: false },
-      },
-      stroke: {
-        width: [2, 1],
-        dashArray: [0, 3],
-        lineCap: "round",
-        curve: "smooth",
-      },
-      series: [
-        {
-          name: "{{ __('Visitors') }}",
-          data: [7687, 7543, 7545, 7543, 7635, 8140, 7810, 8315, 8379, 8441],
-        }
-      ],
-      tooltip: { theme: document.documentElement.getAttribute('data-bs-theme') || "light" },
+  const theme = document.documentElement.getAttribute('data-bs-theme') || "light";
+
+  function renderDonut(elId, labels, series, colors) {
+    const el = document.getElementById(elId);
+    if (!el || !window.ApexCharts) return;
+    new ApexCharts(el, {
+      chart: { type: "donut", height: 260, fontFamily: "inherit" },
+      labels: labels,
+      series: series,
+      colors: colors,
+      legend: { position: "bottom" },
+      tooltip: { theme: theme },
+    }).render();
+  }
+
+  function renderBar(elId, categories, series, horizontal = false) {
+    const el = document.getElementById(elId);
+    if (!el || !window.ApexCharts) return;
+    new ApexCharts(el, {
+      chart: { type: "bar", height: 260, fontFamily: "inherit", toolbar: { show: false } },
+      plotOptions: { bar: { horizontal: horizontal, borderRadius: 4 } },
+      xaxis: { categories: categories },
+      series: series,
       colors: ["var(--tblr-primary)"],
+      tooltip: { theme: theme },
       legend: { show: false },
     }).render();
   }
 
-  // Active Users Chart
-  if (document.getElementById("chart-active-users-3")) {
-    window.ApexCharts && new ApexCharts(document.getElementById("chart-active-users-3"), {
-      chart: {
-        type: "radialBar",
-        fontFamily: "inherit",
-        height: 192,
-        sparkline: { enabled: true },
-        animations: { enabled: false },
-      },
-      plotOptions: {
-        radialBar: {
-          startAngle: -120,
-          endAngle: 120,
-          hollow: {
-            margin: 16,
-            size: "50%",
-          },
-          dataLabels: {
-            show: true,
-            value: {
-              offsetY: -8,
-              fontSize: "24px",
-            },
-          },
-        },
-      },
-      series: [{{ $activeUsersPercentage ?? 78 }}],
+  function renderLine(elId, categories, series) {
+    const el = document.getElementById(elId);
+    if (!el || !window.ApexCharts) return;
+    new ApexCharts(el, {
+      chart: { type: "line", height: 260, fontFamily: "inherit", toolbar: { show: false } },
+      stroke: { width: 2, curve: "smooth" },
+      xaxis: { categories: categories },
+      series: series,
       colors: ["var(--tblr-primary)"],
-      legend: { show: false },
+      tooltip: { theme: theme },
     }).render();
   }
+
+  // ------- Groups: delivery mode -------
+  renderDonut(
+    "chart-delivery-mode",
+    ["{{ __('dashboard.index.online') }}", "{{ __('dashboard.index.offline') }}", "{{ __('dashboard.index.hybrid') }}"],
+    [{{ $groups['online'] }}, {{ $groups['offline'] }}, {{ $groups['hybrid'] }}],
+    ["var(--tblr-primary)", "var(--tblr-green)", "var(--tblr-yellow)"]
+  );
+
+  // ------- Groups: status -------
+  renderDonut(
+    "chart-group-status",
+    {!! json_encode($groups['by_status']->keys()) !!},
+    {!! json_encode($groups['by_status']->values()) !!},
+    ["var(--tblr-primary)", "var(--tblr-green)", "var(--tblr-red)", "var(--tblr-yellow)", "var(--tblr-azure)"]
+  );
+
+  // ------- Groups: monthly trend -------
+  renderLine(
+    "chart-groups-trend",
+    {!! json_encode($groups['per_month_trend']->keys()) !!},
+    [{ name: "{{ __('dashboard.index.groups_chart') }}", data: {!! json_encode($groups['per_month_trend']->values()) !!} }]
+  );
+
+  // ------- Courses: top earning -------
+  renderBar(
+    "chart-top-courses",
+    {!! json_encode($courses['top_earning']->pluck('slug')) !!},
+    [{ name: "{{ __('dashboard.index.revenue_chart') }}", data: {!! json_encode($courses['top_earning']->pluck('revenue')) !!} }],
+    true
+  );
+
+  // ------- Students: age buckets -------
+  renderBar(
+    "chart-age-buckets",
+    {!! json_encode(array_keys($students['age_buckets'])) !!},
+    [{ name: "{{ __('dashboard.index.students') }}", data: {!! json_encode(array_values($students['age_buckets'])) !!} }]
+  );
+
+  // ------- Students: new per month -------
+  renderLine(
+    "chart-students-trend",
+    {!! json_encode($students['new_per_month']->keys()) !!},
+    [{ name: "{{ __('dashboard.index.students_chart') }}", data: {!! json_encode($students['new_per_month']->values()) !!} }]
+  );
+
+  // ------- Leads: status / source -------
+  renderDonut(
+    "chart-leads-status",
+    {!! json_encode($leads['by_status']->keys()) !!},
+    {!! json_encode($leads['by_status']->values()) !!},
+    ["var(--tblr-primary)", "var(--tblr-green)", "var(--tblr-red)", "var(--tblr-yellow)", "var(--tblr-azure)"]
+  );
+  renderDonut(
+    "chart-leads-source",
+    {!! json_encode($leads['by_source']->keys()) !!},
+    {!! json_encode($leads['by_source']->values()) !!},
+    ["var(--tblr-primary)", "var(--tblr-green)", "var(--tblr-red)", "var(--tblr-yellow)", "var(--tblr-azure)"]
+  );
+
+  // ------- Revenue trend -------
+  renderLine(
+    "chart-revenue-trend",
+    {!! json_encode($financial['monthly_trend']->keys()) !!},
+    [{ name: "{{ __('dashboard.index.revenue_chart') }}", data: {!! json_encode($financial['monthly_trend']->values()) !!} }]
+  );
+
+  // ------- Attendance -------
+  renderDonut(
+    "chart-attendance",
+    ["{{ __('dashboard.index.present') }}", "{{ __('dashboard.index.late') }}", "{{ __('dashboard.index.absent') }}"],
+    [{{ $attendance['present'] }}, {{ $attendance['late'] }}, {{ $attendance['absent'] }}],
+    ["var(--tblr-green)", "var(--tblr-yellow)", "var(--tblr-red)"]
+  );
+
+  // ------- Branches -------
+  renderBar(
+    "chart-branches",
+    {!! json_encode(array_column($branches, 'slug')) !!},
+    [{ name: "{{ __('dashboard.index.groups_chart') }}", data: {!! json_encode(array_column($branches, 'groups_count')) !!} }]
+  );
 });
 </script>
 @endpush

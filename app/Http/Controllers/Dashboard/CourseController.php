@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\DeliveryMode;
 use App\Enums\DiscountType;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseTranslation;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,19 +18,32 @@ use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_COURSES->value, only: ['index', 'show', 'trashed', 'getByDeliveryMode']),
+            new Middleware('can:' . Permission::CREATE_COURSES->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_COURSES->value, only: ['edit', 'update']),
+            new Middleware('can:' . Permission::DELETE_COURSES->value, only: ['destroy']),
+            new Middleware('can:' . Permission::TOGGLE_COURSE_STATUS->value, only: ['toggleStatus']),
+            new Middleware('can:' . Permission::RESTORE_COURSES->value, only: ['restore']),
+            new Middleware('can:' . Permission::FORCE_DELETE_COURSES->value, only: ['forceDelete']),
+            new Middleware('can:' . Permission::BULK_RESTORE_COURSES->value, only: ['bulkRestore']),
+            new Middleware('can:' . Permission::BULK_DELETE_COURSES->value, only: ['bulkDelete']),
+        ];
+    }
+
     /**
      * Display a listing of the courses.
      */
     public function index(Request $request)
     {
-        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_COURSES->value), 403);
-
         $query = Course::with([
             'translations' => function ($q) {
                 $q->whereIn('language', ['ar', 'en']);
             },
-            'deliveryModes', // Eager load new relationship
-            'discounts'      // Eager load new relationship
+            'deliveryModes',
+            'discounts'
         ]);
 
         // Filter by active status
@@ -37,7 +52,7 @@ class CourseController extends Controller
             $query->where('is_active', $status);
         }
 
-        // Filter by delivery mode (Updated to use whereHas)
+        // Filter by delivery mode
         if ($request->filled('delivery_mode') && $request->delivery_mode !== '') {
             $mode = trim($request->delivery_mode);
             $query->whereHas('deliveryModes', function ($q) use ($mode) {
@@ -95,12 +110,8 @@ class CourseController extends Controller
             'default_price' => 'required|numeric|min:0|max:9999999999',
             'is_active' => 'boolean',
             'lectures_count' => 'nullable|integer|min:1',
-
-            // Pricing validation (Assuming frontend sends associative array like ['online' => 100, 'offline' => 200])
             'pricing' => 'nullable|array',
             'pricing.*' => ['nullable', 'numeric', 'min:0'],
-
-            // Discounts validation (Optional array of objects)
             'discounts' => 'nullable|array',
             'discounts.*.id' => 'nullable|integer|exists:course_discounts,id',
             'discounts.*.type' => ['required_with:discounts', 'string', Rule::in(DiscountType::values())],
@@ -111,7 +122,6 @@ class CourseController extends Controller
                 'nullable',
                 'date',
                 function ($attribute, $value, $fail) use ($request) {
-                    // استخراج الفهرس من اسم الحقل (مثلاً: discounts.0.valid_to)
                     if (preg_match('/discounts\.(\d+)\.valid_to/', $attribute, $matches)) {
                         $index = $matches[1];
                         $validFrom = $request->input("discounts.{$index}.valid_from");
@@ -129,8 +139,6 @@ class CourseController extends Controller
                     }
                 }
             ],
-
-            // Translations validation (unchanged)
             'translations' => 'required|array|min:1',
             'translations.*.language' => ['required', 'string', Rule::in(['ar', 'en'])],
             'translations.*.title' => 'required|string|max:255',
@@ -150,7 +158,6 @@ class CourseController extends Controller
 
         DB::beginTransaction();
         try {
-            // 1. Create the course (Removed delivery_modes JSON)
             $course = Course::create([
                 'slug' => $validated['slug'],
                 'default_price' => $validated['default_price'],
@@ -160,10 +167,8 @@ class CourseController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-            // 2. Create Delivery Modes from 'pricing' array (if provided)
             if (!empty($validated['pricing'])) {
                 foreach ($validated['pricing'] as $mode => $price) {
-                    // التأكد من أن السعر ليس null قبل الحفظ
                     if (!is_null($price)) {
                         $course->deliveryModes()->create([
                             'mode' => $mode,
@@ -190,7 +195,6 @@ class CourseController extends Controller
                 }
             }
 
-            // 3. Create Promotional Discounts (if provided)
             if (!empty($validated['discounts'])) {
                 foreach ($validated['discounts'] as $discount) {
                     $course->discounts()->create([
@@ -206,7 +210,6 @@ class CourseController extends Controller
                 }
             }
 
-            // 4. Create translations
             foreach ($validated['translations'] as $translation) {
                 foreach (['title', 'description', 'short_description', 'content', 'final_output'] as $field) {
                     if (isset($translation[$field])) {
@@ -315,10 +318,8 @@ class CourseController extends Controller
             'default_price' => 'required|numeric|min:0|max:9999999999',
             'is_active' => 'boolean',
             'lectures_count' => 'nullable|integer|min:1',
-
             'pricing' => 'nullable|array',
             'pricing.*' => ['nullable', 'numeric', 'min:0'],
-
             'discounts' => 'nullable|array',
             'discounts.*.type' => ['required_with:discounts', 'string', Rule::in(DiscountType::values())],
             'discounts.*.value' => 'required_with:discounts|numeric|min:0',
@@ -328,7 +329,6 @@ class CourseController extends Controller
                 'nullable',
                 'date',
                 function ($attribute, $value, $fail) use ($request) {
-                    // استخراج الفهرس من اسم الحقل (مثلاً: discounts.0.valid_to)
                     if (preg_match('/discounts\.(\d+)\.valid_to/', $attribute, $matches)) {
                         $index = $matches[1];
                         $validFrom = $request->input("discounts.{$index}.valid_from");
@@ -346,7 +346,6 @@ class CourseController extends Controller
                     }
                 }
             ],
-
             'translations' => 'required|array|min:1',
             'translations.*.language' => ['required', 'string', Rule::in(['ar', 'en'])],
             'translations.*.title' => 'required|string|max:255',
@@ -363,7 +362,6 @@ class CourseController extends Controller
         ]);
 
         try {
-            // 1. Update the course
             $course->update([
                 'slug' => $validated['slug'],
                 'default_price' => $validated['default_price'],
@@ -372,12 +370,9 @@ class CourseController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-            // 2. Sync Delivery Modes
-            // We use forceDelete to avoid unique constraint issues with soft deletes
             $course->deliveryModes()->forceDelete();
             if (!empty($validated['pricing'])) {
                 foreach ($validated['pricing'] as $mode => $price) {
-                    // ✅ التأكد من أن السعر ليس null قبل الحفظ
                     if (!is_null($price)) {
                         $course->deliveryModes()->create([
                             'mode' => $mode,
@@ -402,7 +397,6 @@ class CourseController extends Controller
                 }
             }
 
-            // 3. Sync Discounts
             $course->discounts()->forceDelete();
             if (!empty($validated['discounts'])) {
                 foreach ($validated['discounts'] as $discount) {
@@ -419,7 +413,6 @@ class CourseController extends Controller
                 }
             }
 
-            // 4. Update translations
             foreach ($validated['translations'] as $translation) {
                 $language = $translation['language'];
 
@@ -495,7 +488,6 @@ class CourseController extends Controller
         $course = Course::findOrFail($id);
 
         try {
-            // cascadeOnDelete in migration will handle deliveryModes and discounts automatically
             $course->delete();
 
             $response = [
@@ -534,8 +526,6 @@ class CourseController extends Controller
 
         try {
             $course->restore();
-
-            // Restore related soft-deleted records
             $course->deliveryModes()->withTrashed()->restore();
             $course->discounts()->withTrashed()->restore();
 
@@ -574,7 +564,6 @@ class CourseController extends Controller
         $course = Course::withTrashed()->findOrFail($id);
 
         try {
-            // forceDelete will permanently remove the course and cascade to related tables
             $course->forceDelete();
 
             $response = [
@@ -638,7 +627,7 @@ class CourseController extends Controller
 
         try {
             $course->update([
-                'is_active' => !$course->is_active,
+                'is_active' => !($course->is_active ?? false),
                 'updated_by' => Auth::id(),
             ]);
 
@@ -674,7 +663,6 @@ class CourseController extends Controller
      */
     public function getByDeliveryMode(Request $request, string $mode)
     {
-        // Validate mode against Enum
         if (!in_array($mode, DeliveryMode::values())) {
             $response = [
                 'success' => false,
@@ -688,7 +676,6 @@ class CourseController extends Controller
             return redirect()->route('dashboard.courses.index')->with('error', $response['message']);
         }
 
-        // Updated query to use whereHas
         $courses = Course::whereHas('deliveryModes', function ($q) use ($mode) {
             $q->where('mode', $mode)->where('is_active', true);
         })

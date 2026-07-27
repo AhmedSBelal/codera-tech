@@ -2,23 +2,37 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\Permission;
+use App\Http\Controllers\Controller;
 use App\Models\Branch;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 
 class BranchController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_BRANCHES->value, only: ['index', 'show', 'users']),
+            new Middleware('can:' . Permission::CREATE_BRANCHES->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_BRANCHES->value, only: ['edit', 'update', 'assignUsers', 'removeUser']),
+            new Middleware('can:' . Permission::DELETE_BRANCHES->value, only: ['destroy']),
+            new Middleware('can:' . Permission::TOGGLE_BRANCH_STATUS->value, only: ['toggleStatus']),
+        ];
+    }
+
     /**
      * Display a listing of branches.
      */
     public function index(Request $request)
     {
 
-        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_BRANCHES->value), 403);
+        // abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_BRANCHES->value), 403);
 
         $query = Branch::with(['translations', 'users']);
 

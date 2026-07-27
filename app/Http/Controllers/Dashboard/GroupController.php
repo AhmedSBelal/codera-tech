@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\GroupMemberStatus;
+use App\Enums\GroupStatus;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Models\GroupDiscount;
 use App\Models\GroupMember;
 use App\Models\Installment;
 use App\Models\Payment;
-use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,12 +20,31 @@ use Illuminate\Validation\Rule;
 
 class GroupController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_GROUPS->value, only: ['index', 'show', 'trashed', 'members', 'getNextSchedule', 'getGroupStudents']),
+            new Middleware('can:' . Permission::CREATE_GROUPS->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_GROUPS->value, only: ['edit', 'update']),
+            new Middleware('can:' . Permission::DELETE_GROUPS->value, only: ['destroy']),
+            new Middleware('can:' . Permission::TOGGLE_GROUP_STATUS->value, only: ['toggleStatus']),
+            new Middleware('can:' . Permission::RESTORE_GROUPS->value, only: ['restore']),
+            new Middleware('can:' . Permission::FORCE_DELETE_GROUPS->value, only: ['forceDelete']),
+            new Middleware('can:' . Permission::EMPTY_GROUP_TRASH->value, only: ['emptyTrash']),
+            new Middleware('can:' . Permission::ENROLL_STUDENTS_IN_GROUPS->value, only: ['enrollStudent']),
+            new Middleware('can:' . Permission::REMOVE_STUDENTS_FROM_GROUPS->value, only: ['removeStudent']),
+            new Middleware('can:' . Permission::BULK_RESTORE_GROUPS->value, only: ['bulkRestore']),
+            new Middleware('can:' . Permission::BULK_DELETE_GROUPS->value, only: ['bulkDelete']),
+            new Middleware('can:' . Permission::VIEW_GROUP_SCHEDULES->value, only: ['schedules']),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_GROUPS->value), 403);
 
         // ── Eager load relations + count active members ────────────────
         $query = Group::with(['course.translations', 'branch', 'instructor'])
@@ -652,7 +674,7 @@ class GroupController extends Controller
             ]);
         }
 
-        return view('dashboard.groups.members', compact('group', 'members', 'stats'));
+        return view('dashboard.groups.members.index', compact('group', 'members', 'stats'));
     }
 
     /**
@@ -755,7 +777,7 @@ class GroupController extends Controller
         try {
             $member = $group->enrollStudent(
                 $validated['student_id'],
-                $validated['status'] ?? GroupMember::STATUS_ACTIVE
+                $validated['status'] ?? GroupMemberStatus::Active->value
             );
 
             $response = [
@@ -845,8 +867,8 @@ class GroupController extends Controller
 
         try {
             $newStatus = $group->status === Group::STATUS_ACTIVE
-                ? Group::STATUS_PLANNED
-                : Group::STATUS_ACTIVE;
+                ? GroupStatus::Planned->value
+                : GroupStatus::Active;
 
             $group->update([
                 'status' => $newStatus,

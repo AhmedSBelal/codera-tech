@@ -1,7 +1,7 @@
 <?php
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
-use App\Http\Controllers\Dashboard\DashboardController;
+use App\Http\Controllers\Dashboard\CourseDeliveryModeController;
 use App\Http\Controllers\Dashboard\EmailController;
 use App\Http\Controllers\Dashboard\EmailTemplateController;
 use App\Http\Controllers\Dashboard\ExpenseController;
@@ -10,19 +10,22 @@ use App\Http\Controllers\Dashboard\GroupMemberController;
 use App\Http\Controllers\Dashboard\GroupScheduleController;
 use App\Http\Controllers\Dashboard\InstallmentController;
 use App\Http\Controllers\Dashboard\InstructorEvaluationController;
+use App\Http\Controllers\Dashboard\InstructorPaymentController;
+use App\Http\Controllers\Dashboard\InvoiceController;
 use App\Http\Controllers\Dashboard\LeadController;
 use App\Http\Controllers\Dashboard\LectureAttendanceController;
 use App\Http\Controllers\Dashboard\LectureController;
+use App\Http\Controllers\Dashboard\MarketingCampaignController;
 use App\Http\Controllers\Dashboard\PartnerController;
 use App\Http\Controllers\Dashboard\PaymentController;
 use App\Http\Controllers\Dashboard\PermissionController;
 use App\Http\Controllers\Dashboard\ProfileController;
 use App\Http\Controllers\Dashboard\ReportController;
 use App\Http\Controllers\Dashboard\RoleController;
+use App\Http\Controllers\Dashboard\StatisticsController;
 use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\StudentEvaluationController;
 use App\Http\Controllers\Dashboard\UserController;
-use App\Models\EmailTemplate;
 use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
@@ -68,7 +71,7 @@ Route::prefix('dashboard')
     ->group(function () {
 
         // Dashboard home
-        Route::get('/', [DashboardController::class, 'index'])->name('index');
+        Route::get('/', [StatisticsController::class, 'index'])->name('index');
 
         // Users Management
         Route::resource('users', UserController::class);
@@ -140,7 +143,6 @@ Route::prefix('dashboard')
         Route::delete('courses/bulk-delete', [CourseController::class, 'bulkDelete'])->name('courses.bulk-delete');
         Route::prefix('courses/{course}')->name('courses.')->group(function () {
             Route::resource('delivery-modes', CourseDeliveryModeController::class);
-            Route::resource('discounts', CourseDiscountController::class);
         });
         // FIX: Removed the duplicate resource route that was here.
         Route::resource('courses', CourseController::class);
@@ -157,6 +159,7 @@ Route::prefix('dashboard')
         Route::delete('groups/empty-trash', [GroupController::class, 'emptyTrash'])->name('groups.empty-trash');
 
         // Groups Additional Routes
+        
         Route::get('groups/{group}/members', [GroupController::class, 'members'])->name('groups.members');
         Route::get('groups/{group}/schedules', [GroupController::class, 'schedules'])->name('groups.schedules');
         Route::post('groups/{group}/enroll', [GroupController::class, 'enrollStudent'])->name('groups.enroll');
@@ -166,7 +169,6 @@ Route::prefix('dashboard')
 
         Route::prefix('groups/{group}')->name('groups.')->group(function () {
             Route::resource('members', GroupMemberController::class);
-            Route::resource('discounts', GroupDiscountController::class);
             Route::post('members/{member}/toggle-status', [GroupMemberController::class, 'toggleStatus'])
                 ->name('members.toggle-status');
         });
@@ -183,17 +185,6 @@ Route::prefix('dashboard')
 
 
         // ================================================================
-        // GROUP MEMBERS ROUTES
-        // ================================================================
-        Route::resource('group-members', GroupMemberController::class);
-        // Group Members Additional Routes
-        Route::post('group-members/{member}/leave', [GroupMemberController::class, 'leave'])->name('group-members.leave');
-        Route::post('group-members/{member}/complete', [GroupMemberController::class, 'complete'])->name('group-members.complete');
-        Route::post('group-members/{member}/suspend', [GroupMemberController::class, 'suspend'])->name('group-members.suspend');
-        Route::post('group-members/{member}/reactivate', [GroupMemberController::class, 'reactivate'])->name('group-members.reactivate');
-
-
-        // ================================================================
         // GROUP SCHEDULES ROUTES
         // ================================================================
         Route::resource('group-schedules', GroupScheduleController::class);
@@ -205,7 +196,6 @@ Route::prefix('dashboard')
 
 
         // Lecture Additional Routes
-        Route::post('lectures/{lecture}/mark-delivered', [LectureController::class, 'markAsDelivered'])->name('lectures.mark-delivered');
         Route::get('lectures/{id}/evaluate-students', [LectureController::class, 'evaluateStudents'])->name('lectures.evaluate-students');
         Route::post('lectures/{id}/store-student-evaluations', [LectureController::class, 'storeStudentEvaluations'])->name('lectures.store-student-evaluations');
         // ================================================================
@@ -213,20 +203,21 @@ Route::prefix('dashboard')
         // ================================================================
         Route::resource('lectures', LectureController::class);
 
-        // ================================================================
-        // LECTURE ATTENDANCE ROUTES
-        // ================================================================
+       
         Route::prefix('lectures/{lecture:slug}')->name('lectures.')->group(function () {
+
+            // ================================================================
+            // LECTURE ATTENDANCE ROUTES
+            // ================================================================
             Route::get('attendance', [LectureAttendanceController::class, 'index'])
                 ->name('attendance.index');
             Route::post('attendance', [LectureAttendanceController::class, 'store'])
                 ->name('attendance.store');
-            Route::put('attendance/{attendance}', [LectureAttendanceController::class, 'update'])
-                ->name('attendance.update');
-            Route::delete('attendance/{attendance}', [LectureAttendanceController::class, 'destroy'])
-                ->name('attendance.destroy');
             Route::post('attendance/regenerate', [LectureAttendanceController::class, 'regenerate'])
                 ->name('attendance.regenerate');
+            Route::post('mark-delivered', [LectureController::class, 'markAsDelivered'])->name('mark-delivered');
+            Route::post('cancel', [LectureController::class, 'cancel'])->name('cancel');
+
             // Student Evaluations Routes
             Route::prefix('student-evaluations')->name('student-evaluations.')->group(function () {
                 Route::get('/', [StudentEvaluationController::class, 'index'])->name('index');
@@ -237,23 +228,13 @@ Route::prefix('dashboard')
 
             // Instructor Evaluations Routes
             Route::prefix('instructor-evaluations')->name('instructor-evaluations.')->group(function () {
-                Route::get('/', [\App\Http\Controllers\Dashboard\InstructorEvaluationController::class, 'index'])->name('index');
-                Route::post('/', [\App\Http\Controllers\Dashboard\InstructorEvaluationController::class, 'store'])->name('store');
-                Route::put('/{evaluationId}', [\App\Http\Controllers\Dashboard\InstructorEvaluationController::class, 'update'])->name('update');
+                Route::get('/', [InstructorEvaluationController::class, 'index'])->name('index');
+                Route::post('/', [InstructorEvaluationController::class, 'store'])->name('store');
+                Route::put('/{evaluationId}', [InstructorEvaluationController::class, 'update'])->name('update');
             });
+
         });
         
-        Route::prefix('lectures/{lecture:slug}')->name('lectures.')->group(function () {
-            Route::get('attendance', [LectureAttendanceController::class, 'index'])->name('attendance.index');
-            Route::post('attendance', [LectureAttendanceController::class, 'store'])->name('attendance.store');
-            Route::post('attendance/regenerate', [LectureAttendanceController::class, 'regenerate'])->name('attendance.regenerate');
-            Route::delete('attendance/{attendance}', [LectureAttendanceController::class, 'destroy'])->name('attendance.destroy');
-            Route::post('mark-delivered', [LectureController::class, 'markAsDelivered'])->name('mark-delivered');
-            Route::post('cancel', [LectureController::class, 'cancel'])->name('cancel');
-        });
-
-        
-
         // Partners Management
         Route::resource('partners', PartnerController::class);
 

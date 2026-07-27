@@ -4,16 +4,28 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\Course;
 use App\Models\Lead;
-use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Log;
 
 class LeadController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_LEADS->value, only: ['index', 'show']),
+            new Middleware('can:' . Permission::CREATE_LEADS->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_LEADS->value, only: ['edit', 'update', 'convertToStudent']),
+            new Middleware('can:' . Permission::DELETE_LEADS->value, only: ['destroy']),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */

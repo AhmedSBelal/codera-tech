@@ -10,6 +10,14 @@ use Illuminate\Http\Request;
 
 class CourseDeliveryModeController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            
+        ];
+    }
+
     public function store(Request $request, Course $course)
     {
         $validated = $request->validate([

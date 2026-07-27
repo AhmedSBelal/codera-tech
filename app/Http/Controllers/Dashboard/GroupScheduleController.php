@@ -2,37 +2,46 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\GroupSchedule;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 
 class GroupScheduleController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_GROUP_SCHEDULES->value, only: ['index', 'show', 'getNextOccurrence', 'getPreviousOccurrence']),
+            new Middleware('can:' . Permission::CREATE_GROUP_SCHEDULES->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_GROUP_SCHEDULES->value, only: ['edit', 'update']),
+            new Middleware('can:' . Permission::DELETE_GROUP_SCHEDULES->value, only: ['destroy']),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index(Request $request)
     {
-
-        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_GROUP_SCHEDULES->value), 403);
-
-        // Eager load relationships to prevent N+1 queries
         $query = GroupSchedule::with(['group.course']);
 
-        // Filter by group
-        if ($request->has('group_id') && $request->group_id !== '' && $request->group_id !== null) {
+        // فلتر بالجروب
+        if ($request->filled('group_id')) {
             $query->where('group_id', $request->group_id);
         }
 
-        // Filter by day of week
-        if ($request->has('day_of_week') && $request->day_of_week !== 'all') {
+        // فلتر بيوم الأسبوع
+        if ($request->filled('day_of_week') && $request->day_of_week !== 'all') {
             $query->where('day_of_week', $request->day_of_week);
         }
 
-        // Filter by delivery mode
-        if ($request->has('delivery_mode') && $request->delivery_mode !== '') {
+        // فلتر بطريقة التسليم
+        if ($request->filled('delivery_mode')) {
             if ($request->delivery_mode === 'online') {
                 $query->whereNotNull('online_link');
             } elseif ($request->delivery_mode === 'offline') {
@@ -40,10 +49,9 @@ class GroupScheduleController extends Controller
             }
         }
 
-        // Search
+        // البحث بكود الجروب
         if ($request->filled('search')) {
             $search = trim($request->search);
-
             $query->whereHas('group', function ($groupQuery) use ($search) {
                 $groupQuery->where('code', 'like', "%{$search}%");
             });
@@ -51,11 +59,12 @@ class GroupScheduleController extends Controller
 
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
+
         $schedules = $query->orderBy('day_of_week')
             ->orderBy('start_time')
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->withQueryString();
 
-        // Return JSON for API requests, view for web requests
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
@@ -65,16 +74,6 @@ class GroupScheduleController extends Controller
         }
 
         return view('dashboard.groups.schedules.index', compact('schedules'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        $groups = \App\Models\Group::all();
-
-        return view('dashboard.groups.schedules.create', compact('groups'));
     }
 
     /**
@@ -172,7 +171,7 @@ class GroupScheduleController extends Controller
                 ->with('error', $response['message']);
         }
     }
-    
+
     /**
      * Display the specified resource.
      */
@@ -191,16 +190,6 @@ class GroupScheduleController extends Controller
         }
 
         return view('dashboard.groups.schedules.show', compact('schedule'));
-    }
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        $schedule = GroupSchedule::with(['group.course'])->findOrFail($id);
-        $groups = \App\Models\Group::all();
-
-        return view('dashboard.groups.schedules.edit', compact('schedule', 'groups'));
     }
 
     /**
@@ -302,10 +291,10 @@ class GroupScheduleController extends Controller
                 ->with('error', $response['message']);
         }
     }
+
     /**
      * Remove the specified resource from storage.
      */
-
     public function destroy(Request $request, string $id)
     {
         $schedule = GroupSchedule::findOrFail($id);
@@ -362,106 +351,67 @@ class GroupScheduleController extends Controller
         }
     }
 
-    // public function destroy(Request $request, string $id)
+    // /**
+    //  * Get next occurrence of the schedule.
+    //  */
+    // public function getNextOccurrence(Request $request, string $id)
     // {
-    //     $schedule = GroupSchedule::findOrFail($id);
-
     //     try {
-    //         $schedule->delete();
+    //         $schedule = GroupSchedule::findOrFail($id);
 
-    //         $response = [
+    //         $fromDate = $request->has('from_date')
+    //             ? Carbon::parse($request->from_date)
+    //             : Carbon::now();
+
+    //         $nextOccurrence = $schedule->getNextOccurrence($fromDate);
+
+    //         return response()->json([
     //             'success' => true,
-    //             'message' => __('dashboard.groups.schedules.controller.group_schedule_deleted_successfully')
-    //         ];
-
-    //         // Return JSON for API requests, redirect for web requests
-    //         if ($request->expectsJson() || $request->wantsJson()) {
-    //             return response()->json($response);
-    //         }
-
-    //         return redirect()
-    //             ->route('dashboard.group-schedules.index')
-    //             ->with('success', $response['message']);
-
+    //             'data' => [
+    //                 'date' => $nextOccurrence->format('Y-m-d'),
+    //                 'time' => $nextOccurrence->format('H:i'),
+    //                 'datetime' => $nextOccurrence->toISOString(),
+    //             ],
+    //             'message' => __('dashboard.groups.schedules.controller.next_occurrence_retrieved_successfully')
+    //         ]);
     //     } catch (\Exception $e) {
-    //         $response = [
+    //         return response()->json([
     //             'success' => false,
-    //             'message' => __('dashboard.groups.schedules.controller.group_schedule_deletion_failed'),
+    //             'message' => __('dashboard.groups.schedules.controller.failed_to_get_next_occurrence'),
     //             'error' => $e->getMessage()
-    //         ];
-
-    //         if ($request->expectsJson() || $request->wantsJson()) {
-    //             return response()->json($response, 500);
-    //         }
-
-    //         return redirect()
-    //             ->back()
-    //             ->with('error', $response['message']);
+    //         ], 500);
     //     }
     // }
 
+    // /**
+    //  * Get previous occurrence of the schedule.
+    //  */
+    // public function getPreviousOccurrence(Request $request, string $id)
+    // {
+    //     try {
+    //         $schedule = GroupSchedule::findOrFail($id);
 
-    /**
-     * Get next occurrence of the schedule.
-     */
-    public function getNextOccurrence(Request $request, string $id)
-    {
-        try {
-            $schedule = GroupSchedule::findOrFail($id);
+    //         $fromDate = $request->has('from_date')
+    //             ? Carbon::parse($request->from_date)
+    //             : Carbon::now();
 
-            $fromDate = $request->has('from_date')
-                ? Carbon::parse($request->from_date)
-                : Carbon::now();
+    //         $previousOccurrence = $schedule->getPreviousOccurrence($fromDate);
 
-            $nextOccurrence = $schedule->getNextOccurrence($fromDate);
-
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'date' => $nextOccurrence->format('Y-m-d'),
-                    'time' => $nextOccurrence->format('H:i'),
-                    'datetime' => $nextOccurrence->toISOString(),
-                ],
-                'message' => __('dashboard.groups.schedules.controller.next_occurrence_retrieved_successfully')
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.failed_to_get_next_occurrence'),
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
-     * Get previous occurrence of the schedule.
-     */
-    public function getPreviousOccurrence(Request $request, string $id)
-    {
-        try {
-            $schedule = GroupSchedule::findOrFail($id);
-
-            $fromDate = $request->has('from_date')
-                ? Carbon::parse($request->from_date)
-                : Carbon::now();
-
-            $previousOccurrence = $schedule->getPreviousOccurrence($fromDate);
-
-            return response()->json([
-                'success' => true,
-                'data' => [
-                    'date' => $previousOccurrence->format('Y-m-d'),
-                    'time' => $previousOccurrence->format('H:i'),
-                    'datetime' => $previousOccurrence->toISOString(),
-                ],
-                'message' => __('dashboard.groups.schedules.controller.previous_occurrence_retrieved_successfully')
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => __('dashboard.groups.schedules.controller.failed_to_get_previous_occurrence'),
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
+    //         return response()->json([
+    //             'success' => true,
+    //             'data' => [
+    //                 'date' => $previousOccurrence->format('Y-m-d'),
+    //                 'time' => $previousOccurrence->format('H:i'),
+    //                 'datetime' => $previousOccurrence->toISOString(),
+    //             ],
+    //             'message' => __('dashboard.groups.schedules.controller.previous_occurrence_retrieved_successfully')
+    //         ]);
+    //     } catch (\Exception $e) {
+    //         return response()->json([
+    //             'success' => false,
+    //             'message' => __('dashboard.groups.schedules.controller.failed_to_get_previous_occurrence'),
+    //             'error' => $e->getMessage()
+    //         ], 500);
+    //     }
+    // }
 }

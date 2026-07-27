@@ -4,18 +4,28 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\InstallmentStatus;
 use App\Enums\PaymentMethod;
+use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Group;
 use App\Models\Installment;
 use App\Models\Payment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 
 class InstallmentController extends Controller
 {
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_INSTALLMENTS->value, only: ['index', 'overdue', 'getOverdueInstallments']),
+            new Middleware('can:' . Permission::EDIT_INSTALLMENTS->value, only: ['addPayment', 'markAsOverdue', 'sendReminder']),
+        ];
+    }
+
     public function index(Request $request)
     {
-        abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_INSTALLMENTS->value), 403);
 
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;

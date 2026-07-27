@@ -16,18 +16,12 @@
 
         @can(\App\Enums\Permission::CREATE_USERS->value)
             <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary d-none d-sm-inline-block">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                    <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
-                </svg>
+                <x-icon name="plus" class="icon me-2" />
                 {{ __('dashboard.users.index.add_user') }}
             </a>
             <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary d-sm-none btn-icon"
                aria-label="{{ __('dashboard.users.index.add_user') }}">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                    <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
-                </svg>
+                <x-icon name="plus" class="icon" />
             </a>
         @endcan
     </div>
@@ -80,13 +74,6 @@
                     </div>
                 </x-table-filter>
 
-                <!-- ════════════════════════════════════════════════════
-                     DATA TABLE
-                     · id            → used by JS to target this table
-                     · has-rows      → false triggers the empty state
-                     · empty-colspan → must equal total column count
-                                       (checkbox col + 8 data cols = 9)
-                ════════════════════════════════════════════════════ -->
                 <x-data-table
                     id="users-table"
                     :has-rows="$users->isNotEmpty()"
@@ -112,12 +99,7 @@
                     <x-slot:bulkActions>
                         @can(App\Enums\Permission::DELETE_USERS->value)
                             <button type="button" class="btn btn-danger btn-sm" id="bulk-delete-btn">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                    <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
-                                    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
-                                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
-                                </svg>
+                                <x-icon name="trash" class="icon me-1" />
                                 {{ __('dashboard.users.index.delete_selected') }}
                             </button>
                         @endcan
@@ -127,10 +109,7 @@
                     <x-slot:emptyAction>
                         @can(\App\Enums\Permission::CREATE_USERS->value)
                             <a href="{{ route('dashboard.users.create') }}" class="btn btn-primary">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                    <path d="M12 5l0 14"/><path d="M5 12l14 0"/>
-                                </svg>
+                                <x-icon name="plus" class="icon me-2" />
                                 {{ __('dashboard.users.index.add_first_user') }}
                             </a>
                         @endcan
@@ -139,7 +118,7 @@
                     <!-- ── Rows ────────────────────────────────────── -->
                     @foreach($users as $user)
                         <tr>
-                            <!-- Checkbox: class="row-checkbox" + data-id are required by the component -->
+                            <!-- Checkbox -->
                             <td>
                                 <input type="checkbox"
                                        class="form-check-input row-checkbox"
@@ -150,11 +129,17 @@
                             <td>
                                 <div class="d-flex py-1 align-items-center">
                                     <span class="avatar me-2"
-                                          style="background-image: url({{ $user->avatar ? Storage::url($user->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random' }})"></span>
+                                        style="background-image: url({{ $user->avatar ? Storage::url($user->avatar) : 'https://ui-avatars.com/api/?name=' . urlencode($user->name) . '&background=random' }})"></span>
                                     <div class="flex-fill">
-                                        <div class="font-weight-medium">{{ $user->name }}</div>
+                                        @can(App\Enums\Permission::VIEW_USER_DETAILS->value)
+                                            <a href="{{ route('dashboard.users.show', $user) }}" class="text-reset text-decoration-none">
+                                                <div class="font-weight-medium">{{ $user->name }}</div>
+                                            </a>
+                                        @else
+                                            <div class="font-weight-medium">{{ $user->name }}</div>
+                                        @endcan
                                         <div class="text-secondary">
-                                            <a href="#" class="text-reset">{{ $user->email }}</a>
+                                            <a href="mailto:{{ $user->email }}" class="text-reset">{{ $user->email }}</a>
                                         </div>
                                     </div>
                                 </div>
@@ -164,10 +149,7 @@
                             <td>
                                 @if($user->phone)
                                     <div class="text-secondary">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                            <path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/>
-                                        </svg>
+                                        <x-icon name="phone" class="icon icon-sm me-1" />
                                         {{ $user->phone }}
                                     </div>
                                 @else
@@ -265,11 +247,7 @@
                                         <a href="{{ route('dashboard.users.show', $user) }}"
                                            class="btn btn-sm btn-icon btn-primary"
                                            title="{{ __('dashboard.users.index.view') }}">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
-                                                <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
-                                            </svg>
+                                            <x-icon name="eye" class="icon" />
                                         </a>
                                     @endcan
 
@@ -280,18 +258,9 @@
                                                 data-current-status="{{ $user->is_active ? 'true' : 'false' }}"
                                                 title="{{ $user->is_active ? __('dashboard.users.index.deactivate') : __('dashboard.users.index.activate') }}">
                                             @if($user->is_active)
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                    <path d="M6 19a2 2 0 0 1 -2 -2v-4a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2"/>
-                                                    <path d="M9 13v-7a3 3 0 0 1 6 0v7"/>
-                                                </svg>
+                                                <x-icon name="lock" class="icon" />
                                             @else
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                    <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-4z"/>
-                                                    <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/>
-                                                    <path d="M8 11v-5a4 4 0 0 1 8 0"/>
-                                                </svg>
+                                                <x-icon name="unlock" class="icon" />
                                             @endif
                                         </button>
                                     @endcan
@@ -299,35 +268,19 @@
                                     <div class="dropdown">
                                         <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
                                                 data-bs-toggle="dropdown" aria-expanded="false">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-                                                <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-                                                <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>
-                                            </svg>
+                                            <x-icon name="dots-vertical" class="icon" />
                                         </button>
                                         <div class="dropdown-menu">
                                             @can(App\Enums\Permission::EDIT_USERS->value)
                                                 <a class="dropdown-item" href="{{ route('dashboard.users.edit', $user) }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                        <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
-                                                        <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
-                                                        <path d="M16 5l3 3"/>
-                                                    </svg>
+                                                    <x-icon name="edit" class="icon me-2" />
                                                     {{ __('dashboard.users.index.edit') }}
                                                 </a>
                                             @endcan
 
                                             @can(App\Enums\Permission::MANAGE_STAFF_PROFILES->value)
                                                 <a class="dropdown-item" href="{{ route('dashboard.users.staff-profile.show', $user) }}">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                        <path d="M3 21v-4a4 4 0 0 1 4 -4h5a4 4 0 0 1 4 4v4"/>
-                                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                                        <path d="M12 3a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z"/>
-                                                        <path d="M21 21v-4a4 4 0 0 0 -3 -3.85"/>
-                                                    </svg>
+                                                    <x-icon name="users" class="icon me-2" />
                                                     {{ $user->staffProfile
                                                         ? __('dashboard.users.index.edit_staff_profile')
                                                         : __('dashboard.users.index.create_staff_profile') }}
@@ -335,17 +288,13 @@
                                             @endcan
 
                                             @unless($user->email_verified_at)
-                                                @can(App\Enums\Permission::EDIT_USERS->value)
+                                                @can(App\Enums\Permission::RESEND_USER_VERIFICATION->value)
                                                     <form method="POST"
-                                                          action="{{ route('dashboard.users.resend-verification', $user) }}"
-                                                          class="d-inline">
+                                                        action="{{ route('dashboard.users.resend-verification', $user) }}"
+                                                        class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="dropdown-item">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                <path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z"/>
-                                                                <path d="M3 7l9 6l9 -6"/>
-                                                            </svg>
+                                                            <x-icon name="mail" class="icon me-2" />
                                                             {{ __('dashboard.users.index.resend_verification') }}
                                                         </button>
                                                     </form>
@@ -361,12 +310,7 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="dropdown-item text-danger">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                            <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                            <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
-                                                            <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
-                                                            <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
-                                                        </svg>
+                                                        <x-icon name="trash" class="icon me-2" />
                                                         {{ __('dashboard.users.index.delete') }}
                                                     </button>
                                                 </form>
@@ -400,12 +344,8 @@
     @endcan
 @endsection
 
-<!-- ════════════════════════════════════════════════════════════════════════
-     PAGE-SPECIFIC STYLES  (generic RTL + table styles are in x-data-table)
-════════════════════════════════════════════════════════════════════════ -->
 @push('css')
 <style>
-    /* Staff Profile column responsive */
     @media (max-width: 991.98px) { .staff-profile-col { min-width: 150px; } }
     @media (max-width: 767.98px) {
         .staff-profile-col             { min-width: 120px; }
@@ -413,17 +353,10 @@
     }
     [dir="rtl"] .staff-profile-col        { text-align: right; }
     [dir="rtl"] .staff-profile-col .d-flex { flex-direction: column; align-items: flex-start; }
-
-    /* Tooltip cursor on skill badges */
     .badge[title] { cursor: help; }
 </style>
 @endpush
 
-<!-- ════════════════════════════════════════════════════════════════════════
-     PAGE-SPECIFIC SCRIPTS
-     The component handles: select-all, row-checkboxes, bulk-bar show/hide.
-     This section only handles: bulk-delete, individual-delete, toggle-status.
-════════════════════════════════════════════════════════════════════════ -->
 @push('js')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -434,7 +367,6 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('bulk-delete-btn')?.addEventListener('click', function (e) {
         e.preventDefault();
 
-        // Use the public API exposed by initDataTable()
         const selectedIds = usersTable._getSelectedIds();
 
         if (selectedIds.length === 0) {
@@ -542,4 +474,3 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endpush
-
