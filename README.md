@@ -1,62 +1,138 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🎓 Codera Tech Academy
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="public/defaults/images/utjsaT01.svg" alt="Codera Tech Logo" width="200"/>
 </p>
 
-## About Laravel
+<p align="center">
+  <strong>Your Gateway to Tech Mastery!</strong>
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  منصة إدارة تعليمية متكاملة لبناء محترفين يمتلكون المهارات التقنية والشخصية معاً.
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<p align="center">
+  <a href="#-المميزات">المميزات</a> •
+  <a href="#-التقنيات-المستخدمة">التقنيات</a> •
+  <a href="#-المتطلبات">المتطلبات</a> •
+  <a href="#-التثبيت">التثبيت</a> •
+  <a href="#-الأدوار-والصلاحيات">الأدوار</a> •
+  <a href="#-الترخيص">الترخيص</a>
+</p>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 📋 جدول المحتويات
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- [نظرة عامة](#-نظرة-عامة)
+- [المميزات](#-المميزات)
+- [التقنيات المستخدمة](#-التقنيات-المستخدمة)
+- [المتطلبات](#-المتطلبات)
+- [التثبيت](#-التثبيت)
+- [الإعداد](#-الإعداد)
+- [الاستخدام](#-الاستخدام)
+- [بنية المشروع](#-بنية-المشروع)
+- [الأدوار والصلاحيات](#-الأدوار-والصلاحيات)
+- [المساهمة](#-المساهمة)
+- [الترخيص](#-الترخيص)
+- [التواصل](#-التواصل)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 🌟 نظرة عامة
 
-## Laravel Sponsors
+**Codera Tech Academy** هي منصة إدارة تعليمية متكاملة مصممة خصيصاً للمؤسسات التعليمية التي تهدف إلى بناء جيل من المبرمجين والمحترفين المتكاملين. المنصة توفر أدوات قوية لإدارة:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- 🏢 **الفروع** والمدراء
+- 👨‍ **المدربين** وأدائهم
+- 👨‍🎓 **الطلاب** وتقدمهم
+- 📚 **الكورسات** والمحتوى التعليمي
+-  **الجداول** والمحاضرات
+- 💰 **المدفوعات** والأقساط
+- 📊 **التقارير** والإحصائيات
 
-### Premium Partners
+> **رؤيتنا:** نبني محترفين متكاملين يمتلكون المهارات التقنية (Hard Skills) والمهارات الشخصية (Soft Skills) معاً.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+---
 
-## Contributing
+## ✨ المميزات
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 🏗️ إدارة المؤسسة
+- ✅ إدارة فروع متعددة من مكان واحد
+- ✅ نظام صلاحيات متقدم ودقيق
+- ✅ تقارير مالية وإدارية شاملة
+- ✅ لوحة تحكم تحليلية متقدمة
 
-## Code of Conduct
+### 👥 إدارة المستخدمين
+- ✅ إدارة المدراء والمدربين والموظفين
+- ✅ نظام تقييم دوري للمدربين
+- ✅ ملفات شخصية للمدربين (Staff Profiles)
+- ✅ تتبع الحضور والأداء
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 📚 إدارة أكاديمية
+- ✅ إنشاء وإدارة الكورسات متعددة اللغات
+- ✅ جدولة المحاضرات (أونلاين/أوفلاين/هجين)
+- ✅ نظام مجموعات مرن
+- ✅ تسجيل الحضور والغياب
+- ✅ تقييم الطلاب بعد كل محاضرة
 
-## Security Vulnerabilities
+### 💰 إدارة مالية
+- ✅ نظام أقاط متكامل
+- ✅ تتبع المدفوعات والمتأخرات
+- ✅ خصومات تلقائية ويدوية
+- ✅ تقارير مالية شهرية
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 🌐 متعدد اللغات
+- ✅ دعم كامل للعربية والإنجليزية
+- ✅ واجهة RTL/LTR ديناميكية
+- ✅ محتوى تعليمي متعدد اللغات
 
-## License
+###  تجربة مستخدم
+- ✅ تصميم عصري وجذاب
+- ✅ وضع داكن (Dark Mode)
+- ✅ متجاوب مع جميع الأجهزة
+- ✅ أيقونات SVG مخصصة
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# codera-tech
+---
+
+## 🛠️ التقنيات المستخدمة
+
+### Backend
+| التقنية | الإصدار |
+|---------|---------|
+| **PHP** | 8.4.16 |
+| **Laravel** | 12.28.1 |
+| **MySQL** | 8.0.46 |
+| **Composer** | 2.8.3 |
+
+### Frontend
+| التقنية | الوصف |
+|---------|-------|
+| **Tailwind CSS** | إطار عمل CSS حديث |
+| **Alpine.js** | تفاعلية خفيفة |
+| **SweetAlert2** | تنبيهات أنيقة |
+| **IBM Plex Sans Arabic** | خط عربي احترافي |
+
+### Packages رئيسية
+| الحزمة | الاستخدام |
+|--------|-----------|
+| `spatie/laravel-permission` | إدارة الأدوار والصلاحيات |
+| `mcamara/laravel-localization` | تعدد اللغات |
+| `laravel/sanctum` | API Authentication |
+| `sweetalert2` | تنبيهات تفاعلية |
+
+---
+
+## 📦 المتطلبات
+
+قبل البدء، تأكد من توفر:
+
+- ✅ **PHP** >= 8.2 (نستخدم 8.4.16)
+- ✅ **Composer** >= 2.0
+- ✅ **MySQL** >= 8.0
+- ✅ **Node.js** >= 18 (نستخدم 20.19.5)
+- ✅ **NPM** >= 9
+- ✅ **Git**
+
+### Extensions PHP المطلوبة
