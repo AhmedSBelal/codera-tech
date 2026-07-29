@@ -99,7 +99,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Email permissions (new)
             [
                 'name' => Str::slug('View Emails'),
@@ -165,7 +165,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Email Template permissions (new)
             [
                 'name' => Str::slug('View Email Templates'),
@@ -215,7 +215,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Role permissions (already exists)
             [
                 'name' => Str::slug('View Roles'),
@@ -257,8 +257,8 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
-            
+
+
             // Permission permissions (already exists)
             [
                 'name' => Str::slug('View Permissions'),
@@ -308,7 +308,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Dashboard permissions (already exists)
             [
                 'name' => Str::slug('View Dashboard'),
@@ -326,7 +326,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // System permissions (already exists)
             [
                 'name' => Str::slug('Manage Settings'),
@@ -344,7 +344,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Branch permissions (new)
             [
                 'name' => Str::slug('View Branches'),
@@ -386,7 +386,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Student permissions (new)
             [
                 'name' => Str::slug('View Students'),
@@ -428,7 +428,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Course permissions (new)
             [
                 'name' => Str::slug('View Courses'),
@@ -502,7 +502,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Group permissions (new)
             [
                 'name' => Str::slug('View Groups'),
@@ -600,7 +600,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Group Member permissions (new)
             [
                 'name' => Str::slug('View Group Members'),
@@ -627,7 +627,7 @@ class PermissionsSeeder extends Seeder
                 'guard_name' => 'web',
             ],
             [
-                'name' => Str::slug('Delete Group Members') ,
+                'name' => Str::slug('Delete Group Members'),
                 'module' => 'group-members',
                 'label' => 'Delete Group Members',
                 'description' => 'Allows deleting group member records',
@@ -666,7 +666,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Group Schedule permissions (new)
             [
                 'name' => Str::slug('View Group Schedules'),
@@ -700,7 +700,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Lecture permissions (new)
             [
                 'name' => Str::slug('View Lectures'),
@@ -750,7 +750,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Partner permissions (new)
             [
                 'name' => Str::slug('View Partners'),
@@ -784,7 +784,7 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
-            
+
             // Lead permissions (new)
             [
                 'name' => Str::slug('View Leads'),
@@ -848,6 +848,39 @@ class PermissionsSeeder extends Seeder
                 'module' => 'installments',
                 'label' => 'Delete Installments',
                 'description' => 'Allows deleting installment records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            // Marketing Campaign Permissions
+            [
+                'name' => Str::slug('View Marketing Campaigns'),
+                'module' => 'marketing_campaigns',
+                'label' => 'View Marketing Campaign',
+                'description' => 'Allows viewing marketing campaign records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Create Marketing Campaigns'),
+                'module' => 'marketing_campaigns',
+                'label' => 'Create Marketing Campaign',
+                'description' => 'Allows creating marketing campaign records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Edit Marketing Campaigns'),
+                'module' => 'marketing_campaigns',
+                'label' => 'Edit Marketing Campaign',
+                'description' => 'Allows editing marketing campaign records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Delete Marketing Campaigns'),
+                'module' => 'marketing_campaigns',
+                'label' => 'Delete Marketing Campaign',
+                'description' => 'Allows deleting marketing campaign records',
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
@@ -920,7 +953,7 @@ class PermissionsSeeder extends Seeder
 
         // Assign permissions to roles
         $superAdminRole->givePermissionTo(Permission::all());
-        
+
         // Admin permissions
         $adminRole->givePermissionTo([
             // Dashboard
@@ -1038,7 +1071,7 @@ class PermissionsSeeder extends Seeder
             'edit-leads',
             'delete-leads',
         ]);
-        
+
         // Moderator permissions
         $moderatorRole->givePermissionTo([
             'view-dashboard',
@@ -1060,7 +1093,7 @@ class PermissionsSeeder extends Seeder
             'view-leads',
             'edit-leads',
         ]);
-        
+
         // User permissions
         $userRole->givePermissionTo([
             'view-dashboard',

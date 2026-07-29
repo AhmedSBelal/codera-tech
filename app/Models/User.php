@@ -224,14 +224,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(StaffProfile::class);
     }
 
-    /**
-     * Get staff profile with translations
-     */
-    public function getStaffProfileAttribute()
-    {
-        return $this->staffProfile()->with('translations')->first();
-    }
-
      /**
      * Get the instructor evaluations made by this user (instructor).
      */

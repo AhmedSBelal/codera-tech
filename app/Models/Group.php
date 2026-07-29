@@ -124,16 +124,21 @@ class Group extends Model
     {
         $language = $language ?? app()->getLocale() ?? 'ar';
 
-        $translation = $this->translations()
-            ->where('field_name', $field)
-            ->where('language', $language)
-            ->first();
+        // ✅ السحر هنا: التحقق مما إذا كانت العلاقة محملة مسبقاً في الذاكرة
+        $translationsCollection = $this->relationLoaded('translations') 
+            ? $this->translations 
+            : $this->translations()->get(); // Fallback في حالة عدم التحميل المسبق
 
+        // البحث في الـ Collection (بدون Query جديد)
+        $translation = $translationsCollection->firstWhere(function ($t) use ($field, $language) {
+            return $t->field_name === $field && $t->language === $language;
+        });
+
+        // Fallback للغة العربية إذا لم توجد ترجمة للغة الحالية
         if (!$translation && $language !== 'ar') {
-            $translation = $this->translations()
-                ->where('field_name', $field)
-                ->where('language', 'ar')
-                ->first();
+            $translation = $translationsCollection->firstWhere(function ($t) use ($field) {
+                return $t->field_name === $field && $t->language === 'ar';
+            });
         }
 
         return $translation ? $translation->field_value : null;

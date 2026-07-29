@@ -271,40 +271,42 @@
                                 <div class="row g-2">
                                     <div class="col-12">
                                         <label class="form-label">{{ __('dashboard.groups.index.branch') }}</label>
+                                        <!-- الفرع -->
                                         <select name="branch_id" class="form-select form-select-sm">
                                             <option value="">{{ __('dashboard.groups.index.all_branches') }}</option>
                                             @foreach($branches as $branch)
                                                 <option value="{{ $branch->id }}" @selected(request('branch_id') == $branch->id)>
-                                                    {{ $branch->name }}
+                                                    {{ $branch->name }} {{-- يعمل بسرعة فائقة الآن --}}
                                                 </option>
                                             @endforeach
                                         </select>
                                     </div>
                                     <div class="col-12">
-                                        <label class="form-label">{{ __('dashboard.groups.index.instructor') }}</label>
-                                        <select name="instructor_id" class="form-select form-select-sm">
-                                            <option value="">{{ __('dashboard.groups.index.all_instructors') }}</option>
-                                            @foreach($instructors as $instructor)
-                                                <option value="{{ $instructor->id }}"
-                                                    @selected(request('instructor_id') == $instructor->id)>{{ $instructor->name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
+                                    <label class="form-label">{{ __('dashboard.groups.index.instructor') }}</label>
+                                    <!-- المدرب -->
+                                    <select name="instructor_id" class="form-select form-select-sm">
+                                        <option value="">{{ __('dashboard.groups.index.all_instructors') }}</option>
+                                        @foreach($instructors as $instructor)
+                                            <option value="{{ $instructor->id }}" @selected(request('instructor_id') == $instructor->id)>
+                                                {{ $instructor->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label">{{ __('dashboard.groups.index.course') }}</label>
+                                        <!-- الدورة -->
                                         <select name="course_id" class="form-select form-select-sm">
                                             <option value="">{{ __('dashboard.groups.index.all_courses') }}</option>
                                             @foreach($courses as $course)
                                                 <option value="{{ $course->id }}" @selected(request('course_id') == $course->id)>
-                                                    {{ $course->getTranslation('title', app()->getLocale()) }}
+                                                    {{ $course->title }} {{-- يعمل بسرعة فائقة الآن --}}
                                                 </option>
                                             @endforeach
                                         </select>
                                     </div>
                                 </div>
                             </div>
-
                             <!-- ── Members Range ────────────────────── -->
                             <div class="col-md-4">
                                 <div class="filter-section-title">
@@ -460,15 +462,14 @@
                                 </span>
                             @endif
                         @endif
-
+                        <!-- مثال للدورة -->
                         @if(request('course_id'))
                             @php $course = $courses->firstWhere('id', request('course_id')); @endphp
                             @if($course)
                                 <span class="active-filter-badge">
                                     <strong>{{ __('dashboard.groups.index.course') }}:</strong>
-                                    <span class="filter-value">{{ $course->getTranslation('title', app()->getLocale()) }}</span>
-                                    <a href="{{ request()->fullUrlWithoutQuery('course_id') }}"
-                                        title="{{ __('dashboard.groups.index.remove') }}">
+                                    <span class="filter-value">{{ $course->title }}</span>
+                                    <a href="{{ request()->fullUrlWithoutQuery('course_id') }}">
                                         <x-icon name="x" class="icon icon-xs" />
                                     </a>
                                 </span>
@@ -604,7 +605,7 @@
 
                             <!-- Course -->
                             <td>
-                                <div class="text-secondary">{{ $group->course->getTranslation('title', app()->getLocale()) }}</div>
+                                <div class="text-secondary">{{ $group->course->title ?? '—' }}</div>
                             </td>
 
                             <!-- Branch -->

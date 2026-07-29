@@ -73,5 +73,11 @@ return [
         'hybrid' => 'هجين',
         'online' => 'أونلاين',
         'offline' => 'حضوري',
-    ]
+    ],
+    'marketing-campaign-statuses' => [
+        'draft' => 'مسودة',
+        'active' => 'نشط',
+        'completed' => 'مكتمل',
+        'cancelled' => 'ملغي',
+    ],
 ];

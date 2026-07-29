@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\MarketingCampaignStatus;
+use App\Models\Payment; // ✅ إضافة هذا السطر ضروري
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class MarketingCampaign extends Model
 {
@@ -27,6 +29,7 @@ class MarketingCampaign extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'budget' => 'decimal:2',
+        'status' => MarketingCampaignStatus::class,
     ];
 
     public function course(): BelongsTo
@@ -54,19 +57,19 @@ class MarketingCampaign extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    // ✅ حساب إجمالي المصروفات
+    // ✅ ملاحظة: دوال Accessors التالية ممتازة لاستخدامها في صفحة الـ Show
+    // لكن في صفحة الـ Index، نحن نستخدم withSum في الـ Controller للأداء الأفضل.
+    
     public function getTotalSpentAttribute(): float
     {
         return $this->expenses()->sum('amount');
     }
 
-    // ✅ حساب الميزانية المتبقية
     public function getRemainingBudgetAttribute(): float
     {
         return max(0, $this->budget - $this->total_spent);
     }
 
-    // ✅ حساب الإيرادات الناتجة عن الحملة
     public function getGeneratedRevenueAttribute(): float
     {
         return Payment::whereHas('groupMember.student', function ($q) {
@@ -74,7 +77,6 @@ class MarketingCampaign extends Model
         })->sum('amount');
     }
 
-    // ✅ حساب ROI
     public function getRoiPercentageAttribute(): float
     {
         $spent = $this->total_spent;

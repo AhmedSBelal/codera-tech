@@ -45,10 +45,26 @@ class GroupController extends Controller
      */
     public function index(Request $request)
     {
+        $currentLocale = app()->getLocale();
+
+        $languagesToFetch = array_unique([$currentLocale, 'ar']);
 
         // ── Eager load relations + count active members ────────────────
-        $query = Group::with(['course.translations', 'branch', 'instructor'])
-            ->withCount('activeMembers');
+        // $query = Group::with(['course.translations', 'branch.translations', 'instructor'])
+        //     ->withCount('activeMembers');
+
+        $query = Group::with([
+            'course.translations' => function ($q) use ($languagesToFetch) {
+                $q->whereIn('language', $languagesToFetch);
+            },
+            'branch.translations' => function ($q) use ($languagesToFetch) {
+                $q->whereIn('language', $languagesToFetch);
+            },
+            'instructor',
+            'translations' => function ($q) use ($languagesToFetch) { // لترجمة اسم الجروب نفسه
+                $q->whereIn('language', $languagesToFetch);
+            }
+        ])->withCount('activeMembers');
 
         // ── Status filter ──────────────────────────────────────────────
         if ($request->filled('status')) {
@@ -130,11 +146,24 @@ class GroupController extends Controller
             ->withQueryString(); // ← مهم جداً: بيحافظ على الفلاتر في الـ pagination
 
         // ── Reference data for filter dropdowns ────────────────────────
-        $branches = \App\Models\Branch::get()->sortBy('name');
-        $instructors = \App\Models\User::whereHas('roles', function ($query) {
-            $query->where('name', 'instructor');
-        })->orderBy('name')->get();
-        $courses = \App\Models\Course::with('translations')->get();
+        $branches = \App\Models\Branch::select('id', 'slug', 'is_active')
+        ->with(['translations' => function ($q) use ($languagesToFetch) {
+            $q->whereIn('language', $languagesToFetch);
+        }])
+        ->get()
+        ->sortBy(fn($branch) => $branch->name);
+        $instructors = \App\Models\User::select('id', 'name', 'avatar')
+        ->whereHas('roles', function ($q) {
+            $q->where('name', 'instructor');
+        })
+        ->orderBy('name')
+        ->get();
+        $courses = \App\Models\Course::select('id', 'slug', 'is_active')
+        ->with(['translations' => function ($q) use ($languagesToFetch) {
+            $q->whereIn('language', $languagesToFetch);
+        }])
+        ->get()
+        ->sortBy(fn($course) => $course->title); // يستخدم الـ Accessor المحسن
 
         // ── JSON for API requests ──────────────────────────────────────
         if ($request->expectsJson() || $request->wantsJson()) {

@@ -118,9 +118,7 @@
 
                     @foreach($lectures as $lecture)
                         @php
-                            $lectureStatus = $lecture->status instanceof \App\Enums\LectureStatus 
-                                ? $lecture->status 
-                                : \App\Enums\LectureStatus::tryFrom($lecture->status->value ?? $lecture->status);
+                            $lectureStatus = $lecture->status; 
                         @endphp
                         <tr>
                             <!-- Group -->

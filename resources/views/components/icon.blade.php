@@ -14,6 +14,17 @@ $paths = [
     'dots-vertical' => '<path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
     'dots-horizontal' => '<path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
 
+    // ── Marketing Campaigns ──
+    'megaphone' => '<path d="M3 11l18 -5v12l-18 -5v-2z"/><path d="M11.6 16.8a3 3 0 0 1 -2.6 -1.8l-3 -1.5v-3.5l3 -1.5a3 3 0 0 1 2.6 -1.8"/><path d="M8 12v2"/>',
+    'play-circle' => '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 9l5 3l-5 3z"/>',
+    'check-circle' => '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/>',
+    'x-circle' => '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 10l4 4m0 -4l-4 4"/>',
+    'campaign' => '<path d="M3 5h18v14h-18z"/><path d="M7 5v14"/><path d="M11 5v14"/><path d="M15 5v14"/><path d="M19 5v14"/><path d="M3 12h18"/>', // أو يمكن استخدام نفس megaphone
+    'promotion' => '<path d="M3 12h3l3 -9l3 15l3 -9l3 6l3 -3"/><path d="M3 18h18"/>',
+    'analytics' => '<path d="M3 3v18h18"/><path d="M18 17v-4"/><path d="M14 17v-8"/><path d="M10 17v-6"/><path d="M6 17v-10"/>',
+    'conversion' => '<path d="M4 4h16v16h-16z"/><path d="M9 8v8"/><path d="M15 8v8"/><path d="M12 8v8"/>',
+    'target-audience' => '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/>',
+
     // ── Status ──
     'circle-check' => '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 12l2 2l4 -4"/>',
     'circle-x' => '<path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M10 10l4 4m0 -4l-4 4"/>',

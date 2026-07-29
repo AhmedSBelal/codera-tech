@@ -127,6 +127,13 @@ enum Permission: string
     case CREATE_INSTALLMENTS = 'create-installments';
     case EDIT_INSTALLMENTS = 'edit-installments';
     case DELETE_INSTALLMENTS = 'delete-installments';
+
+    // Marketing Campaigns
+    case VIEW_MARKETING_CAMPAIGNS = 'view-marketing-campaigns';
+    case CREATE_MARKETING_CAMPAIGNS = 'create-marketing-campaigns';
+    case EDIT_MARKETING_CAMPAIGNS = 'edit-marketing-campaigns';
+    case DELETE_MARKETING_CAMPAIGNS = 'delete-marketing-campaigns';
+
     
     // Dashboard
     case VIEW_DASHBOARD = 'view-dashboard';

@@ -42,7 +42,16 @@ class UserController extends Controller
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
 
-        $query = User::with(['creator', 'roles', 'branches', 'staffProfile']);
+        $currentLocale = app()->getLocale();
+        $languagesToFetch = array_unique([$currentLocale, 'ar']);
+
+        $query = User::with([
+            'creator', 
+            'roles', 
+            'branches', 
+            'staffProfile.translations' => function ($q) use ($languagesToFetch) {
+            $q->whereIn('language', $languagesToFetch);
+        }]);
 
         // Search functionality
         if ($request->filled('search')) {

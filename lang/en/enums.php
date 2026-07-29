@@ -73,5 +73,11 @@ return [
         'hybrid' => 'Hybrid',
         'online' => 'Online',
         'offline' => 'Offline',
-    ]
+    ],
+     'marketing-campaign-statuses' => [
+        'draft' => 'Draft',
+        'active' => 'Active',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+    ],
 ];

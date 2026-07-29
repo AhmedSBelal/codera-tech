@@ -16,6 +16,8 @@ return new class extends Migration
         Schema::create('leads', function (Blueprint $table) {
             $table->id();
             $table->foreignId('branch_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('campaign_id')->nullable()->constrained('marketing_campaigns')->nullOnDelete();
+            
             $table->string('full_name');
             $table->string('email')->nullable();
             $table->string('phone');
@@ -35,6 +37,7 @@ return new class extends Migration
             
             $table->index(['status', 'source']);
             $table->index(['branch_id', 'status']);
+            $table->index(['campaign_id', 'status']);
         });
     }
 

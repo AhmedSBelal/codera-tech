@@ -45,16 +45,20 @@ class StaffProfile extends Model
     {
         $language = $language ?? app()->getLocale() ?? 'ar';
 
-        $translation = $this->translations()
-            ->where('field_name', $field)
-            ->where('language', $language)
-            ->first();
+        // ✅ التحقق من التحميل المسبق في الذاكرة
+        $translationsCollection = $this->relationLoaded('translations') 
+            ? $this->translations 
+            : $this->translations()->get();
 
+        $translation = $translationsCollection->firstWhere(function ($t) use ($field, $language) {
+            return $t->field_name === $field && $t->language === $language;
+        });
+
+        // Fallback للغة العربية
         if (!$translation && $language !== 'ar') {
-            $translation = $this->translations()
-                ->where('field_name', $field)
-                ->where('language', 'ar')
-                ->first();
+            $translation = $translationsCollection->firstWhere(function ($t) use ($field) {
+                return $t->field_name === $field && $t->language === 'ar';
+            });
         }
 
         return $translation ? $translation->field_value : null;

@@ -6,6 +6,7 @@ use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -90,6 +91,10 @@ class Lead extends Model
     public function student()
     {
         return $this->hasOne(Student::class, 'lead_id');
+    }
+
+    public function campaign(): BelongsTo {
+        return $this->belongsTo(MarketingCampaign::class, 'campaign_id');
     }
 
     /*

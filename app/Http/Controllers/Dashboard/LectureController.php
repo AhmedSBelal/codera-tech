@@ -45,9 +45,12 @@ class LectureController extends Controller
             'per_page' => 'nullable|integer|min:10|max:100'
         ]);
 
+        $currentLocale = app()->getLocale();
+        $languagesToFetch = array_unique([$currentLocale, 'ar']);
+
         // ✅ تحميل العلاقات المطلوبة
         $query = Lecture::with([
-            'group.course',
+            'group.course.translations' => fn($q) => $q->whereIn('language', $languagesToFetch),
             'instructor',
             'attendances'
         ]);
@@ -107,15 +110,15 @@ class LectureController extends Controller
             ]);
         }
 
-        // ✅ نجيب الجروبات مع الكورس عشان نعرض الاسم في الـ dropdown
-        $groups = Group::with('course.translations')
-            ->select('id', 'code', 'course_id')
-            ->orderBy('code')
-            ->get();
+        $groups = Group::with(['course.translations' => fn($q) => $q->whereIn('language', $languagesToFetch)])
+        ->select('id', 'code', 'course_id')
+        ->orderBy('code')
+        ->get();
 
-        $instructors = User::whereHas('roles', function ($query) {
-            $query->where('name', 'instructor');
-        })->orderBy('name')->get();
+        $instructors = User::select('id', 'name')
+            ->whereHas('roles', fn($q) => $q->where('name', 'instructor'))
+            ->orderBy('name')
+            ->get();
 
         return view('dashboard.lectures.index', compact('lectures', 'groups', 'instructors'));
     }

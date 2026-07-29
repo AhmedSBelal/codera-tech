@@ -207,6 +207,18 @@
         </li>
         @endcan
 
+        {{-- <!-- Marketing Campaigns Management -->
+        @can(App\Enums\Permission::VIEW_INSTALLMENTS->value)
+        <li class="nav-item {{ request()->routeIs('dashboard.marketing-campaigns.*') ? 'active' : '' }}">
+          <a class="nav-link" href="{{ route('dashboard.marketing-campaigns.index') }}">
+            <span class="nav-link-icon d-md-none d-lg-inline-block">
+              <x-icon name="cash" class="icon" />
+            </span>
+            <span class="nav-link-title">{{ __('dashboard.sidebar.marketing-campaigns') }}</span>
+          </a>
+        </li>
+        @endcan --}}
+
       </ul>
     </div>
   </div>

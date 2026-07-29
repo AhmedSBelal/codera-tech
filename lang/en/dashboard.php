@@ -22,6 +22,7 @@ return [
         'lectures' => 'Lectures',
         'all_emails' => 'All Emails',
         'send_email' => 'Send Email',
+        'marketing-campaigns' => 'Marketing Campaigns',
     ],
     'profile' => [
         'controller' => [
@@ -4358,92 +4359,105 @@ return [
     ],
     'campaigns' => [
         'index' => [
-            // ═══════════════════════════════════════════
-            // Page Titles
-            // ═══════════════════════════════════════════
-            'title' => 'الحملات التسويقية',
-            'management' => 'إدارة الحملات',
-            'campaigns_list' => 'قائمة الحملات',
-            'create_campaign' => 'إنشاء حملة تسويقية',
-            'edit_campaign' => 'تعديل الحملة',
-            'campaign_details' => 'تفاصيل الحملة',
-            'create_first_campaign' => 'إنشاء أول حملة',
-
-            // ═══════════════════════════════════════════
-            // Filters & Search
-            // ═══════════════════════════════════════════
-            'search_campaigns' => 'ابحث عن حملة...',
-            'status' => 'الحالة',
-            'all_status' => 'كل الحالات',
-            'draft' => 'مسودة',
-            'active' => 'نشطة',
-            'completed' => 'مكتملة',
-            'cancelled' => 'ملغاة',
-
-            // ═══════════════════════════════════════════
-            // Table Headers
-            // ═══════════════════════════════════════════
-            'name' => 'اسم الحملة',
-            'course' => 'الكورس',
-            'branch' => 'الفرع',
-            'budget' => 'الميزانية',
-            'spent' => 'المصروف',
-            'expenses' => 'المصروفات',
-            'actions' => 'الإجراءات',
-
-            // ═══════════════════════════════════════════
-            // Actions
-            // ═══════════════════════════════════════════
-            'view' => 'عرض',
-            'edit' => 'تعديل',
-            'delete' => 'حذف',
-            'create' => 'إنشاء',
-            'update' => 'تحديث',
-            'cancel' => 'إلغاء',
-            'back' => 'رجوع',
-
-            // ═══════════════════════════════════════════
-            // Empty State
-            // ═══════════════════════════════════════════
-            'no_campaigns_found' => 'لا توجد حملات تسويقية',
-
-            // ═══════════════════════════════════════════
-            // Delete Confirmation
-            // ═══════════════════════════════════════════
-            'delete_confirm_title' => 'تأكيد الحذف',
-            'delete_confirm' => 'هل أنت متأكد من حذف هذه الحملة؟',
-            'yes_delete' => 'نعم، احذف',
-
-            // ═══════════════════════════════════════════
-            // Campaign Info
-            // ═══════════════════════════════════════════
-            'campaign_info' => 'معلومات الحملة',
-            'start_date' => 'تاريخ البداية',
-            'end_date' => 'تاريخ النهاية',
-            'description' => 'الوصف',
-            'none' => 'بدون',
-
-            // ═══════════════════════════════════════════
-            // Performance & ROI
-            // ═══════════════════════════════════════════
-            'performance' => 'الأداء',
-            'students_acquired' => 'الطلاب المكتسبون',
-            'revenue' => 'الإيرادات',
-            'net_profit' => 'صافي الربح',
-            'cost_per_student' => 'التكلفة لكل طالب',
-            'budget_usage' => 'استخدام الميزانية',
-            'roi' => 'العائد على الاستثمار (ROI)',
-            'remaining' => 'المتبقي',
-
-            // ═══════════════════════════════════════════
-            // Expenses in Campaign
-            // ═══════════════════════════════════════════
-            'add_expense' => 'إضافة مصروف للحملة',
-            'no_expenses' => 'لا توجد مصروفات مسجلة لهذه الحملة',
-            'date' => 'التاريخ',
-            'total' => 'الإجمالي',
-            'category' => 'الفئة',
-        ]
+            'title' => 'Marketing Campaigns',
+            'management' => 'Campaign Management',
+            'create_campaign' => 'Create Campaign',
+            'campaigns_list' => 'Campaigns List',
+            'search_campaigns' => 'Search campaigns...',
+            'status' => 'Status',
+            'all_status' => 'All Statuses',
+            'draft' => 'Draft',
+            'active' => 'Active',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+            'no_campaigns_found' => 'No campaigns found',
+            'name' => 'Name',
+            'course' => 'Course',
+            'branch' => 'Branch',
+            'budget' => 'Budget',
+            'spent' => 'Spent',
+            'expenses' => 'Expenses',
+            'actions' => 'Actions',
+            'view' => 'View',
+            'edit' => 'Edit',
+            'delete' => 'Delete',
+            'delete_confirm_title' => 'Delete Campaign',
+            'delete_confirm' => 'Are you sure you want to delete this campaign? This action cannot be undone.',
+            'yes_delete' => 'Yes, Delete',
+            'cancel' => 'Cancel',
+            'create_first_campaign' => 'Create Your First Campaign',
+        ],
+         'create' => [
+            'back' => 'Back',
+            'create_campaign' => 'Create Campaign',
+            'management' => 'Create New Campaign',
+            'name' => 'Name',
+            'description' => 'Description',
+            'course' => 'Course',
+            'branch' => 'Branch',
+            'none' => 'None',
+            'start_date' => 'Start Date',
+            'end_date' => 'End Date',
+            'budget' => 'Budget',
+            'status' => 'Status',
+            'draft' => 'Draft',
+            'active' => 'Active',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+            'create' => 'Create',
+        ],
+        'edit' => [
+            'back' => 'Back',
+            'edit_campaign' => 'Edit Campaign',
+            'name' => 'Name',
+            'description' => 'Description',
+            'course' => 'Course',
+            'branch' => 'Branch',
+            'none' => 'None',
+            'start_date' => 'Start Date',
+            'end_date' => 'End Date',
+            'budget' => 'Budget',
+            'status' => 'Status',
+            'draft' => 'Draft',
+            'active' => 'Active',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+            'update' => 'Update',
+        ],
+        'show' => [
+            'campaign_details' => 'Campaign Details',
+            'edit' => 'Edit',
+            'back' => 'Back',
+            'budget' => 'Budget',
+            'spent' => 'Spent',
+            'remaining' => 'Remaining',
+            'roi' => 'ROI',
+            'campaign_info' => 'Campaign Information',
+            'name' => 'Name',
+            'status' => 'Status',
+            'draft' => 'Draft',
+            'active' => 'Active',
+            'completed' => 'Completed',
+            'cancelled' => 'Cancelled',
+            'start_date' => 'Start Date',
+            'end_date' => 'End Date',
+            'course' => 'Course',
+            'branch' => 'Branch',
+            'description' => 'Description',
+            'performance' => 'Performance',
+            'students_acquired' => 'Students Acquired',
+            'revenue' => 'Revenue',
+            'net_profit' => 'Net Profit',
+            'cost_per_student' => 'Cost per Student',
+            'budget_usage' => 'Budget Usage',
+            'expenses' => 'Expenses',
+            'add_expense' => 'Add Expense',
+            'date' => 'Date',
+            'category' => 'Category',
+            'amount' => 'Amount',
+            'no_expenses' => 'No expenses recorded',
+            'total' => 'Total',
+        ],
     ],
     'instructor_payments' => [
         'index' => [
