@@ -8,7 +8,7 @@ enum LectureStatus: string
     case Delivered = 'delivered';
     case Cancelled = 'cancelled';
     case Postponed = 'postponed';
-    case InProgress = 'in_progress'; // New status for lectures that are currently in progress
+    case InProgress = 'in_progress'; 
 
 
     public function label(): string

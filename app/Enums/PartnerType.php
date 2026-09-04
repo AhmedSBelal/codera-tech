@@ -4,15 +4,15 @@ namespace App\Enums;
 
 enum PartnerType: string
 {
-    case Agency = 'agency';         // شركة تسويق أو وكالة
-    case Influencer = 'influencer'; // مؤثر على وسائل التواصل
-    case Company = 'company';       // شركة أو مؤسسة تجارية
-    case Individual = 'individual'; // فرد مستقل أو فريلانسر
-    case Organization = 'organization'; // مؤسسة غير ربحية أو جهة رسمية
-    case Reseller = 'reseller';     // موزع أو وكيل بيع
-    case Affiliate = 'affiliate';   // شريك تسويق بالعمولة
-    case StudentActivist = 'student_activist'; // ناشط طلابي
-    case Other = 'other';           // نوع آخر غير مصنف
+    case Agency = 'agency';        
+    case Influencer = 'influencer';
+    case Company = 'company';      
+    case Individual = 'individual';
+    case Organization = 'organization'; 
+    case Reseller = 'reseller';    
+    case Affiliate = 'affiliate';   
+    case StudentActivist = 'student_activist'; 
+    case Other = 'other';           
 
     /**
      * Get all enum values as array
