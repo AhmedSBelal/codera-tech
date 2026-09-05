@@ -55,7 +55,7 @@ class ProcessBackupJob implements ShouldQueue
                 // ✅ نجاح العملية
                 $disk = Storage::disk($this->diskName);
                 // ملاحظة: تأكد أن هذا المسار يطابق ما ينتجه Spatie Backup (عادة يكون اسم المجلد هو اسم التطبيق في config/backup.php)
-                $filePath = 'codera-tech/' . $this->filename; 
+                $filePath = env('BACKUP_PATH_PREFIX', '') . $this->filename;
 
                 if ($disk->exists($filePath)) {
                     $backupRecord->update([

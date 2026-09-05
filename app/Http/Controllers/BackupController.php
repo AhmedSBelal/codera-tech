@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Enums\BackupStatus; // ⬅️ استيراد الـ Enums
 use App\Enums\BackupType;
+use App\Enums\Permission;
 use App\Jobs\ProcessBackupJob;
 use App\Models\Backup; // ⬅️ 1. استيراد الموديل
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -15,6 +17,21 @@ use ZipArchive;
 
 class BackupController extends Controller
 {
+
+    /**
+     * ═══════ Middleware للـ Permissions ═══════
+     */
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('can:' . Permission::VIEW_BACKUPS->value,     only: ['index']),
+            new Middleware('can:' . Permission::CREATE_BACKUPS->value,   only: ['create']),
+            new Middleware('can:' . Permission::DOWNLOAD_BACKUPS->value, only: ['download']),
+            new Middleware('can:' . Permission::DELETE_BACKUPS->value,   only: ['destroy']),
+            new Middleware('can:' . Permission::RESTORE_BACKUPS->value,  only: ['restore', 'previewRestore']),
+        ];
+    }
+
     public function index(Request $request)
     {
         // 1. بدء استعلام مرن
@@ -54,8 +71,9 @@ class BackupController extends Controller
     {
         try {
             $filename = 'backup-' . now()->format('Y-m-d-His') . '.zip';
-            $diskName = 'google'; // أو 'local'
-            $filePath = 'codera-tech/' . $filename;
+            $diskName = env('BACKUP_DISK', 'local');
+            $prefix = env('BACKUP_PATH_PREFIX', '');
+            $filePath = $prefix . $filename;
 
             $backupRecord = Backup::create([
                 'filename' => $filename,

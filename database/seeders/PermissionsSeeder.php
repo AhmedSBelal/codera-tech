@@ -936,7 +936,13 @@ class PermissionsSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
-            Permission::create($permission);
+            Permission::firstOrCreate(
+                [
+                    'name'       => $permission['name'],
+                    'guard_name' => $permission['guard_name'],
+                ],
+                $permission
+            );
         }
 
         // Create roles and assign permissions

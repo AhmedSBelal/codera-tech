@@ -9,15 +9,17 @@
 @endsection
 
 @section('page-actions')
-    <div class="btn-list">
-        <form action="{{ route('dashboard.backups.create') }}" method="POST" id="create-backup-form">
-            @csrf
-            <button type="submit" class="btn btn-primary" id="createBackupBtn">
-                <x-icon name="database-export" class="icon me-2" />
-                {{ __('dashboard.backups.index.create_now') }}
-            </button>
-        </form>
-    </div>
+    @can(App\Enums\Permission::CREATE_BACKUPS->value)
+        <div class="btn-list">
+            <form action="{{ route('dashboard.backups.create') }}" method="POST" id="create-backup-form">
+                @csrf
+                <button type="submit" class="btn btn-primary" id="createBackupBtn">
+                    <x-icon name="database-export" class="icon me-2" />
+                    {{ __('dashboard.backups.index.create_now') }}
+                </button>
+            </form>
+        </div>
+    @endcan
 @endsection
 
 @section('content')
@@ -140,46 +142,53 @@
                             <!-- Actions -->
                             <td>
                                 <div class="btn-list flex-nowrap">
-                                    <form action="{{ route('dashboard.backups.download') }}" method="POST" class="d-inline">
-                                        @csrf
-                                        <input type="hidden" name="path" value="{{ $backup->path ?? $backup['path'] }}">
-                                        
-                                        <button type="submit" class="btn btn-sm btn-icon btn-primary" title="{{ __('dashboard.backups.index.actions.download') }}">
-                                            <x-icon name="download" class="icon" />
-                                        </button>
-                                    </form>
+                                    @can(App\Enums\Permission::DOWNLOAD_BACKUPS->value)
+                                        <form action="{{ route('dashboard.backups.download') }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <input type="hidden" name="path" value="{{ $backup->path ?? $backup['path'] }}">
+                                            
+                                            <button type="submit" class="btn btn-sm btn-icon btn-primary" title="{{ __('dashboard.backups.index.actions.download') }}">
+                                                <x-icon name="download" class="icon" />
+                                            </button>
+                                        </form>
+                                    @endcan
+                                    @canany([App\Enums\Permission::RESTORE_BACKUPS->value, App\Enums\Permission::DELETE_BACKUPS->value])
+                                        <div class="dropdown">
+                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                                <x-icon name="dots-vertical" class="icon" />
+                                            </button>
+                                            <div class="dropdown-menu">
+                                                @can(App\Enums\Permission::RESTORE_BACKUPS->value)
+                                                    <form method="POST"
+                                                        action="{{ route('dashboard.backups.restore') }}"
+                                                        class="d-inline restore-backup-form">
+                                                        @csrf
+                                                        <input type="hidden" name="path" value="{{ $backup->path ?? $backup['path'] }}">
+                                                        <button type="submit" class="dropdown-item">
+                                                            <x-icon name="refresh" class="icon me-2" />
+                                                            {{ __('dashboard.backups.index.actions.restore') }}
+                                                        </button>
+                                                    </form>
+                                                @endcan
 
-                                    <div class="dropdown">
-                                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
-                                                data-bs-toggle="dropdown" aria-expanded="false">
-                                            <x-icon name="dots-vertical" class="icon" />
-                                        </button>
-                                        <div class="dropdown-menu">
-                                            <form method="POST"
-                                                action="{{ route('dashboard.backups.restore') }}"
-                                                class="d-inline restore-backup-form">
-                                                @csrf
-                                                <input type="hidden" name="path" value="{{ $backup->path ?? $backup['path'] }}">
-                                                <button type="submit" class="dropdown-item">
-                                                    <x-icon name="refresh" class="icon me-2" />
-                                                    {{ __('dashboard.backups.index.actions.restore') }}
-                                                </button>
-                                            </form>
+                                                <div class="dropdown-divider"></div>
 
-                                            <div class="dropdown-divider"></div>
-
-                                            <form method="POST"
-                                                action="{{ route('dashboard.backups.destroy') }}"
-                                                class="d-inline delete-backup-form">
-                                                @csrf
-                                                <input type="hidden" name="path" value="{{ $backup->path ?? $backup['path'] }}">
-                                                <button type="submit" class="dropdown-item text-danger">
-                                                    <x-icon name="trash" class="icon me-2" />
-                                                    {{ __('dashboard.backups.index.actions.delete') }}
-                                                </button>
-                                            </form>
+                                                @can(App\Enums\Permission::DELETE_BACKUPS->value)
+                                                    <form method="POST"
+                                                        action="{{ route('dashboard.backups.destroy') }}"
+                                                        class="d-inline delete-backup-form">
+                                                        @csrf
+                                                        <input type="hidden" name="path" value="{{ $backup->path ?? $backup['path'] }}">
+                                                        <button type="submit" class="dropdown-item text-danger">
+                                                            <x-icon name="trash" class="icon me-2" />
+                                                            {{ __('dashboard.backups.index.actions.delete') }}
+                                                        </button>
+                                                    </form>
+                                                @endcan
+                                            </div>
                                         </div>
-                                    </div>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
