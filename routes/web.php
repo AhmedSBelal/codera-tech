@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 
+use Google\Client;
 
 
 Route::group(
@@ -25,4 +26,30 @@ Route::get('/test', function () {
 });
 
 
-   
+   Route::get('/google/authorize', function () {
+    $client = new Client();
+
+    $client->setClientId(env('GOOGLE_DRIVE_CLIENT_ID'));
+    $client->setClientSecret(env('GOOGLE_DRIVE_CLIENT_SECRET'));
+    $client->setRedirectUri('http://localhost:8000/google/callback');
+
+    $client->addScope('https://www.googleapis.com/auth/drive');
+    $client->setAccessType('offline');
+    $client->setPrompt('consent');
+
+    return redirect()->away($client->createAuthUrl());
+});
+
+Route::get('/google/callback', function () {
+    $client = new Client();
+
+    $client->setClientId(env('GOOGLE_DRIVE_CLIENT_ID'));
+    $client->setClientSecret(env('GOOGLE_DRIVE_CLIENT_SECRET'));
+    $client->setRedirectUri('http://localhost:8000/google/callback');
+
+    $token = $client->fetchAccessTokenWithAuthCode(
+        request('code')
+    );
+
+    dd($token);
+});

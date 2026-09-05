@@ -80,4 +80,15 @@ return [
         'completed' => 'مكتمل',
         'cancelled' => 'ملغي',
     ],
+    'backup-types' => [
+        'full' => 'كامل (قاعدة بيانات + ملفات)',
+        'database_only' => 'قاعدة البيانات فقط',
+        'files_only' => 'الملفات فقط',
+    ],
+    'backup-statuses' => [
+        'pending' => 'قيد الانتظار',
+        'processing' => 'جاري المعالجة',
+        'completed' => 'مكتمل',
+        'failed' => 'فشل',
+    ],
 ];

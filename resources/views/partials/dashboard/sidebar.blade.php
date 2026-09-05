@@ -219,6 +219,18 @@
         </li>
         @endcan --}}
 
+        <!-- Backup Management -->
+        @can(App\Enums\Permission::VIEW_BACKUPS->value)
+        <li class="nav-item {{ request()->routeIs('dashboard.backups.*') ? 'active' : '' }}">
+          <a class="nav-link" href="{{ route('dashboard.backups.index') }}">
+            <span class="nav-link-icon d-md-none d-lg-inline-block">
+              <x-icon name="database" class="icon" />
+            </span>
+            <span class="nav-link-title">{{ __('dashboard.sidebar.backups') }}</span>
+          </a>
+        </li>
+        @endcan
+
       </ul>
     </div>
   </div>

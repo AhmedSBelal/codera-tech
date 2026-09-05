@@ -80,4 +80,15 @@ return [
         'completed' => 'Completed',
         'cancelled' => 'Cancelled',
     ],
+    'backup-types' => [
+        'full' => 'Full (Database + Files)',
+        'database_only' => 'Database Only',
+        'files_only' => 'Files Only',
+    ],
+    'backup-statuses' => [
+        'pending' => 'Pending',
+        'processing' => 'Processing',
+        'completed' => 'Completed',
+        'failed' => 'Failed',
+    ],
 ];

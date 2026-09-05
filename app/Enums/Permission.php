@@ -142,7 +142,15 @@ enum Permission: string
     // System
     case MANAGE_SETTINGS = 'manage-settings';
     case VIEW_LOGS = 'view-logs';
-    
+
+    // Backups
+    case VIEW_BACKUPS = 'view-backups';
+    case CREATE_BACKUPS = 'create-backups';
+    case DELETE_BACKUPS = 'delete-backups';
+    case DOWNLOAD_BACKUPS = 'download-backups';
+    case RESTORE_BACKUPS = 'restore-backups';
+    case RECOVER_BACKUPS = 'recover-backups';
+
     /**
      * Get permission value
      */

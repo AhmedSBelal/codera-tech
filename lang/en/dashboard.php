@@ -23,6 +23,7 @@ return [
         'all_emails' => 'All Emails',
         'send_email' => 'Send Email',
         'marketing-campaigns' => 'Marketing Campaigns',
+        'backups' => 'Backups',
     ],
     'profile' => [
         'controller' => [
@@ -4638,6 +4639,120 @@ return [
             'status' => 'الحالة',
             'no_payments' => 'لا توجد مدفوعات',
         ]
+    ],
+    'backups' => [
+        'index' => [
+            'title'          => 'Backups',
+            'pretitle'       => 'Settings',
+            'create_now'     => 'Create Backup Now',
+            'info_note'      => 'Each backup contains the full database plus uploaded images and files, and is automatically uploaded to Google Drive.',
+            'list_title'     => 'Backups List',
+            'empty'          => 'No backups found yet',
+            'empty_subtitle' => 'Click "Create Backup Now" to generate your first backup',
+            
+            'search_placeholder' => 'Search by filename...',
+            'created_success'    => 'Backup task has been successfully added to the queue.',
+            'deleted'            => 'Backup deleted successfully.',
+            
+            'headers' => [
+                'name'    => 'Name',
+                'size'    => 'Size',
+                'date'    => 'Date',
+                'status'  => 'Status',
+                'actions' => 'Actions',
+            ],
+            
+            'filter' => [
+                'status'    => 'Status',
+                'all'       => 'All Statuses',
+                'disk'      => 'Storage Destination',
+                'all_disks' => 'All Destinations',
+                'statuses'  => [
+                    'completed'  => 'Completed',
+                    'failed'     => 'Failed',
+                    'processing' => 'Processing',
+                ],
+                'disks' => [
+                    'local'  => 'Local',
+                    'google' => 'Google Drive',
+                ],
+            ],
+            
+            'status' => [
+                'unknown' => 'Unknown',
+            ],
+
+            'actions' => [
+                'download' => 'Download',
+                'restore'  => 'Restore',
+                'delete'   => 'Delete',
+            ],
+            
+            'creating'        => 'Creating...',
+            'restoring'       => 'Restoring (this may take a few minutes)...',
+            'analyzing'       => 'Analyzing backup...',
+            
+            'restore_preview' => [
+                'title'        => '⚠️ Confirm Backup Restoration',
+                'warning'      => 'Warning: All current data and files will be replaced with the data from this backup.',
+                'reassurance'  => '✅ Reassurance: The system will automatically create a backup of your current state before proceeding as a safety measure.',
+                'headers'      => [
+                    'statement' => 'Statement',
+                    'current'   => 'Current System',
+                    'backup'    => 'Backup',
+                ],
+                'rows'         => [
+                    'db_size'      => 'Database Size',
+                    'storage_size' => 'Storage Files Size',
+                    'file_count'   => 'Number of Files',
+                ],
+                'confirm_question' => 'Are you sure you want to proceed?',
+            ],
+            
+            'restore_title'   => 'Restore Backup',
+            'restore_warning' => 'This action will erase all current data and replace it with the selected backup data. An automatic backup of the current state will be taken before proceeding as a safety measure.',
+            'confirm_restore' => 'Yes, restore this backup',
+            
+            'delete_title'   => 'Delete Backup',
+            'delete_confirm' => 'Are you sure you want to delete this backup? This action is permanent and cannot be undone.',
+            'confirm_delete' => 'Yes, delete it',
+
+            'ok'     => 'OK',
+            'cancel' => 'Cancel',
+            'success_title' => 'Success',
+            'error_title'   => 'Error',
+        ],
+        'controller' => [
+            'messages' => [
+                'queued_success'       => 'Backup process has been added to the queue and will appear here when finished.',
+                'restore_success'      => 'Backup restored successfully.',
+                'unknown_date'         => 'Unknown',
+            ],
+            'errors' => [
+                'create_failed'               => 'Failed to start backup process: ',
+                'file_not_found_on_server'    => 'The file does not actually exist on the server.',
+                'invalid_or_incomplete'       => 'Invalid or incomplete backup.',
+                'file_not_found_actually'     => 'The backup file does not actually exist.',
+                'file_empty_or_corrupted'     => 'The file is empty or corrupted.',
+                'unexpected_failure'          => 'Unexpected failure: ',
+                'emergency_backup_failed'     => 'Failed to create an emergency backup of the current state. Restore process has been canceled.',
+                'download_failed'             => 'Failed to download the backup file.',
+                'cannot_open_zip'             => 'Cannot open the backup file.',
+                'db_dump_not_found'           => 'Database dump file not found.',
+                'db_import_failed'            => 'Failed to import the database.',
+                'restore_failed'              => 'Failed to restore backup: ',
+            ],
+            'logs' => [
+                'creating_emergency' => 'Creating an emergency backup of the current state...',
+                'restore_failed'     => 'Failed to restore backup: ',
+            ],
+        ],
+        'job' => [
+            'record_not_found' => 'Backup record not found for job.',
+            'failed'           => 'Backup Job Failed: ',
+            'file_not_found'   => 'Command executed successfully but the file was not found in the expected path.',
+            'artisan_failed'   => 'Artisan command failed during backup creation (Exit Code: :code)',
+        ],
     ],
     'installment' => [
         'index' => [

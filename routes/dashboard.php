@@ -1,4 +1,5 @@
 <?php
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
 use App\Http\Controllers\Dashboard\CourseDeliveryModeController;
@@ -313,6 +314,24 @@ Route::prefix('dashboard')
         // MARKETING CAMPAIGNS
         // ================================================================
         Route::resource('marketing-campaigns', MarketingCampaignController::class);
+
+        // ═══════════════ Backups ═══════════════
+        Route::prefix('backups')->name('backups.')->group(function () {
+            Route::get('/', [BackupController::class, 'index'])->name('index');
+            Route::post('/', [BackupController::class, 'create'])->name('create');
+            Route::post('/download', [BackupController::class, 'download'])->name('download');
+            Route::post('/destroy', [BackupController::class, 'destroy'])->name('destroy');
+            Route::post('/restore', [BackupController::class, 'restore'])->name('restore');
+            Route::post('/preview-restore', [BackupController::class, 'previewRestore'])->name('preview_restore');
+        });
+
+        // ═══════════════ Import / Export ═══════════════
+        // Route::prefix('import-export')->name('importexport.')->group(function () {
+        //     Route::get('/', [ImportExportController::class, 'index'])->name('index');
+        //     Route::get('/{entity}/export', [ImportExportController::class, 'export'])->name('export');
+        //     Route::post('/{entity}/import', [ImportExportController::class, 'import'])->name('import');
+        //     Route::get('/{entity}/template', [ImportExportController::class, 'template'])->name('template');
+        // });
 
 
     });

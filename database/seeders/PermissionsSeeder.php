@@ -884,6 +884,55 @@ class PermissionsSeeder extends Seeder
                 'is_active' => true,
                 'guard_name' => 'web',
             ],
+            // Backup Permissions
+            [
+                'name' => Str::slug('View Backups'),
+                'module' => 'backups',
+                'label' => 'View Backups',
+                'description' => 'Allows viewing backup records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Create Backups'),
+                'module' => 'backups',
+                'label' => 'Create Backups',
+                'description' => 'Allows creating backup records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Delete Backups'),
+                'module' => 'backups',
+                'label' => 'Delete Backups',
+                'description' => 'Allows deleting backup records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Download Backups'),
+                'module' => 'backups',
+                'label' => 'Download Backups',
+                'description' => 'Allows downloading backup records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Restore Backups'),
+                'module' => 'backups',
+                'label' => 'Restore Backups',
+                'description' => 'Allows restoring backup records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Recover Backups'),
+                'module' => 'backups',
+                'label' => 'Recover Backups',
+                'description' => 'Allows recovering backup records',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ]
         ];
 
         foreach ($permissions as $permission) {
