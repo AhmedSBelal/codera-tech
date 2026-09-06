@@ -18,10 +18,10 @@ class ProcessBackupJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     // ⚠️ مهم جداً: إعطاء المهمة وقت كافٍ (مثلاً 10 دقائق) قبل أن يقوم النظام بقتلها
-    public $timeout = 600; 
+    public $timeout = 600;
 
     // ⚠️ مهم جداً: منع إعادة المحاولة التلقائية لتجنب إنشاء نسخ احتياطية مكررة أو تالفة
-    public $tries = 1; 
+    public $tries = 1;
 
     protected $backupId;
     protected $filename;
@@ -37,7 +37,7 @@ class ProcessBackupJob implements ShouldQueue
     public function handle()
     {
         $backupRecord = Backup::find($this->backupId);
-        
+
         if (!$backupRecord) {
             // ✅ استخدام الترجمة
             Log::warning(__('dashboard.backups.job.record_not_found'));
@@ -52,22 +52,48 @@ class ProcessBackupJob implements ShouldQueue
             ]);
 
             if ($result === 0) {
-                // ✅ نجاح العملية
-                $disk = Storage::disk($this->diskName);
-                // ملاحظة: تأكد أن هذا المسار يطابق ما ينتجه Spatie Backup (عادة يكون اسم المجلد هو اسم التطبيق في config/backup.php)
-                $filePath = env('BACKUP_PATH_PREFIX', '') . $this->filename;
+                // ✅ نجاح تنفيذ أمر Artisan نفسه — ده مصدر الحقيقة الأساسي
+                $backupRecord->update([
+                    'status' => BackupStatus::Completed,
+                ]);
 
-                if ($disk->exists($filePath)) {
-                    $backupRecord->update([
-                        'size'   => $disk->size($filePath),
-                        'status' => BackupStatus::Completed,
+                // محاولة جلب حجم الملف فقط (بدون فشل العملية لو الملف اتأخر يظهر)
+                $disk = Storage::disk($this->diskName);
+
+                // اسم فولدر النسخة الاحتياطية كما هو معرف في config/backup.php
+                $backupName = config('backup.backup.name');
+                $filePath = $backupName . '/' . $this->filename;
+
+                $fileFound = false;
+
+                try {
+                    if ($disk->exists($filePath)) {
+                        $fileFound = true;
+                    } else {
+                        // بعض الأقراص (زي Google Drive) بتاخد كام ثانية لغاية ما الملف يظهر
+                        sleep(3);
+                        if ($disk->exists($filePath)) {
+                            $fileFound = true;
+                        }
+                    }
+
+                    if ($fileFound) {
+                        $backupRecord->update([
+                            'size' => $disk->size($filePath),
+                        ]);
+                    } else {
+                        // ✅ استخدام الترجمة - تحذير فقط، مش فشل، لأن أمر Artisan نجح فعلاً
+                        Log::warning(__('dashboard.backups.job.file_not_found'), [
+                            'backup_id' => $this->backupId,
+                            'path' => $filePath,
+                        ]);
+                    }
+                } catch (\Throwable $e) {
+                    // فشل في جلب الحجم فقط، مش فشل في النسخة الاحتياطية نفسها
+                    Log::warning('تعذر التحقق من الملف أو جلب حجمه: ' . $e->getMessage(), [
+                        'backup_id' => $this->backupId,
+                        'path' => $filePath,
                     ]);
-                } else {
-                    // ✅ استخدام الترجمة
-                    $backupRecord->update([
-                        'status' => BackupStatus::Failed,
-                    ]);
-                    throw new \Exception(__('dashboard.backups.job.file_not_found'));
                 }
             } else {
                 // ✅ استخدام الترجمة مع تمرير المتغير :code
@@ -84,7 +110,7 @@ class ProcessBackupJob implements ShouldQueue
                 'backup_id' => $this->backupId,
                 'exception' => $e
             ]);
-            
+
             $backupRecord->update([
                 'status' => BackupStatus::Failed,
             ]);

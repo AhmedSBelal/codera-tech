@@ -2,16 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\BackupStatus; // ⬅️ استيراد الـ Enums
+use App\Enums\BackupStatus;
 use App\Enums\BackupType;
 use App\Enums\Permission;
 use App\Jobs\ProcessBackupJob;
-use App\Models\Backup; // ⬅️ 1. استيراد الموديل
+use App\Models\Backup;
+use App\Services\RestoreBackupService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
@@ -72,8 +74,8 @@ class BackupController extends Controller
         try {
             $filename = 'backup-' . now()->format('Y-m-d-His') . '.zip';
             $diskName = env('BACKUP_DISK', 'local');
-            $prefix = env('BACKUP_PATH_PREFIX', '');
-            $filePath = $prefix . $filename;
+            $backupName = config('backup.backup.name'); // ده بيرجع "codera-tech-dev"
+            $filePath = $backupName . '/' . $filename;
 
             $backupRecord = Backup::create([
                 'filename' => $filename,
@@ -86,11 +88,9 @@ class BackupController extends Controller
 
             ProcessBackupJob::dispatch($backupRecord->id, $filename, $diskName);
 
-            // ✅ استخدام الترجمة
             return back()->with('success', __('dashboard.backups.controller.messages.queued_success'));
 
         } catch (\Throwable $e) {
-            // ✅ استخدام الترجمة
             return back()->with('error', __('dashboard.backups.controller.errors.create_failed') . $e->getMessage());
         }
     }
@@ -101,7 +101,6 @@ class BackupController extends Controller
         $backup = Backup::where('path', $path)->firstOrFail();
 
         if (!Storage::disk($backup->disk)->exists($backup->path)) {
-            // ✅ استخدام الترجمة
             abort(404, __('dashboard.backups.controller.errors.file_not_found_on_server'));
         }
 
@@ -119,7 +118,7 @@ class BackupController extends Controller
 
         $backup->delete();
 
-        return back()->with('success', __('dashboard.backups.index.deleted')); // موجودة مسبقاً في index
+        return back()->with('success', __('dashboard.backups.index.deleted'));
     }
 
     public function previewRestore(Request $request)
@@ -129,14 +128,12 @@ class BackupController extends Controller
 
         $backup = Backup::where('path', $path)->where('status', BackupStatus::Completed)->first();
         if (!$backup) {
-            // ✅ استخدام الترجمة
             return response()->json(['error' => __('dashboard.backups.controller.errors.invalid_or_incomplete')], 404);
         }
 
         try {
             $disk = Storage::disk($backup->disk);
             if (!$disk->exists($backup->path)) {
-                // ✅ استخدام الترجمة
                 return response()->json(['error' => __('dashboard.backups.controller.errors.file_not_found_actually')], 404);
             }
 
@@ -179,7 +176,6 @@ class BackupController extends Controller
                 File::delete($tempZipPath);
 
             if ($fileCount === 0) {
-                // ✅ استخدام الترجمة
                 return response()->json(['error' => __('dashboard.backups.controller.errors.file_empty_or_corrupted')], 400);
             }
 
@@ -237,128 +233,139 @@ class BackupController extends Controller
                     'file_count' => number_format($fileCount),
                 ],
                 'info' => [
-                    // ✅ استخدام الترجمة
                     'backup_date' => $backup->created_at ? $backup->created_at->format('Y-m-d H:i:s') : __('dashboard.backups.controller.messages.unknown_date'),
                 ]
             ]);
 
         } catch (\Exception $e) {
-            \Log::error('Preview Restore Error: ' . $e->getMessage());
-            // ✅ استخدام الترجمة
+            Log::error('Preview Restore Error: ' . $e->getMessage());
             return response()->json(['error' => __('dashboard.backups.controller.errors.unexpected_failure') . $e->getMessage()], 500);
         }
     }
 
+    /**
+     * ═══════ تنفيذ عملية الاسترجاع مباشرة (Sync + Streaming — بدون Queue) ═══════
+     *
+     * ⚠️ العملية دي بتوقف تنفيذ الـ request لحد ما تخلص بالكامل (نجاح أو فشل)،
+     * لكن دلوقتي بتبعت تحديث فوري (NDJSON — سطر JSON واحد لكل خطوة) أول
+     * بأول عبر response()->stream()، بدل ما ترجع رد واحد في الآخر بس.
+     *
+     * ⚠️ حاسم جداً: أي كود بره الـ Closure اللي بنمررها لـ response()->stream()
+     * بيتنفذ فوراً وقت إنشاء الـ Response (مش وقت إرساله للمتصفح)، فكل منطق
+     * التنفيذ الفعلي وتحرير القفل (finally) لازم يكون *جوه* الـ Closure دي،
+     * مش حواليها زي كان في النسخة القديمة (json response عادي).
+     *
+     * التحقق المبدئي بس (lock موجود / النسخة مش موجودة) بيرجع فوراً كـ JSON
+     * عادي (409/404) قبل حتى ما نبدأ الـ stream — ده مقصود عشان الأخطاء
+     * دي بسيطة وسريعة ومحتاجة ترجع فوراً من غير أي تعقيد streaming.
+     *
+     * كل خطوة بالتفصيل (بداية/نجاح/فشل) بتتسجل في storage/logs/laravel.log
+     * تحت البادئة "[RestoreBackup]" — لو حصلت مشكلة، دور هناك الأول.
+     */
     public function restore(Request $request)
     {
         $request->validate(['path' => 'required|string']);
         $path = $request->input('path');
 
-        $backup = Backup::where('path', $path)->where('status', BackupStatus::Completed)->firstOrFail();
+        Log::info('[RestoreBackup] طلب استرجاع جديد وصل للـ Controller', [
+            'path' => $path,
+            'user_id' => $request->user()?->id,
+        ]);
 
-        try {
-            // ✅ استخدام الترجمة في السجلات
-            logger()->info(__('dashboard.backups.controller.logs.creating_emergency'));
-            $backupResult = Artisan::call('backup:run', ['--only-to-disk' => $backup->disk]);
+        // ⚠️ استخدام نفس الـ cache store المستقل عن MySQL (file) المستخدم في
+        // الـ Service، عشان مانعتمدش على store ممكن يبقى غير متاح بعد drop_tables.
+        $lockCache = Cache::store(RestoreBackupService::CACHE_STORE);
 
-            if ($backupResult !== 0) {
-                // ✅ استخدام الترجمة
-                throw new \Exception(__('dashboard.backups.controller.errors.emergency_backup_failed'));
+        if ($lockCache->has(RestoreBackupService::LOCK_KEY)) {
+            Log::warning('[RestoreBackup] طلب استرجاع مرفوض: يوجد بالفعل عملية جارية', ['path' => $path]);
+            return response()->json([
+                'error' => 'يوجد بالفعل عملية استرجاع قيد التنفيذ، الرجاء الانتظار حتى تنتهي.'
+            ], 409);
+        }
+
+        $backup = Backup::where('path', $path)->where('status', BackupStatus::Completed)->first();
+
+        if (!$backup) {
+            Log::error('[RestoreBackup] النسخة الاحتياطية غير موجودة أو غير مكتملة', ['path' => $path]);
+            return response()->json(['error' => 'النسخة الاحتياطية غير موجودة أو غير مكتملة.'], 404);
+        }
+
+        $lockCache->put(RestoreBackupService::LOCK_KEY, true, now()->addMinutes(30));
+
+        $backupId = $backup->id;
+
+        // ═══ التنفيذ الفعلي والتحديثات اللحظية — كل حاجة جوه الـ Closure دي ═══
+        return response()->stream(function () use ($backupId, $lockCache) {
+            // منع أي output buffering يمنع الـ flush من الوصول فوراً للمتصفح
+            while (ob_get_level() > 0) {
+                ob_end_clean();
             }
+            ignore_user_abort(true); // العملية تكمل حتى لو المستخدم قفل التاب/المتصفح
 
-            $tempDir = storage_path('app/backup-temp');
-            if (!File::exists($tempDir))
-                File::makeDirectory($tempDir, 0755, true);
+            $send = function (array $data) {
+                echo json_encode($data, JSON_UNESCAPED_UNICODE) . "\n";
+                if (ob_get_level() > 0) {
+                    @ob_flush();
+                }
+                @flush();
+            };
 
-            $zipPath = $tempDir . '/restore_' . uniqid() . '.zip';
+            try {
+                $service = new RestoreBackupService($backupId, function (array $update) use ($send) {
+                    $send(['type' => 'step', 'data' => $update]);
+                });
 
-            $fileContent = Storage::disk($backup->disk)->get($backup->path);
+                $result = $service->restore();
 
-            if ($fileContent === null) {
-                // ✅ استخدام الترجمة
-                throw new \Exception(__('dashboard.backups.controller.errors.download_failed'));
-            }
+                $send([
+                    'type' => 'final',
+                    'data' => [
+                        'success' => $result['status'] === 'completed',
+                        'status' => $result['status'],
+                        'message' => $result['message'],
+                        'steps' => $result['steps'],
+                    ],
+                ]);
 
-            file_put_contents($zipPath, $fileContent);
+            } catch (\Throwable $e) {
+                // خط دفاع أخير: أي حاجة غير متوقعة تحصل برة منطق الـ Service نفسه
+                // (مثلاً الـ Service مقدرش حتى يتبني كائن منه).
+                Log::critical('[RestoreBackup] خطأ غير متوقع خارج منطق الـ Service', [
+                    'backup_id' => $backupId,
+                    'exception_class' => get_class($e),
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
 
-            $zip = new ZipArchive();
-            if ($zip->open($zipPath) !== true) {
-                // ✅ استخدام الترجمة
-                throw new \Exception(__('dashboard.backups.controller.errors.cannot_open_zip'));
-            }
+                $send([
+                    'type' => 'final',
+                    'data' => [
+                        'success' => false,
+                        'status' => 'failed',
+                        'message' => 'حدث خطأ غير متوقع أثناء الاسترجاع: ' . $e->getMessage(),
+                        'steps' => [],
+                    ],
+                ]);
 
-            $extractPath = $tempDir . '/extract_' . uniqid();
-            File::makeDirectory($extractPath, 0755, true);
-            $zip->extractTo($extractPath);
-            $zip->close();
-
-            $dbDumpFile = null;
-            $files = File::allFiles($extractPath . '/db-dumps');
-            foreach ($files as $file) {
-                if (str_ends_with($file->getFilename(), '.sql') || str_ends_with($file->getFilename(), '.sql.gz')) {
-                    $dbDumpFile = $file->getPathname();
-                    break;
+            } finally {
+                // خط دفاع إضافي: الـ Service بيحرر القفل في finally بتاعه هو كمان
+                // (forget بتاع الـ Cache آمن يتنادى أكتر من مرة)، لكن ده احتياطي
+                // لو حصل استثناء قبل ما نوصل حتى لبناء الـ Service.
+                try {
+                    $lockCache->forget(RestoreBackupService::LOCK_KEY);
+                } catch (\Throwable $e) {
+                    Log::warning('[RestoreBackup] تعذر تحرير القفل من الـ Controller: ' . $e->getMessage());
                 }
             }
-
-            if (!$dbDumpFile) {
-                // ✅ استخدام الترجمة
-                throw new \Exception(__('dashboard.backups.controller.errors.db_dump_not_found'));
-            }
-
-            $dbName = config('database.connections.mysql.database');
-            $dbUser = config('database.connections.mysql.username');
-            $dbPass = config('database.connections.mysql.password');
-            $dbHost = config('database.connections.mysql.host');
-
-            DB::statement("SET FOREIGN_KEY_CHECKS=0;");
-            $tables = DB::select('SHOW TABLES');
-            foreach ($tables as $table) {
-                $tableName = array_values((array) $table)[0];
-                DB::statement("DROP TABLE IF EXISTS `$tableName`");
-            }
-            DB::statement("SET FOREIGN_KEY_CHECKS=1;");
-
-            $command = "mysql --user={$dbUser} --password={$dbPass} --host={$dbHost} {$dbName} < " . escapeshellarg($dbDumpFile);
-            if (str_ends_with($dbDumpFile, '.gz')) {
-                $command = "zcat " . escapeshellarg($dbDumpFile) . " | mysql --user={$dbUser} --password={$dbPass} --host={$dbHost} {$dbName}";
-            }
-
-            $process = proc_open($command, [], $pipes);
-            $status = proc_close($process);
-            if ($status !== 0) {
-                // ✅ استخدام الترجمة
-                throw new \Exception(__('dashboard.backups.controller.errors.db_import_failed'));
-            }
-
-            $storageExtractPath = $extractPath . '/storage';
-            if (File::exists($storageExtractPath)) {
-                File::cleanDirectory(storage_path('app'));
-                File::copyDirectory($storageExtractPath, storage_path('app'));
-            }
-
-            File::deleteDirectory($extractPath);
-            File::delete($zipPath);
-
-            Artisan::call('cache:clear');
-            Artisan::call('config:clear');
-            Artisan::call('view:clear');
-
-            $backup->update(['status' => BackupStatus::Completed]);
-
-            // ✅ استخدام الترجمة
-            return back()->with('success', __('dashboard.backups.controller.messages.restore_success'));
-
-        } catch (\Exception $e) {
-            if (isset($extractPath) && File::exists($extractPath))
-                File::deleteDirectory($extractPath);
-            if (isset($zipPath) && File::exists($zipPath))
-                File::delete($zipPath);
-
-            // ✅ استخدام الترجمة في السجلات والرسالة
-            logger()->error(__('dashboard.backups.controller.logs.restore_failed') . $e->getMessage());
-            return back()->with('error', __('dashboard.backups.controller.errors.restore_failed') . $e->getMessage());
-        }
+        }, 200, [
+            'Content-Type' => 'application/x-ndjson',
+            'Cache-Control' => 'no-cache',
+            // مهم جداً لو عندك nginx قدام الـ app: يمنعه من عمل buffer للـ response
+            // (من غيرها الـ streaming هيوصل كله دفعة واحدة في الآخر زي الأول بالظبط).
+            'X-Accel-Buffering' => 'no',
+        ]);
     }
 
     private function formatBytes($bytes, $precision = 2)

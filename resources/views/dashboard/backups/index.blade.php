@@ -205,146 +205,367 @@
 
 
 @push('js')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    
-    {{-- ✅ عرض رسالة الخطأ عبر SweetAlert2 إذا كانت موجودة --}}
-    @if(session('error'))
-        Swal.fire({
-            icon: 'error',
-            title: '{{ __('dashboard.backups.index.error_title') }}',
-            text: '{{ session('error') }}',
-            confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
-            confirmButtonColor: '#dc3545'
-        });
-    @endif
-
-    {{-- ✅ عرض رسالة النجاح عبر SweetAlert2 إذا كانت موجودة --}}
-    @if(session('success'))
-        Swal.fire({
-            icon: 'success',
-            title: '{{ __('dashboard.backups.index.success_title') }}',
-            text: '{{ session('success') }}',
-            confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
-            confirmButtonColor: '#198754'
-        });
-    @endif
-
-    // Disable create button on submit
-    document.getElementById('create-backup-form')?.addEventListener('submit', function () {
-        const btn = document.getElementById('createBackupBtn');
-        btn.disabled  = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span> {{ __('dashboard.backups.index.creating') }}';
-    });
-
-    /* ── Restore confirmation with Preview ───────────────────────── */
-    document.querySelectorAll('.restore-backup-form').forEach(form => {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const path = form.querySelector('input[name="path"]').value;
-            const submitBtn = form.querySelector('button[type="submit"]');
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
             
-            // إظهار حالة التحميل
-            const originalText = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> {{ __('dashboard.backups.index.analyzing') }}';
+            {{-- ✅ عرض رسالة الخطأ عبر SweetAlert2 إذا كانت موجودة --}}
+            @if(session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: '{{ __('dashboard.backups.index.error_title') }}',
+                    text: '{{ session('error') }}',
+                    confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
+                    confirmButtonColor: '#dc3545'
+                });
+            @endif
 
-            // طلب بيانات المقارنة من السيرفر
-            fetch("{{ route('dashboard.backups.preview_restore') }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({ path: path })
-            })
-            .then(response => response.json())
-            .then(data => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
+            {{-- ✅ عرض رسالة النجاح عبر SweetAlert2 إذا كانت موجودة --}}
+            @if(session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: '{{ __('dashboard.backups.index.success_title') }}',
+                    text: '{{ session('success') }}',
+                    confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
+                    confirmButtonColor: '#198754'
+                });
+            @endif
 
-                if (data.error) {
-                    Swal.fire('{{ __('dashboard.backups.index.error_title') }}', data.error, 'error');
+            // Disable create button on submit
+            document.getElementById('create-backup-form')?.addEventListener('submit', function () {
+                const btn = document.getElementById('createBackupBtn');
+                btn.disabled  = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span> {{ __('dashboard.backups.index.creating') }}';
+            });
+
+            /* ── Restore confirmation with Preview ───────────────────────── */
+            document.querySelectorAll('.restore-backup-form').forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const path = form.querySelector('input[name="path"]').value;
+                    const submitBtn = form.querySelector('button[type="submit"]');
+                    
+                    // إظهار حالة التحميل
+                    const originalText = submitBtn.innerHTML;
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> {{ __('dashboard.backups.index.analyzing') }}';
+
+                    // طلب بيانات المقارنة من السيرفر
+                    fetch("{{ route('dashboard.backups.preview_restore') }}", {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({ path: path })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalText;
+
+                        if (data.error) {
+                            Swal.fire('{{ __('dashboard.backups.index.error_title') }}', data.error, 'error');
+                            return;
+                        }
+
+                        // عرض نافذة المقارنة التفصيلية
+                        Swal.fire({
+                            title: '{{ __('dashboard.backups.index.restore_preview.title') }}',
+                            html: `
+                                <div class="text-start" style="font-size: 14px; line-height: 1.6;">
+                                    <p class="text-danger fw-bold">{{ __('dashboard.backups.index.restore_preview.warning') }}</p>
+                                    <p class="text-success fw-bold">{{ __('dashboard.backups.index.restore_preview.reassurance') }}</p>
+                                    <p class="text-warning fw-bold">{{ __('ملحوظة: عملية الاسترجاع أصبحت الآن فورية (Sync) — الصفحة ستنتظر حتى تنتهي العملية بالكامل، من فضلك لا تغلق المتصفح أو تعيد تحميل الصفحة أثناء ذلك.') }}</p>
+                                    
+                                    <table class="table table-bordered table-sm mt-3">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>{{ __('dashboard.backups.index.restore_preview.headers.statement') }}</th>
+                                                <th>{{ __('dashboard.backups.index.restore_preview.headers.current') }}</th>
+                                                <th>{{ __('dashboard.backups.index.restore_preview.headers.backup') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>{{ __('dashboard.backups.index.restore_preview.rows.db_size') }}</td>
+                                                <td>${data.current.db_size}</td>
+                                                <td class="fw-bold text-primary">${data.backup.db_size}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>{{ __('dashboard.backups.index.restore_preview.rows.storage_size') }}</td>
+                                                <td>${data.current.storage_size}</td>
+                                                <td class="fw-bold text-primary">${data.backup.storage_size}</td>
+                                            </tr>
+                                            <tr>
+                                                <td>{{ __('dashboard.backups.index.restore_preview.rows.file_count') }}</td>
+                                                <td>${data.current.file_count}</td>
+                                                <td class="fw-bold text-primary">${data.backup.file_count}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <p class="text-muted small mt-2">{{ __('dashboard.backups.index.restore_preview.confirm_question') }}</p>
+                                </div>
+                            `,
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#dc3545',
+                            cancelButtonColor: '#6c757d',
+                            confirmButtonText: '{{ __('dashboard.backups.index.confirm_restore') }}',
+                            cancelButtonText: '{{ __('dashboard.backups.index.cancel') }}',
+                            width: '600px'
+                        }).then(result => { 
+                            if (result.isConfirmed) {
+                                startRestoreProcess(path);
+                            }
+                        });
+                    })
+                    .catch(error => {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalText;
+                        Swal.fire('{{ __('dashboard.backups.index.error_title') }}', '{{ __('حدث خطأ أثناء جلب بيانات النسخة الاحتياطية') }}', 'error');
+                    });
+                });
+            });
+
+            /**
+             * بدء عملية الاسترجاع — الطلب لسه sync (هيفضل مفتوح لحد ما العملية
+             * تخلص بالكامل)، لكن دلوقتي الرد بيوصل كـ Stream: سطر JSON منفصل
+             * (NDJSON) فور ما كل خطوة تبدأ/تخلص، فالـ terminal بيتحدث لحظياً
+             * بدل ما يستنى الرد الكامل في الآخر.
+             */
+            function startRestoreProcess(path) {
+                Swal.fire({
+                    title: 'جاري الاسترجاع... برجاء عدم إغلاق الصفحة',
+                    html: '<div id="restore-terminal" class="restore-terminal"><div class="restore-terminal-line running"><span class="restore-spinner"></span> جاري بدء العملية على السيرفر...</div></div>',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    width: '560px',
+                    padding: '1.5rem',
+                    customClass: { popup: 'restore-terminal-popup' }
+                });
+
+                // خريطة key -> {label, status} بنبنيها أول بأول من رسائل الـ stream
+                let stepsMap = {};
+
+                fetch("{{ route('dashboard.backups.restore') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ path: path })
+                })
+                .then(response => {
+                    // لو الرد جاي كـ JSON عادي (409/404 من التحقق المبدئي قبل
+                    // بدء الـ stream)، نتعامل معاه عادي من غير stream reading.
+                    const contentType = response.headers.get('content-type') || '';
+                    if (!contentType.includes('application/x-ndjson')) {
+                        return response.json().then(body => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: '{{ __('dashboard.backups.index.error_title') }}',
+                                text: body.error || 'تعذر بدء عملية الاسترجاع.',
+                                confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
+                                confirmButtonColor: '#dc3545'
+                            });
+                        });
+                    }
+
+                    const reader = response.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = '';
+
+                    function pump() {
+                        return reader.read().then(({ done, value }) => {
+                            if (done) return;
+
+                            buffer += decoder.decode(value, { stream: true });
+                            const lines = buffer.split('\n');
+                            buffer = lines.pop(); // آخر سطر ممكن يكون ناقص، سيبه للـ chunk الجاي
+
+                            lines.forEach(line => {
+                                if (!line.trim()) return;
+                                try {
+                                    handleStreamMessage(JSON.parse(line));
+                                } catch (e) {
+                                    console.error('تعذر تحليل سطر الـ stream:', line, e);
+                                }
+                            });
+
+                            return pump();
+                        });
+                    }
+
+                    return pump();
+                })
+                .catch(() => {
+                    Swal.fire('{{ __('dashboard.backups.index.error_title') }}', 'حدث خطأ في الاتصال أثناء تنفيذ عملية الاسترجاع (راجع سجلات النظام).', 'error');
+                });
+
+                function handleStreamMessage(msg) {
+                    if (msg.type === 'step') {
+                        const { key, label, status } = msg.data;
+                        stepsMap[key] = { label, status };
+                        renderTerminal(stepsMap);
+                    } else if (msg.type === 'final') {
+                        const body = msg.data;
+                        setTimeout(() => {
+                            if (body.success) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: '{{ __('dashboard.backups.index.success_title') }}',
+                                    text: body.message,
+                                    confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
+                                    confirmButtonColor: '#198754'
+                                }).then(() => window.location.reload());
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: '{{ __('dashboard.backups.index.error_title') }}',
+                                    text: body.message || 'فشل تنفيذ عملية الاسترجاع',
+                                    confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
+                                    confirmButtonColor: '#dc3545'
+                                });
+                            }
+                        }, 300);
+                    }
+                }
+            }
+
+            /** بيرسم كل الخطوات المعروفة لحد اللحظة دي من stepsMap. */
+            function renderTerminal(stepsMap) {
+                const terminal = document.getElementById('restore-terminal');
+                if (!terminal) return;
+
+                const keys = Object.keys(stepsMap);
+                if (keys.length === 0) {
+                    terminal.innerHTML = '<div class="restore-terminal-line running"><span class="restore-spinner"></span> جاري بدء العملية...</div>';
                     return;
                 }
 
-                // عرض نافذة المقارنة التفصيلية
-                Swal.fire({
-                    title: '{{ __('dashboard.backups.index.restore_preview.title') }}',
-                    html: `
-                        <div class="text-start" style="font-size: 14px; line-height: 1.6;">
-                            <p class="text-danger fw-bold">{{ __('dashboard.backups.index.restore_preview.warning') }}</p>
-                            <p class="text-success fw-bold">{{ __('dashboard.backups.index.restore_preview.reassurance') }}</p>
-                            
-                            <table class="table table-bordered table-sm mt-3">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>{{ __('dashboard.backups.index.restore_preview.headers.statement') }}</th>
-                                        <th>{{ __('dashboard.backups.index.restore_preview.headers.current') }}</th>
-                                        <th>{{ __('dashboard.backups.index.restore_preview.headers.backup') }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>{{ __('dashboard.backups.index.restore_preview.rows.db_size') }}</td>
-                                        <td>${data.current.db_size}</td>
-                                        <td class="fw-bold text-primary">${data.backup.db_size}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{ __('dashboard.backups.index.restore_preview.rows.storage_size') }}</td>
-                                        <td>${data.current.storage_size}</td>
-                                        <td class="fw-bold text-primary">${data.backup.storage_size}</td>
-                                    </tr>
-                                    <tr>
-                                        <td>{{ __('dashboard.backups.index.restore_preview.rows.file_count') }}</td>
-                                        <td>${data.current.file_count}</td>
-                                        <td class="fw-bold text-primary">${data.backup.file_count}</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <p class="text-muted small mt-2">{{ __('dashboard.backups.index.restore_preview.confirm_question') }}</p>
-                        </div>
-                    `,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#dc3545',
-                    cancelButtonColor: '#6c757d',
-                    confirmButtonText: '{{ __('dashboard.backups.index.confirm_restore') }}',
-                    cancelButtonText: '{{ __('dashboard.backups.index.cancel') }}',
-                    width: '600px'
-                }).then(result => { 
-                    if (result.isConfirmed) {
-                        // تعطيل الزر مرة أخرى أثناء عملية الاسترجاع الفعلية
-                        submitBtn.disabled = true;
-                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> {{ __('dashboard.backups.index.restoring') }}';
-                        form.submit(); 
+                let html = '';
+                keys.forEach(key => {
+                    const step = stepsMap[key];
+                    let icon = '', cls = '';
+
+                    switch (step.status) {
+                        case 'done':
+                            icon = '✔';
+                            cls = 'done';
+                            break;
+                        case 'running':
+                            icon = '<span class="restore-spinner"></span>';
+                            cls = 'running';
+                            break;
+                        case 'failed':
+                            icon = '✘';
+                            cls = 'failed';
+                            break;
+                        default: // pending
+                            icon = '•';
+                            cls = 'pending';
                     }
+
+                    html += `<div class="restore-terminal-line ${cls}">
+                                <span class="restore-icon">${icon}</span>
+                                <span class="restore-label">${step.label}</span>
+                                ${step.status === 'done' ? '<span class="restore-done-tag">Done</span>' : ''}
+                            </div>`;
                 });
-            })
-            .catch(error => {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
-                Swal.fire('{{ __('dashboard.backups.index.error_title') }}', '{{ __('حدث خطأ أثناء جلب بيانات النسخة الاحتياطية') }}', 'error');
+
+                terminal.innerHTML = html;
+            }
+
+            document.querySelectorAll('.delete-backup-form').forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '{{ __('dashboard.backups.index.delete_title') }}',
+                        text: '{{ __('dashboard.backups.index.delete_confirm') }}',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: '{{ __('dashboard.backups.index.confirm_delete') }}',
+                        cancelButtonText: '{{ __('dashboard.backups.index.cancel') }}',
+                    }).then(result => { if (result.isConfirmed) form.submit(); });
+                });
             });
         });
-    });
+    </script>
+@endpush
 
-    // Delete confirmation
-    document.querySelectorAll('.delete-backup-form').forEach(form => {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            Swal.fire({
-                title: '{{ __('dashboard.backups.index.delete_title') }}',
-                text: '{{ __('dashboard.backups.index.delete_confirm') }}',
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#dc3545',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: '{{ __('dashboard.backups.index.confirm_delete') }}',
-                cancelButtonText: '{{ __('dashboard.backups.index.cancel') }}',
-            }).then(result => { if (result.isConfirmed) form.submit(); });
-        });
-    });
-});
-</script>
+@push('css')
+    <style>
+    .restore-terminal-popup {
+        background: #1e1e1e !important;
+    }
+    .restore-terminal-popup .swal2-title {
+        color: #e6e6e6 !important;
+    }
+    .restore-terminal {
+        background: #0d0d0d;
+        border-radius: 8px;
+        padding: 16px;
+        text-align: left;
+        direction: ltr;
+        font-family: 'Courier New', Consolas, monospace;
+        font-size: 14px;
+        max-height: 320px;
+        overflow-y: auto;
+    }
+    .restore-terminal-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 0;
+        color: #888;
+        border-bottom: 1px solid #1f1f1f;
+    }
+    .restore-terminal-line:last-child {
+        border-bottom: none;
+    }
+    .restore-terminal-line.pending {
+        color: #6b6b6b;
+    }
+    .restore-terminal-line.running {
+        color: #f5c518;
+    }
+    .restore-terminal-line.done {
+        color: #4caf50;
+    }
+    .restore-terminal-line.failed {
+        color: #f44336;
+    }
+    .restore-icon {
+        width: 18px;
+        display: inline-flex;
+        justify-content: center;
+        font-weight: bold;
+    }
+    .restore-label {
+        flex: 1;
+    }
+    .restore-done-tag {
+        background: #1b4332;
+        color: #4caf50;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+    .restore-spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 2px solid #f5c518;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: restore-spin 0.7s linear infinite;
+    }
+    @keyframes restore-spin {
+        to { transform: rotate(360deg); }
+    }
+    </style>
 @endpush

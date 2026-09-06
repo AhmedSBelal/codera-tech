@@ -96,15 +96,15 @@ return [
                 */
                 'exclude' => [
                     storage_path('app/backup-temp'), // استبعاد مجلد النسخ المؤقتة إن وجد
-                    storage_path('framework/cache'), // استبعاد الكاش (يُعاد بناؤه تلقائياً)
-                    storage_path('framework/sessions'), // استبعاد جلسات المستخدمين
-                    storage_path('framework/views'), // استبعاد ملفات الـ views المترجمة
+                    storage_path('backup-temp'),
+                    storage_path('framework'),
                     storage_path('logs'), // استبعاد ملفات اللوج (اختياري، لكن يُفضل استبعادها لتوفير المساحة)
+                    storage_path('debugbar'), // استبعاد ملفات debugbar إن كانت موجودة
                 ],
 
                 'follow_links' => false,
                 'ignore_unreadable_directories' => false,
-                'relative_path' => null,
+                'relative_path' => base_path(),
             ],
 
             'databases' => [
@@ -187,7 +187,7 @@ return [
         /*
          * The directory where the temporary files will be stored.
          */
-        'temporary_directory' => storage_path('app/backup-temp'),
+        'temporary_directory' => storage_path('backup-temp'),
 
         /*
          * The password to be used for archive encryption.
@@ -240,7 +240,7 @@ return [
         'notifiable' => \Spatie\Backup\Notifications\Notifiable::class,
 
         'mail' => [
-            'to' => 'your@example.com',
+            'to' => 'coderatechacademy@gmail.com',
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),

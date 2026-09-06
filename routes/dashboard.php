@@ -323,6 +323,7 @@ Route::prefix('dashboard')
             Route::post('/destroy', [BackupController::class, 'destroy'])->name('destroy');
             Route::post('/restore', [BackupController::class, 'restore'])->name('restore');
             Route::post('/preview-restore', [BackupController::class, 'previewRestore'])->name('preview_restore');
+            Route::get('/restore-status', [BackupController::class, 'restoreStatus'])->name('restore-status');
         });
 
         // ═══════════════ Import / Export ═══════════════
