@@ -90,7 +90,7 @@ class ProcessBackupJob implements ShouldQueue
                     }
                 } catch (\Throwable $e) {
                     // فشل في جلب الحجم فقط، مش فشل في النسخة الاحتياطية نفسها
-                    Log::warning('تعذر التحقق من الملف أو جلب حجمه: ' . $e->getMessage(), [
+                    Log::warning(__('dashboard.backups.job.file_size_check_failed') . $e->getMessage(), [
                         'backup_id' => $this->backupId,
                         'path' => $filePath,
                     ]);

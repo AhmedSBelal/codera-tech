@@ -323,7 +323,7 @@ Route::prefix('dashboard')
             Route::post('/destroy', [BackupController::class, 'destroy'])->name('destroy');
             Route::post('/restore', [BackupController::class, 'restore'])->name('restore');
             Route::post('/preview-restore', [BackupController::class, 'previewRestore'])->name('preview_restore');
-            Route::get('/restore-status', [BackupController::class, 'restoreStatus'])->name('restore-status');
+            // Route::get('/restore-status/{restoreId}', [BackupController::class, 'restoreStatus'])->name('restore-status');
         });
 
         // ═══════════════ Import / Export ═══════════════
@@ -336,3 +336,7 @@ Route::prefix('dashboard')
 
 
     });
+
+// برّه أي middleware group بتاع auth
+Route::get('dashboard/backups/restore-status/{restoreId}', [BackupController::class, 'restoreStatus'])
+    ->name('dashboard.backups.restore-status');

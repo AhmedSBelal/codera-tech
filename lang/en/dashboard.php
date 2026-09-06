@@ -472,7 +472,7 @@ return [
             'branches_help' => 'Update the branches this user has access to.',
             'no_branches_available' => 'No Branches Available',
             'no_branches_message' => 'There are currently no branches set up in your organization. Please create some branches first.',
-            
+
         ],
         'show' => [
             // Page metadata
@@ -746,8 +746,6 @@ return [
             // Stats cards
             'total_sent' => 'Total Sent',
             'delivered' => 'Delivered',
-            'scheduled' => 'Scheduled',
-            'failed' => 'Failed',
 
             // Email History section
             'email_history' => 'Email History',
@@ -784,7 +782,7 @@ return [
 
             // Empty state
             'no_emails_found' => 'No emails found',
-            'empty_subtitle' => 'Try adjusting your filters or send your first email.',
+            'empty_subtitle' => 'Try adjusting the filters or send your first email.',
 
             // Action buttons and tooltips
             'view_details' => 'View Details',
@@ -821,7 +819,7 @@ return [
             'cancel_success' => 'Scheduled email cancelled successfully!',
             'delete_success' => 'Email deleted successfully!',
             'ok' => 'OK',
-            'cancel' => 'Cancel'
+            'cancel' => 'Cancel',
         ],
         'create' => [
             'send_email' => 'Send Email',
@@ -2532,76 +2530,64 @@ return [
         ],
         'members' => [
             // ═══════════════════════════════════════════
-            // العناوين والأزرار والتحكم العام (Headers & Actions)
+            // Headers & Actions
             // ═══════════════════════════════════════════
             'group_members' => 'Group Members',
             'groups' => 'Groups',
             'members_of' => 'Members of',
             'members_list' => 'Members List',
-            'enroll_student' => 'Enroll Student',
             'enroll_first_student' => 'Enroll First Student',
             'enroll' => 'Enroll',
             'back_to_group' => 'Back to Group',
-            'select_student' => 'Select Student',
-            'choose_student' => 'Choose a student',
             'view_student' => 'View Student Profile',
             'create_invoice' => 'Create Invoice',
             'actions' => 'Actions',
-            'cancel' => 'Cancel',
             'remove' => 'Remove',
 
             // ═══════════════════════════════════════════
-            // بطاقات الإحصائيات (Statistics Cards)
+            // Statistics Cards
             // ═══════════════════════════════════════════
             'total_members' => 'Total Members',
-            'members' => 'members',
-            'capacity' => 'Capacity',
+            'members' => 'member',
             'total_expected' => 'Total Expected',
-            'total_cost_all_members' => 'Total Cost for All Members',
+            'total_cost_all_members' => 'Total Cost of All Members',
             'total_paid' => 'Total Paid',
             'collected' => 'Collected',
             'total_remaining' => 'Total Remaining',
             'overdue_amount' => 'Overdue Amount',
 
             // ═══════════════════════════════════════════
-            // الفلاتر والبحث وحالة الدفع (Filters & Financial Status)
+            // Filters & Financial Status
             // ═══════════════════════════════════════════
             'search' => 'Search',
-            'search_placeholder' => 'Search by name, email or phone...',
-            'payment_method' => 'Payment Method',
-            'full_payment' => 'Full Payment',
-            'installments' => 'Installments',
-            'installments_count_short' => 'Installments',
+            'search_placeholder' => 'Search by name, email, or phone...',
+            'installments_count_short' => 'installments',
             'payment_status' => 'Payment Status',
             'fully_paid' => 'Fully Paid',
             'partially_paid' => 'Partially Paid',
             'unpaid' => 'Unpaid',
-            'has_balance' => 'Has Balance',
+            'has_balance' => 'Has Outstanding Balance',
             'overdue_status' => 'Overdue Status',
-            'has_overdue_only' => 'Has Overdue Only',
+            'has_overdue_only' => 'Overdue Only',
             'has_overdue' => 'Has Overdue Installments',
             'overdue' => 'Overdue',
 
             // ═══════════════════════════════════════════
-            // حالات الطلاب والتواريخ (Statuses & Dates)
+            // Statuses & Dates
             // ═══════════════════════════════════════════
-            'student' => 'Student',
             'status' => 'Status',
             'all' => 'All',
             'active' => 'Active',
-            'inactive' => 'Inactive',
             'left' => 'Left',
             'suspended' => 'Suspended',
-            'toggle_status' => 'Change Status',
+            'toggle_status' => 'Toggle Status',
             'joined_at' => 'Joined At',
-            'left_at' => 'Left At',
             'last_payment' => 'Last Payment',
-            'total_cost' => 'Total Cost',
             'paid' => 'Paid',
             'remaining' => 'Remaining',
 
             // ═══════════════════════════════════════════
-            // رسائل التأكيد والنظام (System Messages & Alerts)
+            // System Messages & Alerts
             // ═══════════════════════════════════════════
             'no_members_found' => 'No members found',
             'showing' => 'Showing',
@@ -2609,17 +2595,17 @@ return [
             'of' => 'of',
             'remove_confirm_title' => 'Are you sure?',
             'remove_confirm' => 'Are you sure you want to remove this student from the group?',
-            'remove_confirm_button' => 'Yes, remove it',
+            'remove_confirm_button' => 'Yes, remove',
             'members_retrieved_successfully' => 'Members retrieved successfully.',
-            'group_is_full' => 'The group is full and new students cannot be added.',
+            'group_is_full' => 'The group is full and cannot accept new students.',
             'student_already_enrolled' => 'The student is already enrolled in this group.',
-            'delivery_mode_not_available' => 'The delivery mode is not available for this course.',
-            'installments_exceed_max' => 'The number of installments exceeds the maximum allowed (:max).',
+            'delivery_mode_not_available' => 'This delivery mode is not available for this course.',
             'student_enrolled_successfully' => 'Student enrolled in the group successfully.',
-            'enrollment_failed' => 'Enrollment failed.',
+            'enrollment_failed' => 'Failed to enroll the student.',
             'member_suspended' => 'Member deactivated successfully.',
             'member_activated' => 'Member activated successfully.',
             'student_removed' => 'Student removed from the group successfully.',
+
             // ═══════════════════════════════════════════
             // Page Titles
             // ═══════════════════════════════════════════
@@ -2646,7 +2632,7 @@ return [
             'select_student' => 'Select Student',
             'student' => 'Student',
             'choose_student' => 'Choose a student',
-            'students_not_enrolled_in_this_group' => 'Only students who are not enrolled in this group are displayed',
+            'students_not_enrolled_in_this_group' => 'Only students not already enrolled in this group are shown',
             'phone' => 'Phone',
             'email' => 'Email',
 
@@ -2654,7 +2640,6 @@ return [
             // Delivery Mode & Pricing
             // ═══════════════════════════════════════════
             'delivery_mode_and_pricing' => 'Delivery Mode & Pricing',
-            'delivery_mode' => 'Delivery Mode',
             'discount' => 'Discount',
 
             // ═══════════════════════════════════════════
@@ -2662,8 +2647,8 @@ return [
             // ═══════════════════════════════════════════
             'payment_method' => 'Payment Method',
             'how_to_pay' => 'How will payment be made?',
-            'full_payment' => 'Full Payment',
-            'full_payment_help' => 'The student pays the entire amount at once',
+            'full_payment' => 'One-time Full Payment',
+            'full_payment_help' => 'The student pays the full amount at once',
             'installments' => 'Installments',
             'installments_help' => 'The student pays in installments',
             'number_of_installments' => 'Number of Installments',
@@ -2673,14 +2658,14 @@ return [
             // Discount
             // ═══════════════════════════════════════════
             'manual_discount' => 'Manual Discount',
-            'additional_discount' => 'Additional Discount (Optional)',
-            'manual_discount_help' => 'Additional discount alongside automatic discounts (course and group)',
+            'additional_discount' => 'Additional Discount (optional)',
+            'manual_discount_help' => 'An extra discount alongside the automatic discounts (course and group)',
 
             // ═══════════════════════════════════════════
             // Notes
             // ═══════════════════════════════════════════
             'notes' => 'Notes',
-            'notes_placeholder' => 'Any specific notes for this student in this group...',
+            'notes_placeholder' => 'Any notes specific to this student in this group...',
 
             // ═══════════════════════════════════════════
             // Actions
@@ -2694,8 +2679,7 @@ return [
             'base_price' => 'Base Price',
             'mode_discount' => 'Delivery Mode Discount',
             'course_discounts' => 'Course Discounts',
-            'group_discounts' => 'Group Discounts',
-            'total_cost' => 'Final Total Cost',
+            'total_cost' => 'Final Total',
             'installment_value' => 'Installment Value',
             'applied_discounts' => 'Applied Discounts',
             'no_discounts_applied' => 'No discounts applied',
@@ -2707,10 +2691,10 @@ return [
             // Help Card
             // ═══════════════════════════════════════════
             'help_title' => 'What happens after enrollment?',
-            'help_1' => 'The member record will be created with automated price calculation.',
-            'help_2' => 'If paying by installments, the installments will be generated automatically.',
-            'help_3' => 'You can issue an invoice for the student from the members page.',
-            'help_4' => 'The student can pay through various payment methods (Cash, Vodafone Cash, Bank Transfer...).',
+            'help_1' => 'A member record will be created with the price automatically calculated',
+            'help_2' => 'If installments are chosen, the installment schedule will be generated automatically',
+            'help_3' => 'You can issue an invoice for the student from the members page',
+            'help_4' => 'The student can pay via various payment methods (cash, Vodafone Cash, bank transfer...)',
 
             // ═══════════════════════════════════════════
             // Validation Messages
@@ -2718,30 +2702,29 @@ return [
             'please_select_student' => 'Please select a student',
             'please_select_delivery_mode' => 'Please select a delivery mode',
             'please_select_payment_method' => 'Please select a payment method',
-            'installments_exceed_max' => 'The number of installments exceeds the maximum allowed limit',
-            'member_details' => 'Registration Details',
+            'installments_exceed_max' => 'The number of installments exceeds the maximum allowed',
+            'member_details' => 'Enrollment Details',
             'edit_enrollment' => 'Edit Enrollment',
-            'student_info' => 'Student Information',
-            'student_not_editable' => 'The registered student cannot be changed. Delete the enrollment and create a new one if you made a mistake.',
+            'student_info' => 'Student Info',
+            'student_not_editable' => 'The enrolled student cannot be changed. Delete the enrollment and create a new one if you selected the wrong student',
             'back_to_details' => 'Back to Details',
             'pricing' => 'Pricing',
-            'discount_edit_warning' => 'Modifying the discount will redistribute the remaining amount to unpaid installments only.',
+            'discount_edit_warning' => 'Editing the discount will redistribute the remaining amount across unpaid installments only',
             'current_total_cost' => 'Current Price',
             'already_paid' => 'Already Paid',
             'discount_below_paid' => 'The price cannot be reduced below the amount already paid (:paid)',
-            'member_updated_successfully' => 'Registration details updated successfully.',
-            'update_failed' => 'Failed to update details.',
+            'member_updated_successfully' => 'Enrollment data updated successfully',
+            'update_failed' => 'Failed to update the data',
             'current_installments' => 'Current Installments',
             'save_changes' => 'Save Changes',
             'payments_history' => 'Payments History',
-            'no_payments' => 'No recorded payments',
+            'no_payments' => 'No payments recorded',
             'no_installments' => 'No installments',
             'transaction_id' => 'Transaction ID',
             'receipt' => 'Receipt',
-            'discount' => 'Discount',
             'status_options' => [
                 'active' => 'Active',
-                'left' => 'Withdrawn',
+                'left' => 'Left',
                 'suspended' => 'Suspended',
                 'completed' => 'Completed',
             ],
@@ -2753,30 +2736,30 @@ return [
             'payment_methods' => [
                 'cash' => 'Cash',
                 'bank_transfer' => 'Bank Transfer',
-                'instapay' => 'Instapay',
+                'instapay' => 'InstaPay',
                 'card' => 'Card',
                 'other' => 'Other',
             ],
             'payment_progress' => 'Payment Progress',
             'attendance_rate' => 'Attendance Rate',
-            'lectures' => 'Lectures', // أو Lecture حسب السياق (مفرد/جمع)
+            'lectures' => 'lecture',
             'tab_overview' => 'Overview',
             'tab_attendance' => 'Attendance',
             'tab_discounts' => 'Discounts',
             'group_info' => 'Group Info',
             'group_code' => 'Group Code',
-            'delivery_mode' => 'Attendance Mode', // أو Delivery Mode وكلاهما صحيح
+            'delivery_mode' => 'Attendance System',
             'start_date' => 'Start Date',
             'instructor' => 'Instructor',
-            'left_at' => 'Withdrawal Date',
+            'left_at' => 'Left At',
             'received_by' => 'Received By',
             'lecture_date' => 'Lecture Date',
-            'topics_covered' => 'Topics Covered',
-            'not_delivered_yet' => 'Not delivered yet', // ترجمة "لسه ما اتعملتش" بشكل احترافي
-            'not_recorded' => 'Not Recorded',
+            'topics_covered' => 'Topics',
+            'not_delivered_yet' => 'Not delivered yet',
+            'not_recorded' => 'Not recorded',
             'no_lectures' => 'No lectures yet',
             'group_discounts' => 'Group Discounts (General)',
-            'no_group_discounts' => 'No general discount on this group',
+            'no_group_discounts' => 'No general discount on the group',
             'individual_discounts' => 'Individual Student Discounts',
             'no_individual_discounts' => 'No individual discount for this student',
             'inactive' => 'Inactive',
@@ -4388,7 +4371,7 @@ return [
             'cancel' => 'Cancel',
             'create_first_campaign' => 'Create Your First Campaign',
         ],
-         'create' => [
+        'create' => [
             'back' => 'Back',
             'create_campaign' => 'Create Campaign',
             'management' => 'Create New Campaign',
@@ -4642,116 +4625,139 @@ return [
     ],
     'backups' => [
         'index' => [
-            'title'          => 'Backups',
-            'pretitle'       => 'Settings',
-            'create_now'     => 'Create Backup Now',
-            'info_note'      => 'Each backup contains the full database plus uploaded images and files, and is automatically uploaded to Google Drive.',
-            'list_title'     => 'Backups List',
-            'empty'          => 'No backups found yet',
-            'empty_subtitle' => 'Click "Create Backup Now" to generate your first backup',
-            
-            'search_placeholder' => 'Search by filename...',
-            'created_success'    => 'Backup task has been successfully added to the queue.',
-            'deleted'            => 'Backup deleted successfully.',
-            
+            'title' => 'Backups',
+            'pretitle' => 'Settings',
+            'create_now' => 'Create Backup Now',
+            'info_note' => 'Each backup contains the full database along with uploaded images and files, and is automatically uploaded to Google Drive.',
+            'list_title' => 'Backup List',
+            'empty' => 'No backups available yet',
+            'empty_subtitle' => 'Click "Create Backup Now" to create your first backup',
+
+            'search_placeholder' => 'Search by backup name...',
+            'created_success' => 'The backup task has been queued successfully.',
+            'deleted' => 'The backup has been deleted successfully.',
+
             'headers' => [
-                'name'    => 'Name',
-                'size'    => 'Size',
-                'date'    => 'Date',
-                'status'  => 'Status',
+                'name' => 'Name',
+                'size' => 'Size',
+                'date' => 'Date',
+                'status' => 'Status',
                 'actions' => 'Actions',
             ],
-            
+
             'filter' => [
-                'status'    => 'Status',
-                'all'       => 'All Statuses',
-                'disk'      => 'Storage Destination',
+                'status' => 'Status',
+                'all' => 'All Statuses',
+                'disk' => 'Storage Destination',
                 'all_disks' => 'All Destinations',
-                'statuses'  => [
-                    'completed'  => 'Completed',
-                    'failed'     => 'Failed',
+                'statuses' => [
+                    'completed' => 'Completed',
+                    'failed' => 'Failed',
                     'processing' => 'Processing',
                 ],
                 'disks' => [
-                    'local'  => 'Local',
+                    'local' => 'Local',
                     'google' => 'Google Drive',
                 ],
             ],
-            
+
             'status' => [
                 'unknown' => 'Unknown',
             ],
 
             'actions' => [
                 'download' => 'Download',
-                'restore'  => 'Restore',
-                'delete'   => 'Delete',
+                'restore' => 'Restore',
+                'delete' => 'Delete',
             ],
-            
-            'creating'        => 'Creating...',
-            'restoring'       => 'Restoring (this may take a few minutes)...',
-            'analyzing'       => 'Analyzing backup...',
-            
+
+            'creating' => 'Creating...',
+            'restoring' => 'Restoring (may take a few minutes)...',
+            'analyzing' => 'Analyzing backup...',
+
             'restore_preview' => [
-                'title'        => '⚠️ Confirm Backup Restoration',
-                'warning'      => 'Warning: All current data and files will be replaced with the data from this backup.',
-                'reassurance'  => '✅ Reassurance: The system will automatically create a backup of your current state before proceeding as a safety measure.',
-                'headers'      => [
+                'title' => '⚠️ Confirm Backup Restore',
+                'warning' => 'Warning: All current data and files will be replaced with the data from this backup.',
+                'reassurance' => '✅ Reassurance: The system will automatically create a backup of the current state before starting as a safety measure.',
+                'sync_note' => 'Note: The restore process is now synchronous — the page will wait until the process is fully completed. Please do not close the browser or reload the page during this time.',
+                'headers' => [
                     'statement' => 'Statement',
-                    'current'   => 'Current System',
-                    'backup'    => 'Backup',
+                    'current' => 'Current System',
+                    'backup' => 'Backup',
                 ],
-                'rows'         => [
-                    'db_size'      => 'Database Size',
-                    'storage_size' => 'Storage Files Size',
-                    'file_count'   => 'Number of Files',
+                'rows' => [
+                    'db_size' => 'Database Size',
+                    'storage_size' => 'Files Size (Storage)',
+                    'file_count' => 'File Count',
                 ],
                 'confirm_question' => 'Are you sure you want to proceed?',
             ],
-            
-            'restore_title'   => 'Restore Backup',
-            'restore_warning' => 'This action will erase all current data and replace it with the selected backup data. An automatic backup of the current state will be taken before proceeding as a safety measure.',
+
+            'restore_title' => 'Restore Backup',
+            'restore_warning' => 'This action will erase all current data and replace it with the data from the selected backup. An automatic backup of the current state will be taken before proceeding as a safety measure.',
             'confirm_restore' => 'Yes, restore this backup',
-            
-            'delete_title'   => 'Delete Backup',
+
+            'delete_title' => 'Delete Backup',
             'delete_confirm' => 'Are you sure you want to delete this backup? This action is permanent and cannot be undone.',
             'confirm_delete' => 'Yes, delete it',
 
-            'ok'     => 'OK',
+            'ok' => 'OK',
             'cancel' => 'Cancel',
             'success_title' => 'Success',
-            'error_title'   => 'Error',
+            'error_title' => 'Error',
+
+            'restoring_please_wait' => 'Restoring... Please do not close the page',
+            'sending_restore_request' => 'Sending restore request to the queue...',
+            'starting_process' => 'Starting process...',
+            'done' => 'Done',
+            'error_fetching_backup' => 'An error occurred while fetching the backup data',
+            'restore_process_failed' => 'Failed to execute the restore process',
+            'failed_to_send_restore_request' => 'Unable to send the restore request.',
+            'connection_lost_restore' => 'Connection to the restore status monitor was lost. Check system logs.',
         ],
         'controller' => [
             'messages' => [
-                'queued_success'       => 'Backup process has been added to the queue and will appear here when finished.',
-                'restore_success'      => 'Backup restored successfully.',
-                'unknown_date'         => 'Unknown',
+                'queued_success' => 'Backup process has been added to the queue and will appear here when finished.',
+                'restore_success' => 'Backup restored successfully.',
+                'unknown_date' => 'Unknown',
             ],
             'errors' => [
-                'create_failed'               => 'Failed to start backup process: ',
-                'file_not_found_on_server'    => 'The file does not actually exist on the server.',
-                'invalid_or_incomplete'       => 'Invalid or incomplete backup.',
-                'file_not_found_actually'     => 'The backup file does not actually exist.',
-                'file_empty_or_corrupted'     => 'The file is empty or corrupted.',
-                'unexpected_failure'          => 'Unexpected failure: ',
-                'emergency_backup_failed'     => 'Failed to create an emergency backup of the current state. Restore process has been canceled.',
-                'download_failed'             => 'Failed to download the backup file.',
-                'cannot_open_zip'             => 'Cannot open the backup file.',
-                'db_dump_not_found'           => 'Database dump file not found.',
-                'db_import_failed'            => 'Failed to import the database.',
-                'restore_failed'              => 'Failed to restore backup: ',
+                'create_failed' => 'Failed to start the backup process: ',
+                'file_not_found_on_server' => 'The file does not actually exist on the server.',
+                'invalid_or_incomplete' => 'Invalid or incomplete backup.',
+                'file_not_found_actually' => 'The backup file does not actually exist.',
+                'file_empty_or_corrupted' => 'The file is empty or corrupted.',
+                'unexpected_failure' => 'Unexpected failure: ',
+                'emergency_backup_failed' => 'Failed to create an emergency backup of the current state. The restore process has been cancelled.',
+                'download_failed' => 'Failed to download the backup file.',
+                'cannot_open_zip' => 'Unable to open the backup file.',
+                'db_dump_not_found' => 'Database dump file was not found.',
+                'db_import_failed' => 'Failed to import the database.',
+                'restore_failed' => 'Failed to restore the backup: ',
+                'restore_in_progress' => 'A restore process is already in progress. Please wait until it finishes.',
+                'backup_not_found_or_incomplete' => 'The backup does not exist or is incomplete.',
+                'request_not_found_or_expired' => 'The request was not found or has expired.',
             ],
             'logs' => [
                 'creating_emergency' => 'Creating an emergency backup of the current state...',
-                'restore_failed'     => 'Failed to restore backup: ',
+                'restore_failed' => 'Failed to restore backup: ',
             ],
         ],
         'job' => [
-            'record_not_found' => 'Backup record not found for job.',
-            'failed'           => 'Backup Job Failed: ',
-            'file_not_found'   => 'Command executed successfully but the file was not found in the expected path.',
-            'artisan_failed'   => 'Artisan command failed during backup creation (Exit Code: :code)',
+            // ─── ProcessBackupJob ───
+            'record_not_found' => 'Backup record was not found in the database.',
+            'file_not_found' => 'The backup command executed successfully, but the file could not be found on disk.',
+            'artisan_failed' => 'Failed to execute the backup command. Error code: :code',
+            'failed' => 'Backup process failed: ',
+            'file_size_check_failed' => 'Unable to verify the file or retrieve its size: ',
+
+            // ─── RestoreBackupJob ───
+            'restore' => [
+                'unexpected_error_log' => '[RestoreBackupJob] Unexpected error',
+                'unexpected_error_message' => 'An unexpected error occurred during the restore: ',
+                'lock_release_failed' => '[RestoreBackupJob] Unable to release the lock: ',
+                'job_failed_unexpectedly' => 'The Job failed unexpectedly: ',
+            ],
         ],
     ],
     'installment' => [

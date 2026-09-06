@@ -72,6 +72,15 @@ return [
             'after_commit' => false,
         ],
 
+        'restore' => [
+            'driver' => 'database',
+            'connection' => 'sqlite_queue', // ⚠️ مش المتصل الافتراضي
+            'table' => 'jobs',
+            'queue' => 'restores',
+            'retry_after' => 3700, // أكبر شوية من الـ timeout بتاع الـ Job
+            'after_commit' => false,
+        ],
+
     ],
 
     /*

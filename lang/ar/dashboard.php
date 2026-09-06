@@ -747,8 +747,6 @@ return [
             // Stats cards
             'total_sent' => 'إجمالي المرسلة',
             'delivered' => 'تم التسليم',
-            'scheduled' => 'المجدولة',
-            'failed' => 'فشل الإرسال',
 
             // Email History section
             'email_history' => 'سجل البريد الإلكتروني',
@@ -815,7 +813,6 @@ return [
             'of' => 'من',
             'entries' => 'إدخال',
 
-
             'resend_confirmation_text' => 'هل أنت متأكد من إعادة إرسال هذا البريد الإلكتروني؟',
             'cancel_confirmation_text' => 'هل أنت متأكد من إلغاء هذا البريد الإلكتروني المجدول؟',
             'delete_confirmation_text' => 'هل أنت متأكد من حذف هذا البريد الإلكتروني؟ لا يمكن التراجع عن هذا الإجراء.',
@@ -823,9 +820,7 @@ return [
             'cancel_success' => 'تم إلغاء البريد الإلكتروني المجدول بنجاح!',
             'delete_success' => 'تم حذف البريد الإلكتروني بنجاح!',
             'ok' => 'موافق',
-            'cancel' => 'إلغاء'
-
-
+            'cancel' => 'إلغاء',
         ],
         'create' => [
             'send_email' => 'إرسال بريد إلكتروني',
@@ -2542,16 +2537,12 @@ return [
             'groups' => 'المجموعات',
             'members_of' => 'أعضاء',
             'members_list' => 'قائمة الأعضاء',
-            'enroll_student' => 'تسجيل طالب',
             'enroll_first_student' => 'تسجيل أول طالب',
             'enroll' => 'تسجيل',
             'back_to_group' => 'العودة للمجموعة',
-            'select_student' => 'اختر الطالب',
-            'choose_student' => 'اختر طالباً',
             'view_student' => 'عرض ملف الطالب',
             'create_invoice' => 'إنشاء فاتورة',
             'actions' => 'الإجراءات',
-            'cancel' => 'إلغاء',
             'remove' => 'إزالة',
 
             // ═══════════════════════════════════════════
@@ -2559,7 +2550,6 @@ return [
             // ═══════════════════════════════════════════
             'total_members' => 'إجمالي الأعضاء',
             'members' => 'عضو',
-            'capacity' => 'السعة الإستيعابية',
             'total_expected' => 'إجمالي المتوقع',
             'total_cost_all_members' => 'إجمالي التكلفة لجميع الأعضاء',
             'total_paid' => 'إجمالي المدفوع',
@@ -2572,9 +2562,6 @@ return [
             // ═══════════════════════════════════════════
             'search' => 'بحث',
             'search_placeholder' => 'ابحث بالاسم أو الإيميل أو الهاتف...',
-            'payment_method' => 'طريقة الدفع',
-            'full_payment' => 'دفع كامل',
-            'installments' => 'أقساط',
             'installments_count_short' => 'أقساط',
             'payment_status' => 'حالة الدفع',
             'fully_paid' => 'مدفوع بالكامل',
@@ -2589,18 +2576,14 @@ return [
             // ═══════════════════════════════════════════
             // حالات الطلاب والتواريخ (Statuses & Dates)
             // ═══════════════════════════════════════════
-            'student' => 'الطالب',
             'status' => 'الحالة',
             'all' => 'الكل',
             'active' => 'نشط',
-            'inactive' => 'غير نشط',
             'left' => 'منسحب',
             'suspended' => 'موقوف',
             'toggle_status' => 'تغيير الحالة',
             'joined_at' => 'تاريخ الانضمام',
-            'left_at' => 'تاريخ المغادرة',
             'last_payment' => 'آخر دفعة',
-            'total_cost' => 'التكلفة الإجمالية',
             'paid' => 'المدفوع',
             'remaining' => 'المتبقي',
 
@@ -2618,12 +2601,12 @@ return [
             'group_is_full' => 'المجموعة ممتلئة ولا يمكن إضافة طلاب جدد.',
             'student_already_enrolled' => 'الطالب مسجل بالفعل في هذه المجموعة.',
             'delivery_mode_not_available' => 'طريقة التقديم غير متاحة لهذا الكورس.',
-            'installments_exceed_max' => 'عدد الأقساط يتجاوز الحد الأقصى المسموح (:max).',
             'student_enrolled_successfully' => 'تم تسجيل الطالب في المجموعة بنجاح.',
             'enrollment_failed' => 'فشل تسجيل الطالب.',
             'member_suspended' => 'تم إلغاء تفعيل العضو بنجاح.',
             'member_activated' => 'تم تفعيل العضو بنجاح.',
             'student_removed' => 'تم إزالة الطالب من المجموعة بنجاح.',
+
             // ═══════════════════════════════════════════
             // Page Titles
             // ═══════════════════════════════════════════
@@ -2658,7 +2641,6 @@ return [
             // Delivery Mode & Pricing
             // ═══════════════════════════════════════════
             'delivery_mode_and_pricing' => 'طريقة التقديم والسعر',
-            'delivery_mode' => 'طريقة التقديم',
             'discount' => 'خصم',
 
             // ═══════════════════════════════════════════
@@ -2698,7 +2680,6 @@ return [
             'base_price' => 'السعر الأساسي',
             'mode_discount' => 'خصم طريقة التقديم',
             'course_discounts' => 'خصومات الكورس',
-            'group_discounts' => 'خصومات الجروب',
             'total_cost' => 'الإجمالي النهائي',
             'installment_value' => 'قيمة القسط',
             'applied_discounts' => 'الخصومات المطبقة',
@@ -2742,7 +2723,6 @@ return [
             'no_installments' => 'لا توجد أقساط',
             'transaction_id' => 'رقم المعاملة',
             'receipt' => 'الإيصال',
-            'discount' => 'خصم',
             'status_options' => [
                 'active' => 'نشط',
                 'left' => 'منسحب',
@@ -4384,6 +4364,7 @@ return [
                 'title'        => '⚠️ تأكيد استرجاع النسخة الاحتياطية',
                 'warning'      => 'تحذير: سيتم استبدال جميع البيانات والملفات الحالية ببيانات هذه النسخة.',
                 'reassurance'  => '✅ طمأنة: سيقوم النظام تلقائياً بعمل نسخة احتياطية من وضعك الحالي قبل البدء كإجراء أمان.',
+                'sync_note'    => 'ملحوظة: عملية الاسترجاع أصبحت الآن فورية (Sync) — الصفحة ستنتظر حتى تنتهي العملية بالكامل، من فضلك لا تغلق المتصفح أو تعيد تحميل الصفحة أثناء ذلك.',
                 'headers'      => [
                     'statement' => 'البيان',
                     'current'   => 'النظام الحالي',
@@ -4409,6 +4390,15 @@ return [
             'cancel' => 'إلغاء',
             'success_title' => 'نجاح',
             'error_title'   => 'خطأ',
+
+            'restoring_please_wait'          => 'جاري الاسترجاع... برجاء عدم إغلاق الصفحة',
+            'sending_restore_request'        => 'جاري إرسال طلب الاسترجاع للطابور...',
+            'starting_process'               => 'جاري بدء العملية...',
+            'done'                           => 'تم',
+            'error_fetching_backup'          => 'حدث خطأ أثناء جلب بيانات النسخة الاحتياطية',
+            'restore_process_failed'         => 'فشل تنفيذ عملية الاسترجاع',
+            'failed_to_send_restore_request' => 'تعذر إرسال طلب الاسترجاع.',
+            'connection_lost_restore'        => 'انقطع الاتصال بمتابعة حالة الاسترجاع. راجع سجلات النظام.',
         ],
         'controller' => [
             'messages' => [
@@ -4417,18 +4407,21 @@ return [
                 'unknown_date'         => 'غير معروف',
             ],
             'errors' => [
-                'create_failed'               => 'فشل بدء عملية النسخ الاحتياطي: ',
-                'file_not_found_on_server'    => 'الملف غير موجود فعلياً على الخادم.',
-                'invalid_or_incomplete'       => 'نسخة احتياطية غير صالحة أو غير مكتملة.',
-                'file_not_found_actually'     => 'ملف النسخة الاحتياطية غير موجود فعلياً.',
-                'file_empty_or_corrupted'     => 'الملف فارغ أو تالف.',
-                'unexpected_failure'          => 'فشل غير متوقع: ',
-                'emergency_backup_failed'     => 'فشل عمل نسخة احتياطية طارئة من الوضع الحالي. تم إلغاء عملية الاسترجاع.',
-                'download_failed'             => 'فشل في تحميل ملف النسخة الاحتياطية.',
-                'cannot_open_zip'             => 'لا يمكن فتح ملف النسخة الاحتياطية.',
-                'db_dump_not_found'           => 'لم يتم العثور على ملف تفريغ قاعدة البيانات.',
-                'db_import_failed'            => 'فشل في استيراد قاعدة البيانات.',
-                'restore_failed'              => 'فشل في استرجاع النسخة الاحتياطية: ',
+                'create_failed'                    => 'فشل بدء عملية النسخ الاحتياطي: ',
+                'file_not_found_on_server'         => 'الملف غير موجود فعلياً على الخادم.',
+                'invalid_or_incomplete'            => 'نسخة احتياطية غير صالحة أو غير مكتملة.',
+                'file_not_found_actually'          => 'ملف النسخة الاحتياطية غير موجود فعلياً.',
+                'file_empty_or_corrupted'          => 'الملف فارغ أو تالف.',
+                'unexpected_failure'               => 'فشل غير متوقع: ',
+                'emergency_backup_failed'          => 'فشل عمل نسخة احتياطية طارئة من الوضع الحالي. تم إلغاء عملية الاسترجاع.',
+                'download_failed'                  => 'فشل في تحميل ملف النسخة الاحتياطية.',
+                'cannot_open_zip'                  => 'لا يمكن فتح ملف النسخة الاحتياطية.',
+                'db_dump_not_found'                => 'لم يتم العثور على ملف تفريغ قاعدة البيانات.',
+                'db_import_failed'                 => 'فشل في استيراد قاعدة البيانات.',
+                'restore_failed'                   => 'فشل في استرجاع النسخة الاحتياطية: ',
+                'restore_in_progress'              => 'يوجد بالفعل عملية استرجاع قيد التنفيذ، الرجاء الانتظار حتى تنتهي.',
+                'backup_not_found_or_incomplete'   => 'النسخة الاحتياطية غير موجودة أو غير مكتملة.',
+                'request_not_found_or_expired'     => 'الطلب غير موجود أو انتهت صلاحيته.',
             ],
             'logs' => [
                 'creating_emergency' => 'جاري عمل نسخة احتياطية طارئة من الوضع الحالي...',
@@ -4436,10 +4429,20 @@ return [
             ],
         ],
         'job' => [
-            'record_not_found' => 'لم يتم العثور على سجل النسخة الاحتياطية للمهمة.',
-            'failed'           => 'فشلت مهمة النسخ الاحتياطي: ',
-            'file_not_found'   => 'تم تنفيذ الأمر بنجاح ولكن الملف غير موجود في المسار المتوقع.',
-            'artisan_failed'   => 'فشل أمر Artisan أثناء إنشاء النسخة الاحتياطية (Exit Code: :code)',
+            // ─── ProcessBackupJob ───
+            'record_not_found'        => 'لم يتم العثور على سجل النسخة الاحتياطية في قاعدة البيانات.',
+            'file_not_found'          => 'تم تنفيذ أمر النسخ الاحتياطي بنجاح، لكن تعذر العثور على الملف على القرص.',
+            'artisan_failed'          => 'فشل تنفيذ أمر النسخ الاحتياطي. كود الخطأ: :code',
+            'failed'                  => 'فشلت عملية النسخ الاحتياطي: ',
+            'file_size_check_failed'  => 'تعذر التحقق من الملف أو جلب حجمه: ',
+
+            // ─── RestoreBackupJob ───
+            'restore' => [
+                'unexpected_error_log'      => '[RestoreBackupJob] خطأ غير متوقع',
+                'unexpected_error_message'  => 'حدث خطأ غير متوقع أثناء الاسترجاع: ',
+                'lock_release_failed'       => '[RestoreBackupJob] تعذر تحرير القفل: ',
+                'job_failed_unexpectedly'   => 'فشل الـ Job بشكل غير متوقع: ',
+            ],
         ],
     ],
     'footer' => [

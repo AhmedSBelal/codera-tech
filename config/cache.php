@@ -90,6 +90,11 @@ return [
             'driver' => 'octane',
         ],
 
+        'restore' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/restore-data'),
+        ],
+
     ],
 
     /*

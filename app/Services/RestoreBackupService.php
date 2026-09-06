@@ -6,7 +6,6 @@ use App\Enums\BackupStatus;
 use App\Enums\BackupType;
 use App\Models\Backup;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -19,44 +18,41 @@ use ZipArchive;
  * ═══════════════════════════════════════════════════════════════════════
  *  RestoreBackupService
  * ═══════════════════════════════════════════════════════════════════════
- *  نسخة "sync" من RestoreBackupJob القديمة — بدون Queue وبدون ShouldQueue.
- *  بتتنفذ مباشرة جوه الـ request بتاع الـ Controller، يعني الـ request
- *  هيفضل مفتوح (المستخدم هيستنى) لحد ما العملية كلها تخلص (نجاح أو فشل).
+ *  نسخة "sync" — بتتنفذ مباشرة جوه الـ request بتاع الـ Controller.
  *
- *  ⚠️ ملاحظة مهمة جداً (لازم تاخدها في اعتبارك في الـ production):
- *  عمليات زي فك ضغط ملفات كبيرة + mysqldump + mysql import ممكن تاخد وقت
- *  طويل (دقايق). لازم تتأكد إن:
- *    - PHP: max_execution_time / max_input_time كافيين (إحنا بنعمل
- *      set_time_limit(0) جوه الكود نفسه كحل احتياطي).
- *    - Web server (nginx / Apache / proxy زي Cloudflare): الـ timeout بتاعه
- *      أكبر من وقت العملية المتوقع، وإلا الـ connection هتتقفل والمستخدم
- *      هياخد خطأ 504 حتى لو العملية شغالة فعلياً في الخلفية على السيرفر.
- *    - لو بتستخدم php-fpm: fastcgi_read_timeout / request_terminate_timeout.
+ *  ⚠️ تعديل مهم (Lock): الـ Service دلوقتي *مبقاش* مسؤول عن الـ lock
+ *  (restore_in_progress) نهائياً. الـ lock بقى Atomic (Cache::lock)
+ *  ومُدار بالكامل من الـ Controller، لأن الـ token بتاع الـ lock (اللي
+ *  يسمح بالـ release الصحيح) موجود في الـ Controller فقط طول عمر الـ
+ *  request (من قبل ما نعمل new RestoreBackupService لحد ما الـ stream
+ *  يقفل). الثوابت CACHE_STORE / LOCK_KEY / LOCK_TTL_SECONDS اتسابت هنا
+ *  لأن الـ Controller بيرجع ليها كمصدر واحد للحقيقة (single source of
+ *  truth) لأسماء الـ lock، مش لأن الـ Service بيستخدمها.
  *
- *  ═══ نظام الـ Logging ═══
- *  كل خطوة بتتسجل بـ 3 حالات ممكنة في اللوج (storage/logs/laravel.log):
- *    [RestoreBackup] START step=xxx   -> لما الخطوة تبدأ
- *    [RestoreBackup] DONE  step=xxx   -> لما الخطوة تخلص بنجاح (مع الوقت المستغرق)
- *    [RestoreBackup] FAILED step=xxx  -> لما الخطوة تفشل (مع سبب الفشل والـ trace)
- *  ده بيخليك لو حصلت مشكلة تقدر تفتح اللوج وتلاقي فوراً:
- *    1) إيه آخر خطوة اتسجلت START ومحصلش بعدها DONE ولا FAILED -> يبقى
- *       العملية اتقفلت / اتقتلت فجأة وهي في الخطوة دي (مثلاً timeout).
- *    2) لو فيه FAILED -> هتلاقي اسم الخطوة + رسالة الخطأ + الـ stack trace كامل.
- *
- *  ═══ الـ Progress Callback (جديد) ═══
- *  ممكن تمرر Closure اختياري للـ constructor، هيتنادى فوراً كل ما خطوة
- *  تبدأ ('running') أو تخلص ('done'/'failed') — ده بيسمح للـ Controller إنه
- *  يبعت الحالة دي فوراً للمستخدم (streaming) بدل ما يستناها كلها في الآخر.
+ *  ⚠️ تعديل مهم (Storage): بدل ما نعمل copyDirectory فوق storage/app
+ *  الحالي (وده كان بيسيب "ملفات أشباح" مش موجودة في النسخة القديمة)،
+ *  دلوقتي بنعمل "Swap": ننقل الحالي جانباً، وننقل نسخة الـ backup مكانه.
+ *  لو أي خطوة فشلت، بنرجّع القديم مكانه تلقائياً، *و* بنرجّع الداتابيز
+ *  لحالتها قبل الاسترجاع كمان (rollbackDatabase) عشان الـ DB والـ Storage
+ *  يفضلوا متطابقين مع بعض دايماً (مش DB جديد + Storage قديم أو العكس).
  */
 class RestoreBackupService
 {
     /**
-     * ⚠️ حاسم: لازم store مستقل تماماً عن MySQL لتتبع الـ lock، لأننا هنمسح
-     * كل جداول الداتابيز في خطوة drop_tables (لو الـ default store عندك هو
-     * 'database' فأي Cache::put بعد الحذف هيرمي QueryException).
+     * أسماء ثابتة للـ lock — مستخدمة من الـ Controller بس (هو اللي بيدير
+     * الـ Cache::lock() الفعلي). لازم تفضل 'file' كـ store مستقل عن MySQL
+     * لأننا هنمسح كل جداول الداتابيز في خطوة drop_tables.
      */
-    public const CACHE_STORE = 'file';
+    public const CACHE_STORE = 'restore';
     public const LOCK_KEY = 'restore_in_progress';
+
+    /**
+     * TTL شبكة أمان فقط (لو الـ process اتقفل فجأة/crash قبل ما يوصل
+     * لـ finally ويعمل release). التحرير الحقيقي بيحصل فورًا لما العملية
+     * تخلص عادي عبر $lock->release() في الـ Controller.
+     * 3 ساعات كافية لأي restore متوقع؛ لو عندك بيانات ضخمة جداً زودها هنا.
+     */
+    public const LOCK_TTL_SECONDS = 3 * 60 * 60;
 
     /** بادئة ثابتة تتحط في أول كل سطر لوج خاص بالاسترجاع، عشان تقدر تعمل grep عليها بسهولة. */
     protected const LOG_PREFIX = '[RestoreBackup]';
@@ -77,14 +73,21 @@ class RestoreBackupService
     protected ?string $preDropDumpRemotePath = null;
 
     /**
+     * أثناء استعادة الـ storage: المسار المؤقت اللي نقلنا له storage/app
+     * *الحالي* جانباً قبل ما نحط مكانه storage/app بتاع النسخة الاحتياطية.
+     * لو فشلت أي خطوة بعد كده، بنستخدم المسار ده عشان نرجّع الحالي مكانه.
+     * بيتمسح فقط لو العملية نجحت بالكامل (في cleanup)، أو بيبقى فاضي
+     * (already renamed back) لو حصل rollback.
+     */
+    protected ?string $oldStorageAppPath = null;
+
+    /** true لو نجحنا نستبدل storage/app الحالي بنسخة الـ backup (swap تم). */
+    protected bool $storageSwapped = false;
+
+    /**
      * صورة كاملة (snapshot) من جدول backups بالكامل — بتتاخد قبل drop_tables
      * مباشرة وبطريقة Query Builder الخام (مش Eloquent) عشان القيم (خصوصاً
      * التواريخ) تفضل بالظبط زي ما هي متخزنة في MySQL من غير أي سيريلايز.
-     *
-     * جدول backups بينمسح مع باقي الجداول في drop_tables، وبيترجع بالـ
-     * import_db لحالته وقت أخذ النسخة القديمة اللي بنسترجعها (يعني من غير
-     * أي سجلات اتعملت بعد كده، وبقيم قديمة/غير نهائية للسجلات اللي كانت
-     * موجودة وقتها). الصورة دي بترجع الجدول لحالته الصح فور ما الاستيراد يخلص.
      */
     protected ?array $backupsTableSnapshot = null;
 
@@ -144,7 +147,7 @@ class RestoreBackupService
         }
 
         // ⚠️ المجلد المؤقت لازم يكون بره storage/app تماماً (خطوة restore_files
-        // بتعمل copy لـ storage/app وممكن الملفات المؤقتة تتمسح أو تتلخبط لو كانت جواه).
+        // بتستبدل storage/app بالكامل وممكن الملفات المؤقتة تتمسح أو تتلخبط لو كانت جواه).
         $this->tempDir = storage_path('restore-temp');
 
         try {
@@ -217,16 +220,6 @@ class RestoreBackupService
 
             // ═══ 6. حذف الجداول ═══
             $this->runStep('drop_tables', function () {
-                // ⚠️ نلقّط صورة كاملة من جدول backups *قبل* حذفه، عشان نقدر نرجّعه
-                // بالظبط زي ما كان بعد ما نستورد النسخة الجديدة (لأن استيراد
-                // الداتابيز الجديدة هيرجّع جدول backups لحالته القديمة وقت
-                // أخذ tلك النسخة، مش لحالته الحالية دلوقتي).
-                // ⚠️ مهم: بنستخدم Query Builder الخام (DB::table) مش Eloquent،
-                // عشان القيم (خصوصاً حقول التاريخ) تفضل بالظبط زي ما هي متخزنة
-                // في MySQL (Y-m-d H:i:s) من غير أي سيريلايز لصيغة ISO8601 اللي
-                // Eloquent بيعملها للـ datetime casts — لو استخدمنا Eloquent
-                // هنا وحطينا القيم دي في insert() خام تاني، MySQL هيرفضها
-                // بخطأ "Incorrect datetime value".
                 if (Schema::hasTable('backups')) {
                     $this->backupsTableSnapshot = DB::table('backups')
                         ->get()
@@ -238,14 +231,7 @@ class RestoreBackupService
                     ]);
                 }
 
-                DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-                $tables = DB::select('SHOW TABLES');
-                Log::info(self::LOG_PREFIX . ' عدد الجداول المطلوب حذفها', ['count' => count($tables)]);
-                foreach ($tables as $table) {
-                    $tableName = array_values((array) $table)[0];
-                    DB::statement("DROP TABLE IF EXISTS `$tableName`");
-                }
-                DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+                $this->dropAllTables();
             });
 
             // ═══ 7. استيراد قاعدة البيانات (مع rollback تلقائي لو فشل) ═══
@@ -257,57 +243,29 @@ class RestoreBackupService
                     // الاسترجاع)، بدل الصورة القديمة اللي جت مع النسخة المستوردة.
                     $this->restoreBackupsTableSnapshot();
 
-                    // ⬅️ جديد: نفضّي جدول jobs عشان نمنع أي queued jobs قديمة/أشباح
+                    // نفضّي جدول jobs عشان نمنع أي queued jobs قديمة/أشباح
                     // (جايه مع النسخة المستوردة) من التنفيذ على البيانات الجديدة.
                     $this->cleanupStaleJobs();
                 } catch (\Throwable $importException) {
-                    Log::error(self::LOG_PREFIX . ' فشل استيراد النسخة الجديدة، جاري محاولة استرجاع الداتابيز السابقة تلقائياً (rollback)', [
-                        'backup_id' => $this->backupId,
-                        'error' => $importException->getMessage(),
-                    ]);
-
-                    try {
-                        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-                        $tables = DB::select('SHOW TABLES');
-                        foreach ($tables as $table) {
-                            $tableName = array_values((array) $table)[0];
-                            DB::statement("DROP TABLE IF EXISTS `$tableName`");
-                        }
-                        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-
-                        $this->importDatabase($this->preDropDumpPath);
-
-                        Log::warning(self::LOG_PREFIX . ' نجح الـ rollback التلقائي بعد فشل الاستيراد', [
-                            'backup_id' => $this->backupId,
-                        ]);
-
-                        throw new \Exception(
-                            'فشل استيراد النسخة الاحتياطية الجديدة، لكن تم استرجاع قاعدة البيانات السابقة تلقائياً بنجاح. السبب الأصلي: '
-                            . $importException->getMessage()
-                        );
-                    } catch (\Throwable $rollbackException) {
-                        Log::critical(self::LOG_PREFIX . ' فشل الـ rollback التلقائي أيضاً — الداتابيز بلا نسخة صالحة، مطلوب تدخل يدوي فوري', [
-                            'backup_id' => $this->backupId,
-                            'import_error' => $importException->getMessage(),
-                            'rollback_error' => $rollbackException->getMessage(),
-                            'pre_drop_dump_local' => $this->preDropDumpPath,
-                            'pre_drop_dump_remote' => $this->preDropDumpRemotePath,
-                        ]);
-
-                        throw new \Exception(
-                            'فشل استيراد النسخة الاحتياطية الجديدة، وفشلت أيضاً محاولة استرجاع قاعدة البيانات السابقة تلقائياً. '
-                            . 'يجب التدخل اليدوي الفوري باستخدام النسخة الاحتياطية الطارئة التي تم إنشاؤها قبل بدء العملية. '
-                            . 'خطأ الاستيراد الأصلي: ' . $importException->getMessage()
-                            . ' | خطأ استرجاع النسخة السابقة: ' . $rollbackException->getMessage()
-                        );
-                    }
+                    // فشل استيراد النسخة الجديدة → نرجّع الداتابيز لحالتها
+                    // قبل الاسترجاع (rollback موحّد، مستخدم كمان لو فشلت
+                    // استعادة الـ storage بعد كده).
+                    $this->rollbackDatabase($importException, 'استيراد قاعدة البيانات الجديدة');
                 }
             });
 
-            // ═══ 8. استعادة الملفات ═══
+            // ═══ 8. استعادة الملفات (Swap بدل Copy فوق الموجود) ═══
             $this->runStep('restore_files', function () use ($storageExtractPath) {
-                if (!File::copyDirectory($storageExtractPath . '/app', storage_path('app'), false)) {
-                    throw new \Exception('فشل نسخ ملفات storage/app من النسخة الاحتياطية. قاعدة البيانات تم استرجاعها لكن الملفات لم تُنسخ بالكامل.');
+                try {
+                    $this->swapStorageApp($storageExtractPath . '/app');
+                } catch (\Throwable $storageException) {
+                    // ⚠️ الداتابيز اتستوردت بنجاح في الخطوة اللي قبل كده، لكن
+                    // استبدال الملفات فشل. لو سبنا الحال كده هيبقى عندنا:
+                    // DB = النسخة الجديدة، Storage = النسخة القديمة (أو نص/نص).
+                    // عشان نضمن إن الاتنين يفضلوا متطابقين دايماً، بنرجّع
+                    // الداتابيز كمان لحالتها قبل الاسترجاع (نفس آلية الـ
+                    // rollback المستخدمة في فشل استيراد الداتابيز).
+                    $this->rollbackDatabase($storageException, 'استعادة ملفات التخزين (storage/app)');
                 }
             });
 
@@ -358,6 +316,7 @@ class RestoreBackupService
                 'trace' => $e->getTraceAsString(),
                 'pre_drop_dump_local' => $this->preDropDumpPath,
                 'pre_drop_dump_remote' => $this->preDropDumpRemotePath,
+                'storage_swapped' => $this->storageSwapped,
                 'steps_state' => $this->stepsState,
             ]);
             Log::error(self::LOG_PREFIX . ' ══════════════════════════════════════════');
@@ -367,26 +326,17 @@ class RestoreBackupService
             $this->cleanupTempFiles(keepPreDropDump: true);
 
             return $this->result('failed', $failureMessage);
-
-        } finally {
-            try {
-                Cache::store(self::CACHE_STORE)->forget(self::LOCK_KEY);
-                Log::info(self::LOG_PREFIX . ' تم تحرير قفل عملية الاسترجاع (restore_in_progress)');
-            } catch (\Throwable $e) {
-                Log::warning(self::LOG_PREFIX . ' تعذر تحرير قفل عملية الاسترجاع: ' . $e->getMessage(), [
-                    'backup_id' => $this->backupId,
-                ]);
-            }
         }
+
+        // ⚠️ ملحوظة: مبقاش فيه finally بتاع لock هنا. إدارة الـ lock بقت
+        // بالكامل مسؤولية الـ Controller (Cache::lock الحقيقي)، لأنه هو اللي
+        // ماسك الـ token طول عمر الـ request. شوف BackupController::restore().
     }
 
     /**
      * غلاف موحّد لأي خطوة: بيسجل START قبل التنفيذ، وDONE بعد النجاح
      * (مع الوقت المستغرق بالثانية)، وبيبعت تحديث فوري (running/done/failed)
-     * لأي مستمع خارجي عبر $onStepUpdate (لو موجود) — ده اللي بيسمح بعرض
-     * التقدم لحظياً (streaming) بدل الانتظار للنهاية.
-     * أي Exception تطلع من جوه الخطوة بتتسجل كـ failed وبعدين تتنشر لفوق
-     * عادي عشان الـ catch الرئيسي في restore() يكمل باقي منطق الفشل.
+     * لأي مستمع خارجي عبر $onStepUpdate (لو موجود).
      */
     protected function runStep(string $key, \Closure $callback): void
     {
@@ -405,7 +355,7 @@ class RestoreBackupService
         } catch (\Throwable $e) {
             $this->stepsState[$key] = 'failed';
             $this->emit($key, 'failed', $label);
-            throw $e; // يتنشر لفوق زي ما هو، الـ catch الرئيسي في restore() هيتعامل معاه
+            throw $e;
         }
 
         $this->stepsState[$key] = 'done';
@@ -419,7 +369,6 @@ class RestoreBackupService
         $this->emit($key, 'done', $label);
     }
 
-    /** بيبعت تحديث فوري لأي مستمع (مثلاً الـ Controller لعمل streaming) لو موجود. */
     protected function emit(string $key, string $status, string $label): void
     {
         if ($this->onStepUpdate) {
@@ -491,14 +440,130 @@ class RestoreBackupService
     }
 
     /**
-     * ترجيع جدول backups لحالته الصح بعد نجاح import_db مباشرة.
+     * حذف كل جداول قاعدة البيانات الحالية (helper مستخدم من drop_tables
+     * ومن rollbackDatabase عند الحاجة لإعادة الحذف قبل استيراد النسخة القديمة).
+     */
+    protected function dropAllTables(): void
+    {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        $tables = DB::select('SHOW TABLES');
+        Log::info(self::LOG_PREFIX . ' عدد الجداول المطلوب حذفها', ['count' => count($tables)]);
+        foreach ($tables as $table) {
+            $tableName = array_values((array) $table)[0];
+            DB::statement("DROP TABLE IF EXISTS `$tableName`");
+        }
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+    }
+
+    /**
+     * ═══ Helper موحّد لعمل Rollback للداتابيز لحالتها قبل الاسترجاع ═══
      *
-     * جدول backups جزء من الداتابيز اللي بترستور، فبيترجع بالـ import لحالته
-     * وقت أخذ النسخة القديمة اللي إحنا بنسترجعها دلوقتي — يعني ممكن يكون من
-     * غير نسخة الطوارئ، وبسجلات قديمة/غير نهائية لنسخ كانت لسه قيد التنفيذ
-     * وقتها. هنا بنمسح كل اللي اتستورد ونرجّع الصورة اللي لقطناها في
-     * drop_tables بالظبط (raw، من غير أي تحويل)، فيرجع الجدول لحالته الحقيقية
-     * قبل ما نلمس أي حاجة.
+     * بيتنادى من مكانين:
+     *   1) فشل استيراد قاعدة البيانات الجديدة (import_db).
+     *   2) فشل استعادة ملفات الـ storage *بعد* ما الداتابيز اتستوردت بنجاح
+     *      (restore_files) — عشان الداتابيز ماتفضلش "جديدة" في حين إن
+     *      الـ storage اتقفل ورجع للحالة القديمة (أو العكس).
+     *
+     * دايماً بترمي Exception في النهاية (سواء نجح الـ rollback أو فشل)،
+     * عشان الخطوة اللي نادتها تتسجل failed بشكل صحيح والعملية العامة
+     * ترجع "فشل" برسالة واضحة لحالة النظام الحالية.
+     */
+    protected function rollbackDatabase(\Throwable $originalException, string $contextLabel): never
+    {
+        Log::error(self::LOG_PREFIX . " فشل: {$contextLabel}، جاري محاولة استرجاع الداتابيز السابقة تلقائياً (rollback)", [
+            'backup_id' => $this->backupId,
+            'error' => $originalException->getMessage(),
+        ]);
+
+        try {
+            $this->dropAllTables();
+            $this->importDatabase($this->preDropDumpPath);
+
+            Log::warning(self::LOG_PREFIX . ' نجح الـ rollback التلقائي للداتابيز', [
+                'backup_id' => $this->backupId,
+                'context' => $contextLabel,
+            ]);
+
+            throw new \Exception(
+                "فشل: {$contextLabel}، لكن تم استرجاع قاعدة البيانات إلى حالتها قبل الاسترجاع تلقائياً بنجاح (النظام رجع لوضعه الطبيعي). "
+                . 'السبب الأصلي: ' . $originalException->getMessage()
+            );
+        } catch (\Throwable $rollbackException) {
+            Log::critical(self::LOG_PREFIX . ' فشل الـ rollback التلقائي للداتابيز أيضاً — الداتابيز بلا نسخة صالحة، مطلوب تدخل يدوي فوري', [
+                'backup_id' => $this->backupId,
+                'context' => $contextLabel,
+                'original_error' => $originalException->getMessage(),
+                'rollback_error' => $rollbackException->getMessage(),
+                'pre_drop_dump_local' => $this->preDropDumpPath,
+                'pre_drop_dump_remote' => $this->preDropDumpRemotePath,
+            ]);
+
+            throw new \Exception(
+                "فشل: {$contextLabel}، وفشلت أيضاً محاولة استرجاع قاعدة البيانات السابقة تلقائياً. "
+                . 'يجب التدخل اليدوي الفوري باستخدام النسخة الاحتياطية الطارئة التي تم إنشاؤها قبل بدء العملية. '
+                . 'الخطأ الأصلي: ' . $originalException->getMessage()
+                . ' | خطأ استرجاع النسخة السابقة: ' . $rollbackException->getMessage()
+            );
+        }
+    }
+
+    /**
+     * ═══ استبدال (Swap) storage/app الحالي بنسخة الـ backup ═══
+     *
+     * بدل نسخ محتويات الـ backup فوق الموجود (وده كان بيسيب ملفات قديمة
+     * مش موجودة في النسخة القديمة نفسها)، بننقل المجلد الحالي جانباً كامل،
+     * وبعدين ننقل مجلد الـ backup مكانه. العمليتين rename (مش copy)، يعني
+     * سريعتين وآمنتين حتى مع آلاف الملفات، وعلى نفس الـ filesystem مفيش
+     * فرصة لحالة "نص الملفات القديمة + نص الجديدة".
+     *
+     * لو أي خطوة فشلت، بنحاول نرجّع القديم مكانه فورًا قبل ما نرمي الخطأ،
+     * عشان أقل حاجة نضمنها: الـ storage يفضل زي ما كان قبل الاسترجاع
+     * (حتى لو العملية كلها فشلت).
+     */
+    protected function swapStorageApp(string $newAppPath): void
+    {
+        if (!File::isDirectory($newAppPath)) {
+            throw new \Exception('مجلد storage/app داخل النسخة الاحتياطية غير موجود أو غير صالح.');
+        }
+
+        $currentAppPath = storage_path('app');
+        $this->oldStorageAppPath = $this->tempDir . '/app-old-' . uniqid();
+
+        Log::info(self::LOG_PREFIX . ' جاري استبدال storage/app (swap)', [
+            'current' => $currentAppPath,
+            'new_from_backup' => $newAppPath,
+            'old_will_move_to' => $this->oldStorageAppPath,
+        ]);
+
+        // 1) ننقل الحالي جانباً (لو موجود أصلاً).
+        if (File::isDirectory($currentAppPath)) {
+            if (!@rename($currentAppPath, $this->oldStorageAppPath)) {
+                throw new \Exception('فشل نقل مجلد storage/app الحالي جانباً قبل استبداله (تأكد من صلاحيات الملفات).');
+            }
+        }
+
+        // 2) ننقل نسخة الـ backup لمكان storage/app.
+        if (!@rename($newAppPath, $currentAppPath)) {
+            // Rollback فوري: نرجّع القديم مكانه قبل ما نرمي الخطأ.
+            if (File::isDirectory($this->oldStorageAppPath)) {
+                @rename($this->oldStorageAppPath, $currentAppPath);
+                Log::warning(self::LOG_PREFIX . ' تم إرجاع storage/app القديم مكانه بعد فشل نقل نسخة الـ backup', [
+                    'current' => $currentAppPath,
+                ]);
+            }
+
+            throw new \Exception('فشل نقل ملفات النسخة الاحتياطية الجديدة إلى storage/app (تم إرجاع الملفات القديمة كما كانت).');
+        }
+
+        $this->storageSwapped = true;
+
+        Log::info(self::LOG_PREFIX . ' تم استبدال storage/app بنجاح', [
+            'current' => $currentAppPath,
+        ]);
+    }
+
+    /**
+     * ترجيع جدول backups لحالته الصح بعد نجاح import_db مباشرة.
      */
     protected function restoreBackupsTableSnapshot(): void
     {
@@ -510,8 +575,6 @@ class RestoreBackupService
             DB::table('backups')->truncate();
 
             if (!empty($this->backupsTableSnapshot)) {
-                // insert دفعة واحدة (bulk) لتقليل عدد الاستعلامات؛ القيم هنا
-                // خام (raw) من MySQL نفسه، فمفيش أي مشكلة تنسيق تواريخ.
                 DB::table('backups')->insert($this->backupsTableSnapshot);
             }
 
@@ -519,28 +582,12 @@ class RestoreBackupService
                 'rows_count' => count($this->backupsTableSnapshot),
             ]);
         } catch (\Throwable $e) {
-            // ده تصحيح تجميلي لجدول backups مش جزء حرج من منطق الاسترجاع نفسه،
-            // فمنسيبوش يفشّل عملية الاسترجاع كلها لو حصل أي مشكلة غير متوقعة هنا.
             Log::warning(self::LOG_PREFIX . ' تعذر إرجاع صورة جدول backups بعد الاستيراد: ' . $e->getMessage(), [
                 'backup_id' => $this->backupId,
             ]);
         }
     }
 
-    /**
-     * جدول jobs بيترجع بالاستيراد لحالته وقت أخذ النسخة القديمة — أي job كانت
-     * لسه في الطابور وقتها (منها مثلاً ProcessBackupJob بتاعة الطوارئ اللي
-     * إحنا شغلناها قبل شوية) هترجع تظهر وكأنها لسه pending، والـ worker هيحاول
-     * ينفذها تاني على بيانات مختلفة تماماً دلوقتي، وده غير آمن ومربك.
-     *
-     * الحل هنا: بعد نجاح الاستيراد، بنفرّغ جدول jobs بالكامل. أي عمل حقيقي
-     * كان لسه في الطابور وقت الاسترجاع اتفوت أصلاً، ومفيش طريقة آمنة نميّز
-     * jobs "شرعية" من jobs "أشباح" جايه من لحظة زمنية قديمة، فالتفريغ الكامل
-     * هو الأنضف هنا.
-     *
-     * ملحوظة: مبنلمسش failed_jobs، لأنه مجرد أرشيف تاريخي ورجوعه لحالة قديمة
-     * مش بيسبب أي تنفيذ فعلي (عكس jobs اللي الـ worker بيقرا منه فعلياً).
-     */
     protected function cleanupStaleJobs(): void
     {
         if (!Schema::hasTable('jobs')) {
@@ -556,7 +603,6 @@ class RestoreBackupService
                 'removed_count' => $count,
             ]);
         } catch (\Throwable $e) {
-            // زي backups، ده تحسين وليس جزء حرج — منفشلش الاسترجاع كله بسببه.
             Log::warning(self::LOG_PREFIX . ' تعذر تفريغ جدول jobs بعد الاستيراد: ' . $e->getMessage(), [
                 'backup_id' => $this->backupId,
             ]);
@@ -610,7 +656,6 @@ class RestoreBackupService
         $dbPort = config('database.connections.mysql.port', 3306);
 
         Log::info(self::LOG_PREFIX . ' جاري تنفيذ mysqldump للنسخة الحالية', [
-            // ملحوظة: منسجلش الباسورد أبداً في اللوج.
             'db' => $dbName,
             'host' => $dbHost,
             'port' => $dbPort,
@@ -628,7 +673,7 @@ class RestoreBackupService
 
         $process = Process::fromShellCommandline($command);
         $process->setEnv(['MYSQL_PWD' => $dbPass]);
-        $process->setTimeout(300);
+        $process->setTimeout((int) env('DB_DUMP_TIMEOUT', 1800));
         $process->run();
 
         if (!$process->isSuccessful() || !File::exists($outputPath) || File::size($outputPath) === 0) {
@@ -712,7 +757,7 @@ class RestoreBackupService
 
         $process = Process::fromShellCommandline($command);
         $process->setEnv(['MYSQL_PWD' => $dbPass]);
-        $process->setTimeout(600);
+        $process->setTimeout((int) env('DB_IMPORT_TIMEOUT', 3600)); // ساعة default
         $process->run();
 
         if (!$process->isSuccessful()) {
@@ -749,6 +794,15 @@ class RestoreBackupService
         return null;
     }
 
+    /**
+     * تنظيف الملفات المؤقتة. أصبحت تشمل كمان $oldStorageAppPath (نسخة
+     * storage/app القديمة اللي نقلناها جانباً وقت الـ swap):
+     *   - لو العملية نجحت بالكامل: المسار ده لسه موجود وفيه الملفات القديمة
+     *     اللي بقت غير مطلوبة → بيتمسح هنا.
+     *   - لو حصل rollback (فشل واسترجعنا القديم مكانه): المسار ده أصلاً
+     *     بقى فاضي (اتعمله rename رجوع) فـ File::exists() هترجع false ومفيش
+     *     أي حاجة تتمسح — استدعاء آمن في الحالتين.
+     */
     protected function cleanupTempFiles(bool $keepPreDropDump = false): void
     {
         if ($this->extractPath && File::exists($this->extractPath)) {
@@ -756,6 +810,9 @@ class RestoreBackupService
         }
         if ($this->zipPath && File::exists($this->zipPath)) {
             File::delete($this->zipPath);
+        }
+        if ($this->oldStorageAppPath && File::exists($this->oldStorageAppPath)) {
+            File::deleteDirectory($this->oldStorageAppPath);
         }
 
         // عند الفشل: ده ممكن يكون آخر نسخة سليمة موجودة محلياً — منمسحوش أبداً.

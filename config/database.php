@@ -113,6 +113,15 @@ return [
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
+        'sqlite_queue' => [
+            'driver' => 'sqlite',
+            // ⚠️ مهم جداً: خارج storage/app تماماً لأنها بتتـ swap/rename
+            // أثناء الاسترجاع. هنا داخل storage/ مباشرة وآمن.
+            'database' => storage_path('queue-restore.sqlite'),
+            'prefix' => '',
+            'foreign_key_constraints' => false,
+        ],
+
     ],
 
     /*

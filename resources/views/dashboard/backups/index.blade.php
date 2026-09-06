@@ -275,7 +275,7 @@
                                 <div class="text-start" style="font-size: 14px; line-height: 1.6;">
                                     <p class="text-danger fw-bold">{{ __('dashboard.backups.index.restore_preview.warning') }}</p>
                                     <p class="text-success fw-bold">{{ __('dashboard.backups.index.restore_preview.reassurance') }}</p>
-                                    <p class="text-warning fw-bold">{{ __('ملحوظة: عملية الاسترجاع أصبحت الآن فورية (Sync) — الصفحة ستنتظر حتى تنتهي العملية بالكامل، من فضلك لا تغلق المتصفح أو تعيد تحميل الصفحة أثناء ذلك.') }}</p>
+                                    <p class="text-warning fw-bold">{{ __('dashboard.backups.index.restore_preview.sync_note') }}</p>
                                     
                                     <table class="table table-bordered table-sm mt-3">
                                         <thead class="table-light">
@@ -322,31 +322,25 @@
                     .catch(error => {
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = originalText;
-                        Swal.fire('{{ __('dashboard.backups.index.error_title') }}', '{{ __('حدث خطأ أثناء جلب بيانات النسخة الاحتياطية') }}', 'error');
+                        Swal.fire('{{ __('dashboard.backups.index.error_title') }}', '{{ __('dashboard.backups.index.error_fetching_backup') }}', 'error');
                     });
                 });
             });
 
-            /**
-             * بدء عملية الاسترجاع — الطلب لسه sync (هيفضل مفتوح لحد ما العملية
-             * تخلص بالكامل)، لكن دلوقتي الرد بيوصل كـ Stream: سطر JSON منفصل
-             * (NDJSON) فور ما كل خطوة تبدأ/تخلص، فالـ terminal بيتحدث لحظياً
-             * بدل ما يستنى الرد الكامل في الآخر.
-             */
+
             function startRestoreProcess(path) {
                 Swal.fire({
-                    title: 'جاري الاسترجاع... برجاء عدم إغلاق الصفحة',
-                    html: '<div id="restore-terminal" class="restore-terminal"><div class="restore-terminal-line running"><span class="restore-spinner"></span> جاري بدء العملية على السيرفر...</div></div>',
+                    title: '{{ __('dashboard.backups.index.restoring_please_wait') }}',
+                    html: '<div id="restore-terminal" class="restore-terminal"><div class="restore-terminal-line running"><span class="restore-spinner"></span> {{ __('dashboard.backups.index.sending_restore_request') }}</div></div>',
                     allowOutsideClick: false,
                     allowEscapeKey: false,
                     showConfirmButton: false,
                     width: '560px',
-                    padding: '1.5rem',
                     customClass: { popup: 'restore-terminal-popup' }
                 });
 
-                // خريطة key -> {label, status} بنبنيها أول بأول من رسائل الـ stream
                 let stepsMap = {};
+                let pollTimer = null;
 
                 fetch("{{ route('dashboard.backups.restore') }}", {
                     method: 'POST',
@@ -356,81 +350,70 @@
                     },
                     body: JSON.stringify({ path: path })
                 })
-                .then(response => {
-                    // لو الرد جاي كـ JSON عادي (409/404 من التحقق المبدئي قبل
-                    // بدء الـ stream)، نتعامل معاه عادي من غير stream reading.
-                    const contentType = response.headers.get('content-type') || '';
-                    if (!contentType.includes('application/x-ndjson')) {
-                        return response.json().then(body => {
-                            Swal.fire({
-                                icon: 'error',
-                                title: '{{ __('dashboard.backups.index.error_title') }}',
-                                text: body.error || 'تعذر بدء عملية الاسترجاع.',
-                                confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
-                                confirmButtonColor: '#dc3545'
-                            });
-                        });
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        Swal.fire({ icon: 'error', title: '{{ __('dashboard.backups.index.error_title') }}', text: data.error });
+                        return;
                     }
-
-                    const reader = response.body.getReader();
-                    const decoder = new TextDecoder();
-                    let buffer = '';
-
-                    function pump() {
-                        return reader.read().then(({ done, value }) => {
-                            if (done) return;
-
-                            buffer += decoder.decode(value, { stream: true });
-                            const lines = buffer.split('\n');
-                            buffer = lines.pop(); // آخر سطر ممكن يكون ناقص، سيبه للـ chunk الجاي
-
-                            lines.forEach(line => {
-                                if (!line.trim()) return;
-                                try {
-                                    handleStreamMessage(JSON.parse(line));
-                                } catch (e) {
-                                    console.error('تعذر تحليل سطر الـ stream:', line, e);
-                                }
-                            });
-
-                            return pump();
-                        });
-                    }
-
-                    return pump();
+                    pollStatus(data.restore_id);
                 })
                 .catch(() => {
-                    Swal.fire('{{ __('dashboard.backups.index.error_title') }}', 'حدث خطأ في الاتصال أثناء تنفيذ عملية الاسترجاع (راجع سجلات النظام).', 'error');
+                    Swal.fire('{{ __('dashboard.backups.index.error_title') }}', '{{ __('dashboard.backups.index.failed_to_send_restore_request') }}', 'error');
                 });
 
-                function handleStreamMessage(msg) {
-                    if (msg.type === 'step') {
-                        const { key, label, status } = msg.data;
-                        stepsMap[key] = { label, status };
-                        renderTerminal(stepsMap);
-                    } else if (msg.type === 'final') {
-                        const body = msg.data;
-                        setTimeout(() => {
-                            if (body.success) {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: '{{ __('dashboard.backups.index.success_title') }}',
-                                    text: body.message,
-                                    confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
-                                    confirmButtonColor: '#198754'
-                                }).then(() => window.location.reload());
-                            } else {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: '{{ __('dashboard.backups.index.error_title') }}',
-                                    text: body.message || 'فشل تنفيذ عملية الاسترجاع',
-                                    confirmButtonText: '{{ __('dashboard.backups.index.ok') }}',
-                                    confirmButtonColor: '#dc3545'
-                                });
+                function pollStatus(restoreId) {
+                    const statusUrl = "{{ url('dashboard/backups/restore-status') }}/" + restoreId;
+                    let failedPolls = 0;
+
+                    pollTimer = setInterval(() => {
+                    fetch(statusUrl)
+                        .then(r => {
+                            if (!r.ok) throw new Error('bad status');
+                            return r.json();
+                        })
+                        .then(data => {
+                                failedPolls = 0;
+
+                                if (data.steps) {
+                                    Object.values(data.steps).forEach(s => stepsMap[s.key] = s);
+                                    renderTerminal(stepsMap);
+                                }
+
+                                if (data.status === 'completed' || data.status === 'failed') {
+                                    clearInterval(pollTimer);
+                                    setTimeout(() => {
+                                        if (data.status === 'completed') {
+                                            Swal.fire({
+                                                icon: 'success',
+                                                title: '{{ __('dashboard.backups.index.success_title') }}',
+                                                text: data.message,
+                                                confirmButtonColor: '#198754'
+                                            }).then(() => window.location.reload());
+                                        } else {
+                                            Swal.fire({
+                                                icon: 'error',
+                                                title: '{{ __('dashboard.backups.index.error_title') }}',
+                                                text: data.message || '{{ __('dashboard.backups.index.restore_process_failed') }}',
+                                                confirmButtonColor: '#dc3545'
+                                            });
+                                        }
+                                    }, 300);
+                                }
+                            })
+                        .catch(() => {
+                            // بضع محاولات فاشلة متتالية (مش بالضرورة فشل حقيقي —
+                            // ممكن يكون تقطيع شبكة مؤقت)، بعد كده نبلغ المستخدم.
+                            failedPolls++;
+                            if (failedPolls >= 5) {
+                                clearInterval(pollTimer);
+                                Swal.fire('{{ __('dashboard.backups.index.error_title') }}', '{{ __('dashboard.backups.index.connection_lost_restore') }}', 'error');
                             }
-                        }, 300);
-                    }
+                        });
+                    }, 2000);
                 }
+
+
             }
 
             /** بيرسم كل الخطوات المعروفة لحد اللحظة دي من stepsMap. */
@@ -440,7 +423,7 @@
 
                 const keys = Object.keys(stepsMap);
                 if (keys.length === 0) {
-                    terminal.innerHTML = '<div class="restore-terminal-line running"><span class="restore-spinner"></span> جاري بدء العملية...</div>';
+                    terminal.innerHTML = '<div class="restore-terminal-line running"><span class="restore-spinner"></span> {{ __('dashboard.backups.index.starting_process') }}</div>';
                     return;
                 }
 
@@ -470,7 +453,7 @@
                     html += `<div class="restore-terminal-line ${cls}">
                                 <span class="restore-icon">${icon}</span>
                                 <span class="restore-label">${step.label}</span>
-                                ${step.status === 'done' ? '<span class="restore-done-tag">Done</span>' : ''}
+                                ${step.status === 'done' ? '<span class="restore-done-tag">{{ __('dashboard.backups.index.done') }}</span>' : ''}
                             </div>`;
                 });
 
