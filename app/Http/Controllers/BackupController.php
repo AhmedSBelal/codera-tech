@@ -135,50 +135,16 @@ class BackupController extends Controller
             }
 
             $backupSize = $disk->size($backup->path);
-            $tempDir = storage_path('backup-temp');
-            if (!File::exists($tempDir))
-                File::makeDirectory($tempDir, 0755, true);
 
-            $tempZipPath = $tempDir . '/preview_' . uniqid() . '.zip';
-            $remoteStream = $disk->readStream($backup->path);
-            if ($remoteStream === null || $remoteStream === false) {
-                return response()->json(['error' => __('dashboard.backups.controller.errors.file_not_found_actually')], 404);
+            // ✅ لو النسخة عندها db_size محفوظ (اتحسب وقت الإنشاء)، منستخدمهوش
+            // من الـ zip، ونكتفي بمسح الـ zip لحساب storage_size و file_count بس.
+            // لو مفيش (نسخة قديمة قبل التعديل)، نرجع للطريقة القديمة كاملة كـ fallback.
+            if ($backup->db_size !== null) {
+                $dbSize = (int) $backup->db_size;
+                [$fileCount, $storageSize] = $this->scanZipForStorageStats($disk, $backup->path);
+            } else {
+                [$dbSize, $storageSize, $fileCount] = $this->scanZipFully($disk, $backup->path);
             }
-
-            $localStream = fopen($tempZipPath, 'w+');
-            stream_copy_to_stream($remoteStream, $localStream);
-
-            fclose($localStream);
-            if (is_resource($remoteStream)) {
-                fclose($remoteStream);
-            }
-
-            $zip = new ZipArchive();
-            $dbSize = 0;
-            $fileCount = 0;
-            $storageSize = 0;
-
-            if ($zip->open($tempZipPath) === true) {
-                for ($i = 0; $i < $zip->numFiles; $i++) {
-                    $stat = $zip->statIndex($i);
-                    $filename = $stat['name'];
-                    $size = $stat['size'];
-
-                    if (str_ends_with($filename, '/'))
-                        continue;
-
-                    $fileCount++;
-                    if (str_contains($filename, 'db-dumps/')) {
-                        $dbSize += $size;
-                    } elseif (str_contains($filename, 'storage/') || str_contains($filename, 'files/')) {
-                        $storageSize += $size;
-                    }
-                }
-                $zip->close();
-            }
-
-            if (File::exists($tempZipPath))
-                File::delete($tempZipPath);
 
             if ($fileCount === 0) {
                 return response()->json(['error' => __('dashboard.backups.controller.errors.file_empty_or_corrupted')], 400);
@@ -246,6 +212,112 @@ class BackupController extends Controller
             Log::error('Preview Restore Error: ' . $e->getMessage());
             return response()->json(['error' => __('dashboard.backups.controller.errors.unexpected_failure') . $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * تنزيل الـ zip ومسحه لحساب storage_size و file_count بس
+     * (مستخدمة لما يكون db_size محفوظ مسبقاً على الـ backup نفسه).
+     *
+     * @return array{0: int, 1: int} [$fileCount, $storageSize]
+     */
+    private function scanZipForStorageStats($disk, string $backupPath): array
+    {
+        $tempZipPath = $this->downloadBackupToTemp($disk, $backupPath);
+
+        $fileCount = 0;
+        $storageSize = 0;
+
+        $zip = new ZipArchive();
+        if ($zip->open($tempZipPath) === true) {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $stat = $zip->statIndex($i);
+                $filename = $stat['name'];
+                $size = $stat['size'];
+
+                if (str_ends_with($filename, '/'))
+                    continue;
+
+                $fileCount++;
+                if (str_contains($filename, 'storage/') || str_contains($filename, 'files/')) {
+                    $storageSize += $size;
+                }
+            }
+            $zip->close();
+        }
+
+        if (File::exists($tempZipPath)) {
+            File::delete($tempZipPath);
+        }
+
+        return [$fileCount, $storageSize];
+    }
+
+    /**
+     * fallback: نفس المنطق القديم بالكامل (للنسخ القديمة اللي معهاش db_size محفوظ).
+     *
+     * @return array{0: int, 1: int, 2: int} [$dbSize, $storageSize, $fileCount]
+     */
+    private function scanZipFully($disk, string $backupPath): array
+    {
+        $tempZipPath = $this->downloadBackupToTemp($disk, $backupPath);
+
+        $dbSize = 0;
+        $fileCount = 0;
+        $storageSize = 0;
+
+        $zip = new ZipArchive();
+        if ($zip->open($tempZipPath) === true) {
+            for ($i = 0; $i < $zip->numFiles; $i++) {
+                $stat = $zip->statIndex($i);
+                $filename = $stat['name'];
+                $size = $stat['size'];
+
+                if (str_ends_with($filename, '/'))
+                    continue;
+
+                $fileCount++;
+                if (str_contains($filename, 'db-dumps/')) {
+                    $dbSize += $size;
+                } elseif (str_contains($filename, 'storage/') || str_contains($filename, 'files/')) {
+                    $storageSize += $size;
+                }
+            }
+            $zip->close();
+        }
+
+        if (File::exists($tempZipPath)) {
+            File::delete($tempZipPath);
+        }
+
+        return [$dbSize, $storageSize, $fileCount];
+    }
+
+    /**
+     * تنزيل ملف الباك أب من الـ disk لملف مؤقت محلي، وترجع مساره.
+     */
+    private function downloadBackupToTemp($disk, string $backupPath): string
+    {
+        $tempDir = storage_path('backup-temp');
+        if (!File::exists($tempDir)) {
+            File::makeDirectory($tempDir, 0755, true);
+        }
+
+        $tempZipPath = $tempDir . '/preview_' . uniqid() . '.zip';
+        $remoteStream = $disk->readStream($backupPath);
+
+        if ($remoteStream === null || $remoteStream === false) {
+            throw new \Exception(__('dashboard.backups.controller.errors.file_not_found_actually'));
+        }
+
+        $localStream = fopen($tempZipPath, 'w+');
+        stream_copy_to_stream($remoteStream, $localStream);
+
+        fclose($localStream);
+        if (is_resource($remoteStream)) {
+            fclose($remoteStream);
+        }
+
+        return $tempZipPath;
     }
 
 

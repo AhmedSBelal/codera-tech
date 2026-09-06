@@ -25,6 +25,9 @@ return new class extends Migration
             
             // حجم الملف بالبايت (نستخدم unsignedBigInteger لدعم الملفات أكبر من 2 جيجا)
             $table->unsignedBigInteger('size')->default(0)->comment('حجم الملف بالبايت');
+
+             // حجم قاعدة البيانات وقت أخذ النسخة (بنفس طريقة حساب information_schema)
+            $table->unsignedBigInteger('db_size')->nullable()->comment('حجم بيانات الداتابيز وقت النسخ (data_length + index_length)');
             
             // نوع النسخة (مثل: full, database_only, files_only)
             $table->string('type', 50)->default('full')->comment('نوع النسخة الاحتياطية');

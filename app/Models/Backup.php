@@ -17,6 +17,7 @@ class Backup extends Model
         'disk',
         'path',
         'size',
+        'db_size',
         'type',
         'status',
     ];

@@ -2,16 +2,17 @@
 
 namespace App\Jobs;
 
-use App\Models\Backup;
 use App\Enums\BackupStatus;
+use App\Models\Backup;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ProcessBackupJob implements ShouldQueue
 {
@@ -45,6 +46,15 @@ class ProcessBackupJob implements ShouldQueue
         }
 
         try {
+
+            // ✅ نجيب حجم قاعدة البيانات "قبل" ما نشغل backup:run
+            // (ده أدق حجم يعبّر عن اللي هيتاخد له نسخة فعلاً)
+            $dbName = config('database.connections.mysql.database');
+            $dbSizeQuery = DB::select(
+                "SELECT SUM(data_length + index_length) AS size FROM information_schema.tables WHERE table_schema = '{$dbName}'"
+            );
+            $dbSize = $dbSizeQuery[0]->size ?? 0;
+
             // تشغيل أمر النسخ الاحتياطي
             $result = Artisan::call('backup:run', [
                 '--filename' => $this->filename,
@@ -55,6 +65,7 @@ class ProcessBackupJob implements ShouldQueue
                 // ✅ نجاح تنفيذ أمر Artisan نفسه — ده مصدر الحقيقة الأساسي
                 $backupRecord->update([
                     'status' => BackupStatus::Completed,
+                    'db_size' => $dbSize,
                 ]);
 
                 // محاولة جلب حجم الملف فقط (بدون فشل العملية لو الملف اتأخر يظهر)

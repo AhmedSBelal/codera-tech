@@ -220,6 +220,11 @@ class RestoreBackupService
 
             // ═══ 6. حذف الجداول ═══
             $this->runStep('drop_tables', function () {
+
+                Artisan::call('down', [
+                    '--retry' => 60,
+                ]);
+
                 if (Schema::hasTable('backups')) {
                     $this->backupsTableSnapshot = DB::table('backups')
                         ->get()
@@ -275,6 +280,7 @@ class RestoreBackupService
                 Artisan::call('config:clear');
                 Artisan::call('view:clear');
                 $this->cleanupTempFiles(keepPreDropDump: false);
+                Artisan::call('up');
             });
 
             $elapsed = round(microtime(true) - $startedAt, 2);
@@ -324,6 +330,14 @@ class RestoreBackupService
             // ⚠️ لازم نحافظ على preDropDumpPath عند الفشل ومنمسحوش، عشان يفضل
             // آخر نسخة سليمة من الداتابيز موجودة لحد ما حد يتأكد ويمسحها يدوياً.
             $this->cleanupTempFiles(keepPreDropDump: true);
+
+            try {
+                Artisan::call('up');
+            } catch (\Throwable $upException) {
+                Log::critical(self::LOG_PREFIX . ' فشل إرجاع الموقع من maintenance mode بعد فشل الاسترجاع', [
+                    'error' => $upException->getMessage(),
+                ]);
+            }
 
             return $this->result('failed', $failureMessage);
         }
@@ -424,11 +438,18 @@ class RestoreBackupService
             throw new \Exception('تم تنفيذ أمر النسخ الاحتياطي الطارئ لكن الملف الناتج غير موجود أو فارغ.');
         }
 
+        $dbName = config('database.connections.mysql.database');
+        $dbSizeQuery = DB::select(
+            "SELECT SUM(data_length + index_length) AS size FROM information_schema.tables WHERE table_schema = '{$dbName}'"
+        );
+        $dbSize = $dbSizeQuery[0]->size ?? 0;
+
         Backup::create([
             'filename' => $filename,
             'disk' => $diskName,
             'path' => $filePath,
             'size' => $size,
+            'db_size' => $dbSize, 
             'type' => BackupType::Full,
             'status' => BackupStatus::Completed,
         ]);
