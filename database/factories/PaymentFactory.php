@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\PaymentMethod;
 use App\Models\GroupMember;
 use App\Models\Payment;
 use App\Models\User;
-use App\Enums\PaymentMethod;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

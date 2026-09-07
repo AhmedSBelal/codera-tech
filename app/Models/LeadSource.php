@@ -41,6 +41,6 @@ class LeadSource extends Model
 
     public function canBeDeleted(): bool
     {
-        return !$this->leads()->exists();
+        return ! $this->leads()->exists();
     }
 }

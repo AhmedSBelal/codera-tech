@@ -1,9 +1,9 @@
 <?php
 
 use App\Enums\Languages;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->longText('field_value');
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->unique(['branch_id', 'language', 'field_name']);
             $table->index(['branch_id', 'language']);
         });

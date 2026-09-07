@@ -15,8 +15,8 @@ class Installment extends Model
         'group_member_id',
         'installment_number',
         'due_amount',
-        'paid_amount',        
-        'remaining_amount', 
+        'paid_amount',
+        'remaining_amount',
         'due_on_lecture_number',
         'status',
         'paid_at',
@@ -24,11 +24,11 @@ class Installment extends Model
     ];
 
     protected $casts = [
-        'due_amount'        => 'decimal:2',
-        'paid_amount'       => 'decimal:2',
-        'remaining_amount'  => 'decimal:2',
-        'paid_at'           => 'datetime',
-        'status'            => InstallmentStatus::class,
+        'due_amount' => 'decimal:2',
+        'paid_amount' => 'decimal:2',
+        'remaining_amount' => 'decimal:2',
+        'paid_at' => 'datetime',
+        'status' => InstallmentStatus::class,
         'due_date' => 'date',
     ];
 
@@ -59,7 +59,7 @@ class Installment extends Model
     //     }
 
     //     $group = $this->groupMember?->group;  // ✅ Null-safe
-        
+
     //     if (!$group) {
     //         return null;
     //     }

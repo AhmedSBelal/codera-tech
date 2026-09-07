@@ -54,9 +54,9 @@ enum GroupMemberStatus: string
     // ✅ Badge HTML جاهز للاستخدام في الـ Blade
     public function badge(): string
     {
-        return '<span class="badge bg-' . $this->color() . '-lt text-' . $this->color() . '">' .
-               '<i class="ti ti-' . $this->icon() . ' me-1"></i>' .
-               $this->label() .
+        return '<span class="badge bg-'.$this->color().'-lt text-'.$this->color().'">'.
+               '<i class="ti ti-'.$this->icon().' me-1"></i>'.
+               $this->label().
                '</span>';
     }
 }

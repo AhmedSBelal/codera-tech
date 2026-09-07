@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
 use App\Models\EmailTemplate;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class EmailTemplateFactory extends Factory
 {
-
     protected $model = EmailTemplate::class;
 
     /**
@@ -25,29 +24,29 @@ class EmailTemplateFactory extends Factory
             'welcome' => [
                 'name' => 'Welcome Email',
                 'subject' => 'Welcome to {{app_name}}!',
-                'body' => 'Dear {{name}},\n\nWelcome to our platform! We\'re excited to have you on board.\n\nBest regards,\nThe Team'
+                'body' => 'Dear {{name}},\n\nWelcome to our platform! We\'re excited to have you on board.\n\nBest regards,\nThe Team',
             ],
             'notification' => [
                 'name' => 'System Notification',
                 'subject' => 'Important Update - {{subject}}',
-                'body' => 'Hello {{name}},\n\nWe wanted to inform you about an important update to our system.\n\n{{content}}\n\nThank you for your attention.\n\nBest regards,\nSupport Team'
+                'body' => 'Hello {{name}},\n\nWe wanted to inform you about an important update to our system.\n\n{{content}}\n\nThank you for your attention.\n\nBest regards,\nSupport Team',
             ],
             'newsletter' => [
                 'name' => 'Monthly Newsletter',
                 'subject' => '{{app_name}} Newsletter - {{month}} {{year}}',
-                'body' => 'Hello {{name}},\n\nHere\'s what\'s new this month:\n\n{{newsletter_content}}\n\nStay tuned for more updates!\n\nBest regards,\nThe {{app_name}} Team'
+                'body' => 'Hello {{name}},\n\nHere\'s what\'s new this month:\n\n{{newsletter_content}}\n\nStay tuned for more updates!\n\nBest regards,\nThe {{app_name}} Team',
             ],
             'reminder' => [
                 'name' => 'Friendly Reminder',
                 'subject' => 'Reminder: {{reminder_subject}}',
-                'body' => 'Hi {{name}},\n\nThis is a friendly reminder about {{reminder_content}}.\n\nPlease take action at your earliest convenience.\n\nThanks!\nThe Team'
+                'body' => 'Hi {{name}},\n\nThis is a friendly reminder about {{reminder_content}}.\n\nPlease take action at your earliest convenience.\n\nThanks!\nThe Team',
             ],
         ];
 
         $type = $this->faker->randomElement($templateTypes);
 
         return [
-            'name' => $type['name'] . ' - ' . $this->faker->word(),
+            'name' => $type['name'].' - '.$this->faker->word(),
             'subject' => $type['subject'],
             'body' => $type['body'],
             'is_active' => $this->faker->boolean(85), // 85% chance of being active

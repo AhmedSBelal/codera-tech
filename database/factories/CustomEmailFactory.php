@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
+use App\Enums\EmailPriority;
 use App\Enums\EmailStatus;
 use App\Models\CustomEmail;
-use App\Enums\EmailPriority;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class CustomEmailFactory extends Factory
 {
-
     protected $model = CustomEmail::class;
 
     /**
@@ -25,9 +24,9 @@ class CustomEmailFactory extends Factory
     {
         $recipientTypes = ['single', 'multiple', 'all'];
         $recipientType = $this->faker->randomElement($recipientTypes);
-        
+
         // Set recipient count based on type
-        $recipientCount = match($recipientType) {
+        $recipientCount = match ($recipientType) {
             'single' => 1,
             'multiple' => $this->faker->numberBetween(2, 10),
             'all' => $this->faker->numberBetween(20, 100),
@@ -60,8 +59,8 @@ class CustomEmailFactory extends Factory
         for ($i = 0; $i < $attachmentCount; $i++) {
             $extensions = ['pdf', 'doc', 'docx', 'txt', 'jpg', 'png'];
             $extension = $this->faker->randomElement($extensions);
-            $filename = $this->faker->word() . '.' . $extension;
-            
+            $filename = $this->faker->word().'.'.$extension;
+
             $mimeTypes = [
                 'pdf' => 'application/pdf',
                 'doc' => 'application/msword',
@@ -72,7 +71,7 @@ class CustomEmailFactory extends Factory
             ];
 
             $attachments[] = [
-                'path' => 'emails/attachments/' . $this->faker->uuid() . '/' . $filename,
+                'path' => 'emails/attachments/'.$this->faker->uuid().'/'.$filename,
                 'name' => $filename,
                 'mime' => $mimeTypes[$extension],
                 'size' => $this->faker->numberBetween(1024, 5242880), // 1KB to 5MB
@@ -159,5 +158,4 @@ class CustomEmailFactory extends Factory
             'attachments' => null,
         ]);
     }
-    
 }

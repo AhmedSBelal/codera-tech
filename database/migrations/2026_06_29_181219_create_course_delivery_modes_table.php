@@ -13,31 +13,31 @@ return new class extends Migration
     {
         Schema::create('course_delivery_modes', function (Blueprint $table) {
             $table->id();
- 
+
             $table->foreignId('course_id')
                 ->constrained('courses')
                 ->cascadeOnDelete();
- 
+
             // Validated against App\Enums\DeliveryMode at the application layer.
             // Kept as a plain string (not a native MySQL ENUM) so new modes
             // can be added without a schema migration.
             $table->string('mode', 32);
- 
+
             $table->decimal('price', 12, 2);
- 
+
             $table->unsignedSmallInteger('installments_count')->default(1);
- 
+
             $table->boolean('is_active')->default(true);
- 
+
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
- 
+
             $table->timestamps();
             $table->softDeletes();
- 
+
             // A course cannot have two rows for the same delivery mode at once.
             $table->unique(['course_id', 'mode']);
- 
+
             $table->index(['course_id', 'is_active']);
 
             $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');

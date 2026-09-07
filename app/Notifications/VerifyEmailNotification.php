@@ -4,7 +4,6 @@ namespace App\Notifications;
 
 use Illuminate\Auth\Notifications\VerifyEmail as BaseVerifyEmail;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -14,6 +13,7 @@ use Illuminate\Support\Facades\URL;
 class VerifyEmailNotification extends BaseVerifyEmail
 {
     use Queueable;
+
     protected $tempPassword = 'password';
 
     /**
@@ -75,7 +75,7 @@ class VerifyEmailNotification extends BaseVerifyEmail
                 ->line('You should change this password after your first login.');
         }
 
-        $mailMessage->line('This verification link will expire in ' . config('auth.verification.expire', 60) . ' minutes.')
+        $mailMessage->line('This verification link will expire in '.config('auth.verification.expire', 60).' minutes.')
             ->line('If you did not request an account creation, no further action is required and you can safely ignore this email.')
             ->salutation("Best regards, The {$appName} Team");
 
@@ -99,7 +99,6 @@ class VerifyEmailNotification extends BaseVerifyEmail
             ]
         );
     }
-
 
     /**
      * Get the array representation of the notification.

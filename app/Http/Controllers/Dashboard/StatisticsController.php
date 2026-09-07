@@ -38,14 +38,14 @@ class StatisticsController extends Controller
         abort_unless(auth()->user()->can(\App\Enums\Permission::VIEW_DASHBOARD->value), 403);
 
         return view('dashboard.index', [
-            'groups'     => $this->groupsStats(),
-            'courses'    => $this->coursesStats(),
-            'students'   => $this->studentsStats(),
-            'leads'      => $this->leadsStats(),
-            'financial'  => $this->financialStats(),
+            'groups' => $this->groupsStats(),
+            'courses' => $this->coursesStats(),
+            'students' => $this->studentsStats(),
+            'leads' => $this->leadsStats(),
+            'financial' => $this->financialStats(),
             'attendance' => $this->attendanceStats(),
-            'branches'   => $this->branchesStats(),
-            'staff'      => $this->staffStats(),
+            'branches' => $this->branchesStats(),
+            'staff' => $this->staffStats(),
         ]);
     }
 
@@ -93,16 +93,16 @@ class StatisticsController extends Controller
             ->pluck('total', 'month');
 
         return [
-            'total'                 => $total,
-            'online'                => (int) $byDeliveryMode->get('online', 0),
-            'offline'               => (int) $byDeliveryMode->get('offline', 0),
-            'hybrid'                => (int) $byDeliveryMode->get('hybrid', 0),
-            'by_status'             => $byStatus,
-            'avg_per_month'         => $avgGroupsPerMonth,
+            'total' => $total,
+            'online' => (int) $byDeliveryMode->get('online', 0),
+            'offline' => (int) $byDeliveryMode->get('offline', 0),
+            'hybrid' => (int) $byDeliveryMode->get('hybrid', 0),
+            'by_status' => $byStatus,
+            'avg_per_month' => $avgGroupsPerMonth,
             'avg_members_per_group' => $avgMembersPerGroup,
-            'biggest_group'         => $biggestGroup,
-            'capacity_utilization'  => $capacityUtilization,
-            'per_month_trend'       => $groupsPerMonth,
+            'biggest_group' => $biggestGroup,
+            'capacity_utilization' => $capacityUtilization,
+            'per_month_trend' => $groupsPerMonth,
         ];
     }
 
@@ -127,10 +127,10 @@ class StatisticsController extends Controller
             ->get();
 
         return [
-            'top_earning'   => $topEarning,
-            'most_popular'  => $mostPopular,
-            'total'         => Course::count(),
-            'active'        => Course::where('is_active', true)->count(),
+            'top_earning' => $topEarning,
+            'most_popular' => $mostPopular,
+            'total' => Course::count(),
+            'active' => Course::where('is_active', true)->count(),
         ];
     }
 
@@ -143,10 +143,10 @@ class StatisticsController extends Controller
         $avgAge = $ages->avg();
 
         $ageBuckets = [
-            'اقل من 18'  => $ages->filter(fn ($a) => $a < 18)->count(),
-            '18 - 24'    => $ages->filter(fn ($a) => $a >= 18 && $a <= 24)->count(),
-            '25 - 34'    => $ages->filter(fn ($a) => $a >= 25 && $a <= 34)->count(),
-            '35 فأكثر'   => $ages->filter(fn ($a) => $a >= 35)->count(),
+            'اقل من 18' => $ages->filter(fn ($a) => $a < 18)->count(),
+            '18 - 24' => $ages->filter(fn ($a) => $a >= 18 && $a <= 24)->count(),
+            '25 - 34' => $ages->filter(fn ($a) => $a >= 25 && $a <= 34)->count(),
+            '35 فأكثر' => $ages->filter(fn ($a) => $a >= 35)->count(),
         ];
 
         $newPerMonth = Student::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
@@ -156,11 +156,11 @@ class StatisticsController extends Controller
             ->pluck('total', 'month');
 
         return [
-            'total'        => $total,
-            'active'       => $active,
-            'avg_age'      => round($avgAge ?? 0, 1),
-            'age_buckets'  => $ageBuckets,
-            'new_per_month'=> $newPerMonth,
+            'total' => $total,
+            'active' => $active,
+            'avg_age' => round($avgAge ?? 0, 1),
+            'age_buckets' => $ageBuckets,
+            'new_per_month' => $newPerMonth,
         ];
     }
 
@@ -180,11 +180,11 @@ class StatisticsController extends Controller
         $conversionRate = $total > 0 ? round(($converted / $total) * 100, 1) : 0;
 
         return [
-            'total'            => $total,
-            'by_status'        => $byStatus,
-            'by_source'        => $bySource,
-            'converted'        => $converted,
-            'conversion_rate'  => $conversionRate,
+            'total' => $total,
+            'by_status' => $byStatus,
+            'by_source' => $bySource,
+            'converted' => $converted,
+            'conversion_rate' => $conversionRate,
         ];
     }
 
@@ -210,10 +210,10 @@ class StatisticsController extends Controller
             ->count();
 
         return [
-            'total_revenue'        => $totalRevenue,
-            'revenue_this_month'   => $revenueThisMonth,
-            'monthly_trend'        => $monthlyTrend,
-            'outstanding'          => $outstanding,
+            'total_revenue' => $totalRevenue,
+            'revenue_this_month' => $revenueThisMonth,
+            'monthly_trend' => $monthlyTrend,
+            'outstanding' => $outstanding,
             'overdue_installments' => $overdueCount,
         ];
     }
@@ -228,10 +228,10 @@ class StatisticsController extends Controller
         $rate = $total > 0 ? round(($present / $total) * 100, 1) : 0;
 
         return [
-            'total_records'   => $total,
-            'present'         => $present,
-            'late'            => $late,
-            'absent'          => $absent,
+            'total_records' => $total,
+            'present' => $present,
+            'late' => $late,
+            'absent' => $absent,
             'attendance_rate' => $rate,
         ];
     }
@@ -241,7 +241,7 @@ class StatisticsController extends Controller
         return Branch::withCount('groups')
             ->get()
             ->map(fn ($b) => [
-                'slug'         => $b->slug,
+                'slug' => $b->slug,
                 'groups_count' => $b->groups_count,
             ])
             ->toArray();
@@ -251,9 +251,9 @@ class StatisticsController extends Controller
     {
         // عدد المستخدمين اللي عندهم دور تدريسي (اختياري - غيّرها حسب الـ roles بتاعتك)
         return [
-            'total_users'      => User::count(),
-            'active_users'     => User::where('is_active', true)->count(),
-            'instructors'      => Group::whereNotNull('assigned_instructor_id')
+            'total_users' => User::count(),
+            'active_users' => User::where('is_active', true)->count(),
+            'instructors' => Group::whereNotNull('assigned_instructor_id')
                 ->distinct('assigned_instructor_id')
                 ->count('assigned_instructor_id'),
         ];

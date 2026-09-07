@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MarketingCampaignStatus;
-use App\Models\Payment; // ✅ إضافة هذا السطر ضروري
+// ✅ إضافة هذا السطر ضروري
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -59,7 +59,7 @@ class MarketingCampaign extends Model
 
     // ✅ ملاحظة: دوال Accessors التالية ممتازة لاستخدامها في صفحة الـ Show
     // لكن في صفحة الـ Index، نحن نستخدم withSum في الـ Controller للأداء الأفضل.
-    
+
     public function getTotalSpentAttribute(): float
     {
         return $this->expenses()->sum('amount');
@@ -80,7 +80,10 @@ class MarketingCampaign extends Model
     public function getRoiPercentageAttribute(): float
     {
         $spent = $this->total_spent;
-        if ($spent == 0) return 0;
+        if ($spent == 0) {
+            return 0;
+        }
+
         return round((($this->generated_revenue - $spent) / $spent) * 100, 2);
     }
 }

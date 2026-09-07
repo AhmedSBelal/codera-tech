@@ -17,7 +17,7 @@ enum PaymentMethod: string
 
     public function label(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Cash => 'نقداً',
             self::VodafoneCash => 'فودافون كاش',
             self::OrangeCash => 'أورانج كاش',
@@ -33,7 +33,7 @@ enum PaymentMethod: string
 
     public function icon(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Cash => 'cash',
             self::VodafoneCash => 'device-mobile',
             self::OrangeCash => 'device-mobile',
@@ -49,7 +49,7 @@ enum PaymentMethod: string
 
     public function color(): string
     {
-        return match($this) {
+        return match ($this) {
             self::Cash => 'success',
             self::VodafoneCash => 'danger',
             self::OrangeCash => 'warning',
@@ -74,6 +74,7 @@ enum PaymentMethod: string
         foreach (self::cases() as $case) {
             $labels[$case->value] = $case->label();
         }
+
         return $labels;
     }
 }

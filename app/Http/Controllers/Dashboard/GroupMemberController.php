@@ -280,7 +280,6 @@
 //             ? ($validated['installments_count'] ?? $deliveryMode->installments_count)
 //             : 1;
 
-
 //         // لو عندك عمود max فعلاً بعد ما تضيفه:
 //         // if ($installmentsCount > $deliveryMode->max_installments_count) { ... }
 
@@ -444,7 +443,6 @@
 //                 ->with('error', __('dashboard.groups.members.enrollment_failed') . ': ' . $e->getMessage());
 //         }
 //     }
-
 
 //     /**
 //      * Display the specified member (enrollment) details.
@@ -649,8 +647,6 @@
 //     }
 // }
 
-
-
 namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\GroupMemberStatus;
@@ -667,18 +663,16 @@ use Illuminate\Support\Facades\DB;
 
 class GroupMemberController extends Controller
 {
-    public function __construct(protected PaymentService $paymentService)
-    {
-    }
+    public function __construct(protected PaymentService $paymentService) {}
 
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_GROUP_MEMBERS->value, only: ['index', 'show']),
-            new Middleware('can:' . Permission::CREATE_GROUP_MEMBERS->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_GROUP_MEMBERS->value, only: ['edit', 'update']),
-            new Middleware('can:' . Permission::DELETE_GROUP_MEMBERS->value, only: ['destroy']),
-            new Middleware('can:' . Permission::SUSPEND_GROUP_MEMBERS->value, only: ['toggleStatus']),
+            new Middleware('can:'.Permission::VIEW_GROUP_MEMBERS->value, only: ['index', 'show']),
+            new Middleware('can:'.Permission::CREATE_GROUP_MEMBERS->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_GROUP_MEMBERS->value, only: ['edit', 'update']),
+            new Middleware('can:'.Permission::DELETE_GROUP_MEMBERS->value, only: ['destroy']),
+            new Middleware('can:'.Permission::SUSPEND_GROUP_MEMBERS->value, only: ['toggleStatus']),
         ];
     }
 
@@ -750,7 +744,7 @@ class GroupMemberController extends Controller
         $sortOrder = $request->get('sort_order', 'desc');
 
         $allowedSorts = ['joined_at', 'total_cost', 'status', 'student_name'];
-        if (!in_array($sortBy, $allowedSorts)) {
+        if (! in_array($sortBy, $allowedSorts)) {
             $sortBy = 'joined_at';
         }
 
@@ -904,7 +898,7 @@ class GroupMemberController extends Controller
             ->where('is_active', true)
             ->first();
 
-        if (!$deliveryMode) {
+        if (! $deliveryMode) {
             return back()->with('error', __('dashboard.groups.members.delivery_mode_not_available'));
         }
 
@@ -919,7 +913,7 @@ class GroupMemberController extends Controller
             $now = now();
 
             $isActive = function ($discount) use ($now) {
-                if (!$discount->is_active) {
+                if (! $discount->is_active) {
                     return false;
                 }
                 if ($discount->valid_from && $discount->valid_from->gt($now)) {
@@ -974,7 +968,7 @@ class GroupMemberController extends Controller
             // ✅ تسجيل الدفعة الأولى (لو المستخدم فعّل "Record a payment
             // received now") عن طريق الـ Service - نفس المسار اللي أي
             // دفعة تانية في السيستم هتعدي منه
-            if (!empty($validated['payment']['amount']) && $validated['payment']['amount'] > 0) {
+            if (! empty($validated['payment']['amount']) && $validated['payment']['amount'] > 0) {
                 $receiptPath = null;
 
                 if ($request->hasFile('payment.receipt_image')) {
@@ -1006,7 +1000,7 @@ class GroupMemberController extends Controller
 
             return back()
                 ->withInput()
-                ->with('error', __('dashboard.groups.members.enrollment_failed') . ': ' . $e->getMessage());
+                ->with('error', __('dashboard.groups.members.enrollment_failed').': '.$e->getMessage());
         }
     }
 
@@ -1173,7 +1167,7 @@ class GroupMemberController extends Controller
 
             return back()
                 ->withInput()
-                ->with('error', __('dashboard.groups.members.update_failed') . ': ' . $e->getMessage());
+                ->with('error', __('dashboard.groups.members.update_failed').': '.$e->getMessage());
         }
     }
 

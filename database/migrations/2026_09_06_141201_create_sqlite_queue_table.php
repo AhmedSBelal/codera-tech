@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-
     protected $connection = 'sqlite_queue';
+
     /**
      * Run the migrations.
      */
@@ -15,7 +15,7 @@ return new class extends Migration
     {
         // إنشاء ملف الـ SQLite لو مش موجود
         $dbFile = config('database.connections.sqlite_queue.database');
-        if (!file_exists($dbFile)) {
+        if (! file_exists($dbFile)) {
             touch($dbFile);
         }
 

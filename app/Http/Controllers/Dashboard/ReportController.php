@@ -2,16 +2,14 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-
-use App\Models\Group;
-use App\Models\Expense;
-use App\Models\Payment;
-use App\Models\GroupMember;
-use App\Models\Installment;
-use Illuminate\Http\Request;
 use App\Enums\InstallmentStatus;
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Models\Expense;
+use App\Models\Group;
+use App\Models\GroupMember;
+use App\Models\Payment;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ReportController extends Controller
 {
@@ -53,7 +51,7 @@ class ReportController extends Controller
     public function instructorEarnings($groupId): JsonResponse
     {
         $group = Group::with(['members', 'lectures'])->findOrFail($groupId);
-        
+
         // Total payments received for this group
         $totalPayments = Payment::whereHas('groupMember', function ($query) use ($groupId) {
             $query->where('group_id', $groupId);
@@ -77,7 +75,7 @@ class ReportController extends Controller
     public function groupProfit($groupId): JsonResponse
     {
         $group = Group::with(['members', 'lectures', 'branch'])->findOrFail($groupId);
-        
+
         // Revenue from this group
         $revenue = Payment::whereHas('groupMember', function ($query) use ($groupId) {
             $query->where('group_id', $groupId);
@@ -94,7 +92,7 @@ class ReportController extends Controller
         // General expenses for this branch during the course period
         $courseStartDate = $group->start_date;
         $courseEndDate = $group->end_date;
-        
+
         $generalExpenses = Expense::where('branch_id', $group->branch_id)
             ->whereBetween('expense_date', [$courseStartDate, $courseEndDate])
             ->sum('amount');
@@ -114,7 +112,7 @@ class ReportController extends Controller
     public function branchFinancials($branchId): JsonResponse
     {
         $branch = \App\Models\Branch::findOrFail($branchId);
-        
+
         // Expected collections
         $expectedCollections = GroupMember::whereHas('group', function ($query) use ($branchId) {
             $query->where('branch_id', $branchId);
@@ -133,7 +131,7 @@ class ReportController extends Controller
         // Calculate profit/loss
         $profitLoss = 0;
         $groups = Group::where('branch_id', $branchId)->get();
-        
+
         foreach ($groups as $group) {
             $revenue = Payment::whereHas('groupMember', function ($query) use ($group) {
                 $query->where('group_id', $group->id);

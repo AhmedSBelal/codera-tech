@@ -3,9 +3,8 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\InstructorPayment;
 use App\Models\Group;
-use App\Models\User;
+use App\Models\InstructorPayment;
 use Illuminate\Http\Request;
 
 class InstructorPaymentController extends Controller
@@ -16,7 +15,7 @@ class InstructorPaymentController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('instructor', fn($q) => $q->where('name', 'like', "%{$search}%"));
+            $query->whereHas('instructor', fn ($q) => $q->where('name', 'like', "%{$search}%"));
         }
 
         if ($request->filled('status')) {

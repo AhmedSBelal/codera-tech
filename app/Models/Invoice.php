@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Invoice extends Model
 {
@@ -76,10 +76,10 @@ class Invoice extends Model
         $lastInvoice = self::whereYear('created_at', $year)
             ->orderBy('id', 'desc')
             ->first();
-        
+
         $number = $lastInvoice ? (intval(substr($lastInvoice->invoice_number, -4)) + 1) : 1;
-        
-        return 'INV-' . $year . '-' . str_pad($number, 4, '0', STR_PAD_LEFT);
+
+        return 'INV-'.$year.'-'.str_pad($number, 4, '0', STR_PAD_LEFT);
     }
 
     // ✅ تحديث حالة الفاتورة

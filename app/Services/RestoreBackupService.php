@@ -44,6 +44,7 @@ class RestoreBackupService
      * لأننا هنمسح كل جداول الداتابيز في خطوة drop_tables.
      */
     public const CACHE_STORE = 'restore';
+
     public const LOCK_KEY = 'restore_in_progress';
 
     /**
@@ -63,7 +64,9 @@ class RestoreBackupService
     protected ?\Closure $onStepUpdate = null;
 
     protected ?string $extractPath = null;
+
     protected ?string $zipPath = null;
+
     protected ?string $tempDir = null;
 
     /** مسار الـ SQL dump المأخوذ من الداتابيز الحالية قبل drop_tables. */
@@ -94,14 +97,14 @@ class RestoreBackupService
     /** قائمة الخطوات بالترتيب — تُستخدم فقط في بناء رسالة الحالة المرجعة للـ Controller. */
     protected array $steps = [
         'emergency_backup' => 'إنشاء نسخة احتياطية طارئة من الوضع الحالي',
-        'download'         => 'تنزيل ملف النسخة الاحتياطية',
-        'extract'          => 'فك ضغط الملف',
-        'verify'           => 'التحقق من سلامة نسخة قاعدة البيانات',
-        'pre_drop_dump'    => 'أخذ نسخة أمان فورية من قاعدة البيانات الحالية',
-        'drop_tables'      => 'حذف الجداول الحالية',
-        'import_db'        => 'استيراد قاعدة البيانات',
-        'restore_files'    => 'استعادة الملفات',
-        'cleanup'          => 'تنظيف الملفات المؤقتة',
+        'download' => 'تنزيل ملف النسخة الاحتياطية',
+        'extract' => 'فك ضغط الملف',
+        'verify' => 'التحقق من سلامة نسخة قاعدة البيانات',
+        'pre_drop_dump' => 'أخذ نسخة أمان فورية من قاعدة البيانات الحالية',
+        'drop_tables' => 'حذف الجداول الحالية',
+        'import_db' => 'استيراد قاعدة البيانات',
+        'restore_files' => 'استعادة الملفات',
+        'cleanup' => 'تنظيف الملفات المؤقتة',
     ];
 
     protected array $stepsState = [];
@@ -130,19 +133,20 @@ class RestoreBackupService
             $this->stepsState[$key] = 'pending';
         }
 
-        Log::info(self::LOG_PREFIX . ' ══════════════════════════════════════════');
-        Log::info(self::LOG_PREFIX . ' بدء عملية استرجاع النسخة الاحتياطية (sync)', [
+        Log::info(self::LOG_PREFIX.' ══════════════════════════════════════════');
+        Log::info(self::LOG_PREFIX.' بدء عملية استرجاع النسخة الاحتياطية (sync)', [
             'backup_id' => $this->backupId,
         ]);
 
         $backup = Backup::find($this->backupId);
 
-        if (!$backup || $backup->status !== BackupStatus::Completed) {
-            Log::error(self::LOG_PREFIX . ' فشل مبكر: النسخة الاحتياطية غير موجودة أو غير مكتملة', [
+        if (! $backup || $backup->status !== BackupStatus::Completed) {
+            Log::error(self::LOG_PREFIX.' فشل مبكر: النسخة الاحتياطية غير موجودة أو غير مكتملة', [
                 'backup_id' => $this->backupId,
                 'found' => (bool) $backup,
                 'status' => $backup?->status?->value,
             ]);
+
             return $this->result('failed', 'النسخة الاحتياطية غير موجودة أو غير مكتملة.');
         }
 
@@ -151,9 +155,9 @@ class RestoreBackupService
         $this->tempDir = storage_path('restore-temp');
 
         try {
-            if (!File::exists($this->tempDir)) {
+            if (! File::exists($this->tempDir)) {
                 File::makeDirectory($this->tempDir, 0755, true);
-                Log::info(self::LOG_PREFIX . ' تم إنشاء المجلد المؤقت', ['path' => $this->tempDir]);
+                Log::info(self::LOG_PREFIX.' تم إنشاء المجلد المؤقت', ['path' => $this->tempDir]);
             }
 
             // ═══ 1. نسخة طوارئ كاملة (ملفات + قاعدة بيانات) ═══
@@ -161,20 +165,20 @@ class RestoreBackupService
 
             // ═══ 2. تنزيل الملف ═══
             $this->runStep('download', function () use ($backup) {
-                $this->zipPath = $this->tempDir . '/restore_' . uniqid() . '.zip';
+                $this->zipPath = $this->tempDir.'/restore_'.uniqid().'.zip';
                 $this->downloadToLocal($backup->disk, $backup->path, $this->zipPath);
 
-                if (!File::exists($this->zipPath) || File::size($this->zipPath) === 0) {
+                if (! File::exists($this->zipPath) || File::size($this->zipPath) === 0) {
                     throw new \Exception('فشل تنزيل ملف النسخة الاحتياطية أو الملف فارغ.');
                 }
             });
 
             // ═══ 3. فك الضغط ═══
             $this->runStep('extract', function () {
-                $this->extractPath = $this->tempDir . '/extract_' . uniqid();
+                $this->extractPath = $this->tempDir.'/extract_'.uniqid();
                 File::makeDirectory($this->extractPath, 0755, true);
 
-                $zip = new ZipArchive();
+                $zip = new ZipArchive;
                 if ($zip->open($this->zipPath) !== true) {
                     throw new \Exception('تعذر فتح ملف الأرشيف (Zip). قد يكون الملف تالفاً.');
                 }
@@ -189,7 +193,7 @@ class RestoreBackupService
             $this->runStep('verify', function () use (&$dbDumpFile, &$storageExtractPath) {
                 $dbDumpsPath = $this->findDirectoryRecursively($this->extractPath, 'db-dumps');
 
-                if (!$dbDumpsPath) {
+                if (! $dbDumpsPath) {
                     throw new \Exception('النسخة الاحتياطية لا تحتوي على نسخة من قاعدة البيانات (مجلد db-dumps غير موجود) — تم إيقاف الاسترجاع لحماية البيانات الحالية.');
                 }
 
@@ -200,19 +204,19 @@ class RestoreBackupService
                     }
                 }
 
-                if (!$dbDumpFile || !File::exists($dbDumpFile) || File::size($dbDumpFile) === 0) {
+                if (! $dbDumpFile || ! File::exists($dbDumpFile) || File::size($dbDumpFile) === 0) {
                     throw new \Exception('ملف نسخة قاعدة البيانات غير موجود أو فارغ — تم إيقاف الاسترجاع لحماية البيانات الحالية.');
                 }
 
                 $storageExtractPath = $this->findDirectoryRecursively($this->extractPath, 'storage');
-                if (!$storageExtractPath || !File::isDirectory($storageExtractPath . '/app')) {
+                if (! $storageExtractPath || ! File::isDirectory($storageExtractPath.'/app')) {
                     throw new \Exception('النسخة الاحتياطية لا تحتوي على مجلد storage/app المتوقع — تم إيقاف الاسترجاع لحماية البيانات الحالية.');
                 }
             });
 
             // ═══ 5. SQL dump فوري من الداتابيز الحالية قبل حذفها ═══
             $this->runStep('pre_drop_dump', function () use ($backup) {
-                $this->preDropDumpPath = $this->tempDir . '/pre_drop_' . uniqid() . '.sql';
+                $this->preDropDumpPath = $this->tempDir.'/pre_drop_'.uniqid().'.sql';
                 $this->dumpCurrentDatabase($this->preDropDumpPath);
 
                 $this->preDropDumpRemotePath = $this->uploadPreDropDumpToDisk($backup->disk, $this->preDropDumpPath);
@@ -231,7 +235,7 @@ class RestoreBackupService
                         ->map(fn ($row) => (array) $row)
                         ->all();
 
-                    Log::info(self::LOG_PREFIX . ' تم أخذ صورة من جدول backups قبل الحذف', [
+                    Log::info(self::LOG_PREFIX.' تم أخذ صورة من جدول backups قبل الحذف', [
                         'rows_count' => count($this->backupsTableSnapshot),
                     ]);
                 }
@@ -262,7 +266,7 @@ class RestoreBackupService
             // ═══ 8. استعادة الملفات (Swap بدل Copy فوق الموجود) ═══
             $this->runStep('restore_files', function () use ($storageExtractPath) {
                 try {
-                    $this->swapStorageApp($storageExtractPath . '/app');
+                    $this->swapStorageApp($storageExtractPath.'/app');
                 } catch (\Throwable $storageException) {
                     // ⚠️ الداتابيز اتستوردت بنجاح في الخطوة اللي قبل كده، لكن
                     // استبدال الملفات فشل. لو سبنا الحال كده هيبقى عندنا:
@@ -284,11 +288,11 @@ class RestoreBackupService
             });
 
             $elapsed = round(microtime(true) - $startedAt, 2);
-            Log::info(self::LOG_PREFIX . ' ✅ اكتملت عملية الاسترجاع بنجاح', [
+            Log::info(self::LOG_PREFIX.' ✅ اكتملت عملية الاسترجاع بنجاح', [
                 'backup_id' => $this->backupId,
                 'elapsed_seconds' => $elapsed,
             ]);
-            Log::info(self::LOG_PREFIX . ' ══════════════════════════════════════════');
+            Log::info(self::LOG_PREFIX.' ══════════════════════════════════════════');
 
             return $this->result('completed', 'تم استرجاع النسخة الاحتياطية بنجاح.');
 
@@ -299,19 +303,19 @@ class RestoreBackupService
                 }
             }
 
-            $failureMessage = 'فشل الاسترجاع: ' . $e->getMessage();
+            $failureMessage = 'فشل الاسترجاع: '.$e->getMessage();
 
             if ($this->preDropDumpPath) {
                 $failureMessage .= ' | نسخة الأمان الفورية من قاعدة البيانات (قبل الحذف) متاحة محلياً في: '
-                    . $this->preDropDumpPath;
+                    .$this->preDropDumpPath;
                 if ($this->preDropDumpRemotePath) {
-                    $failureMessage .= ' وأيضاً على الـ disk في: ' . $this->preDropDumpRemotePath;
+                    $failureMessage .= ' وأيضاً على الـ disk في: '.$this->preDropDumpRemotePath;
                 }
             }
 
             $elapsed = round(microtime(true) - $startedAt, 2);
 
-            Log::error(self::LOG_PREFIX . ' ❌ فشلت عملية الاسترجاع', [
+            Log::error(self::LOG_PREFIX.' ❌ فشلت عملية الاسترجاع', [
                 'backup_id' => $this->backupId,
                 'elapsed_seconds' => $elapsed,
                 'message' => $failureMessage,
@@ -325,7 +329,7 @@ class RestoreBackupService
                 'storage_swapped' => $this->storageSwapped,
                 'steps_state' => $this->stepsState,
             ]);
-            Log::error(self::LOG_PREFIX . ' ══════════════════════════════════════════');
+            Log::error(self::LOG_PREFIX.' ══════════════════════════════════════════');
 
             // ⚠️ لازم نحافظ على preDropDumpPath عند الفشل ومنمسحوش، عشان يفضل
             // آخر نسخة سليمة من الداتابيز موجودة لحد ما حد يتأكد ويمسحها يدوياً.
@@ -334,7 +338,7 @@ class RestoreBackupService
             try {
                 Artisan::call('up');
             } catch (\Throwable $upException) {
-                Log::critical(self::LOG_PREFIX . ' فشل إرجاع الموقع من maintenance mode بعد فشل الاسترجاع', [
+                Log::critical(self::LOG_PREFIX.' فشل إرجاع الموقع من maintenance mode بعد فشل الاسترجاع', [
                     'error' => $upException->getMessage(),
                 ]);
             }
@@ -358,7 +362,7 @@ class RestoreBackupService
         $label = $this->steps[$key] ?? $key;
         $stepStartedAt = microtime(true);
 
-        Log::info(self::LOG_PREFIX . " ▶ START step={$key} ({$label})", [
+        Log::info(self::LOG_PREFIX." ▶ START step={$key} ({$label})", [
             'backup_id' => $this->backupId,
         ]);
 
@@ -375,7 +379,7 @@ class RestoreBackupService
         $this->stepsState[$key] = 'done';
         $elapsed = round(microtime(true) - $stepStartedAt, 2);
 
-        Log::info(self::LOG_PREFIX . " ✔ DONE  step={$key} ({$label})", [
+        Log::info(self::LOG_PREFIX." ✔ DONE  step={$key} ({$label})", [
             'backup_id' => $this->backupId,
             'elapsed_seconds' => $elapsed,
         ]);
@@ -414,10 +418,10 @@ class RestoreBackupService
 
     protected function createEmergencyBackup(string $diskName): void
     {
-        $filename = 'emergency-' . now()->format('Y-m-d-His') . '.zip';
-        $filePath = config('backup.backup.name') . '/' . $filename;
+        $filename = 'emergency-'.now()->format('Y-m-d-His').'.zip';
+        $filePath = config('backup.backup.name').'/'.$filename;
 
-        Log::info(self::LOG_PREFIX . ' جاري تشغيل أمر backup:run لإنشاء نسخة طوارئ', [
+        Log::info(self::LOG_PREFIX.' جاري تشغيل أمر backup:run لإنشاء نسخة طوارئ', [
             'disk' => $diskName,
             'filename' => $filename,
         ]);
@@ -428,13 +432,13 @@ class RestoreBackupService
         ]);
 
         if ($result !== 0) {
-            throw new \Exception('فشل إنشاء النسخة الاحتياطية الطارئة قبل الاسترجاع. (exit code: ' . $result . ')');
+            throw new \Exception('فشل إنشاء النسخة الاحتياطية الطارئة قبل الاسترجاع. (exit code: '.$result.')');
         }
 
         $disk = Storage::disk($diskName);
         $size = $disk->exists($filePath) ? $disk->size($filePath) : 0;
 
-        if (!$disk->exists($filePath) || $size === 0) {
+        if (! $disk->exists($filePath) || $size === 0) {
             throw new \Exception('تم تنفيذ أمر النسخ الاحتياطي الطارئ لكن الملف الناتج غير موجود أو فارغ.');
         }
 
@@ -449,12 +453,12 @@ class RestoreBackupService
             'disk' => $diskName,
             'path' => $filePath,
             'size' => $size,
-            'db_size' => $dbSize, 
+            'db_size' => $dbSize,
             'type' => BackupType::Full,
             'status' => BackupStatus::Completed,
         ]);
 
-        Log::info(self::LOG_PREFIX . ' تم إنشاء نسخة الطوارئ بنجاح', [
+        Log::info(self::LOG_PREFIX.' تم إنشاء نسخة الطوارئ بنجاح', [
             'path' => $filePath,
             'size_bytes' => $size,
         ]);
@@ -468,7 +472,7 @@ class RestoreBackupService
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         $tables = DB::select('SHOW TABLES');
-        Log::info(self::LOG_PREFIX . ' عدد الجداول المطلوب حذفها', ['count' => count($tables)]);
+        Log::info(self::LOG_PREFIX.' عدد الجداول المطلوب حذفها', ['count' => count($tables)]);
         foreach ($tables as $table) {
             $tableName = array_values((array) $table)[0];
             DB::statement("DROP TABLE IF EXISTS `$tableName`");
@@ -491,7 +495,7 @@ class RestoreBackupService
      */
     protected function rollbackDatabase(\Throwable $originalException, string $contextLabel): never
     {
-        Log::error(self::LOG_PREFIX . " فشل: {$contextLabel}، جاري محاولة استرجاع الداتابيز السابقة تلقائياً (rollback)", [
+        Log::error(self::LOG_PREFIX." فشل: {$contextLabel}، جاري محاولة استرجاع الداتابيز السابقة تلقائياً (rollback)", [
             'backup_id' => $this->backupId,
             'error' => $originalException->getMessage(),
         ]);
@@ -500,17 +504,17 @@ class RestoreBackupService
             $this->dropAllTables();
             $this->importDatabase($this->preDropDumpPath);
 
-            Log::warning(self::LOG_PREFIX . ' نجح الـ rollback التلقائي للداتابيز', [
+            Log::warning(self::LOG_PREFIX.' نجح الـ rollback التلقائي للداتابيز', [
                 'backup_id' => $this->backupId,
                 'context' => $contextLabel,
             ]);
 
             throw new \Exception(
                 "فشل: {$contextLabel}، لكن تم استرجاع قاعدة البيانات إلى حالتها قبل الاسترجاع تلقائياً بنجاح (النظام رجع لوضعه الطبيعي). "
-                . 'السبب الأصلي: ' . $originalException->getMessage()
+                .'السبب الأصلي: '.$originalException->getMessage()
             );
         } catch (\Throwable $rollbackException) {
-            Log::critical(self::LOG_PREFIX . ' فشل الـ rollback التلقائي للداتابيز أيضاً — الداتابيز بلا نسخة صالحة، مطلوب تدخل يدوي فوري', [
+            Log::critical(self::LOG_PREFIX.' فشل الـ rollback التلقائي للداتابيز أيضاً — الداتابيز بلا نسخة صالحة، مطلوب تدخل يدوي فوري', [
                 'backup_id' => $this->backupId,
                 'context' => $contextLabel,
                 'original_error' => $originalException->getMessage(),
@@ -521,9 +525,9 @@ class RestoreBackupService
 
             throw new \Exception(
                 "فشل: {$contextLabel}، وفشلت أيضاً محاولة استرجاع قاعدة البيانات السابقة تلقائياً. "
-                . 'يجب التدخل اليدوي الفوري باستخدام النسخة الاحتياطية الطارئة التي تم إنشاؤها قبل بدء العملية. '
-                . 'الخطأ الأصلي: ' . $originalException->getMessage()
-                . ' | خطأ استرجاع النسخة السابقة: ' . $rollbackException->getMessage()
+                .'يجب التدخل اليدوي الفوري باستخدام النسخة الاحتياطية الطارئة التي تم إنشاؤها قبل بدء العملية. '
+                .'الخطأ الأصلي: '.$originalException->getMessage()
+                .' | خطأ استرجاع النسخة السابقة: '.$rollbackException->getMessage()
             );
         }
     }
@@ -543,14 +547,14 @@ class RestoreBackupService
      */
     protected function swapStorageApp(string $newAppPath): void
     {
-        if (!File::isDirectory($newAppPath)) {
+        if (! File::isDirectory($newAppPath)) {
             throw new \Exception('مجلد storage/app داخل النسخة الاحتياطية غير موجود أو غير صالح.');
         }
 
         $currentAppPath = storage_path('app');
-        $this->oldStorageAppPath = $this->tempDir . '/app-old-' . uniqid();
+        $this->oldStorageAppPath = $this->tempDir.'/app-old-'.uniqid();
 
-        Log::info(self::LOG_PREFIX . ' جاري استبدال storage/app (swap)', [
+        Log::info(self::LOG_PREFIX.' جاري استبدال storage/app (swap)', [
             'current' => $currentAppPath,
             'new_from_backup' => $newAppPath,
             'old_will_move_to' => $this->oldStorageAppPath,
@@ -558,17 +562,17 @@ class RestoreBackupService
 
         // 1) ننقل الحالي جانباً (لو موجود أصلاً).
         if (File::isDirectory($currentAppPath)) {
-            if (!@rename($currentAppPath, $this->oldStorageAppPath)) {
+            if (! @rename($currentAppPath, $this->oldStorageAppPath)) {
                 throw new \Exception('فشل نقل مجلد storage/app الحالي جانباً قبل استبداله (تأكد من صلاحيات الملفات).');
             }
         }
 
         // 2) ننقل نسخة الـ backup لمكان storage/app.
-        if (!@rename($newAppPath, $currentAppPath)) {
+        if (! @rename($newAppPath, $currentAppPath)) {
             // Rollback فوري: نرجّع القديم مكانه قبل ما نرمي الخطأ.
             if (File::isDirectory($this->oldStorageAppPath)) {
                 @rename($this->oldStorageAppPath, $currentAppPath);
-                Log::warning(self::LOG_PREFIX . ' تم إرجاع storage/app القديم مكانه بعد فشل نقل نسخة الـ backup', [
+                Log::warning(self::LOG_PREFIX.' تم إرجاع storage/app القديم مكانه بعد فشل نقل نسخة الـ backup', [
                     'current' => $currentAppPath,
                 ]);
             }
@@ -578,7 +582,7 @@ class RestoreBackupService
 
         $this->storageSwapped = true;
 
-        Log::info(self::LOG_PREFIX . ' تم استبدال storage/app بنجاح', [
+        Log::info(self::LOG_PREFIX.' تم استبدال storage/app بنجاح', [
             'current' => $currentAppPath,
         ]);
     }
@@ -595,15 +599,15 @@ class RestoreBackupService
         try {
             DB::table('backups')->truncate();
 
-            if (!empty($this->backupsTableSnapshot)) {
+            if (! empty($this->backupsTableSnapshot)) {
                 DB::table('backups')->insert($this->backupsTableSnapshot);
             }
 
-            Log::info(self::LOG_PREFIX . ' تم إرجاع جدول backups لحالته الصح بعد الاستيراد', [
+            Log::info(self::LOG_PREFIX.' تم إرجاع جدول backups لحالته الصح بعد الاستيراد', [
                 'rows_count' => count($this->backupsTableSnapshot),
             ]);
         } catch (\Throwable $e) {
-            Log::warning(self::LOG_PREFIX . ' تعذر إرجاع صورة جدول backups بعد الاستيراد: ' . $e->getMessage(), [
+            Log::warning(self::LOG_PREFIX.' تعذر إرجاع صورة جدول backups بعد الاستيراد: '.$e->getMessage(), [
                 'backup_id' => $this->backupId,
             ]);
         }
@@ -611,7 +615,7 @@ class RestoreBackupService
 
     protected function cleanupStaleJobs(): void
     {
-        if (!Schema::hasTable('jobs')) {
+        if (! Schema::hasTable('jobs')) {
             return;
         }
 
@@ -619,12 +623,12 @@ class RestoreBackupService
             $count = DB::table('jobs')->count();
             DB::table('jobs')->truncate();
 
-            Log::info(self::LOG_PREFIX . ' تم تفريغ جدول jobs بعد الاستيراد لمنع تنفيذ jobs قديمة/أشباح من النسخة المسترجعة', [
+            Log::info(self::LOG_PREFIX.' تم تفريغ جدول jobs بعد الاستيراد لمنع تنفيذ jobs قديمة/أشباح من النسخة المسترجعة', [
                 'backup_id' => $this->backupId,
                 'removed_count' => $count,
             ]);
         } catch (\Throwable $e) {
-            Log::warning(self::LOG_PREFIX . ' تعذر تفريغ جدول jobs بعد الاستيراد: ' . $e->getMessage(), [
+            Log::warning(self::LOG_PREFIX.' تعذر تفريغ جدول jobs بعد الاستيراد: '.$e->getMessage(), [
                 'backup_id' => $this->backupId,
             ]);
         }
@@ -632,7 +636,7 @@ class RestoreBackupService
 
     protected function downloadToLocal(string $diskName, string $remotePath, string $localPath): void
     {
-        Log::info(self::LOG_PREFIX . ' جاري تنزيل ملف النسخة الاحتياطية', [
+        Log::info(self::LOG_PREFIX.' جاري تنزيل ملف النسخة الاحتياطية', [
             'disk' => $diskName,
             'remote_path' => $remotePath,
             'local_path' => $localPath,
@@ -640,8 +644,8 @@ class RestoreBackupService
 
         $disk = Storage::disk($diskName);
 
-        if (!$disk->exists($remotePath)) {
-            throw new \Exception('ملف النسخة الاحتياطية غير موجود على القرص: ' . $remotePath);
+        if (! $disk->exists($remotePath)) {
+            throw new \Exception('ملف النسخة الاحتياطية غير موجود على القرص: '.$remotePath);
         }
 
         $remoteStream = $disk->readStream($remotePath);
@@ -662,7 +666,7 @@ class RestoreBackupService
             fclose($remoteStream);
         }
 
-        Log::info(self::LOG_PREFIX . ' تم تنزيل الملف بنجاح', [
+        Log::info(self::LOG_PREFIX.' تم تنزيل الملف بنجاح', [
             'local_path' => $localPath,
             'size_bytes' => File::exists($localPath) ? File::size($localPath) : 0,
         ]);
@@ -676,7 +680,7 @@ class RestoreBackupService
         $dbHost = config('database.connections.mysql.host');
         $dbPort = config('database.connections.mysql.port', 3306);
 
-        Log::info(self::LOG_PREFIX . ' جاري تنفيذ mysqldump للنسخة الحالية', [
+        Log::info(self::LOG_PREFIX.' جاري تنفيذ mysqldump للنسخة الحالية', [
             'db' => $dbName,
             'host' => $dbHost,
             'port' => $dbPort,
@@ -697,11 +701,11 @@ class RestoreBackupService
         $process->setTimeout((int) env('DB_DUMP_TIMEOUT', 1800));
         $process->run();
 
-        if (!$process->isSuccessful() || !File::exists($outputPath) || File::size($outputPath) === 0) {
-            throw new \Exception('فشل أخذ نسخة أمان فورية من قاعدة البيانات الحالية: ' . $process->getErrorOutput());
+        if (! $process->isSuccessful() || ! File::exists($outputPath) || File::size($outputPath) === 0) {
+            throw new \Exception('فشل أخذ نسخة أمان فورية من قاعدة البيانات الحالية: '.$process->getErrorOutput());
         }
 
-        Log::info(self::LOG_PREFIX . ' تم أخذ الـ pre-drop dump بنجاح', [
+        Log::info(self::LOG_PREFIX.' تم أخذ الـ pre-drop dump بنجاح', [
             'output' => $outputPath,
             'size_bytes' => File::size($outputPath),
         ]);
@@ -710,7 +714,7 @@ class RestoreBackupService
     protected function uploadPreDropDumpToDisk(string $diskName, string $localDumpPath): ?string
     {
         try {
-            $remotePath = config('backup.backup.name') . '/pre-drop-dumps/' . basename($localDumpPath);
+            $remotePath = config('backup.backup.name').'/pre-drop-dumps/'.basename($localDumpPath);
 
             $disk = Storage::disk($diskName);
             $stream = fopen($localDumpPath, 'r');
@@ -723,20 +727,21 @@ class RestoreBackupService
                 fclose($stream);
             }
 
-            if (!$disk->exists($remotePath)) {
+            if (! $disk->exists($remotePath)) {
                 throw new \Exception('اكتمل الرفع لكن الملف غير موجود على الـ disk.');
             }
 
-            Log::info(self::LOG_PREFIX . ' تم رفع نسخة الـ pre-drop dump للـ disk الدائم بنجاح', [
+            Log::info(self::LOG_PREFIX.' تم رفع نسخة الـ pre-drop dump للـ disk الدائم بنجاح', [
                 'remote_path' => $remotePath,
             ]);
 
             return $remotePath;
         } catch (\Throwable $e) {
-            Log::warning(self::LOG_PREFIX . ' تعذر رفع نسخة pre-drop dump لل disk الدائم، هنعتمد على النسخة المحلية فقط: ' . $e->getMessage(), [
+            Log::warning(self::LOG_PREFIX.' تعذر رفع نسخة pre-drop dump لل disk الدائم، هنعتمد على النسخة المحلية فقط: '.$e->getMessage(), [
                 'backup_id' => $this->backupId,
                 'local_path' => $localDumpPath,
             ]);
+
             return null;
         }
     }
@@ -751,7 +756,7 @@ class RestoreBackupService
 
         $isGzipped = str_ends_with($dbDumpFile, '.gz');
 
-        Log::info(self::LOG_PREFIX . ' جاري استيراد قاعدة البيانات', [
+        Log::info(self::LOG_PREFIX.' جاري استيراد قاعدة البيانات', [
             'dump_file' => $dbDumpFile,
             'gzipped' => $isGzipped,
         ]);
@@ -781,22 +786,22 @@ class RestoreBackupService
         $process->setTimeout((int) env('DB_IMPORT_TIMEOUT', 3600)); // ساعة default
         $process->run();
 
-        if (!$process->isSuccessful()) {
-            throw new \Exception('فشل استيراد قاعدة البيانات: ' . $process->getErrorOutput());
+        if (! $process->isSuccessful()) {
+            throw new \Exception('فشل استيراد قاعدة البيانات: '.$process->getErrorOutput());
         }
 
-        Log::info(self::LOG_PREFIX . ' تم استيراد قاعدة البيانات بنجاح', [
+        Log::info(self::LOG_PREFIX.' تم استيراد قاعدة البيانات بنجاح', [
             'dump_file' => $dbDumpFile,
         ]);
     }
 
     protected function findDirectoryRecursively(string $basePath, string $targetDirName): ?string
     {
-        if (!File::exists($basePath)) {
+        if (! File::exists($basePath)) {
             return null;
         }
 
-        $directPath = $basePath . '/' . $targetDirName;
+        $directPath = $basePath.'/'.$targetDirName;
         if (File::isDirectory($directPath)) {
             return $directPath;
         }
@@ -837,11 +842,11 @@ class RestoreBackupService
         }
 
         // عند الفشل: ده ممكن يكون آخر نسخة سليمة موجودة محلياً — منمسحوش أبداً.
-        if (!$keepPreDropDump && $this->preDropDumpPath && File::exists($this->preDropDumpPath)) {
+        if (! $keepPreDropDump && $this->preDropDumpPath && File::exists($this->preDropDumpPath)) {
             File::delete($this->preDropDumpPath);
         }
 
-        Log::info(self::LOG_PREFIX . ' تم تنظيف الملفات المؤقتة', [
+        Log::info(self::LOG_PREFIX.' تم تنظيف الملفات المؤقتة', [
             'kept_pre_drop_dump' => $keepPreDropDump,
         ]);
     }

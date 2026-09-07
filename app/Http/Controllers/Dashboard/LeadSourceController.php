@@ -13,10 +13,10 @@ class LeadSourceController extends Controller
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_LEAD_SOURCES->value, only: ['index']),
-            new Middleware('can:' . Permission::CREATE_LEAD_SOURCES->value, only: ['store']),
-            new Middleware('can:' . Permission::EDIT_LEAD_SOURCES->value, only: ['edit', 'update', 'toggleActive']),
-            new Middleware('can:' . Permission::DELETE_LEAD_SOURCES->value, only: ['destroy']),
+            new Middleware('can:'.Permission::VIEW_LEAD_SOURCES->value, only: ['index']),
+            new Middleware('can:'.Permission::CREATE_LEAD_SOURCES->value, only: ['store']),
+            new Middleware('can:'.Permission::EDIT_LEAD_SOURCES->value, only: ['edit', 'update', 'toggleActive']),
+            new Middleware('can:'.Permission::DELETE_LEAD_SOURCES->value, only: ['destroy']),
         ];
     }
 
@@ -28,8 +28,8 @@ class LeadSourceController extends Controller
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name_en', 'like', "%{$search}%")
-                  ->orWhere('name_ar', 'like', "%{$search}%")
-                  ->orWhere('key', 'like', "%{$search}%");
+                    ->orWhere('name_ar', 'like', "%{$search}%")
+                    ->orWhere('key', 'like', "%{$search}%");
             });
         }
 
@@ -43,10 +43,10 @@ class LeadSourceController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'key'        => 'required|string|max:100|alpha_dash|unique:lead_sources,key',
-            'name_en'    => 'required|string|max:255',
-            'name_ar'    => 'required|string|max:255',
-            'is_active'  => 'nullable|boolean',
+            'key' => 'required|string|max:100|alpha_dash|unique:lead_sources,key',
+            'name_en' => 'required|string|max:255',
+            'name_ar' => 'required|string|max:255',
+            'is_active' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
@@ -74,10 +74,10 @@ class LeadSourceController extends Controller
     public function update(Request $request, LeadSource $leadSource)
     {
         $validated = $request->validate([
-            'key'        => 'required|string|max:100|alpha_dash|unique:lead_sources,key,' . $leadSource->id,
-            'name_en'    => 'required|string|max:255',
-            'name_ar'    => 'required|string|max:255',
-            'is_active'  => 'nullable|boolean',
+            'key' => 'required|string|max:100|alpha_dash|unique:lead_sources,key,'.$leadSource->id,
+            'name_en' => 'required|string|max:255',
+            'name_ar' => 'required|string|max:255',
+            'is_active' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
@@ -96,7 +96,7 @@ class LeadSourceController extends Controller
 
     public function toggleActive(Request $request, LeadSource $leadSource)
     {
-        $leadSource->update(['is_active' => !$leadSource->is_active]);
+        $leadSource->update(['is_active' => ! $leadSource->is_active]);
 
         $message = __('dashboard.lead_sources.controller.updated_successfully');
 
@@ -109,7 +109,7 @@ class LeadSourceController extends Controller
 
     public function destroy(Request $request, LeadSource $leadSource)
     {
-        if (!$leadSource->canBeDeleted()) {
+        if (! $leadSource->canBeDeleted()) {
             $message = __('dashboard.lead_sources.controller.cannot_delete_has_leads', [
                 'count' => $leadSource->leadsCount(),
             ]);

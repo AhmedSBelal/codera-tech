@@ -16,14 +16,14 @@ return new class extends Migration
             $table->foreignId('lecture_id')->constrained()->onDelete('cascade'); // ربط بالمحاضرة
             $table->foreignId('instructor_id')->constrained('users')->onDelete('cascade'); // المحاضر الذي قام بالتقييم
             $table->foreignId('student_id')->constrained()->onDelete('cascade'); // الطالب الذي تم تقييمه
-            
+
             // معايير التقييم (يمكنك تعديلها حسب حاجتك)
             $table->tinyInteger('participation_score'); // درجة المشاركة (من 1 إلى 5)
             $table->tinyInteger('understanding_score'); // درجة فهم الطالب للمادة (من 1 إلى 5)
             $table->tinyInteger('homework_completion'); // إتمام الواجبات (من 1 إلى 5)
-            
+
             $table->text('instructor_notes'); // ملاحظات المحاضر على الطالب
-            
+
             $table->timestamps();
             $table->softDeletes();
 

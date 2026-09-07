@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\Invoice;
 use App\Models\GroupMember;
 use App\Models\Installment;
+use App\Models\Invoice;
 use Illuminate\Http\Request;
 
 class InvoiceController extends Controller
@@ -23,9 +23,8 @@ class InvoiceController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_number', 'like', "%{$search}%")
-                  ->orWhereHas('groupMember.student', fn($q2) => 
-                      $q2->where('name', 'like', "%{$search}%")
-                  );
+                    ->orWhereHas('groupMember.student', fn ($q2) => $q2->where('name', 'like', "%{$search}%")
+                    );
             });
         }
 
@@ -64,8 +63,8 @@ class InvoiceController extends Controller
             ->where('status', 'active')
             ->get();
 
-        $selectedMember = $request->has('group_member_id') 
-            ? GroupMember::with(['student', 'group.course'])->find($request->group_member_id) 
+        $selectedMember = $request->has('group_member_id')
+            ? GroupMember::with(['student', 'group.course'])->find($request->group_member_id)
             : null;
 
         return view('dashboard.invoices.create', compact('groupMembers', 'selectedMember'));
@@ -88,8 +87,8 @@ class InvoiceController extends Controller
             $installment = Installment::where('id', $validated['installment_id'])
                 ->where('group_member_id', $validated['group_member_id'])
                 ->first();
-            
-            if (!$installment) {
+
+            if (! $installment) {
                 return back()->with('error', 'القسط المحدد غير صحيح');
             }
         }
@@ -130,8 +129,7 @@ class InvoiceController extends Controller
         ]);
 
         $payments = $invoice->groupMember->payments()
-            ->when($invoice->installment_id, fn($q) => 
-                $q->where('installment_id', $invoice->installment_id)
+            ->when($invoice->installment_id, fn ($q) => $q->where('installment_id', $invoice->installment_id)
             )
             ->latest('payment_date')
             ->get();
@@ -204,8 +202,8 @@ class InvoiceController extends Controller
             'issuer',
         ]);
 
-        $viewName = $invoice->language === 'ar' 
-            ? 'dashboard.invoices.print-ar' 
+        $viewName = $invoice->language === 'ar'
+            ? 'dashboard.invoices.print-ar'
             : 'dashboard.invoices.print-en';
 
         return view($viewName, compact('invoice'));

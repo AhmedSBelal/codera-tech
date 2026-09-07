@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CustomEmail extends Model
 {
@@ -79,7 +79,7 @@ class CustomEmail extends Model
     public function scopeReadyToSend($query)
     {
         return $query->where('status', 'scheduled')
-                    ->where('scheduled_at', '<=', now());
+            ->where('scheduled_at', '<=', now());
     }
 
     /**
@@ -127,26 +127,26 @@ class CustomEmail extends Model
         // If it's a string, decode it first
         if (is_string($attachments)) {
             $attachments = json_decode($attachments, true);
-            
+
             // If decoding failed, return empty array
-            if (!is_array($attachments)) {
+            if (! is_array($attachments)) {
                 return [];
             }
         }
 
         // Ensure we have an array
-        if (!is_array($attachments)) {
+        if (! is_array($attachments)) {
             return [];
         }
 
         return collect($attachments)->map(function ($attachment) {
             // Ensure each attachment is an array
-            if (!is_array($attachment)) {
+            if (! is_array($attachment)) {
                 return null; // Skip invalid entries
             }
 
             return [
-                'path' => storage_path('app/private/' . ($attachment['path'] ?? '')),
+                'path' => storage_path('app/private/'.($attachment['path'] ?? '')),
                 'name' => $attachment['name'] ?? null,
                 'mime' => $attachment['mime'] ?? null,
             ];

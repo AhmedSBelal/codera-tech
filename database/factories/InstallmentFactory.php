@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\InstallmentStatus;
 use App\Models\GroupMember;
 use App\Models\Installment;
-use App\Enums\InstallmentStatus;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

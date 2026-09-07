@@ -2,20 +2,16 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Http\Controllers\Controller;
 use App\Models\StaffProfile;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
-use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
-use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
-use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 
 class ProfileController extends Controller
@@ -37,16 +33,16 @@ class ProfileController extends Controller
 
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'phone' => ['nullable', 'string', 'max:20'],
             // 'language' => ['required', 'string', 'in:en,ar'],
-            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048']
+            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first()
+                'message' => $validator->errors()->first(),
             ], 422);
         }
 
@@ -70,18 +66,17 @@ class ProfileController extends Controller
                 'phone' => $request->phone,
                 // 'language' => $request->language,
                 'updated_by' => $user->id,
-                'avatar' => $user->avatar
+                'avatar' => $user->avatar,
             ]);
-
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.profile.controller.profile_updated_success')
+                'message' => __('dashboard.profile.controller.profile_updated_success'),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.profile_update_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.profile_update_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -101,32 +96,32 @@ class ProfileController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first()
+                'message' => $validator->errors()->first(),
             ], 422);
         }
 
         // Verify current password
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.current_password_incorrect')
+                'message' => __('dashboard.profile.controller.current_password_incorrect'),
             ], 422);
         }
 
         try {
             $user->update([
                 'password' => Hash::make($request->password),
-                'updated_by' => $user->id
+                'updated_by' => $user->id,
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.profile.controller.password_updated_success')
+                'message' => __('dashboard.profile.controller.password_updated_success'),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.password_update_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.password_update_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -158,12 +153,12 @@ class ProfileController extends Controller
                 'success' => true,
                 'message' => __('dashboard.profile.controller.two_factor_setup_initiated'),
                 'qr_code' => $qrCodeSvg, // This will be proper SVG
-                'setup_key' => $secret
+                'setup_key' => $secret,
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.two_factor_enable_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.two_factor_enable_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -180,7 +175,7 @@ class ProfileController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first()
+                'message' => $validator->errors()->first(),
             ], 422);
         }
 
@@ -190,18 +185,18 @@ class ProfileController extends Controller
             // Get secret from session (your approach)
             $tempSecret = session('temp_2fa_secret');
 
-            if (!$tempSecret) {
+            if (! $tempSecret) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.profile.controller.two_factor_session_expired')
+                    'message' => __('dashboard.profile.controller.two_factor_session_expired'),
                 ], 400);
             }
 
             // Verify the code
-            if (!$provider->verify($tempSecret, $request->code, 1)) {
+            if (! $provider->verify($tempSecret, $request->code, 1)) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.profile.controller.invalid_auth_code')
+                    'message' => __('dashboard.profile.controller.invalid_auth_code'),
                 ], 422);
             }
 
@@ -214,7 +209,7 @@ class ProfileController extends Controller
             // Generate recovery codes
             $user->replaceRecoveryCodes(
                 collect(range(1, 8))->map(function () {
-                    return \Illuminate\Support\Str::random(10) . '-' . \Illuminate\Support\Str::random(10);
+                    return \Illuminate\Support\Str::random(10).'-'.\Illuminate\Support\Str::random(10);
                 })->toArray()
             );
 
@@ -224,12 +219,12 @@ class ProfileController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.profile.controller.two_factor_confirmed_success'),
-                'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
+                'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes)),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.two_factor_confirm_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.two_factor_confirm_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -244,12 +239,12 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.profile.controller.two_factor_disabled_success')
+                'message' => __('dashboard.profile.controller.two_factor_disabled_success'),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.two_factor_disable_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.two_factor_disable_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -262,21 +257,21 @@ class ProfileController extends Controller
         try {
             $user = $request->user();
 
-            if (!$user->two_factor_recovery_codes) {
+            if (! $user->two_factor_recovery_codes) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.profile.controller.no_recovery_codes_found')
+                    'message' => __('dashboard.profile.controller.no_recovery_codes_found'),
                 ], 404);
             }
 
             return response()->json([
                 'success' => true,
-                'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
+                'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes)),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.recovery_codes_retrieval_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.recovery_codes_retrieval_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -289,29 +284,29 @@ class ProfileController extends Controller
         try {
             $user = $request->user();
 
-            if (!$user->two_factor_secret) {
+            if (! $user->two_factor_secret) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.profile.controller.two_factor_not_enabled')
+                    'message' => __('dashboard.profile.controller.two_factor_not_enabled'),
                 ], 400);
             }
 
             // Generate new recovery codes
             $user->replaceRecoveryCodes(
                 collect(range(1, 8))->map(function () {
-                    return \Illuminate\Support\Str::random(10) . '-' . \Illuminate\Support\Str::random(10);
+                    return \Illuminate\Support\Str::random(10).'-'.\Illuminate\Support\Str::random(10);
                 })->toArray()
             );
 
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.profile.controller.recovery_codes_regenerated_success'),
-                'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes))
+                'recovery_codes' => json_decode(decrypt($user->two_factor_recovery_codes)),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.recovery_codes_regenerate_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.recovery_codes_regenerate_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -339,12 +334,12 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.profile.controller.logout_other_devices_success', ['count' => $sessions->count()])
+                'message' => __('dashboard.profile.controller.logout_other_devices_success', ['count' => $sessions->count()]),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.logout_other_devices_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.logout_other_devices_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
@@ -357,21 +352,21 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         $validator = Validator::make($request->all(), [
-            'password' => ['required']
+            'password' => ['required'],
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first()
+                'message' => $validator->errors()->first(),
             ], 422);
         }
 
         // Verify password
-        if (!Hash::check($request->password, $user->password)) {
+        if (! Hash::check($request->password, $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.password_incorrect')
+                'message' => __('dashboard.profile.controller.password_incorrect'),
             ], 422);
         }
 
@@ -391,16 +386,15 @@ class ProfileController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.profile.controller.account_deleted_success')
+                'message' => __('dashboard.profile.controller.account_deleted_success'),
             ]);
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.profile.controller.account_delete_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.profile.controller.account_delete_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }
-
 
     /**
      * Show staff profile for current user
@@ -410,8 +404,8 @@ class ProfileController extends Controller
         $user = Auth::user();
         $profile = $user->staffProfile;
 
-        if (!$profile) {
-            $profile = new StaffProfile();
+        if (! $profile) {
+            $profile = new StaffProfile;
             $profile->user_id = $user->id;
         }
 
@@ -422,68 +416,67 @@ class ProfileController extends Controller
      * Update staff profile (user self-service)
      */
     public function updateStaffProfile(Request $request)
-{
-    $user = Auth::user();
-    
-    $validator = Validator::make($request->all(), [
-        'job_title_ar' => ['required', 'string', 'max:255'],
-        'job_title_en' => ['nullable', 'string', 'max:255'],
-        'bio_ar' => ['required', 'string', 'max:2000'],
-        'bio_en' => ['nullable', 'string', 'max:2000'],
-        'skills' => ['nullable'], // Remove array validation here, we'll process it manually
-        'hire_date' => ['nullable', 'date'],
-    ]);
+    {
+        $user = Auth::user();
 
-    if ($validator->fails()) {
-        return response()->json([
-            'success' => false,
-            'message' => $validator->errors()->first()
-        ], 422);
-    }
-
-    try {
-        // Process skills manually
-        $skills = [];
-        if ($request->filled('skills')) {
-            // Handle both string and JSON input
-            if (is_string($request->skills)) {
-                $skillsData = json_decode($request->skills, true);
-                if (is_array($skillsData)) {
-                    $skills = $skillsData;
-                }
-            } elseif (is_array($request->skills)) {
-                $skills = $request->skills;
-            }
-        }
-
-        $profile = $user->staffProfile ?? new StaffProfile();
-        $profile->user_id = $user->id;
-        $profile->skills = $skills; // Now it's a proper array
-        $profile->hire_date = $request->hire_date;
-        $profile->updated_by = $user->id;
-        $profile->save();
-
-        // Handle translations
-        $profile->setTranslation('job_title', $request->job_title_ar, 'ar');
-        if ($request->filled('job_title_en')) {
-            $profile->setTranslation('job_title', $request->job_title_en, 'en');
-        }
-
-        $profile->setTranslation('bio', $request->bio_ar, 'ar');
-        if ($request->filled('bio_en')) {
-            $profile->setTranslation('bio', $request->bio_en, 'en');
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => __('dashboard.profile.staff_profile_updated_success')
+        $validator = Validator::make($request->all(), [
+            'job_title_ar' => ['required', 'string', 'max:255'],
+            'job_title_en' => ['nullable', 'string', 'max:255'],
+            'bio_ar' => ['required', 'string', 'max:2000'],
+            'bio_en' => ['nullable', 'string', 'max:2000'],
+            'skills' => ['nullable'], // Remove array validation here, we'll process it manually
+            'hire_date' => ['nullable', 'date'],
         ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => __('dashboard.profile.staff_profile_update_failed', ['error' => $e->getMessage()])
-        ], 500);
-    }
-}
 
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        try {
+            // Process skills manually
+            $skills = [];
+            if ($request->filled('skills')) {
+                // Handle both string and JSON input
+                if (is_string($request->skills)) {
+                    $skillsData = json_decode($request->skills, true);
+                    if (is_array($skillsData)) {
+                        $skills = $skillsData;
+                    }
+                } elseif (is_array($request->skills)) {
+                    $skills = $request->skills;
+                }
+            }
+
+            $profile = $user->staffProfile ?? new StaffProfile;
+            $profile->user_id = $user->id;
+            $profile->skills = $skills; // Now it's a proper array
+            $profile->hire_date = $request->hire_date;
+            $profile->updated_by = $user->id;
+            $profile->save();
+
+            // Handle translations
+            $profile->setTranslation('job_title', $request->job_title_ar, 'ar');
+            if ($request->filled('job_title_en')) {
+                $profile->setTranslation('job_title', $request->job_title_en, 'en');
+            }
+
+            $profile->setTranslation('bio', $request->bio_ar, 'ar');
+            if ($request->filled('bio_en')) {
+                $profile->setTranslation('bio', $request->bio_en, 'en');
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('dashboard.profile.staff_profile_updated_success'),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('dashboard.profile.staff_profile_update_failed', ['error' => $e->getMessage()]),
+            ], 500);
+        }
+    }
 }

@@ -67,7 +67,7 @@
 //             // Apply sorting
 //             $sortBy = $request->get('sort_by', 'created_at');
 //             $sortOrder = $request->get('sort_order', 'desc');
-            
+
 //             $allowedSorts = ['name', 'subject', 'created_at', 'updated_at'];
 //             if (in_array($sortBy, $allowedSorts)) {
 //                 $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
@@ -95,7 +95,7 @@
 //                 'error' => $e->getMessage(),
 //                 'trace' => $e->getTraceAsString()
 //             ]);
-            
+
 //             if ($request->wantsJson()) {
 //                 return response()->json([
 //                     'success' => false,
@@ -121,13 +121,13 @@
 //                 'success' => true,
 //                 'templates' => $templates
 //             ]);
-            
+
 //         } catch (\Exception $e) {
 //             Log::error('Error loading templates for dropdown', [
 //                 'user_id' => auth()->id(),
 //                 'error' => $e->getMessage()
 //             ]);
-            
+
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Unable to load templates'
@@ -190,7 +190,7 @@
 //         // Check if user exists and is authenticated
 //         if (!auth()->check()) {
 //             Log::warning('Unauthenticated user trying to create email template');
-            
+
 //             if ($request->wantsJson()) {
 //                 return response()->json([
 //                     'success' => false,
@@ -245,10 +245,10 @@
 
 //         } catch (\Illuminate\Database\QueryException $e) {
 //             DB::rollback();
-            
+
 //             // Check for specific database errors
 //             $errorMessage = 'Failed to save template to database.';
-            
+
 //             if (str_contains($e->getMessage(), 'Duplicate entry')) {
 //                 $errorMessage = 'A template with this name already exists.';
 //             } elseif (str_contains($e->getMessage(), 'Data too long')) {
@@ -263,7 +263,7 @@
 //                 'sql' => $e->getSql() ?? 'N/A',
 //                 'input' => $request->except(['_token', 'body'])
 //             ]);
-            
+
 //             if ($request->wantsJson()) {
 //                 return response()->json([
 //                     'success' => false,
@@ -275,14 +275,14 @@
 
 //         } catch (\Exception $e) {
 //             DB::rollback();
-            
+
 //             Log::error('Unexpected error creating email template', [
 //                 'user_id' => auth()->id(),
 //                 'error' => $e->getMessage(),
 //                 'trace' => $e->getTraceAsString(),
 //                 'input' => $request->except(['_token'])
 //             ]);
-            
+
 //             if ($request->wantsJson()) {
 //                 return response()->json([
 //                     'success' => false,
@@ -414,13 +414,13 @@
 
 //         } catch (\Exception $e) {
 //             DB::rollback();
-            
+
 //             Log::error('Error updating email template', [
 //                 'user_id' => auth()->id(),
 //                 'template_id' => $id,
 //                 'error' => $e->getMessage()
 //             ]);
-            
+
 //             if ($request->wantsJson()) {
 //                 return response()->json([
 //                     'success' => false,
@@ -459,7 +459,7 @@
 //                 'user_id' => auth()->id(),
 //                 'template_id' => $id
 //             ]);
-            
+
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Email template not found or you do not have permission to delete it.'
@@ -471,7 +471,7 @@
 //                 'template_id' => $id,
 //                 'error' => $e->getMessage()
 //             ]);
-            
+
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Failed to delete the email template. Please try again.'
@@ -528,7 +528,7 @@
 //                 'template_id' => $id,
 //                 'error' => $e->getMessage()
 //             ]);
-            
+
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Failed to duplicate the email template. Please try again.'
@@ -632,7 +632,7 @@
 //                 'error' => $e->getMessage(),
 //                 'trace' => $e->getTraceAsString()
 //             ]);
-            
+
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Failed to send test email. Error: ' . $e->getMessage()
@@ -641,27 +641,22 @@
 //     }
 // }
 
-
-
-
-
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\EmailTemplate;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
+use App\Models\EmailTemplate;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 
 class EmailTemplateController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            
+
         ];
     }
 
@@ -679,7 +674,7 @@ class EmailTemplateController extends Controller
 
                 return response()->json([
                     'success' => true,
-                    'templates' => $templates
+                    'templates' => $templates,
                 ]);
             }
 
@@ -689,10 +684,10 @@ class EmailTemplateController extends Controller
             // Apply filters
             if ($request->filled('search')) {
                 $search = $request->get('search');
-                $query->where(function($q) use ($search) {
+                $query->where(function ($q) use ($search) {
                     $q->where('name', 'LIKE', "%{$search}%")
-                    ->orWhere('subject', 'LIKE', "%{$search}%")
-                    ->orWhere('body', 'LIKE', "%{$search}%");
+                        ->orWhere('subject', 'LIKE', "%{$search}%")
+                        ->orWhere('body', 'LIKE', "%{$search}%");
                 });
             }
 
@@ -717,7 +712,7 @@ class EmailTemplateController extends Controller
             // Apply sorting
             $sortBy = $request->get('sort_by', 'created_at');
             $sortOrder = $request->get('sort_order', 'desc');
-            
+
             $allowedSorts = ['name', 'subject', 'created_at', 'updated_at'];
             if (in_array($sortBy, $allowedSorts)) {
                 $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
@@ -743,13 +738,13 @@ class EmailTemplateController extends Controller
             Log::error('Error loading email templates', [
                 'user_id' => auth()->id(),
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
-            
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.templates.controller.unable_to_load_templates')
+                    'message' => __('dashboard.emails.templates.controller.unable_to_load_templates'),
                 ], 500);
             }
 
@@ -766,18 +761,18 @@ class EmailTemplateController extends Controller
 
             return response()->json([
                 'success' => true,
-                'templates' => $templates
+                'templates' => $templates,
             ]);
-            
+
         } catch (\Exception $e) {
             Log::error('Error loading templates for dropdown', [
                 'user_id' => auth()->id(),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.templates.controller.unable_to_load_templates_dropdown')
+                'message' => __('dashboard.emails.templates.controller.unable_to_load_templates_dropdown'),
             ], 500);
         }
     }
@@ -795,11 +790,11 @@ class EmailTemplateController extends Controller
                     'required',
                     'string',
                     'max:255',
-                    'unique:email_templates,name,NULL,id'
+                    'unique:email_templates,name,NULL,id',
                 ],
                 'subject' => 'required|string|max:255',
                 'body' => 'required|string|min:10',
-                'is_active' => 'sometimes'
+                'is_active' => 'sometimes',
             ], [
                 'name.required' => __('dashboard.emails.templates.controller.template_name_required'),
                 'name.unique' => __('dashboard.emails.templates.controller.template_name_unique'),
@@ -813,27 +808,27 @@ class EmailTemplateController extends Controller
             Log::info('Validation failed for email template creation', [
                 'user_id' => auth()->id(),
                 'errors' => $e->errors(),
-                'input' => $request->except(['_token'])
+                'input' => $request->except(['_token']),
             ]);
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
                     'message' => __('dashboard.emails.templates.controller.validation_errors'),
-                    'errors' => $e->errors()
+                    'errors' => $e->errors(),
                 ], 422);
             }
 
             throw $e;
         }
 
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             Log::warning('Unauthenticated user trying to create email template');
-            
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.templates.controller.unauthenticated_user')
+                    'message' => __('dashboard.emails.templates.controller.unauthenticated_user'),
                 ], 401);
             }
 
@@ -846,7 +841,7 @@ class EmailTemplateController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => __('dashboard.emails.templates.controller.empty_content'),
-                    'errors' => ['body' => [__('dashboard.emails.templates.controller.empty_content')]]
+                    'errors' => ['body' => [__('dashboard.emails.templates.controller.empty_content')]],
                 ], 422);
             }
 
@@ -859,21 +854,21 @@ class EmailTemplateController extends Controller
                 'name' => trim($validated['name']),
                 'subject' => trim($validated['subject']),
                 'body' => $validated['body'],
-                'is_active' => $request->boolean('is_active', false)
+                'is_active' => $request->boolean('is_active', false),
             ]);
 
             DB::commit();
 
             Log::info('Email template created successfully', [
                 'template_id' => $template->id,
-                'template_name' => $template->name
+                'template_name' => $template->name,
             ]);
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => __('dashboard.emails.templates.controller.template_created_success', ['name' => $template->name]),
-                    'template' => $template->only(['id', 'name', 'subject', 'is_active'])
+                    'template' => $template->only(['id', 'name', 'subject', 'is_active']),
                 ], 201);
             }
 
@@ -882,9 +877,9 @@ class EmailTemplateController extends Controller
 
         } catch (\Illuminate\Database\QueryException $e) {
             DB::rollback();
-            
+
             $errorMessage = __('dashboard.emails.templates.controller.database_error');
-            
+
             if (str_contains($e->getMessage(), 'Duplicate entry')) {
                 $errorMessage = __('dashboard.emails.templates.controller.duplicate_name_error');
             } elseif (str_contains($e->getMessage(), 'Data too long')) {
@@ -897,13 +892,13 @@ class EmailTemplateController extends Controller
                 'user_id' => auth()->id(),
                 'error' => $e->getMessage(),
                 'sql' => $e->getSql() ?? 'N/A',
-                'input' => $request->except(['_token', 'body'])
+                'input' => $request->except(['_token', 'body']),
             ]);
-            
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => $errorMessage
+                    'message' => $errorMessage,
                 ], 500);
             }
 
@@ -911,18 +906,18 @@ class EmailTemplateController extends Controller
 
         } catch (\Exception $e) {
             DB::rollback();
-            
+
             Log::error('Unexpected error creating email template', [
                 'user_id' => auth()->id(),
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
-                'input' => $request->except(['_token'])
+                'input' => $request->except(['_token']),
             ]);
-            
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.templates.controller.unexpected_error_create')
+                    'message' => __('dashboard.emails.templates.controller.unexpected_error_create'),
                 ], 500);
             }
 
@@ -939,7 +934,7 @@ class EmailTemplateController extends Controller
             return view('dashboard.emails.templates.show', compact('template'));
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning('Email template not found', [
-                'template_id' => $id
+                'template_id' => $id,
             ]);
 
             return back()->with('error', __('dashboard.emails.templates.controller.template_not_found'));
@@ -956,7 +951,7 @@ class EmailTemplateController extends Controller
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning('Email template not found for editing', [
                 'user_id' => auth()->id(),
-                'template_id' => $id
+                'template_id' => $id,
             ]);
 
             return redirect()->route('dashboard.email-templates.index')
@@ -972,7 +967,7 @@ class EmailTemplateController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.templates.controller.template_not_found_update')
+                    'message' => __('dashboard.emails.templates.controller.template_not_found_update'),
                 ], 404);
             }
 
@@ -986,11 +981,11 @@ class EmailTemplateController extends Controller
                     'required',
                     'string',
                     'max:255',
-                    'unique:email_templates,name,' . $id . ',id'
+                    'unique:email_templates,name,'.$id.',id',
                 ],
                 'subject' => 'required|string|max:255',
                 'body' => 'required|string|min:10',
-                'is_active' => 'sometimes'
+                'is_active' => 'sometimes',
             ], [
                 'name.required' => __('dashboard.emails.templates.controller.template_name_required'),
                 'name.unique' => __('dashboard.emails.templates.controller.template_name_unique'),
@@ -1003,7 +998,7 @@ class EmailTemplateController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => __('dashboard.emails.templates.controller.validation_errors'),
-                    'errors' => $e->errors()
+                    'errors' => $e->errors(),
                 ], 422);
             }
 
@@ -1016,7 +1011,7 @@ class EmailTemplateController extends Controller
                 'name' => trim($validated['name']),
                 'subject' => trim($validated['subject']),
                 'body' => $validated['body'],
-                'is_active' => $request->has('is_active') ? true : false
+                'is_active' => $request->has('is_active') ? true : false,
             ]);
 
             DB::commit();
@@ -1024,14 +1019,14 @@ class EmailTemplateController extends Controller
             Log::info('Email template updated successfully', [
                 'user_id' => auth()->id(),
                 'template_id' => $template->id,
-                'template_name' => $template->name
+                'template_name' => $template->name,
             ]);
 
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => true,
                     'message' => __('dashboard.emails.templates.controller.template_updated_success', ['name' => $template->name]),
-                    'template' => $template->only(['id', 'name', 'subject', 'is_active'])
+                    'template' => $template->only(['id', 'name', 'subject', 'is_active']),
                 ]);
             }
 
@@ -1040,17 +1035,17 @@ class EmailTemplateController extends Controller
 
         } catch (\Exception $e) {
             DB::rollback();
-            
+
             Log::error('Error updating email template', [
                 'user_id' => auth()->id(),
                 'template_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.templates.controller.failed_to_update_template')
+                    'message' => __('dashboard.emails.templates.controller.failed_to_update_template'),
                 ], 500);
             }
 
@@ -1069,35 +1064,35 @@ class EmailTemplateController extends Controller
             Log::info('Email template deleted successfully', [
                 'user_id' => auth()->id(),
                 'template_id' => $id,
-                'template_name' => $templateName
+                'template_name' => $templateName,
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.emails.templates.controller.template_deleted_success', ['name' => $templateName])
+                'message' => __('dashboard.emails.templates.controller.template_deleted_success', ['name' => $templateName]),
             ]);
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             Log::warning('Attempt to delete non-existent email template', [
                 'user_id' => auth()->id(),
-                'template_id' => $id
+                'template_id' => $id,
             ]);
-            
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.templates.controller.template_not_found_delete')
+                'message' => __('dashboard.emails.templates.controller.template_not_found_delete'),
             ], 404);
 
         } catch (\Exception $e) {
             Log::error('Error deleting email template', [
                 'user_id' => auth()->id(),
                 'template_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.templates.controller.failed_to_delete_template')
+                'message' => __('dashboard.emails.templates.controller.failed_to_delete_template'),
             ], 500);
         }
     }
@@ -1107,10 +1102,10 @@ class EmailTemplateController extends Controller
         try {
             $originalTemplate = EmailTemplate::findOrFail($id);
 
-            $copyName = $originalTemplate->name . ' (Copy)';
+            $copyName = $originalTemplate->name.' (Copy)';
             $counter = 1;
             while (EmailTemplate::where('name', $copyName)->exists()) {
-                $copyName = $originalTemplate->name . ' (Copy ' . ++$counter . ')';
+                $copyName = $originalTemplate->name.' (Copy '.++$counter.')';
             }
 
             $duplicatedTemplate = EmailTemplate::create([
@@ -1118,38 +1113,38 @@ class EmailTemplateController extends Controller
                 'name' => $copyName,
                 'subject' => $originalTemplate->subject,
                 'body' => $originalTemplate->body,
-                'is_active' => $originalTemplate->is_active
+                'is_active' => $originalTemplate->is_active,
             ]);
 
             Log::info('Email template duplicated successfully', [
                 'user_id' => auth()->id(),
                 'original_template_id' => $id,
                 'new_template_id' => $duplicatedTemplate->id,
-                'new_template_name' => $copyName
+                'new_template_name' => $copyName,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.emails.templates.controller.template_duplicated_success', ['name' => $copyName]),
-                'template' => $duplicatedTemplate->only(['id', 'name', 'subject', 'is_active'])
+                'template' => $duplicatedTemplate->only(['id', 'name', 'subject', 'is_active']),
             ]);
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.templates.controller.template_not_found_duplicate')
+                'message' => __('dashboard.emails.templates.controller.template_not_found_duplicate'),
             ], 404);
 
         } catch (\Exception $e) {
             Log::error('Error duplicating email template', [
                 'user_id' => auth()->id(),
                 'template_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.templates.controller.failed_to_duplicate_template')
+                'message' => __('dashboard.emails.templates.controller.failed_to_duplicate_template'),
             ], 500);
         }
     }
@@ -1161,17 +1156,17 @@ class EmailTemplateController extends Controller
                 'test_email' => 'required|email',
                 'template_id' => 'sometimes|exists:email_templates,id',
                 'subject' => 'sometimes|string',
-                'body' => 'sometimes|string'
+                'body' => 'sometimes|string',
             ], [
                 'test_email.required' => __('dashboard.emails.templates.controller.test_email_required'),
                 'test_email.email' => __('dashboard.emails.templates.controller.test_email_invalid'),
-                'template_id.exists' => __('dashboard.emails.templates.controller.template_id_invalid')
+                'template_id.exists' => __('dashboard.emails.templates.controller.template_id_invalid'),
             ]);
         } catch (ValidationException $e) {
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.emails.templates.controller.validation_errors'),
-                'errors' => $e->errors()
+                'errors' => $e->errors(),
             ], 422);
         }
 
@@ -1179,7 +1174,7 @@ class EmailTemplateController extends Controller
             if ($request->has('subject') && $request->has('body')) {
                 $subject = $request->input('subject');
                 $body = $request->input('body');
-            } else if ($request->has('template_id')) {
+            } elseif ($request->has('template_id')) {
                 $template = EmailTemplate::findOrFail($request->template_id);
                 $subject = $template->subject;
                 $body = $template->body;
@@ -1196,7 +1191,7 @@ class EmailTemplateController extends Controller
                 '[%date%]' => now()->format('Y-m-d'),
                 '[%time%]' => now()->format('H:i:s'),
                 '[%first_name%]' => 'Test',
-                '[%last_name%]' => 'User'
+                '[%last_name%]' => 'User',
             ];
 
             $processedSubject = str_replace(array_keys($sampleData), array_values($sampleData), $subject);
@@ -1205,32 +1200,32 @@ class EmailTemplateController extends Controller
             Log::info('Test email content', [
                 'subject' => $subject,
                 'processed_subject' => $processedSubject,
-                'body_preview' => substr($body, 0, 100) . '...'
+                'body_preview' => substr($body, 0, 100).'...',
             ]);
 
             Mail::send([], [], function ($message) use ($validated, $processedSubject, $processedBody) {
                 $message->to($validated['test_email'])
-                        ->subject('[TEST] ' . $processedSubject)
-                        ->html($processedBody);
+                    ->subject('[TEST] '.$processedSubject)
+                    ->html($processedBody);
             });
 
             Log::info('Test email sent successfully', [
                 'user_id' => auth()->id(),
                 'test_email' => $validated['test_email'],
                 'template_id' => $request->template_id ?? 'form_data',
-                'used_source' => $request->has('subject') ? 'form_data' : 'template'
+                'used_source' => $request->has('subject') ? 'form_data' : 'template',
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.emails.templates.controller.test_email_success', ['email' => $validated['test_email']]),
-                'used_source' => $request->has('subject') ? 'form_data' : 'template'
+                'used_source' => $request->has('subject') ? 'form_data' : 'template',
             ]);
 
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.templates.controller.test_email_template_not_found')
+                'message' => __('dashboard.emails.templates.controller.test_email_template_not_found'),
             ], 404);
 
         } catch (\Exception $e) {
@@ -1238,12 +1233,12 @@ class EmailTemplateController extends Controller
                 'user_id' => auth()->id(),
                 'test_email' => $validated['test_email'] ?? 'N/A',
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
-            
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.templates.controller.test_email_failed', ['error' => $e->getMessage()])
+                'message' => __('dashboard.emails.templates.controller.test_email_failed', ['error' => $e->getMessage()]),
             ], 500);
         }
     }

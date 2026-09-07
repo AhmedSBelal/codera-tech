@@ -1,4 +1,5 @@
 <?php
+
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\Dashboard\BranchController;
 use App\Http\Controllers\Dashboard\CourseController;
@@ -28,7 +29,6 @@ use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\StudentEvaluationController;
 use App\Http\Controllers\Dashboard\UserController;
 use Illuminate\Support\Facades\Route;
-use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 /*
 |--------------------------------------------------------------------------
@@ -148,7 +148,6 @@ Route::prefix('dashboard')
         // FIX: Removed the duplicate resource route that was here.
         Route::resource('courses', CourseController::class);
 
-
         // ================================================================
         // GROUPS ROUTES
         // ================================================================
@@ -160,7 +159,7 @@ Route::prefix('dashboard')
         Route::delete('groups/empty-trash', [GroupController::class, 'emptyTrash'])->name('groups.empty-trash');
 
         // Groups Additional Routes
-        
+
         Route::get('groups/{group}/members', [GroupController::class, 'members'])->name('groups.members');
         Route::get('groups/{group}/schedules', [GroupController::class, 'schedules'])->name('groups.schedules');
         Route::post('groups/{group}/enroll', [GroupController::class, 'enrollStudent'])->name('groups.enroll');
@@ -184,7 +183,6 @@ Route::prefix('dashboard')
         // FIX: Moved the resource route to the END of the group.
         Route::resource('groups', GroupController::class);
 
-
         // ================================================================
         // GROUP SCHEDULES ROUTES
         // ================================================================
@@ -194,8 +192,6 @@ Route::prefix('dashboard')
         Route::get('group-schedules/{schedule}/previous-occurrence', [GroupScheduleController::class, 'getPreviousOccurrence'])->name('group-schedules.previous-occurrence');
         Route::get('groups/{group}/lectures', [LectureController::class, 'getGroupLectures'])->name('lectures.group-lectures');
 
-
-
         // Lecture Additional Routes
         Route::get('lectures/{id}/evaluate-students', [LectureController::class, 'evaluateStudents'])->name('lectures.evaluate-students');
         Route::post('lectures/{id}/store-student-evaluations', [LectureController::class, 'storeStudentEvaluations'])->name('lectures.store-student-evaluations');
@@ -204,7 +200,6 @@ Route::prefix('dashboard')
         // ================================================================
         Route::resource('lectures', LectureController::class);
 
-       
         Route::prefix('lectures/{lecture:slug}')->name('lectures.')->group(function () {
 
             // ================================================================
@@ -235,7 +230,7 @@ Route::prefix('dashboard')
             });
 
         });
-        
+
         // Partners Management
         Route::resource('partners', PartnerController::class);
 
@@ -255,11 +250,11 @@ Route::prefix('dashboard')
             // List Views
             Route::get('/', [InstallmentController::class, 'index'])->name('index');
             Route::get('/overdue', [InstallmentController::class, 'overdue'])->name('overdue');
-            
+
             // Bulk Actions
             Route::post('/mark-overdue', [InstallmentController::class, 'markAsOverdue'])->name('mark-overdue');
             Route::post('/send-reminder', [InstallmentController::class, 'sendReminder'])->name('send-reminder');
-            
+
             // Single Installment
             Route::get('/{installment}', [InstallmentController::class, 'show'])->name('show');
             Route::patch('/{installment}/status', [InstallmentController::class, 'updateStatus'])->name('update-status');
@@ -341,7 +336,6 @@ Route::prefix('dashboard')
         //     Route::post('/{entity}/import', [ImportExportController::class, 'import'])->name('import');
         //     Route::get('/{entity}/template', [ImportExportController::class, 'template'])->name('template');
         // });
-
 
     });
 

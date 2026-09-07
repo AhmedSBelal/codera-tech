@@ -12,14 +12,13 @@ use Illuminate\Support\Facades\DB;
 
 class GroupScheduleController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_GROUP_SCHEDULES->value, only: ['index', 'show', 'getNextOccurrence', 'getPreviousOccurrence']),
-            new Middleware('can:' . Permission::CREATE_GROUP_SCHEDULES->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_GROUP_SCHEDULES->value, only: ['edit', 'update']),
-            new Middleware('can:' . Permission::DELETE_GROUP_SCHEDULES->value, only: ['destroy']),
+            new Middleware('can:'.Permission::VIEW_GROUP_SCHEDULES->value, only: ['index', 'show', 'getNextOccurrence', 'getPreviousOccurrence']),
+            new Middleware('can:'.Permission::CREATE_GROUP_SCHEDULES->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_GROUP_SCHEDULES->value, only: ['edit', 'update']),
+            new Middleware('can:'.Permission::DELETE_GROUP_SCHEDULES->value, only: ['destroy']),
         ];
     }
 
@@ -69,7 +68,7 @@ class GroupScheduleController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $schedules,
-                'message' => __('dashboard.groups.schedules.controller.group_schedules_retrieved_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedules_retrieved_successfully'),
             ]);
         }
 
@@ -152,7 +151,7 @@ class GroupScheduleController extends Controller
 
             \Log::error('GroupSchedule creation failed', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             $response = [
@@ -185,7 +184,7 @@ class GroupScheduleController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $schedule,
-                'message' => __('dashboard.groups.schedules.controller.group_schedule_retrieved_successfully')
+                'message' => __('dashboard.groups.schedules.controller.group_schedule_retrieved_successfully'),
             ]);
         }
 
@@ -272,7 +271,7 @@ class GroupScheduleController extends Controller
             \Log::error('GroupSchedule update failed', [
                 'schedule_id' => $id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             $response = [
@@ -332,7 +331,7 @@ class GroupScheduleController extends Controller
             \Log::error('GroupSchedule deletion failed', [
                 'schedule_id' => $id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             $response = [

@@ -112,7 +112,7 @@ class BranchTestSeeder extends Seeder
         $activeBranches = Branch::where('is_active', true)->count();
         $inactiveBranches = Branch::where('is_active', false)->count();
 
-        $this->command->info("Test seeding completed!");
+        $this->command->info('Test seeding completed!');
         $this->command->info("Total branches created: {$totalBranches}");
         $this->command->info("Active branches: {$activeBranches}");
         $this->command->info("Inactive branches: {$inactiveBranches}");

@@ -11,14 +11,13 @@ use Illuminate\Routing\Controllers\Middleware;
 
 class PartnerController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_PARTNERS->value, only: ['index', 'show']),
-            new Middleware('can:' . Permission::CREATE_PARTNERS->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_PARTNERS->value, only: ['edit', 'update']),
-            new Middleware('can:' . Permission::DELETE_PARTNERS->value, only: ['destroy']),
+            new Middleware('can:'.Permission::VIEW_PARTNERS->value, only: ['index', 'show']),
+            new Middleware('can:'.Permission::CREATE_PARTNERS->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_PARTNERS->value, only: ['edit', 'update']),
+            new Middleware('can:'.Permission::DELETE_PARTNERS->value, only: ['destroy']),
         ];
     }
 
@@ -32,7 +31,7 @@ class PartnerController extends Controller
 
         // Filter by name (search)
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%');
+            $query->where('name', 'like', '%'.$request->search.'%');
         }
 
         // Filter by type
@@ -63,6 +62,7 @@ class PartnerController extends Controller
     public function create()
     {
         $partnerTypes = PartnerType::labels(); // Get labels for the dropdown
+
         return view('dashboard.partners.create', compact('partnerTypes'));
     }
 
@@ -76,7 +76,7 @@ class PartnerController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'nullable|email|unique:partners,email',
             'phone' => 'nullable|string|max:20',
-            'type' => ['required', 'string', 'in:' . implode(',', PartnerType::values())],
+            'type' => ['required', 'string', 'in:'.implode(',', PartnerType::values())],
             'notes' => 'nullable|string',
             'facebook_url' => 'nullable|url',
             'instagram_url' => 'nullable|url',
@@ -117,6 +117,7 @@ class PartnerController extends Controller
     public function edit(Partner $partner)
     {
         $partnerTypes = PartnerType::labels();
+
         return view('dashboard.partners.edit', compact('partner', 'partnerTypes'));
     }
 
@@ -128,9 +129,9 @@ class PartnerController extends Controller
         // 1. Validate the request data (is_active is removed from here)
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'nullable|email|unique:partners,email,' . $partner->id,
+            'email' => 'nullable|email|unique:partners,email,'.$partner->id,
             'phone' => 'nullable|string|max:20',
-            'type' => ['required', 'string', 'in:' . implode(',', PartnerType::values())],
+            'type' => ['required', 'string', 'in:'.implode(',', PartnerType::values())],
             'notes' => 'nullable|string',
             'facebook_url' => 'nullable|url',
             'instagram_url' => 'nullable|url',

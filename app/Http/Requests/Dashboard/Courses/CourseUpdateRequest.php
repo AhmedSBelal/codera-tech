@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Dashboard\Courses;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CourseUpdateRequest extends FormRequest
 {

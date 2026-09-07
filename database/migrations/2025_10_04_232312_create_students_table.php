@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignId('campaign_id')->nullable()->constrained('marketing_campaigns')->nullOnDelete(); // ✅ ربط الطالب بالحملة
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
             $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');
             $table->foreign('lead_id')->references('id')->on('leads')->onDelete('set null');

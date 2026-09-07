@@ -4,15 +4,15 @@ namespace App\Enums;
 
 enum PartnerType: string
 {
-    case Agency = 'agency';        
+    case Agency = 'agency';
     case Influencer = 'influencer';
-    case Company = 'company';      
+    case Company = 'company';
     case Individual = 'individual';
-    case Organization = 'organization'; 
-    case Reseller = 'reseller';    
-    case Affiliate = 'affiliate';   
-    case StudentActivist = 'student_activist'; 
-    case Other = 'other';           
+    case Organization = 'organization';
+    case Reseller = 'reseller';
+    case Affiliate = 'affiliate';
+    case StudentActivist = 'student_activist';
+    case Other = 'other';
 
     /**
      * Get all enum values as array

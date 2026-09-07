@@ -4,13 +4,11 @@ namespace Database\Seeders;
 
 use App\Enums\AttendanceStatus;
 use App\Enums\LectureStatus;
-use App\Models\Group;
 use App\Models\Lecture;
 use App\Models\LectureAttendance;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class LectureAttendanceSeeder extends Seeder
 {
@@ -26,6 +24,7 @@ class LectureAttendanceSeeder extends Seeder
 
         if ($lectures->isEmpty()) {
             $this->command->warn('⚠️ No lectures found. Please seed lectures first.');
+
             return;
         }
 
@@ -49,6 +48,7 @@ class LectureAttendanceSeeder extends Seeder
             // ✅ نتجاهل المحاضرات الملغية
             if ($lecture->status === LectureStatus::Cancelled) {
                 $progressBar->advance();
+
                 continue;
             }
 
@@ -57,6 +57,7 @@ class LectureAttendanceSeeder extends Seeder
 
             if ($activeMembers->isEmpty()) {
                 $progressBar->advance();
+
                 continue;
             }
 
@@ -65,8 +66,9 @@ class LectureAttendanceSeeder extends Seeder
 
             foreach ($activeMembers as $member) {
                 // لو مفيش طالب مرتبط، نتخطى
-                if (!$member->student) {
+                if (! $member->student) {
                     $totalSkipped++;
+
                     continue;
                 }
 
@@ -77,6 +79,7 @@ class LectureAttendanceSeeder extends Seeder
 
                 if ($exists) {
                     $totalSkipped++;
+
                     continue;
                 }
 
@@ -125,7 +128,7 @@ class LectureAttendanceSeeder extends Seeder
 
         $progressBar->finish();
         $this->command->newLine(2);
-        $this->command->info("✅ Attendance seeding completed!");
+        $this->command->info('✅ Attendance seeding completed!');
         $this->command->info("   📊 Total lectures: {$totalLectures}");
         $this->command->info("   ✅ Records created: {$totalCreated}");
         $this->command->info("   ⏭️  Records skipped: {$totalSkipped}");

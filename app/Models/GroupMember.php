@@ -5,8 +5,6 @@ namespace App\Models;
 use App\Enums\AttendanceStatus;
 use App\Enums\GroupMemberStatus;
 use App\Enums\PaymentMethodType;
-use App\Models\Invoice;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -79,7 +77,6 @@ class GroupMember extends Model
         return $this->hasMany(LectureAttendance::class);
     }
 
-
     // ✅ Accessors محسّنة باستخدام الـ Enum
     public function getStatusLabelAttribute(): string
     {
@@ -106,8 +103,10 @@ class GroupMember extends Model
 
     public function getDurationInDaysAttribute()
     {
-        if (!$this->left_at)
+        if (! $this->left_at) {
             return null;
+        }
+
         return $this->joined_at->diffInDays($this->left_at) + 1;
     }
 
@@ -118,8 +117,10 @@ class GroupMember extends Model
 
     public function getPaymentPercentageAttribute(): float
     {
-        if ($this->total_cost <= 0)
+        if ($this->total_cost <= 0) {
             return 0;
+        }
+
         return round(($this->paid_amount / $this->total_cost) * 100, 1);
     }
 
@@ -139,8 +140,9 @@ class GroupMember extends Model
     public function getAttendanceRateAttribute(): float
     {
         $total = $this->attendances()->count();
-        if ($total === 0)
+        if ($total === 0) {
             return 0;
+        }
 
         $present = $this->attendances()
             ->whereIn('status', [AttendanceStatus::Present, AttendanceStatus::Late])

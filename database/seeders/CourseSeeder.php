@@ -6,7 +6,6 @@ use App\Models\Course;
 use App\Models\CourseDeliveryMode;
 use App\Models\CourseDiscount;
 use App\Models\CourseTranslation;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class CourseSeeder extends Seeder
@@ -56,7 +55,7 @@ class CourseSeeder extends Seeder
                             'حل المشكلات باستخدام التفكير المنظم',
                             'بناء تطبيق وحدة تحكم أساسي باستخدام C++ والتعامل مع الملفات',
                             'التعرف على مواضيع متقدمة مثل البرمجة الكائنية والخوارزميات',
-                            'توجيههم إلى مسار التعلم التالي'
+                            'توجيههم إلى مسار التعلم التالي',
                         ]),
                         'course_outline' => json_encode([
                             'المحاضرة 1: مقدمة في البرمجة و C++',
@@ -73,8 +72,8 @@ class CourseSeeder extends Seeder
                             'المحاضرة 12: هياكل البيانات والخوارزميات (مقدمة)',
                             'المحاضرة 13: مقدمة في البرمجة الكائنية',
                             'المحاضرة 14: حل المشكلات وجلسة استكشاف الأخطاء',
-                            'المحاضرة 15: مراجعة المشروع النهائي والخطوات التالية'
-                        ])
+                            'المحاضرة 15: مراجعة المشروع النهائي والخطوات التالية',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🎓 Codera Tech Academy – Programming Fundamentals with C++',
@@ -104,7 +103,7 @@ class CourseSeeder extends Seeder
                             'Solve problems using structured thinking',
                             'Build a basic console application using C++ and file handling',
                             'Be introduced to advanced topics like OOP and Algorithms',
-                            'Be guided to their next learning path'
+                            'Be guided to their next learning path',
                         ]),
                         'course_outline' => json_encode([
                             'Lecture 1: Introduction to Programming and C++',
@@ -121,15 +120,15 @@ class CourseSeeder extends Seeder
                             'Lecture 12: Data Structures & Algorithms (Intro)',
                             'Lecture 13: Introduction to OOP',
                             'Lecture 14: Problem Solving + Troubleshooting Session',
-                            'Lecture 15: Final Project Review + Next Steps'
-                        ])
-                    ]
+                            'Lecture 15: Final Project Review + Next Steps',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 299.99,
                     'offline' => 399.99,
-                    'hybrid' => 349.99
-                ]
+                    'hybrid' => 349.99,
+                ],
             ],
 
             // ==========================================
@@ -169,7 +168,7 @@ class CourseSeeder extends Seeder
                             'بناء نماذج تعلم الآلة',
                             'فهم مفاهيم التعلم العميق',
                             'إنشاء تطبيقات معالجة اللغات الطبيعية باستخدام Hugging Face',
-                            'تطوير مشاريع الذكاء الاصطناعي في العالم الحقيقي'
+                            'تطوير مشاريع الذكاء الاصطناعي في العالم الحقيقي',
                         ]),
                         'course_outline' => json_encode([
                             'الوحدة 1: أساسيات بايثون (3 جلسات -- 6 ساعات)',
@@ -181,8 +180,8 @@ class CourseSeeder extends Seeder
                             'الوحدة 7: scikit-learn في الممارسة (4 جلسات -- 6 ساعات)',
                             'الوحدة 8: مقدمة في التعلم العميق (جلستان -- 4 ساعات)',
                             'الوحدة 9: Hugging Face لمعالجة اللغات الطبيعية (4 جلسات -- 8 ساعات)',
-                            'الوحدة 10: المشروع النهائي -- بناء روبوت محادثة! (3 جلسات -- 6 ساعات)'
-                        ])
+                            'الوحدة 10: المشروع النهائي -- بناء روبوت محادثة! (3 جلسات -- 6 ساعات)',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🤖 AI Track Model for Codera Tech',
@@ -210,7 +209,7 @@ class CourseSeeder extends Seeder
                             'Build machine learning models',
                             'Understand deep learning concepts',
                             'Create NLP applications with Hugging Face',
-                            'Develop real-world AI projects'
+                            'Develop real-world AI projects',
                         ]),
                         'course_outline' => json_encode([
                             'Module 1: Python Basics (3 sessions -- 6 hours)',
@@ -222,15 +221,15 @@ class CourseSeeder extends Seeder
                             'Module 7: scikit-learn in Practice (4 sessions -- 6 hours)',
                             'Module 8: Introduction to Deep Learning (2 sessions -- 4 hours)',
                             'Module 9: Hugging Face for NLP (4 sessions -- 8 hours)',
-                            'Module 10: Final Project -- Build a Chatbot! (3 sessions -- 6 hours)'
-                        ])
-                    ]
+                            'Module 10: Final Project -- Build a Chatbot! (3 sessions -- 6 hours)',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 899.99,
                     'offline' => 1199.99,
-                    'hybrid' => 1049.99
-                ]
+                    'hybrid' => 1049.99,
+                ],
             ],
 
             // ==========================================
@@ -270,7 +269,7 @@ class CourseSeeder extends Seeder
                             'بناء مواقع ويب مدعومة بالواجهة الخلفية الكاملة مع أنظمة المصادقة',
                             'تطوير واستهلاك واجهات برمجة التطبيقات',
                             'اكتساب فهم قوي لإدارة قواعد البيانات',
-                            'توجيههم إلى مسار التعلم التالي'
+                            'توجيههم إلى مسار التعلم التالي',
                         ]),
                         'course_outline' => json_encode([
                             'المحاضرة 1: مقدمة في الويب و PHP',
@@ -292,8 +291,8 @@ class CourseSeeder extends Seeder
                             'المحاضرة 17: مقدمة في واجهات برمجة التطبيقات',
                             'المحاضرة 18: تطوير واجهات برمجة التطبيقات المتقدمة والأمان',
                             'المحاضرة 19: مشروع مصغر - تطبيق مدعوم بواجهة برمجة التطبيقات وتصحيح الأخطاء',
-                            'المحاضرة 20: النشر والإنتاج'
-                        ])
+                            'المحاضرة 20: النشر والإنتاج',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🎓 Codera Tech Academy – Complete PHP & MySQL Backend Development Course',
@@ -321,7 +320,7 @@ class CourseSeeder extends Seeder
                             'Build complete backend-powered websites with authentication systems',
                             'Develop and consume APIs',
                             'Gain strong understanding of database management',
-                            'Be guided to their next learning path'
+                            'Be guided to their next learning path',
                         ]),
                         'course_outline' => json_encode([
                             'Lecture 1: Introduction to Web & PHP',
@@ -343,15 +342,15 @@ class CourseSeeder extends Seeder
                             'Lecture 17: Introduction to APIs',
                             'Lecture 18: Advanced API Development & Security',
                             'Lecture 19: Mini Project - API-Powered Application & Debugging',
-                            'Lecture 20: Deployment & Production'
-                        ])
-                    ]
+                            'Lecture 20: Deployment & Production',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 499.99,
                     'offline' => 649.99,
-                    'hybrid' => 574.99
-                ]
+                    'hybrid' => 574.99,
+                ],
             ],
 
             // ==========================================
@@ -396,7 +395,7 @@ class CourseSeeder extends Seeder
                             'إدارة الملفات والمجلدات واستخدام برامج الإنتاجية بفعالية',
                             'استخدام الإنترنت بأمان وكفاءة',
                             'أداء مهام الصيانة واستكشاف الأخطاء الأساسية',
-                            'الاستعداد لدورات الكمبيوتر الأكثر تقدماً'
+                            'الاستعداد لدورات الكمبيوتر الأكثر تقدماً',
                         ]),
                         'course_outline' => json_encode([
                             'المحاضرة 1: مقدمة في أجهزة الكمبيوتر',
@@ -404,8 +403,8 @@ class CourseSeeder extends Seeder
                             'المحاضرة 3: البرامج وأنظمة التشغيل',
                             'المحاضرة 4: إدارة الملفات وأدوات الإنتاجية',
                             'المحاضرة 5: الإنترنت والشبكات',
-                            'المحاضرة 6: استكشاف الأخطاء وصيانة النظام'
-                        ])
+                            'المحاضرة 6: استكشاف الأخطاء وصيانة النظام',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🖥️ Codera Tech Academy – Computer Basics',
@@ -438,7 +437,7 @@ class CourseSeeder extends Seeder
                             'Manage files, folders, and use productivity software effectively',
                             'Use the internet safely and efficiently',
                             'Perform basic troubleshooting and maintenance tasks',
-                            'Be prepared for more advanced computer courses'
+                            'Be prepared for more advanced computer courses',
                         ]),
                         'course_outline' => json_encode([
                             'Lecture 1: Introduction to Computers',
@@ -446,15 +445,15 @@ class CourseSeeder extends Seeder
                             'Lecture 3: Software & Operating Systems',
                             'Lecture 4: File Management & Productivity Tools',
                             'Lecture 5: Internet & Networking',
-                            'Lecture 6: Troubleshooting & System Maintenance'
-                        ])
-                    ]
+                            'Lecture 6: Troubleshooting & System Maintenance',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 149.99,
                     'offline' => 199.99,
-                    'hybrid' => 174.99
-                ]
+                    'hybrid' => 174.99,
+                ],
             ],
 
             // ==========================================
@@ -489,7 +488,7 @@ class CourseSeeder extends Seeder
                             'كفاءة Excel لتنظيف البيانات والتحليل',
                             'مهارات SQL للاستعلام عن قواعد البيانات والإدارة',
                             'خبرة Power BI لتصور البيانات',
-                            'بناء محفظة تحليل بيانات شاملة'
+                            'بناء محفظة تحليل بيانات شاملة',
                         ]),
                         'course_outline' => json_encode([
                             'الوحدة 0: مقدمة في تحليل البيانات (جلستان -- 4 ساعات)',
@@ -498,8 +497,8 @@ class CourseSeeder extends Seeder
                             'الوحدة 3: SQL للاستعلام عن البيانات والإدارة (7 جلسات -- 14 ساعة)',
                             'الوحدة 4: Power BI لتصور البيانات ولوحات المعلومات (7 جلسات -- 14 ساعة)',
                             'الوحدة 5: مشاريع التكاملية الرائدة (6 جلسات -- 12 ساعة)',
-                            'الجلسة 10: العروض النهائية والمراجعة (ساعتان)'
-                        ])
+                            'الجلسة 10: العروض النهائية والمراجعة (ساعتان)',
+                        ]),
                     ],
                     'en' => [
                         'title' => '📊 Data Analysis Course: Statistics, Excel, SQL, and Power BI',
@@ -522,7 +521,7 @@ class CourseSeeder extends Seeder
                             'Excel proficiency for data cleaning and analysis',
                             'SQL skills for database querying and management',
                             'Power BI expertise for data visualization',
-                            'Build comprehensive data analysis portfolio'
+                            'Build comprehensive data analysis portfolio',
                         ]),
                         'course_outline' => json_encode([
                             'Module 0: Introduction to Data Analysis (2 sessions -- 4 hours)',
@@ -531,15 +530,15 @@ class CourseSeeder extends Seeder
                             'Module 3: SQL for Data Querying and Management (7 sessions -- 14 hours)',
                             'Module 4: Power BI for Data Visualization and Dashboards (7 sessions -- 14 hours)',
                             'Module 5: Integrated Capstone Projects (6 sessions -- 12 hours)',
-                            'Session 10: Final Presentations and Review (2 hours)'
-                        ])
-                    ]
+                            'Session 10: Final Presentations and Review (2 hours)',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 699.99,
                     'offline' => 899.99,
-                    'hybrid' => 799.99
-                ]
+                    'hybrid' => 799.99,
+                ],
             ],
 
             // ==========================================
@@ -584,13 +583,13 @@ class CourseSeeder extends Seeder
                             'إنشاء صور ومقاطع فيديو مولدة بالذكاء الاصطناعي',
                             'بناء المواقع باستخدام أدوات الذكاء الاصطناعي',
                             'إعداد وكلاء الذكاء الاصطناعي للإنتاجية الشخصية',
-                            'فهم مشهد الذكاء الاصطناعي وأدواته'
+                            'فهم مشهد الذكاء الاصطناعي وأدواته',
                         ]),
                         'course_outline' => json_encode([
                             'اليوم 1: إتقان الأوامر واستكشاف نماذج اللغة الكبيرة (3.5 ساعات)',
                             'اليوم 2: الذكاء الاصطناعي للإبداع والتعلم وبناء المواقع (3.5 ساعات)',
-                            'اليوم 3: ابنِ موقعك الخاص + وكلاء الذكاء الاصطناعي (3.5 ساعات)'
-                        ])
+                            'اليوم 3: ابنِ موقعك الخاص + وكلاء الذكاء الاصطناعي (3.5 ساعات)',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🚀 Everyday AI: Learn, Create, Build',
@@ -623,20 +622,20 @@ class CourseSeeder extends Seeder
                             'Create AI-generated images and videos',
                             'Build websites using AI tools',
                             'Set up AI agents for personal productivity',
-                            'Understand AI landscape and tools'
+                            'Understand AI landscape and tools',
                         ]),
                         'course_outline' => json_encode([
                             'Day 1: Mastering Prompts & Exploring LLMs (3.5 Hours)',
                             'Day 2: AI for Creativity, Learning & Website Building (3.5 Hours)',
-                            'Day 3: Build Your Own Website + AI Agents (3.5 Hours)'
-                        ])
-                    ]
+                            'Day 3: Build Your Own Website + AI Agents (3.5 Hours)',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 199.99,
                     'offline' => 299.99,
-                    'hybrid' => 249.99
-                ]
+                    'hybrid' => 249.99,
+                ],
             ],
 
             // ==========================================
@@ -688,14 +687,14 @@ class CourseSeeder extends Seeder
                             'التعامل مع العمليات غير المتزامنة المعقدة وتكامل واجهات برمجة التطبيقات',
                             'تنفيذ الميزات في الوقت الفعلي واتصال WebSocket',
                             'كتابة JavaScript عالي الجودة مع معالجة الأخطاء المناسبة',
-                            'نشر وصيانة تطبيقات الويب احترافياً'
+                            'نشر وصيانة تطبيقات الويب احترافياً',
                         ]),
                         'course_outline' => json_encode([
                             'الجلسات 1-5: قسم Tailwind CSS',
                             'الجلسة 6: تصميم واجهة المستخدم مع Figma',
                             'الجلسات 7-19: قسم JavaScript',
-                            'الجلسة 20: النشر، المراجعة، ومشروع التخرج'
-                        ])
+                            'الجلسة 20: النشر، المراجعة، ومشروع التخرج',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🎨 Front-End Development Course',
@@ -735,21 +734,21 @@ class CourseSeeder extends Seeder
                             'Handle complex asynchronous operations and API integrations',
                             'Implement real-time features and WebSocket communication',
                             'Write production-quality JavaScript with proper error handling',
-                            'Deploy and maintain web applications professionally'
+                            'Deploy and maintain web applications professionally',
                         ]),
                         'course_outline' => json_encode([
                             'Sessions 1-5: Tailwind CSS Section',
                             'Session 6: UI Design with Figma',
                             'Sessions 7-19: JavaScript Section',
-                            'Session 20: Deployment, Review & Graduation Project'
-                        ])
-                    ]
+                            'Session 20: Deployment, Review & Graduation Project',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 599.99,
                     'offline' => 799.99,
-                    'hybrid' => 699.99
-                ]
+                    'hybrid' => 699.99,
+                ],
             ],
 
             // ==========================================
@@ -799,7 +798,7 @@ class CourseSeeder extends Seeder
                             'إنشاء ألعاب ورسوم متحركة وقصص تفاعلية',
                             'تطوير التفكير الحاسوبي ومهارات حل المشكلات',
                             'بناء الثقة في منطق البرمجة والإبداع',
-                            'الاستعداد للغات البرمجة النصية'
+                            'الاستعداد للغات البرمجة النصية',
                         ]),
                         'course_outline' => json_encode([
                             'المحاضرة 1: مقدمة في Scratch',
@@ -811,8 +810,8 @@ class CourseSeeder extends Seeder
                             'المحاضرة 7: الاستشعار والذكاء الاصطناعي البسيط',
                             'المحاضرة 8: الرسوم المتحركة المتقدمة',
                             'المحاضرة 9: مبادئ تصميم الألعاب',
-                            'المحاضرة 10: المشروع النهائي والمحفظة'
-                        ])
+                            'المحاضرة 10: المشروع النهائي والمحفظة',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🎓 Codera Tech Academy – Scratch Programming Course',
@@ -850,7 +849,7 @@ class CourseSeeder extends Seeder
                             'Create interactive games, stories, and animations',
                             'Develop computational thinking and problem-solving skills',
                             'Build confidence in programming logic and creativity',
-                            'Be prepared for text-based programming languages'
+                            'Be prepared for text-based programming languages',
                         ]),
                         'course_outline' => json_encode([
                             'Lecture 1: Introduction to Scratch',
@@ -862,15 +861,15 @@ class CourseSeeder extends Seeder
                             'Lecture 7: Sensing & Simple AI',
                             'Lecture 8: Advanced Animation',
                             'Lecture 9: Game Design Principles',
-                            'Lecture 10: Final Project & Portfolio'
-                        ])
-                    ]
+                            'Lecture 10: Final Project & Portfolio',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 199.99,
                     'offline' => 249.99,
-                    'hybrid' => 224.99
-                ]
+                    'hybrid' => 224.99,
+                ],
             ],
 
             // ==========================================
@@ -920,7 +919,7 @@ class CourseSeeder extends Seeder
                             'تنفيذ مبادئ التصميم المتجاوب لجميع أحجام الأجهزة',
                             'إنشاء عناصر ويب تفاعلية باستخدام رسوم CSS والانتقالات',
                             'تطوير موقع محفظة احترافي يعرض مهاراتهم',
-                            'فهم أفضل ممارسات الوصول وتحسين محركات البحث'
+                            'فهم أفضل ممارسات الوصول وتحسين محركات البحث',
                         ]),
                         'course_outline' => json_encode([
                             'المحاضرة 1: مقدمة في الويب + صفحة HTML الأولى',
@@ -937,8 +936,8 @@ class CourseSeeder extends Seeder
                             'المحاضرة 12: نظام تخطيط CSS Grid',
                             'المحاضرة 13: رسوم CSS والانتقالات',
                             'المحاضرة 14: التصميم المتجاوب واستعلامات الوسائط',
-                            'المحاضرة 15: نشر المشروع النهائي'
-                        ])
+                            'المحاضرة 15: نشر المشروع النهائي',
+                        ]),
                     ],
                     'en' => [
                         'title' => '🌐 Codera Tech Academy – HTML & CSS Course',
@@ -976,7 +975,7 @@ class CourseSeeder extends Seeder
                             'Implement responsive design principles for all device sizes',
                             'Create interactive web elements using CSS animations and transitions',
                             'Develop a professional portfolio website showcasing their skills',
-                            'Understand web accessibility and SEO best practices'
+                            'Understand web accessibility and SEO best practices',
                         ]),
                         'course_outline' => json_encode([
                             'Lecture 1: Introduction to the Web + First HTML Page',
@@ -993,16 +992,16 @@ class CourseSeeder extends Seeder
                             'Lecture 12: CSS Grid Layout System',
                             'Lecture 13: CSS Animations and Transitions',
                             'Lecture 14: Responsive Design and Media Queries',
-                            'Lecture 15: Final Project Publish and Deployment'
-                        ])
-                    ]
+                            'Lecture 15: Final Project Publish and Deployment',
+                        ]),
+                    ],
                 ],
                 'pricing' => [
                     'online' => 349.99,
                     'offline' => 449.99,
-                    'hybrid' => 399.99
-                ]
-            ]
+                    'hybrid' => 399.99,
+                ],
+            ],
         ];
 
         foreach ($courses as $courseData) {
@@ -1065,5 +1064,4 @@ class CourseSeeder extends Seeder
 
         $this->command->info('🎉 Courses seeded successfully!');
     }
-
 }

@@ -65,10 +65,10 @@ class LectureAttendanceController extends Controller
                 'required',
                 'string',
                 function ($attribute, $value, $fail) {
-                    if (!in_array($value, AttendanceStatus::values())) {
+                    if (! in_array($value, AttendanceStatus::values())) {
                         $fail(__('dashboard.lectures.attendance.invalid_status'));
                     }
-                }
+                },
             ],
             'attendances.*.check_in_time' => 'nullable|date_format:H:i',
             'attendances.*.minutes_late' => 'nullable|integer|min:0|max:180',

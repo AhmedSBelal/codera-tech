@@ -8,8 +8,6 @@ use App\Models\User;
 use App\Observers\GroupScheduleObserver;
 use App\Observers\LectureObserver;
 use App\Observers\UserObserver;
-use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 

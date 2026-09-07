@@ -185,12 +185,12 @@ class PermissionsSeeder extends Seeder
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(
                 [
-                    'name'       => $permission['name'],
+                    'name' => $permission['name'],
                     'guard_name' => $permission['guard_name'],
                 ],
                 $permission
             );
-            
+
             // نجمع أسماء الصلاحيات لاستخدامها لاحقاً
             $permissionNames[] = $permission['name'];
         }
@@ -210,6 +210,6 @@ class PermissionsSeeder extends Seeder
         }
 
         $this->command->info('✅ Permissions validated and created successfully!');
-        $this->command->info('📊 Total Permissions: ' . Permission::count());
+        $this->command->info('📊 Total Permissions: '.Permission::count());
     }
 }

@@ -17,6 +17,7 @@ class RestoreBackupJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $timeout = 10800;   // زي الـ lock TTL بالظبط
+
     public int $tries = 1;        // ممنوع أي retry تلقائي لعملية استرجاع فاشلة
 
     public function __construct(
@@ -44,7 +45,7 @@ class RestoreBackupJob implements ShouldQueue
                 'restore_id' => $this->restoreId,
                 'message' => $e->getMessage(),
             ]);
-            $progress->markFailed(__('dashboard.backups.job.restore.unexpected_error_message') . $e->getMessage());
+            $progress->markFailed(__('dashboard.backups.job.restore.unexpected_error_message').$e->getMessage());
 
         } finally {
             // ⚠️ نفس الـ lock اللي اتاخد في الـ Controller، بس دلوقتي بنعيد
@@ -55,7 +56,7 @@ class RestoreBackupJob implements ShouldQueue
                     ->restoreLock(RestoreBackupService::LOCK_KEY, $this->lockOwner)
                     ->release();
             } catch (\Throwable $e) {
-                Log::warning(__('dashboard.backups.job.restore.lock_release_failed') . $e->getMessage());
+                Log::warning(__('dashboard.backups.job.restore.lock_release_failed').$e->getMessage());
             }
         }
     }
@@ -64,6 +65,6 @@ class RestoreBackupJob implements ShouldQueue
     {
         // لو الـ Job فشل بطريقة قاتلة (مش من جوه try/catch، زي OOM مثلاً)
         (new RestoreProgressStore($this->restoreId))
-            ->markFailed(__('dashboard.backups.job.restore.job_failed_unexpectedly') . $exception->getMessage());
+            ->markFailed(__('dashboard.backups.job.restore.job_failed_unexpectedly').$exception->getMessage());
     }
 }

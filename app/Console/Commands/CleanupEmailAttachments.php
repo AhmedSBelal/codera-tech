@@ -31,11 +31,11 @@ class CleanupEmailAttachments extends Command
 
         foreach ($emails as $email) {
             $attachments = $email->getRawOriginal('attachments');
-            
+
             // If it's a string, try to decode it
             if (is_string($attachments)) {
                 $decoded = json_decode($attachments, true);
-                
+
                 if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                     // It's valid JSON, update with proper array
                     $email->update(['attachments' => $decoded]);

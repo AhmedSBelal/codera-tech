@@ -2,12 +2,10 @@
 
 namespace App\Models;
 
-use App\Enums\LectureStatus;
+use App\Services\LectureGeneratorService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-use App\Services\LectureGeneratorService;
 
 class GroupSchedule extends Model
 {
@@ -57,24 +55,25 @@ class GroupSchedule extends Model
 
     public function getTimeRangeAttribute()
     {
-        return $this->start_time . ' - ' . $this->end_time;
+        return $this->start_time.' - '.$this->end_time;
     }
 
     public function getDurationInMinutesAttribute()
     {
         $start = \Carbon\Carbon::parse($this->attributes['start_time']);
         $end = \Carbon\Carbon::parse($this->attributes['end_time']);
+
         return $start->diffInMinutes($end);
     }
 
     public function getIsOnlineAttribute()
     {
-        return !empty($this->online_link);
+        return ! empty($this->online_link);
     }
 
     public function getIsOfflineAttribute()
     {
-        return !empty($this->room);
+        return ! empty($this->room);
     }
 
     public function getStartTimeAttribute($value)
@@ -87,7 +86,6 @@ class GroupSchedule extends Model
         return $value ? substr($value, 0, 5) : null;
     }
     // End Of Accessors
-
 
     // Scopes
     public function scopeByDay(Builder $query, int $dayOfWeek): Builder
@@ -147,7 +145,6 @@ class GroupSchedule extends Model
     /**
      * تحديث المحاضرات المرتبطة بالـ schedule ده
      */
-
     public function syncLectures(): void
     {
         app(LectureGeneratorService::class, ['group' => $this->group])->syncFutureLectures();

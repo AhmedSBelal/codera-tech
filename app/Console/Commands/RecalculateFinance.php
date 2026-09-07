@@ -76,9 +76,9 @@ class RecalculateFinance extends Command
                         }
                     }
 
-                    $hasMismatch = abs($storedTotalPaid - $actualTotalPaid) > 0.01 || !empty($installmentMismatches);
+                    $hasMismatch = abs($storedTotalPaid - $actualTotalPaid) > 0.01 || ! empty($installmentMismatches);
 
-                    if (!$hasMismatch) {
+                    if (! $hasMismatch) {
                         continue;
                     }
 
@@ -92,11 +92,11 @@ class RecalculateFinance extends Command
                         $storedTotalPaid,
                         $actualTotalPaid,
                         $installmentMismatches
-                            ? ' | installments بتحتاج تصحيح: ' . implode(',', $installmentMismatches)
+                            ? ' | installments بتحتاج تصحيح: '.implode(',', $installmentMismatches)
                             : ''
                     ));
 
-                    if (!$dryRun) {
+                    if (! $dryRun) {
                         DB::transaction(function () use ($paymentService, $member) {
                             $paymentService->recalculateMember($member);
                         });

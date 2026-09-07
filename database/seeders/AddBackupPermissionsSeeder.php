@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Permission; 
-use Spatie\Permission\Models\Role;      
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class AddBackupPermissionsSeeder extends Seeder
 {
@@ -17,52 +17,52 @@ class AddBackupPermissionsSeeder extends Seeder
         // ═══════ 2. تعريف الـ permissions ═══════
         $permissions = [
             [
-                'name'        => Str::slug('View Backups'),
-                'module'      => 'backups',
-                'label'       => 'View Backups',
+                'name' => Str::slug('View Backups'),
+                'module' => 'backups',
+                'label' => 'View Backups',
                 'description' => 'Allows viewing backup records',
-                'is_active'   => true,
-                'guard_name'  => 'web',
+                'is_active' => true,
+                'guard_name' => 'web',
             ],
             [
-                'name'        => Str::slug('Create Backups'),
-                'module'      => 'backups',
-                'label'       => 'Create Backups',
+                'name' => Str::slug('Create Backups'),
+                'module' => 'backups',
+                'label' => 'Create Backups',
                 'description' => 'Allows creating backup records',
-                'is_active'   => true,
-                'guard_name'  => 'web',
+                'is_active' => true,
+                'guard_name' => 'web',
             ],
             [
-                'name'        => Str::slug('Delete Backups'),
-                'module'      => 'backups',
-                'label'       => 'Delete Backups',
+                'name' => Str::slug('Delete Backups'),
+                'module' => 'backups',
+                'label' => 'Delete Backups',
                 'description' => 'Allows deleting backup records',
-                'is_active'   => true,
-                'guard_name'  => 'web',
+                'is_active' => true,
+                'guard_name' => 'web',
             ],
             [
-                'name'        => Str::slug('Download Backups'),
-                'module'      => 'backups',
-                'label'       => 'Download Backups',
+                'name' => Str::slug('Download Backups'),
+                'module' => 'backups',
+                'label' => 'Download Backups',
                 'description' => 'Allows downloading backup records',
-                'is_active'   => true,
-                'guard_name'  => 'web',
+                'is_active' => true,
+                'guard_name' => 'web',
             ],
             [
-                'name'        => Str::slug('Restore Backups'),
-                'module'      => 'backups',
-                'label'       => 'Restore Backups',
+                'name' => Str::slug('Restore Backups'),
+                'module' => 'backups',
+                'label' => 'Restore Backups',
                 'description' => 'Allows restoring backup records',
-                'is_active'   => true,
-                'guard_name'  => 'web',
+                'is_active' => true,
+                'guard_name' => 'web',
             ],
             [
-                'name'        => Str::slug('Recover Backups'),
-                'module'      => 'backups',
-                'label'       => 'Recover Backups',
+                'name' => Str::slug('Recover Backups'),
+                'module' => 'backups',
+                'label' => 'Recover Backups',
                 'description' => 'Allows recovering backup records',
-                'is_active'   => true,
-                'guard_name'  => 'web',
+                'is_active' => true,
+                'guard_name' => 'web',
             ],
         ];
 
@@ -78,8 +78,8 @@ class AddBackupPermissionsSeeder extends Seeder
 
         // ═══════ 4. ربطهم بالـ Super Administrator Role ═══════
         $superAdminRole = Role::where('name', Str::slug('Super Administrator'))
-                             ->where('guard_name', 'web')
-                             ->first();
+            ->where('guard_name', 'web')
+            ->first();
 
         if ($superAdminRole) {
             // ✅ نمرر Collection من Permission objects (مش array من strings)
@@ -90,14 +90,14 @@ class AddBackupPermissionsSeeder extends Seeder
 
         // ═══════ 5. ربطهم بالـ Administrator Role كمان ═══════
         $adminRole = Role::where('name', Str::slug('Administrator'))
-                        ->where('guard_name', 'web')
-                        ->first();
+            ->where('guard_name', 'web')
+            ->first();
 
         if ($adminRole) {
             $adminRole->givePermissionTo($createdPermissions);
         }
 
         $this->command->info('✅ Backup permissions added successfully!');
-        $this->command->info('📊 Added permissions: ' . $createdPermissions->pluck('name')->implode(', '));
+        $this->command->info('📊 Added permissions: '.$createdPermissions->pluck('name')->implode(', '));
     }
 }

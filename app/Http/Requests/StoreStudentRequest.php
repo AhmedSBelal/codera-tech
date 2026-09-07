@@ -45,5 +45,4 @@ class StoreStudentRequest extends FormRequest
             'email.unique' => __('dashboard.students.store-request.email_unique'),
         ];
     }
-
 }

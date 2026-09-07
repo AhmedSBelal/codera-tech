@@ -2,21 +2,22 @@
 
 namespace App\Jobs;
 
-use App\Models\CustomEmail;
 use App\Mail\CustomEmailMailable;
+use App\Models\CustomEmail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class SendCustomEmailJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public $tries = 3;
+
     public $timeout = 300; // 5 minutes
 
     /**
@@ -35,7 +36,7 @@ class SendCustomEmailJob implements ShouldQueue
         try {
             // FIRST: Check if email was cancelled before processing
             $this->customEmail->refresh(); // Reload from database
-            
+
             if ($this->customEmail->status === 'cancelled') {
                 return; // Exit without sending
             }
@@ -51,7 +52,7 @@ class SendCustomEmailJob implements ShouldQueue
                 try {
                     // Create and send mailable (attachments handled in mailable class)
                     $mailable = new CustomEmailMailable($this->customEmail, $recipient);
-                    
+
                     // Set priority if specified
                     if ($this->customEmail->priority === 'high') {
                         $mailable->priority(1);
@@ -60,7 +61,7 @@ class SendCustomEmailJob implements ShouldQueue
                     }
 
                     Mail::to($recipient->email, $recipient->name)->send($mailable);
-                    
+
                     // Mark recipient as sent
                     $recipient->markAsSent();
                     $successCount++;
@@ -69,11 +70,11 @@ class SendCustomEmailJob implements ShouldQueue
                     // Mark recipient as failed
                     $recipient->markAsFailed($e->getMessage());
                     $failureCount++;
-                    
-                    Log::error('Failed to send email to recipient: ' . $recipient->email, [
+
+                    Log::error('Failed to send email to recipient: '.$recipient->email, [
                         'email_id' => $this->customEmail->id,
                         'recipient_id' => $recipient->id,
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
@@ -88,7 +89,7 @@ class SendCustomEmailJob implements ShouldQueue
                     Log::error('Failed to send copy to sender', [
                         'email_id' => $this->customEmail->id,
                         'sender_id' => $this->customEmail->sender_id,
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
@@ -106,17 +107,17 @@ class SendCustomEmailJob implements ShouldQueue
             Log::info('Custom email job completed', [
                 'email_id' => $this->customEmail->id,
                 'success_count' => $successCount,
-                'failure_count' => $failureCount
+                'failure_count' => $failureCount,
             ]);
 
         } catch (\Exception $e) {
             $this->customEmail->markAsFailed($e->getMessage());
-            
+
             Log::error('Custom email job failed completely', [
                 'email_id' => $this->customEmail->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             throw $e;
         }
     }
@@ -127,10 +128,10 @@ class SendCustomEmailJob implements ShouldQueue
     public function failed(\Throwable $exception)
     {
         $this->customEmail->markAsFailed($exception->getMessage());
-        
+
         Log::error('Custom email job failed after all retries', [
             'email_id' => $this->customEmail->id,
-            'error' => $exception->getMessage()
+            'error' => $exception->getMessage(),
         ]);
     }
 }

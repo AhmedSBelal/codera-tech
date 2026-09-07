@@ -89,7 +89,7 @@ class PermissionController extends Controller
             'guard_name' => [
                 'required',
                 'string',
-                Rule::in($availableGuards)
+                Rule::in($availableGuards),
             ],
             'is_active' => 'nullable',
         ], [
@@ -100,17 +100,16 @@ class PermissionController extends Controller
         // Add custom validation for guard_name
         $validator->after(function ($validator) use ($request) {
             $availableGuards = $this->getAvailableGuards();
-            if (!in_array($request->guard_name, $availableGuards)) {
+            if (! in_array($request->guard_name, $availableGuards)) {
                 $validator->errors()->add('guard_name', __('dashboard.permissions.controller.invalid_guard'));
             }
         });
-        
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()->first(),
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -125,17 +124,17 @@ class PermissionController extends Controller
                 'is_active' => $request->boolean('is_active', false),
             ]);
 
-
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.permissions.controller.permission_created_successfully'),
-                'permission' => $permission
+                'permission' => $permission,
             ]);
         } catch (\Exception $e) {
-            \Log::error('Permission creation failed: ' . $e->getMessage());
+            \Log::error('Permission creation failed: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.permissions.controller.failed_to_create_permission')
+                'message' => __('dashboard.permissions.controller.failed_to_create_permission'),
             ], 500);
         }
     }
@@ -162,7 +161,7 @@ class PermissionController extends Controller
     public function update(Request $request, Permission $permission)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255|unique:permissions,name,' . $permission->id . '|regex:/^[a-z0-9-]+$/',
+            'name' => 'required|string|max:255|unique:permissions,name,'.$permission->id.'|regex:/^[a-z0-9-]+$/',
             'module' => 'required|string|max:255|regex:/^[a-z0-9-]+$/',
             'label' => 'nullable|string|max:255',
             'description' => 'nullable|string|max:1000',
@@ -177,7 +176,7 @@ class PermissionController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => $validator->errors()->first(),
-                'errors' => $validator->errors()
+                'errors' => $validator->errors(),
             ], 422);
         }
 
@@ -195,13 +194,14 @@ class PermissionController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.permissions.controller.permission_updated_successfully'),
-                'permission' => $permission->fresh()
+                'permission' => $permission->fresh(),
             ]);
         } catch (\Exception $e) {
-            \Log::error('Permission update failed: ' . $e->getMessage());
+            \Log::error('Permission update failed: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.permissions.controller.failed_to_update_permission')
+                'message' => __('dashboard.permissions.controller.failed_to_update_permission'),
             ], 500);
         }
     }
@@ -213,33 +213,36 @@ class PermissionController extends Controller
     {
         try {
 
-        Log::info("Attempting to delete permission '{$permission->name}' (ID: {$permission->id})");
+            Log::info("Attempting to delete permission '{$permission->name}' (ID: {$permission->id})");
             // Check if permission is being used
             $usersCount = $permission->users()->count();
             $rolesCount = $permission->roles()->count();
 
-            if ($usersCount > 0 || $rolesCount > 0) {Log::warning("Attempted to delete permission '{$permission->name}' which is assigned to {$usersCount} users and {$rolesCount} roles.");
+            if ($usersCount > 0 || $rolesCount > 0) {
+                Log::warning("Attempted to delete permission '{$permission->name}' which is assigned to {$usersCount} users and {$rolesCount} roles.");
+
                 return response()->json([
                     'success' => false,
                     'message' => __('dashboard.permissions.controller.cannot_delete_permission_assigned', [
                         'users' => $usersCount,
-                        'roles' => $rolesCount
-                    ])
+                        'roles' => $rolesCount,
+                    ]),
                 ], 422);
-                
+
             }
 
             $permission->delete();
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.permissions.controller.permission_deleted_successfully')
+                'message' => __('dashboard.permissions.controller.permission_deleted_successfully'),
             ]);
         } catch (\Exception $e) {
-            \Log::error('Permission deletion failed: ' . $e->getMessage());
+            \Log::error('Permission deletion failed: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.permissions.controller.failed_to_delete_permission')
+                'message' => __('dashboard.permissions.controller.failed_to_delete_permission'),
             ], 500);
         }
     }
@@ -251,19 +254,20 @@ class PermissionController extends Controller
     {
         try {
             $permission->update([
-                'is_active' => !$permission->is_active
+                'is_active' => ! $permission->is_active,
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => __('dashboard.permissions.controller.permission_status_updated_successfully'),
-                'is_active' => $permission->is_active
+                'is_active' => $permission->is_active,
             ]);
         } catch (\Exception $e) {
-            \Log::error('Permission toggle status failed: ' . $e->getMessage());
+            \Log::error('Permission toggle status failed: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.permissions.controller.failed_to_toggle_permission_status')
+                'message' => __('dashboard.permissions.controller.failed_to_toggle_permission_status'),
             ], 500);
         }
     }
@@ -281,7 +285,7 @@ class PermissionController extends Controller
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => $validator->errors()->first()
+                'message' => $validator->errors()->first(),
             ], 422);
         }
 
@@ -294,6 +298,7 @@ class PermissionController extends Controller
                 // Skip if permission is assigned to users or roles
                 if ($permission->users()->count() > 0 || $permission->roles()->count() > 0) {
                     $skippedCount++;
+
                     continue;
                 }
                 $permission->delete();
@@ -302,20 +307,21 @@ class PermissionController extends Controller
 
             $message = __(':deleted permissions deleted successfully', ['deleted' => $deletedCount]);
             if ($skippedCount > 0) {
-                $message .= '. ' . __(':skipped permissions were skipped (in use)', ['skipped' => $skippedCount]);
+                $message .= '. '.__(':skipped permissions were skipped (in use)', ['skipped' => $skippedCount]);
             }
 
             return response()->json([
                 'success' => true,
                 'message' => $message,
                 'deleted' => $deletedCount,
-                'skipped' => $skippedCount
+                'skipped' => $skippedCount,
             ]);
         } catch (\Exception $e) {
-            \Log::error('Bulk delete failed: ' . $e->getMessage());
+            \Log::error('Bulk delete failed: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.permissions.controller.failed_to_bulk_delete_permissions')
+                'message' => __('dashboard.permissions.controller.failed_to_bulk_delete_permissions'),
             ], 500);
         }
     }
@@ -326,7 +332,7 @@ class PermissionController extends Controller
     protected function export($format, $permissions)
     {
         if ($format === 'csv') {
-            $filename = 'permissions-' . date('Y-m-d-His') . '.csv';
+            $filename = 'permissions-'.date('Y-m-d-His').'.csv';
             $headers = [
                 'Content-Type' => 'text/csv',
                 'Content-Disposition' => "attachment; filename=\"{$filename}\"",
@@ -356,7 +362,8 @@ class PermissionController extends Controller
         }
 
         if ($format === 'json') {
-            $filename = 'permissions-' . date('Y-m-d-His') . '.json';
+            $filename = 'permissions-'.date('Y-m-d-His').'.json';
+
             return response()->json($permissions)
                 ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
         }

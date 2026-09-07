@@ -5,16 +5,14 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseDeliveryMode;
-use App\Enums\DeliveryMode;
 use Illuminate\Http\Request;
 
 class CourseDeliveryModeController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            
+
         ];
     }
 

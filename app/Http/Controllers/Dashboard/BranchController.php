@@ -14,15 +14,14 @@ use Illuminate\Support\Str;
 
 class BranchController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_BRANCHES->value, only: ['index', 'show', 'users']),
-            new Middleware('can:' . Permission::CREATE_BRANCHES->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_BRANCHES->value, only: ['edit', 'update', 'assignUsers', 'removeUser']),
-            new Middleware('can:' . Permission::DELETE_BRANCHES->value, only: ['destroy']),
-            new Middleware('can:' . Permission::TOGGLE_BRANCH_STATUS->value, only: ['toggleStatus']),
+            new Middleware('can:'.Permission::VIEW_BRANCHES->value, only: ['index', 'show', 'users']),
+            new Middleware('can:'.Permission::CREATE_BRANCHES->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_BRANCHES->value, only: ['edit', 'update', 'assignUsers', 'removeUser']),
+            new Middleware('can:'.Permission::DELETE_BRANCHES->value, only: ['destroy']),
+            new Middleware('can:'.Permission::TOGGLE_BRANCH_STATUS->value, only: ['toggleStatus']),
         ];
     }
 
@@ -54,7 +53,7 @@ class BranchController extends Controller
             $status = $request->status == '1' ? true : false;
             $query->where('is_active', $status);
         }
-        
+
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $branches = $query->latest()->paginate($perPage);
@@ -85,7 +84,7 @@ class BranchController extends Controller
                         ->where('language', 'ar')
                         ->where('field_value', $value)
                         ->exists();
-                    
+
                     if ($exists) {
                         $fail(__('dashboard.branches.controller.arabic_name_taken'));
                     }
@@ -101,7 +100,7 @@ class BranchController extends Controller
                             ->where('language', 'en')
                             ->where('field_value', $value)
                             ->exists();
-                        
+
                         if ($exists) {
                             $fail(__('dashboard.branches.controller.english_name_taken'));
                         }
@@ -144,7 +143,8 @@ class BranchController extends Controller
                 ->with('success', __('dashboard.branches.controller.created_success'));
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Error creating branch: ' . $e->getMessage());
+            \Log::error('Error creating branch: '.$e->getMessage());
+
             return back()->with('error', __('dashboard.branches.controller.created_error'))
                 ->withInput();
         }
@@ -158,7 +158,7 @@ class BranchController extends Controller
         $branch->load(['translations', 'users' => function ($query) {
             $query->with('roles')->orderBy('name');
         }]);
-        
+
         return view('dashboard.branches.show', compact('branch'));
     }
 
@@ -168,7 +168,7 @@ class BranchController extends Controller
     public function edit(Branch $branch)
     {
         $branch->load('translations');
-        
+
         return view('dashboard.branches.edit', compact('branch'));
     }
 
@@ -188,7 +188,7 @@ class BranchController extends Controller
                         ->where('field_value', $value)
                         ->where('branch_id', '!=', $branch->id)
                         ->exists();
-                    
+
                     if ($exists) {
                         $fail(__('dashboard.branches.controller.arabic_name_taken'));
                     }
@@ -205,7 +205,7 @@ class BranchController extends Controller
                             ->where('field_value', $value)
                             ->where('branch_id', '!=', $branch->id)
                             ->exists();
-                        
+
                         if ($exists) {
                             $fail(__('dashboard.branches.controller.english_name_taken'));
                         }
@@ -248,7 +248,8 @@ class BranchController extends Controller
                 ->with('success', __('dashboard.branches.controller.updated_success'));
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Error updating branch: ' . $e->getMessage());
+            \Log::error('Error updating branch: '.$e->getMessage());
+
             return back()->with('error', __('dashboard.branches.controller.updated_error'))
                 ->withInput();
         }
@@ -262,7 +263,7 @@ class BranchController extends Controller
         try {
             // Check if branch has any users assigned
             $usersCount = $branch->users()->count();
-            
+
             if ($usersCount > 0) {
                 return back()->with('error', __(
                     'dashboard.branches.controller.cannot_delete_has_users',
@@ -271,20 +272,21 @@ class BranchController extends Controller
             }
 
             DB::beginTransaction();
-            
+
             // Delete translations
             $branch->translations()->delete();
-            
+
             // Delete the branch
             $branch->delete();
-            
+
             DB::commit();
 
             return redirect()->route('dashboard.branches.index')
                 ->with('success', __('dashboard.branches.controller.deleted_success'));
         } catch (\Exception $e) {
             DB::rollBack();
-            \Log::error('Error deleting branch: ' . $e->getMessage());
+            \Log::error('Error deleting branch: '.$e->getMessage());
+
             return back()->with('error', __('dashboard.branches.controller.deleted_error', ['message' => $e->getMessage()]));
         }
     }
@@ -296,7 +298,7 @@ class BranchController extends Controller
     {
         try {
             $branch->update([
-                'is_active' => !$branch->is_active,
+                'is_active' => ! $branch->is_active,
                 'updated_by' => Auth::id(),
             ]);
 
@@ -314,7 +316,7 @@ class BranchController extends Controller
         $users = $branch->users()
             ->with('roles')
             ->paginate(15);
-        
+
         return view('dashboard.branches.users', compact('branch', 'users'));
     }
 
@@ -325,21 +327,21 @@ class BranchController extends Controller
     {
         $request->validate([
             'user_ids' => 'required|array|min:1',
-            'user_ids.*' => 'exists:users,id'
+            'user_ids.*' => 'exists:users,id',
         ]);
 
         try {
             // Attach users without detaching existing ones
             $branch->users()->syncWithoutDetaching($request->user_ids);
-            
+
             $count = count($request->user_ids);
-            
+
             Log::info('Users assigned to branch', [
                 'branch_id' => $branch->id,
                 'branch_name' => $branch->name,
                 'user_ids' => $request->user_ids,
                 'count' => $count,
-                'assigned_by' => Auth::id()
+                'assigned_by' => Auth::id(),
             ]);
 
             return back()->with('success', __(
@@ -349,9 +351,9 @@ class BranchController extends Controller
         } catch (\Exception $e) {
             Log::error('Error assigning users to branch', [
                 'branch_id' => $branch->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             return back()->with('error', __('dashboard.branches.controller.users_assigned_error'));
         }
     }
@@ -363,11 +365,11 @@ class BranchController extends Controller
     {
         try {
             $branch->users()->detach($userId);
-            
+
             Log::info('User removed from branch', [
                 'branch_id' => $branch->id,
                 'user_id' => $userId,
-                'removed_by' => Auth::id()
+                'removed_by' => Auth::id(),
             ]);
 
             return back()->with('success', __('dashboard.branches.controller.user_removed_success'));
@@ -375,9 +377,9 @@ class BranchController extends Controller
             Log::error('Error removing user from branch', [
                 'branch_id' => $branch->id,
                 'user_id' => $userId,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
-            
+
             return back()->with('error', __('dashboard.branches.controller.user_removed_error'));
         }
     }

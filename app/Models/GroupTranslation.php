@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class GroupTranslation extends Model
 {
@@ -23,8 +23,11 @@ class GroupTranslation extends Model
 
     // Constants for translatable fields
     const FIELD_NAME = 'name';
+
     const FIELD_NOTES = 'notes';
+
     const FIELD_DESCRIPTION = 'description';
+
     const FIELD_MATERIALS = 'materials';
 
     // Relationships

@@ -4,10 +4,6 @@ namespace App\Models;
 
 use App\Enums\AttendanceStatus;
 use App\Enums\LectureStatus;
-use App\Models\GroupSchedule;
-use App\Models\InstructorEvaluation;
-use App\Models\LectureAttendance;
-use App\Models\StudentEvaluation;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -91,7 +87,7 @@ class Lecture extends Model
         $count = 1;
 
         while (static::where('slug', $slug)->where('id', '!=', $lecture->id ?? 0)->exists()) {
-            $slug = $baseSlug . '-' . $count;
+            $slug = $baseSlug.'-'.$count;
             $count++;
         }
 
@@ -134,7 +130,6 @@ class Lecture extends Model
         return $this->hasMany(LectureAttendance::class);
     }
 
-
     public function instructorEvaluations()
     {
         return $this->hasMany(InstructorEvaluation::class);
@@ -151,14 +146,16 @@ class Lecture extends Model
         if ($this->start_time && $this->end_time) {
             $start = \Carbon\Carbon::parse($this->attributes['start_time']);
             $end = \Carbon\Carbon::parse($this->attributes['end_time']);
+
             return $start->diffInMinutes($end);
         }
+
         return 0;
     }
 
     public function getTimeRangeAttribute(): string
     {
-        return ($this->start_time ?? '') . ' - ' . ($this->end_time ?? '');
+        return ($this->start_time ?? '').' - '.($this->end_time ?? '');
     }
 
     // ✅ accessor جديد بدل getRoomAttribute
@@ -217,6 +214,7 @@ class Lecture extends Model
     {
         $totalStudents = $this->group->activeMembers()->count();
         $evaluatedStudents = $this->instructorEvaluations()->count();
+
         return $totalStudents > 0 && $totalStudents === $evaluatedStudents;
     }
 
@@ -229,6 +227,7 @@ class Lecture extends Model
             ->whereNotNull('time_management_score')
             ->whereNotNull('overall_satisfaction')
             ->count();
+
         return $totalStudents > 0 && $totalStudents === $evaluatedStudents;
     }
 
@@ -270,14 +269,13 @@ class Lecture extends Model
         ]);
     }
 
-
     public function generateAttendanceRecords(): int
     {
         $activeMembers = $this->group->activeMembers()->with('student')->get();
         $createdCount = 0;
 
         foreach ($activeMembers as $member) {
-            if (!$member->student) {
+            if (! $member->student) {
                 continue;
             }
 
@@ -286,7 +284,7 @@ class Lecture extends Model
                 ->where('student_id', $member->student_id)
                 ->exists();
 
-            if (!$exists) {
+            if (! $exists) {
                 $this->attendances()->create([
                     'student_id' => $member->student_id,
                     'group_member_id' => $member->id,
@@ -314,7 +312,7 @@ class Lecture extends Model
 
             if ($attendance) {
                 $status = AttendanceStatus::from($data['status']);
-                
+
                 switch ($status) {
                     case AttendanceStatus::Present:
                         $attendance->markPresent($data['check_in_time'] ?? null, $data['notes'] ?? null);
@@ -346,17 +344,16 @@ class Lecture extends Model
     public function getAttendanceStatsAttribute(): array
     {
         $total = $this->attendances()->count();
-        
+
         return [
             'total' => $total,
             'present' => $this->attendances()->present()->count(),
             'absent' => $this->attendances()->absent()->count(),
             'late' => $this->attendances()->late()->count(),
             'excused' => $this->attendances()->excused()->count(),
-            'attendance_rate' => $total > 0 
+            'attendance_rate' => $total > 0
                 ? round(($this->attendances()->present()->count() / $total) * 100, 1)
                 : 0,
         ];
     }
-
 }

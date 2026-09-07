@@ -2,12 +2,11 @@
 
 namespace App\Enums;
 
-enum EmailPriority :string
+enum EmailPriority: string
 {
-    
     case Low = 'low';
     case Normal = 'normal';
-    case High =  'high';
+    case High = 'high';
 
     public static function getValues(): array
     {
@@ -18,5 +17,4 @@ enum EmailPriority :string
     {
         return array_column(self::cases(), 'name');
     }
-    
 }

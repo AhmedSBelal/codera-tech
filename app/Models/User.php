@@ -2,19 +2,19 @@
 
 namespace App\Models;
 
-use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Laravel\Fortify\TwoFactorAuthenticatable;
 use App\Notifications\VerifyEmailNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, HasRoles, SoftDeletes, TwoFactorAuthenticatable;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
@@ -124,7 +124,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getAvatarUrlAttribute()
     {
         if ($this->avatar) {
-            return asset('storage/' . $this->avatar);
+            return asset('storage/'.$this->avatar);
         }
 
         return asset('defaults/images/user-default.png');
@@ -151,7 +151,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function hasTwoFactorEnabled()
     {
-        return !is_null($this->two_factor_secret);
+        return ! is_null($this->two_factor_secret);
     }
 
     /**
@@ -159,13 +159,12 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function hasEnabledTwoFactorAuthentication()
     {
-        return !is_null($this->two_factor_confirmed_at);
+        return ! is_null($this->two_factor_confirmed_at);
     }
 
     /**
      * Replace the given recovery codes.
      *
-     * @param  array  $codes
      * @return void
      */
     public function replaceRecoveryCodes(array $codes)
@@ -215,7 +214,6 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
-
     /**
      * Get the staff profile associated with this user
      */
@@ -224,7 +222,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(StaffProfile::class);
     }
 
-     /**
+    /**
      * Get the instructor evaluations made by this user (instructor).
      */
     public function givenInstructorEvaluations()
@@ -239,5 +237,4 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(StudentEvaluation::class, 'instructor_id');
     }
-
 }

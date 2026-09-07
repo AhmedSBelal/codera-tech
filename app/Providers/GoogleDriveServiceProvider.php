@@ -26,7 +26,7 @@ class GoogleDriveServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Storage::extend('google', function ($app, $config) {
-            $client = new Client();
+            $client = new Client;
             $client->setClientId($config['clientId']);
             $client->setClientSecret($config['clientSecret']);
             $client->refreshToken($config['refreshToken']);

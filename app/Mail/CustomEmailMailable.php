@@ -3,14 +3,14 @@
 namespace App\Mail;
 
 use App\Models\CustomEmail;
+use App\Models\CustomEmailRecipient;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
-use App\Models\CustomEmailRecipient;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Mail\Mailables\Attachment;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Storage;
 
 class CustomEmailMailable extends Mailable
 {
@@ -35,7 +35,7 @@ class CustomEmailMailable extends Mailable
         $subject = $this->customEmail->subject;
 
         if ($this->isCopy) {
-            $subject = '[COPY] ' . $subject;
+            $subject = '[COPY] '.$subject;
         }
 
         return new Envelope(
@@ -56,7 +56,7 @@ class CustomEmailMailable extends Mailable
                 'emailContent' => $this->customEmail->body,
                 'senderName' => $this->customEmail->sender->name,
                 'recipientName' => $this->recipient?->name ?? ($this->isCopy ? $this->customEmail->sender->name : 'Valued Customer'),
-                'isCopy' => $this->isCopy
+                'isCopy' => $this->isCopy,
             ]
         );
     }
@@ -70,7 +70,7 @@ class CustomEmailMailable extends Mailable
     {
         $attachments = [];
 
-        if ($this->customEmail->attachments && !empty($this->customEmail->attachments)) {
+        if ($this->customEmail->attachments && ! empty($this->customEmail->attachments)) {
             foreach ($this->customEmail->attachments as $attachmentFile) {
                 $fullPath = Storage::disk('private')->path($attachmentFile['path']);
                 if (file_exists($fullPath)) {

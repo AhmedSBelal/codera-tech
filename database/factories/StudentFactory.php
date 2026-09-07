@@ -53,7 +53,7 @@ class StudentFactory extends Factory
                     'Middle School',
                     'High School',
                     'University',
-                    'Graduate'
+                    'Graduate',
                 ]),
                 'age' => fake()->numberBetween(5, 65),
                 'notes' => fake()->optional(0.5)->paragraph(),
@@ -65,13 +65,13 @@ class StudentFactory extends Factory
     /**
      * Create a student with branch assignments.
      */
-    public function withBranches(int $count = null): static
+    public function withBranches(?int $count = null): static
     {
         return $this->afterCreating(function ($student) use ($count) {
             $branches = \App\Models\Branch::inRandomOrder()
                 ->limit($count ?? rand(1, 3))
                 ->pluck('id');
-            
+
             $student->branches()->attach($branches);
         });
     }

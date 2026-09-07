@@ -55,13 +55,13 @@ class BranchFactory extends Factory
         return $this->afterCreating(function (Branch $branch) {
             // Create Arabic translation for name
             $branch->setTranslation('name', $this->getArabicName($branch->slug), 'ar');
-            
+
             // Create English translation for name
             $branch->setTranslation('name', $this->getEnglishName($branch->slug), 'en');
-            
+
             // Create Arabic address
             $branch->setTranslation('address', $this->getArabicAddress(), 'ar');
-            
+
             // Create English address
             $branch->setTranslation('address', $this->getEnglishAddress(), 'en');
         });
@@ -85,7 +85,7 @@ class BranchFactory extends Factory
             'alobor' => 'فرع العبور',
         ];
 
-        return $names[$slug] ?? 'فرع ' . $slug;
+        return $names[$slug] ?? 'فرع '.$slug;
     }
 
     /**
@@ -106,7 +106,7 @@ class BranchFactory extends Factory
             'alobor' => 'Obour Branch',
         ];
 
-        return $names[$slug] ?? ucfirst($slug) . ' Branch';
+        return $names[$slug] ?? ucfirst($slug).' Branch';
     }
 
     /**

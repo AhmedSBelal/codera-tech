@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Lead;
-use App\Models\User;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class StudentProfileFactory extends Factory
@@ -19,7 +19,7 @@ class StudentProfileFactory extends Factory
                 'Middle School',
                 'High School',
                 'University',
-                'Graduate'
+                'Graduate',
             ]),
             'age' => fake()->numberBetween(5, 65),
             'notes' => fake()->optional(0.6)->paragraph(),

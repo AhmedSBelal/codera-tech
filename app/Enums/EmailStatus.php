@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum EmailStatus :string
+enum EmailStatus: string
 {
     case Scheduled = 'scheduled';
     case Sending = 'sending';
@@ -20,5 +20,4 @@ enum EmailStatus :string
     {
         return array_column(self::cases(), 'name');
     }
-    
 }

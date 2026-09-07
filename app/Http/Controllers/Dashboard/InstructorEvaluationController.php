@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\Lecture;
-use App\Models\InstructorEvaluation;
 use App\Models\GroupMember;
+use App\Models\InstructorEvaluation;
+use App\Models\Lecture;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 

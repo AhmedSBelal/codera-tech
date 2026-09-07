@@ -20,9 +20,9 @@ class MarkOverdueInstallments extends Command
         $today = now()->startOfDay();
 
         $query = Installment::whereIn('status', [
-                InstallmentStatus::PENDING->value,
-                InstallmentStatus::PartiallyPaid->value,
-            ])
+            InstallmentStatus::PENDING->value,
+            InstallmentStatus::PartiallyPaid->value,
+        ])
             ->whereNotNull('due_date')
             ->whereDate('due_date', '<', $today);
 
@@ -30,6 +30,7 @@ class MarkOverdueInstallments extends Command
 
         if ($count === 0) {
             $this->info('مفيش أقساط متأخرة تتحدث دلوقتي.');
+
             return self::SUCCESS;
         }
 

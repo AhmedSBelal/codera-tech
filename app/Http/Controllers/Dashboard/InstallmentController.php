@@ -95,7 +95,6 @@
 //         return view('dashboard.installments.index', compact('installments', 'groups', 'overdueCount', 'stats'));
 //     }
 
-
 //     public function addPayment(Request $request, Installment $installment): JsonResponse
 //     {
 //         if ($installment->isPaid()) {
@@ -264,9 +263,6 @@
 //     }
 // }
 
-
-
-
 namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\InstallmentStatus;
@@ -282,23 +278,21 @@ use Illuminate\Routing\Controllers\Middleware;
 
 class InstallmentController extends Controller
 {
-    public function __construct(protected PaymentService $paymentService)
-    {
-    }
+    public function __construct(protected PaymentService $paymentService) {}
 
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_INSTALLMENTS->value, only: ['index', 'overdue', 'getOverdueInstallments']),
-            new Middleware('can:' . Permission::EDIT_INSTALLMENTS->value, only: ['addPayment', 'markAsOverdue', 'sendReminder']),
+            new Middleware('can:'.Permission::VIEW_INSTALLMENTS->value, only: ['index', 'overdue', 'getOverdueInstallments']),
+            new Middleware('can:'.Permission::EDIT_INSTALLMENTS->value, only: ['addPayment', 'markAsOverdue', 'sendReminder']),
         ];
     }
 
-     public function index(Request $request)
+    public function index(Request $request)
     {
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
- 
+
         $installments = Installment::query()
             ->select('installments.*')
             ->with(['groupMember', 'groupMember.group', 'groupMember.student', 'payments'])
@@ -334,18 +328,18 @@ class InstallmentController extends Controller
             ->orderBy('installments.remaining_amount', 'desc')
             ->paginate($perPage)
             ->withQueryString();
- 
+
         $groups = Group::all();
- 
+
         // ═══ Stats ═══
         $totalInstallments = Installment::count();
         $paidCount = Installment::where('status', InstallmentStatus::PAID->value)->count();
         $overdueCount = Installment::where('status', InstallmentStatus::OVERDUE->value)->count();
- 
+
         $paymentRate = $totalInstallments > 0
             ? round(($paidCount / $totalInstallments) * 100, 1)
             : 0;
- 
+
         $stats = [
             'total' => $totalInstallments,
             'paid' => $paidCount,
@@ -355,11 +349,11 @@ class InstallmentController extends Controller
             'total_collected' => (float) Installment::sum('paid_amount'),
             'total_outstanding' => (float) Installment::sum('remaining_amount'),
         ];
- 
+
         return view('dashboard.installments.index', compact('installments', 'groups', 'overdueCount', 'stats'));
     }
 
- /**
+    /**
      * تسجيل دفعة على قسط معين.
      *
      * ✅ ده الفرق الوحيد عن النسخة القديمة: بدل ما ننشئ Payment بنفسنا
@@ -377,15 +371,15 @@ class InstallmentController extends Controller
                 'message' => 'This installment is already fully paid.',
             ], 422);
         }
- 
+
         $request->validate([
-            'amount' => ['required', 'numeric', 'min:0.01', 'max:' . (float) $installment->remaining_amount],
-            'payment_method' => 'required|in:' . implode(',', array_column(PaymentMethod::cases(), 'value')),
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:'.(float) $installment->remaining_amount],
+            'payment_method' => 'required|in:'.implode(',', array_column(PaymentMethod::cases(), 'value')),
             'payment_date' => 'required|date',
             'transaction_id' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:500',
         ]);
- 
+
         $this->paymentService->recordPayment($installment->groupMember, [
             'amount' => $request->amount,
             'payment_date' => $request->payment_date,
@@ -395,33 +389,33 @@ class InstallmentController extends Controller
             'installment_id' => $installment->id,
             'received_by' => auth()->id(),
         ]);
- 
+
         $installment->refresh();
- 
+
         return response()->json([
             'success' => true,
             'message' => __('dashboard.installment.controller.payment_recorded_successfully'),
             'status' => $installment->status->value,
         ]);
     }
- 
+
     public function getOverdueInstallments(): JsonResponse
     {
         $overdueInstallments = Installment::with(['groupMember', 'groupMember.group'])
             ->where('status', InstallmentStatus::OVERDUE->value)
             ->orderBy('due_on_lecture_number')
             ->get();
- 
+
         return response()->json($overdueInstallments);
     }
- 
+
     public function markAsOverdue(): JsonResponse
     {
         $groups = Group::with('lectures')->get();
- 
+
         foreach ($groups as $group) {
             $currentLectureNumber = $group->lectures()->where('status', 'completed')->count();
- 
+
             Installment::whereHas('groupMember', function ($query) use ($group) {
                 $query->where('group_id', $group->id);
             })
@@ -429,7 +423,7 @@ class InstallmentController extends Controller
                 ->where('status', InstallmentStatus::PENDING->value)
                 ->update(['status' => InstallmentStatus::OVERDUE->value]);
         }
- 
+
         return response()->json(['message' => 'Overdue installments marked successfully']);
     }
 
@@ -439,10 +433,10 @@ class InstallmentController extends Controller
             ->where('status', InstallmentStatus::OVERDUE->value)
             ->orderBy('due_on_lecture_number')
             ->get();
- 
+
         return view('dashboard.installments.overdue', compact('overdueInstallments'));
     }
- 
+
     public function sendReminder(Request $request): JsonResponse
     {
         $request->validate([
@@ -451,24 +445,24 @@ class InstallmentController extends Controller
             'reminder_method' => 'required|in:email,sms,both',
             'message' => 'nullable|string|max:500',
         ]);
- 
+
         $installmentIds = $request->installment_ids;
         $reminderMethod = $request->reminder_method;
         $customMessage = $request->message;
- 
+
         $successCount = 0;
         $errorCount = 0;
         $errors = [];
- 
+
         foreach ($installmentIds as $installmentId) {
             try {
                 $installment = Installment::with(['groupMember', 'groupMember.student'])->findOrFail($installmentId);
                 $student = $installment->groupMember->student;
- 
+
                 $message = $customMessage ?: $this->getDefaultReminderMessage($installment);
- 
+
                 $reminderSent = false;
- 
+
                 if ($reminderMethod === 'email' || $reminderMethod === 'both') {
                     if ($student->email) {
                         \Mail::to($student->email)->send(new \App\Mail\InstallmentReminder($installment, $message));
@@ -477,7 +471,7 @@ class InstallmentController extends Controller
                         $errors[] = "Student {$student->name} (ID: {$student->id}) has no email address";
                     }
                 }
- 
+
                 if ($reminderMethod === 'sms' || $reminderMethod === 'both') {
                     if ($student->phone) {
                         $this->sendSMS($student->phone, $message);
@@ -486,13 +480,13 @@ class InstallmentController extends Controller
                         $errors[] = "Student {$student->name} (ID: {$student->id}) has no phone number";
                     }
                 }
- 
+
                 if ($reminderSent) {
                     $successCount++;
                 } else {
                     $errorCount++;
                 }
- 
+
                 $installment->reminders()->create([
                     'method' => $reminderMethod,
                     'message' => $message,
@@ -501,34 +495,34 @@ class InstallmentController extends Controller
                 ]);
             } catch (\Exception $e) {
                 $errorCount++;
-                $errors[] = "Failed to send reminder for installment {$installmentId}: " . $e->getMessage();
+                $errors[] = "Failed to send reminder for installment {$installmentId}: ".$e->getMessage();
             }
         }
- 
+
         $responseMessage = $successCount > 0
             ? "Successfully sent {$successCount} reminder(s)"
-            : "No reminders were sent";
- 
+            : 'No reminders were sent';
+
         if ($errorCount > 0) {
             $responseMessage .= ". {$errorCount} error(s) occurred.";
         }
- 
+
         return response()->json([
             'success' => $successCount > 0,
             'message' => $responseMessage,
             'errors' => $errors,
         ]);
     }
- 
+
     private function getDefaultReminderMessage($installment): string
     {
         $studentName = $installment->groupMember->student->name;
         $groupName = $installment->groupMember->group->name;
         $amount = number_format($installment->due_amount, 2);
- 
+
         return "Dear {$studentName},\n\nThis is a reminder that you have an overdue payment of {$amount} for {$groupName}. Please make the payment as soon as possible to avoid any inconvenience.\n\nThank you.";
     }
- 
+
     private function sendSMS($phoneNumber, $message)
     {
         \Log::info("SMS sent to {$phoneNumber}: {$message}");

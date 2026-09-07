@@ -47,11 +47,11 @@ enum BackupStatus: string
     public function badge(): string
     {
         // ملاحظة خاصة لحالة المعالجة لإضافة حركة الدوران للأيقونة
-        $iconClass = $this === self::Processing ? 'ti ti-loader animate-spin me-1' : 'ti ti-' . $this->icon() . ' me-1';
-        
-        return '<span class="badge bg-' . $this->color() . '-lt text-' . $this->color() . '">' .
-               '<i class="' . $iconClass . '"></i>' .
-               $this->label() .
+        $iconClass = $this === self::Processing ? 'ti ti-loader animate-spin me-1' : 'ti ti-'.$this->icon().' me-1';
+
+        return '<span class="badge bg-'.$this->color().'-lt text-'.$this->color().'">'.
+               '<i class="'.$iconClass.'"></i>'.
+               $this->label().
                '</span>';
     }
 }

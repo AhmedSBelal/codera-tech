@@ -62,7 +62,7 @@ class LectureObserver
     private function generateStudentEvaluations(Lecture $lecture): void
     {
         // لو مفيش مدرب، ما نولّدش تقييمات
-        if (!$lecture->instructor_id) {
+        if (! $lecture->instructor_id) {
             return;
         }
 
@@ -74,7 +74,7 @@ class LectureObserver
                 ->where('student_id', $member->student_id)
                 ->exists();
 
-            if (!$exists && $member->student) {
+            if (! $exists && $member->student) {
                 $lecture->studentEvaluations()->create([
                     'student_id' => $member->student_id,
                     'instructor_id' => $lecture->instructor_id,
@@ -82,6 +82,4 @@ class LectureObserver
             }
         }
     }
-
-
 }

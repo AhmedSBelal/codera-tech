@@ -6,8 +6,10 @@ use App\Enums\BackupStatus;
 use App\Enums\BackupType;
 use App\Enums\Permission;
 use App\Jobs\ProcessBackupJob;
+use App\Jobs\RestoreBackupJob;
 use App\Models\Backup;
 use App\Services\RestoreBackupService;
+use App\Support\RestoreProgressStore;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Cache;
@@ -15,25 +17,22 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use ZipArchive;
-use App\Jobs\RestoreBackupJob;
-use App\Support\RestoreProgressStore;
 use Illuminate\Support\Str;
+use ZipArchive;
 
 class BackupController extends Controller
 {
-
     /**
      * ═══════ Middleware للـ Permissions ═══════
      */
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_BACKUPS->value, only: ['index']),
-            new Middleware('can:' . Permission::CREATE_BACKUPS->value, only: ['create']),
-            new Middleware('can:' . Permission::DOWNLOAD_BACKUPS->value, only: ['download']),
-            new Middleware('can:' . Permission::DELETE_BACKUPS->value, only: ['destroy']),
-            new Middleware('can:' . Permission::RESTORE_BACKUPS->value, only: ['restore', 'previewRestore']),
+            new Middleware('can:'.Permission::VIEW_BACKUPS->value, only: ['index']),
+            new Middleware('can:'.Permission::CREATE_BACKUPS->value, only: ['create']),
+            new Middleware('can:'.Permission::DOWNLOAD_BACKUPS->value, only: ['download']),
+            new Middleware('can:'.Permission::DELETE_BACKUPS->value, only: ['destroy']),
+            new Middleware('can:'.Permission::RESTORE_BACKUPS->value, only: ['restore', 'previewRestore']),
         ];
     }
 
@@ -42,7 +41,7 @@ class BackupController extends Controller
         $query = Backup::query();
 
         if ($request->filled('search')) {
-            $query->where('filename', 'like', '%' . $request->search . '%');
+            $query->where('filename', 'like', '%'.$request->search.'%');
         }
 
         if ($request->filled('status')) {
@@ -65,14 +64,13 @@ class BackupController extends Controller
         return view('dashboard.backups.index', compact('backups'));
     }
 
-
     public function create()
     {
         try {
-            $filename = 'backup-' . now()->format('Y-m-d-His') . '.zip';
+            $filename = 'backup-'.now()->format('Y-m-d-His').'.zip';
             $diskName = env('BACKUP_DISK', 'local');
             $backupName = config('backup.backup.name');
-            $filePath = $backupName . '/' . $filename;
+            $filePath = $backupName.'/'.$filename;
 
             $backupRecord = Backup::create([
                 'filename' => $filename,
@@ -88,7 +86,7 @@ class BackupController extends Controller
             return back()->with('success', __('dashboard.backups.controller.messages.queued_success'));
 
         } catch (\Throwable $e) {
-            return back()->with('error', __('dashboard.backups.controller.errors.create_failed') . $e->getMessage());
+            return back()->with('error', __('dashboard.backups.controller.errors.create_failed').$e->getMessage());
         }
     }
 
@@ -97,7 +95,7 @@ class BackupController extends Controller
         $path = $request->input('path');
         $backup = Backup::where('path', $path)->firstOrFail();
 
-        if (!Storage::disk($backup->disk)->exists($backup->path)) {
+        if (! Storage::disk($backup->disk)->exists($backup->path)) {
             abort(404, __('dashboard.backups.controller.errors.file_not_found_on_server'));
         }
 
@@ -124,13 +122,13 @@ class BackupController extends Controller
         $path = $request->input('path');
 
         $backup = Backup::where('path', $path)->where('status', BackupStatus::Completed)->first();
-        if (!$backup) {
+        if (! $backup) {
             return response()->json(['error' => __('dashboard.backups.controller.errors.invalid_or_incomplete')], 404);
         }
 
         try {
             $disk = Storage::disk($backup->disk);
-            if (!$disk->exists($backup->path)) {
+            if (! $disk->exists($backup->path)) {
                 return response()->json(['error' => __('dashboard.backups.controller.errors.file_not_found_actually')], 404);
             }
 
@@ -161,7 +159,7 @@ class BackupController extends Controller
             // نفس الاستبعادات المستخدمة فعلياً في backup:run (config/backup.php)
             // عشان الرقم اللي بيتعرض يمثل فعلاً "اللي هيتاخد له باك أب" مش كل storage.
             $excludePaths = array_map(
-                fn($path) => rtrim($path, '/\\'),
+                fn ($path) => rtrim($path, '/\\'),
                 config('backup.backup.source.files.exclude', [])
             );
 
@@ -171,8 +169,9 @@ class BackupController extends Controller
                 );
 
                 foreach ($iterator as $file) {
-                    if (!$file->isFile())
+                    if (! $file->isFile()) {
                         continue;
+                    }
                     $filePath = $file->getPathname();
                     $isExcluded = false;
 
@@ -183,7 +182,7 @@ class BackupController extends Controller
                         }
                     }
 
-                    if (!$isExcluded) {
+                    if (! $isExcluded) {
                         $currentStorageSize += $file->getSize();
                         $currentFileCount++;
                     }
@@ -205,12 +204,13 @@ class BackupController extends Controller
                 ],
                 'info' => [
                     'backup_date' => $backup->created_at ? $backup->created_at->format('Y-m-d H:i:s') : __('dashboard.backups.controller.messages.unknown_date'),
-                ]
+                ],
             ]);
 
         } catch (\Exception $e) {
-            Log::error('Preview Restore Error: ' . $e->getMessage());
-            return response()->json(['error' => __('dashboard.backups.controller.errors.unexpected_failure') . $e->getMessage()], 500);
+            Log::error('Preview Restore Error: '.$e->getMessage());
+
+            return response()->json(['error' => __('dashboard.backups.controller.errors.unexpected_failure').$e->getMessage()], 500);
         }
     }
 
@@ -227,15 +227,16 @@ class BackupController extends Controller
         $fileCount = 0;
         $storageSize = 0;
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($tempZipPath) === true) {
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $stat = $zip->statIndex($i);
                 $filename = $stat['name'];
                 $size = $stat['size'];
 
-                if (str_ends_with($filename, '/'))
+                if (str_ends_with($filename, '/')) {
                     continue;
+                }
 
                 $fileCount++;
                 if (str_contains($filename, 'storage/') || str_contains($filename, 'files/')) {
@@ -265,15 +266,16 @@ class BackupController extends Controller
         $fileCount = 0;
         $storageSize = 0;
 
-        $zip = new ZipArchive();
+        $zip = new ZipArchive;
         if ($zip->open($tempZipPath) === true) {
             for ($i = 0; $i < $zip->numFiles; $i++) {
                 $stat = $zip->statIndex($i);
                 $filename = $stat['name'];
                 $size = $stat['size'];
 
-                if (str_ends_with($filename, '/'))
+                if (str_ends_with($filename, '/')) {
                     continue;
+                }
 
                 $fileCount++;
                 if (str_contains($filename, 'db-dumps/')) {
@@ -298,11 +300,11 @@ class BackupController extends Controller
     private function downloadBackupToTemp($disk, string $backupPath): string
     {
         $tempDir = storage_path('backup-temp');
-        if (!File::exists($tempDir)) {
+        if (! File::exists($tempDir)) {
             File::makeDirectory($tempDir, 0755, true);
         }
 
-        $tempZipPath = $tempDir . '/preview_' . uniqid() . '.zip';
+        $tempZipPath = $tempDir.'/preview_'.uniqid().'.zip';
         $remoteStream = $disk->readStream($backupPath);
 
         if ($remoteStream === null || $remoteStream === false) {
@@ -320,7 +322,6 @@ class BackupController extends Controller
         return $tempZipPath;
     }
 
-
     public function restore(Request $request)
     {
         $request->validate(['path' => 'required|string']);
@@ -329,7 +330,7 @@ class BackupController extends Controller
         $lock = Cache::store(RestoreBackupService::CACHE_STORE)
             ->lock(RestoreBackupService::LOCK_KEY, RestoreBackupService::LOCK_TTL_SECONDS);
 
-        if (!$lock->get()) {
+        if (! $lock->get()) {
             return response()->json([
                 'error' => __('dashboard.backups.controller.errors.restore_in_progress'),
             ], 409);
@@ -337,8 +338,9 @@ class BackupController extends Controller
 
         $backup = Backup::where('path', $path)->where('status', BackupStatus::Completed)->first();
 
-        if (!$backup) {
+        if (! $backup) {
             $lock->release();
+
             return response()->json(['error' => __('dashboard.backups.controller.errors.backup_not_found_or_incomplete')], 404);
         }
 
@@ -368,11 +370,12 @@ class BackupController extends Controller
 
     private function formatBytes($bytes, $precision = 2)
     {
-        $units = array('B', 'KB', 'MB', 'GB', 'TB');
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
         $bytes = max($bytes, 0);
         $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
         $pow = min($pow, count($units) - 1);
         $bytes /= (1 << (10 * $pow));
-        return round($bytes, $precision) . ' ' . $units[$pow];
+
+        return round($bytes, $precision).' '.$units[$pow];
     }
 }

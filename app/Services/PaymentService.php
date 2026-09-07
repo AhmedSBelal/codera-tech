@@ -33,7 +33,7 @@ class PaymentService
      *   عايز الدفعة دي تتوجه لقسط معين الأول قبل باقي الأقساط).
      *
      * @return Payment[] الدفعات اللي اتعملت فعليًا (ممكن تكون أكتر من
-     *                    واحدة لو المبلغ اتوزع على أكتر من قسط)
+     *                   واحدة لو المبلغ اتوزع على أكتر من قسط)
      */
     public function recordPayment(GroupMember $member, array $data): array
     {
@@ -54,7 +54,7 @@ class PaymentService
                 ->get();
 
             // لو محدد installment_id معين، يتحط الأول في الطابور
-            if (!empty($data['installment_id'])) {
+            if (! empty($data['installment_id'])) {
                 $installments = $installments
                     ->sortByDesc(fn ($i) => (int) ($i->id == $data['installment_id']))
                     ->values();
@@ -80,14 +80,14 @@ class PaymentService
 
                 $payment = Payment::create([
                     'group_member_id' => $member->id,
-                    'installment_id'  => $installment->id,
-                    'amount'          => $applyAmount,
-                    'payment_date'    => $data['payment_date'] ?? now(),
-                    'payment_method'  => $data['payment_method'],
-                    'transaction_id'  => $data['transaction_id'] ?? null,
-                    'receipt_image'   => $data['receipt_image'] ?? null,
-                    'notes'           => $data['notes'] ?? null,
-                    'received_by'     => $data['received_by'] ?? auth()->id(),
+                    'installment_id' => $installment->id,
+                    'amount' => $applyAmount,
+                    'payment_date' => $data['payment_date'] ?? now(),
+                    'payment_method' => $data['payment_method'],
+                    'transaction_id' => $data['transaction_id'] ?? null,
+                    'receipt_image' => $data['receipt_image'] ?? null,
+                    'notes' => $data['notes'] ?? null,
+                    'received_by' => $data['received_by'] ?? auth()->id(),
                 ]);
 
                 $createdPayments[] = $payment;
@@ -102,14 +102,14 @@ class PaymentService
             if ($remainingToApply > 0) {
                 $createdPayments[] = Payment::create([
                     'group_member_id' => $member->id,
-                    'installment_id'  => null,
-                    'amount'          => $remainingToApply,
-                    'payment_date'    => $data['payment_date'] ?? now(),
-                    'payment_method'  => $data['payment_method'],
-                    'transaction_id'  => $data['transaction_id'] ?? null,
-                    'receipt_image'   => $data['receipt_image'] ?? null,
-                    'notes'           => trim(($data['notes'] ?? '') . ' [unallocated overpayment]'),
-                    'received_by'     => $data['received_by'] ?? auth()->id(),
+                    'installment_id' => null,
+                    'amount' => $remainingToApply,
+                    'payment_date' => $data['payment_date'] ?? now(),
+                    'payment_method' => $data['payment_method'],
+                    'transaction_id' => $data['transaction_id'] ?? null,
+                    'receipt_image' => $data['receipt_image'] ?? null,
+                    'notes' => trim(($data['notes'] ?? '').' [unallocated overpayment]'),
+                    'received_by' => $data['received_by'] ?? auth()->id(),
                 ]);
             }
 
@@ -159,10 +159,10 @@ class PaymentService
         };
 
         $installment->forceFill([
-            'paid_amount'      => $paid,
+            'paid_amount' => $paid,
             'remaining_amount' => $remaining,
-            'status'           => $status->value,
-            'paid_at'          => $status === InstallmentStatus::PAID
+            'status' => $status->value,
+            'paid_at' => $status === InstallmentStatus::PAID
                 ? ($installment->paid_at ?? now())
                 : null,
         ])->save();
@@ -183,7 +183,7 @@ class PaymentService
         $lastPaymentAt = $member->payments()->max('payment_date');
 
         $member->forceFill([
-            'total_paid'      => $totalPaid,
+            'total_paid' => $totalPaid,
             'last_payment_at' => $lastPaymentAt,
         ])->save();
     }
@@ -201,14 +201,14 @@ class PaymentService
 
         if ($totalCost <= 0) {
             Installment::create([
-                'group_member_id'    => $member->id,
+                'group_member_id' => $member->id,
                 'installment_number' => 1,
-                'due_amount'         => 0,
-                'paid_amount'        => 0,
-                'remaining_amount'   => 0,
-                'due_date'           => now(),
-                'status'             => InstallmentStatus::PAID->value,
-                'paid_at'            => now(),
+                'due_amount' => 0,
+                'paid_amount' => 0,
+                'remaining_amount' => 0,
+                'due_date' => now(),
+                'status' => InstallmentStatus::PAID->value,
+                'paid_at' => now(),
             ]);
 
             return;
@@ -222,13 +222,13 @@ class PaymentService
                 $amount = $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount;
 
                 Installment::create([
-                    'group_member_id'    => $member->id,
+                    'group_member_id' => $member->id,
                     'installment_number' => $i,
-                    'due_amount'         => $amount,
-                    'paid_amount'        => 0,
-                    'remaining_amount'   => $amount,
-                    'due_date'           => now()->addMonths($i - 1),
-                    'status'             => InstallmentStatus::PENDING->value,
+                    'due_amount' => $amount,
+                    'paid_amount' => 0,
+                    'remaining_amount' => $amount,
+                    'due_date' => now()->addMonths($i - 1),
+                    'status' => InstallmentStatus::PENDING->value,
                 ]);
             }
 
@@ -236,13 +236,13 @@ class PaymentService
         }
 
         Installment::create([
-            'group_member_id'    => $member->id,
+            'group_member_id' => $member->id,
             'installment_number' => 1,
-            'due_amount'         => $totalCost,
-            'paid_amount'        => 0,
-            'remaining_amount'   => $totalCost,
-            'due_date'           => now(),
-            'status'             => InstallmentStatus::PENDING->value,
+            'due_amount' => $totalCost,
+            'paid_amount' => 0,
+            'remaining_amount' => $totalCost,
+            'due_date' => now(),
+            'status' => InstallmentStatus::PENDING->value,
         ]);
     }
 }

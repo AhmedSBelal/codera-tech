@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('room')->nullable();
             $table->text('online_link')->nullable();
             $table->timestamps();
-            
+
             $table->index(['group_id', 'day_of_week']);
         });
     }

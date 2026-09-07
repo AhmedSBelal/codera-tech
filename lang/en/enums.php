@@ -74,7 +74,7 @@ return [
         'online' => 'Online',
         'offline' => 'Offline',
     ],
-     'marketing-campaign-statuses' => [
+    'marketing-campaign-statuses' => [
         'draft' => 'Draft',
         'active' => 'Active',
         'completed' => 'Completed',

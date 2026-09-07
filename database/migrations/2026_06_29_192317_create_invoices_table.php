@@ -16,25 +16,25 @@ return new class extends Migration
             $table->string('invoice_number')->unique(); // INV-2026-0001
             $table->foreignId('group_member_id')->constrained()->cascadeOnDelete();
             $table->foreignId('installment_id')->nullable()->constrained()->nullOnDelete();
-            
+
             $table->decimal('subtotal', 10, 2);
             $table->decimal('discount_amount', 10, 2)->default(0);
             $table->decimal('total_amount', 10, 2);
             $table->decimal('paid_amount', 10, 2)->default(0);
             $table->decimal('remaining_amount', 10, 2);
-            
+
             $table->string('status')->default('pending'); // pending, partial, paid, cancelled, overdue
             $table->date('due_date')->nullable();
             $table->timestamp('issued_at');
             $table->text('notes')->nullable();
-            
+
             // ✅ دعم اللغات
             $table->string('language', 5)->default('ar'); // ar, en
-            
+
             // ✅ الاستعداد للإشعارات
             $table->boolean('is_notified')->default(false);
             $table->timestamp('notified_at')->nullable();
-            
+
             $table->unsignedBigInteger('issued_by')->nullable();
             $table->timestamps();
             $table->softDeletes();

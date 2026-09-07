@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\InstallmentStatus;
 use App\Models\GroupMember;
 use App\Models\Installment;
 use App\Models\Payment;
-use App\Enums\InstallmentStatus;
 use Illuminate\Database\Seeder;
 
 class PaymentSeeder extends Seeder

@@ -9,7 +9,7 @@ return [
          */
         'name' => env('BACKUP_NAME', 'laravel-backup'),
 
-       'source' => [
+        'source' => [
             'files' => [
                 /*
                 * المجلدات والملفات التي سيتم تضمينها في النسخة الاحتياطية.
@@ -109,7 +109,7 @@ return [
             /*
              * The disk names on which the backups will be stored.
              */
-            'disks' => [ env('BACKUP_DISK', 'local') ],
+            'disks' => [env('BACKUP_DISK', 'local')],
         ],
 
         /*

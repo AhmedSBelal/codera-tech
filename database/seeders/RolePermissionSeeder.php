@@ -4,9 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RolePermissionSeeder extends Seeder
 {
@@ -62,8 +61,9 @@ class RolePermissionSeeder extends Seeder
         foreach ($roleAssignments as $roleName => $permissions) {
             $role = Role::where('name', $roleName)->first();
 
-            if (!$role) {
+            if (! $role) {
                 $this->command->warn("⚠️ Role '{$roleName}' not found. Skipping permission assignment.");
+
                 continue;
             }
 
@@ -83,7 +83,7 @@ class RolePermissionSeeder extends Seeder
             ]
         );
 
-        if (!$superAdmin->hasRole('super-administrator')) {
+        if (! $superAdmin->hasRole('super-administrator')) {
             $superAdmin->assignRole('super-administrator');
             $this->command->info('👑 Super Admin role assigned to admin@example.com');
         } else {

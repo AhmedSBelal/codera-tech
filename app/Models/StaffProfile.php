@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class StaffProfile extends Model
 {
@@ -46,8 +46,8 @@ class StaffProfile extends Model
         $language = $language ?? app()->getLocale() ?? 'ar';
 
         // ✅ التحقق من التحميل المسبق في الذاكرة
-        $translationsCollection = $this->relationLoaded('translations') 
-            ? $this->translations 
+        $translationsCollection = $this->relationLoaded('translations')
+            ? $this->translations
             : $this->translations()->get();
 
         $translation = $translationsCollection->firstWhere(function ($t) use ($field, $language) {
@@ -55,7 +55,7 @@ class StaffProfile extends Model
         });
 
         // Fallback للغة العربية
-        if (!$translation && $language !== 'ar') {
+        if (! $translation && $language !== 'ar') {
             $translation = $translationsCollection->firstWhere(function ($t) use ($field) {
                 return $t->field_name === $field && $t->language === 'ar';
             });

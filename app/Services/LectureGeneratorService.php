@@ -6,7 +6,6 @@ use App\Enums\LectureStatus;
 use App\Models\Group;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class LectureGeneratorService
@@ -43,7 +42,6 @@ class LectureGeneratorService
     //     $group = $this->group;
     //     $schedules = $this->group->schedules
     //     ->when($excludingScheduleId, fn ($q) => $q->reject(fn ($s) => $s->id === $excludingScheduleId));
-
 
     //     if ($schedules->isEmpty()) {
     //         return;
@@ -124,7 +122,7 @@ class LectureGeneratorService
         }
 
         $totalLecturesNeeded = (int) $group->course->lectures_count;
-        $existingLecturesCount = $group->lectures()->count(); 
+        $existingLecturesCount = $group->lectures()->count();
         $lecturesToGenerate = max(0, $totalLecturesNeeded - $existingLecturesCount);
 
         if ($lecturesToGenerate <= 0) {
@@ -161,7 +159,7 @@ class LectureGeneratorService
                 if (in_array($dateString, $existingLectureDates)) {
                     // إذا كانت موجودة ومولدة أوتوماتيكياً، نقوم بتحديثها لضمان تطابق الأوقات
                     $existingLecture = $group->lectures()->where('date', $dateString)->first();
-                    if ($existingLecture && !$existingLecture->is_manual) {
+                    if ($existingLecture && ! $existingLecture->is_manual) {
                         $existingLecture->update([
                             'start_time' => Carbon::parse($schedule->start_time)->format('H:i'),
                             'end_time' => Carbon::parse($schedule->end_time)->format('H:i'),
@@ -169,7 +167,8 @@ class LectureGeneratorService
                             'meeting_link' => $schedule->online_link,
                         ]);
                     }
-                    continue; 
+
+                    continue;
                 }
 
                 // إنشاء المحاضرة الجديدة
@@ -194,12 +193,11 @@ class LectureGeneratorService
                 $generatedCount++;
 
                 if ($generatedCount >= $lecturesToGenerate) {
-                    break 2; 
+                    break 2;
                 }
             }
 
             $currentDate->addDay();
         }
     }
-
 }

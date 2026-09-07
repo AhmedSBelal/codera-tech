@@ -25,7 +25,7 @@ enum LeadStatus: string
      */
     public function label(): string
     {
-        return __('enums.lead_status.' . $this->value);
+        return __('enums.lead_status.'.$this->value);
     }
 
     /**

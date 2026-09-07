@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-
-use App\Models\Expense;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Models\Expense;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
@@ -27,7 +26,7 @@ class ExpenseController extends Controller
             })
             ->orderBy('expense_date', 'desc')
             ->paginate(10);
-            
+
         return response()->json($expenses);
     }
 
@@ -56,6 +55,7 @@ class ExpenseController extends Controller
     public function show(Expense $expense): JsonResponse
     {
         $expense->load(['branch', 'createdByUser']);
+
         return response()->json($expense);
     }
 
@@ -70,12 +70,14 @@ class ExpenseController extends Controller
         ]);
 
         $expense->update($request->all());
+
         return response()->json($expense);
     }
 
     public function destroy(Expense $expense): JsonResponse
     {
         $expense->delete();
+
         return response()->json(['message' => 'Expense deleted successfully']);
     }
 }

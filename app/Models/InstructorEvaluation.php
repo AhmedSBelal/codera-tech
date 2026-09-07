@@ -57,7 +57,7 @@ class InstructorEvaluation extends Model
     public function getPerformanceLevelAttribute(): string
     {
         $avg = $this->average_score;
-        
+
         return match (true) {
             $avg >= 4.5 => 'excellent',
             $avg >= 3.5 => 'good',
@@ -68,7 +68,7 @@ class InstructorEvaluation extends Model
     }
 
     // Business Logic
-    public function evaluate(array $scores, string $notes = null): bool
+    public function evaluate(array $scores, ?string $notes = null): bool
     {
         return $this->update([
             'participation_score' => $scores['participation_score'] ?? null,
@@ -89,8 +89,7 @@ class InstructorEvaluation extends Model
     {
         return $query->where(function ($q) {
             $q->where('participation_score', '<=', 2)
-              ->orWhere('understanding_score', '<=', 2);
+                ->orWhere('understanding_score', '<=', 2);
         });
     }
-
 }

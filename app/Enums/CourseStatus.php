@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum CourseStatus : string
+enum CourseStatus: string
 {
     case Planned = 'planned';
     case Ongoing = 'ongoing';

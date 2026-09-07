@@ -13,15 +13,14 @@ use Illuminate\Routing\Controllers\Middleware;
 
 class StudentController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_STUDENTS->value, only: ['index', 'show']),
-            new Middleware('can:' . Permission::CREATE_STUDENTS->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_STUDENTS->value, only: ['edit', 'update']),
-            new Middleware('can:' . Permission::DELETE_STUDENTS->value, only: ['destroy']),
-            new Middleware('can:' . Permission::TOGGLE_STUDENT_STATUS->value, only: ['toggleStatus']),
+            new Middleware('can:'.Permission::VIEW_STUDENTS->value, only: ['index', 'show']),
+            new Middleware('can:'.Permission::CREATE_STUDENTS->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_STUDENTS->value, only: ['edit', 'update']),
+            new Middleware('can:'.Permission::DELETE_STUDENTS->value, only: ['destroy']),
+            new Middleware('can:'.Permission::TOGGLE_STUDENT_STATUS->value, only: ['toggleStatus']),
         ];
     }
 
@@ -56,6 +55,7 @@ class StudentController extends Controller
     {
 
         $branches = Branch::where('is_active', true)->get();
+
         return view('dashboard.students.create', compact('branches'));
     }
 
@@ -78,7 +78,7 @@ class StudentController extends Controller
                 'guardian_phone',
                 'education_level',
                 'age',
-                'notes'
+                'notes',
             ]));
 
             // Sync branches
@@ -97,6 +97,7 @@ class StudentController extends Controller
     public function show(Student $student)
     {
         $student->load(['profile', 'branches', 'creator', 'updater']);
+
         return view('dashboard.students.show', compact('student'));
     }
 
@@ -105,6 +106,7 @@ class StudentController extends Controller
 
         $student->load(['profile', 'branches']);
         $branches = Branch::where('is_active', true)->get();
+
         return view('dashboard.students.edit', compact('student', 'branches'));
     }
 
@@ -147,6 +149,7 @@ class StudentController extends Controller
     {
         try {
             $student->delete();
+
             return redirect()->route('dashboard.students.index')
                 ->with('success', __('dashboard.students.controller.student_deleted_success'));
         } catch (\Exception $e) {
@@ -157,11 +160,11 @@ class StudentController extends Controller
     public function toggleStatus(Student $student)
     {
         try {
-            $student->update(['is_active' => !$student->is_active]);
+            $student->update(['is_active' => ! $student->is_active]);
+
             return back()->with('success', __('dashboard.students.controller.student_status_updated_success'));
         } catch (\Exception $e) {
             return back()->with('error', __('dashboard.students.controller.student_status_updated_error', ['message' => $e->getMessage()]));
         }
     }
-
 }

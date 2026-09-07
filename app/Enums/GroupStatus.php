@@ -69,9 +69,9 @@ enum GroupStatus: string
      */
     public function badge(): string
     {
-        return '<span class="badge badge-sm bg-' . $this->color() . '-lt text-' . $this->color() . '">' .
-               '<i class="ti ti-' . $this->icon() . ' me-1"></i>' .
-               $this->label() .
+        return '<span class="badge badge-sm bg-'.$this->color().'-lt text-'.$this->color().'">'.
+               '<i class="ti ti-'.$this->icon().' me-1"></i>'.
+               $this->label().
                '</span>';
     }
 }

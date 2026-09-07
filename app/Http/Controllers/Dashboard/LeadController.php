@@ -2,27 +2,26 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
 use App\Models\Course;
 use App\Models\Lead;
+use App\Models\LeadSource;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Log;
 
 class LeadController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_LEADS->value, only: ['index', 'show']),
-            new Middleware('can:' . Permission::CREATE_LEADS->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_LEADS->value, only: ['edit', 'update', 'convertToStudent']),
-            new Middleware('can:' . Permission::DELETE_LEADS->value, only: ['destroy']),
+            new Middleware('can:'.Permission::VIEW_LEADS->value, only: ['index', 'show']),
+            new Middleware('can:'.Permission::CREATE_LEADS->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_LEADS->value, only: ['edit', 'update', 'convertToStudent']),
+            new Middleware('can:'.Permission::DELETE_LEADS->value, only: ['destroy']),
         ];
     }
 
@@ -33,27 +32,27 @@ class LeadController extends Controller
     {
         // Add filtering functionality
         $query = Lead::with(['branch', 'interestedCourse', 'student']);
-        
+
         // Search by name, email, or phone
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('full_name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
             });
         }
-        
+
         // Filter by status
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
-        
+
         // Filter by source
         if ($request->filled('source')) {
             $query->where('source_id', $request->input('source')); // بدل source
         }
-        
+
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $leads = $query->latest()->paginate($perPage)->withQueryString();
@@ -89,7 +88,7 @@ class LeadController extends Controller
             'preferred_mode' => 'nullable|string|max:255',
             'source_id' => ['required', 'integer', 'exists:lead_sources,id'],
             'message' => 'nullable|string',
-            'status' => ['required', 'string', 'in:' . implode(',', LeadStatus::values())],
+            'status' => ['required', 'string', 'in:'.implode(',', LeadStatus::values())],
         ]);
 
         // Add the user who is creating the lead
@@ -122,8 +121,8 @@ class LeadController extends Controller
         $branches = Branch::all();
         $courses = Course::all();
         $sources = LeadSource::active()
-        ->orWhere('id', $lead->source_id)
-        ->ordered()->get();
+            ->orWhere('id', $lead->source_id)
+            ->ordered()->get();
         $statuses = LeadStatus::labels();
 
         return view('dashboard.leads.edit', compact('lead', 'branches', 'courses', 'sources', 'statuses'));
@@ -136,14 +135,14 @@ class LeadController extends Controller
     {
         $validatedData = $request->validate([
             'full_name' => 'required|string|max:255',
-            'email' => 'nullable|email|unique:leads,email,' . $lead->id, // Ignore current lead's email
+            'email' => 'nullable|email|unique:leads,email,'.$lead->id, // Ignore current lead's email
             'phone' => 'required|string|max:20',
             'branch_id' => 'nullable|integer|exists:branches,id',
             'interested_course_id' => 'nullable|integer|exists:courses,id',
             'preferred_mode' => 'nullable|string|max:255',
             'source_id' => ['required', 'integer', 'exists:lead_sources,id'],
             'message' => 'nullable|string',
-            'status' => ['required', 'string', 'in:' . implode(',', LeadStatus::values())],
+            'status' => ['required', 'string', 'in:'.implode(',', LeadStatus::values())],
         ]);
 
         // Add the user who is updating the lead
@@ -166,7 +165,8 @@ class LeadController extends Controller
             return redirect()->route('dashboard.students.show', $student)
                 ->with('success', __('dashboard.leads.controller.converted_successfully', ['name' => $lead->full_name]));
         } catch (\Exception $e) {
-            Log::error('error here >> ' . $e->getMessage());
+            Log::error('error here >> '.$e->getMessage());
+
             return redirect()->back()
                 ->with('error', __('dashboard.leads.controller.conversion_failed', ['error' => $e->getMessage()]));
         }

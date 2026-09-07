@@ -119,7 +119,7 @@
 //             // Handle existing attachments
 //             $existingAttachments = $email->attachments ?? [];
 //             $keepIndices = $request->input('keep_attachments', []);
-            
+
 //             // Filter to keep only selected attachments
 //             $attachmentPaths = [];
 //             foreach ($keepIndices as $index) {
@@ -180,7 +180,7 @@
 //                 ->with('error', __('Please fix the validation errors'));
 //         } catch (\Exception $e) {
 //             Log::error('Email update failed: ' . $e->getMessage());
-            
+
 //             return back()
 //                 ->withInput()
 //                 ->with('error', __('Failed to update email: ') . $e->getMessage());
@@ -213,7 +213,7 @@
 //     }
 
 //     /**
-//      * Send custom email - MAIN SEND METHOD 
+//      * Send custom email - MAIN SEND METHOD
 //      */
 //     public function sendEmail(Request $request)
 //     {
@@ -225,7 +225,7 @@
 //                 'recipient_type' => $request->recipient_type,
 //                 'has_files' => $request->hasFile('attachments')
 //             ]);
-            
+
 //             $validationRules = [
 //                 'recipient_type' => 'required|in:single,multiple,all',
 //                 'single_recipient' => 'required_if:recipient_type,single|exists:users,id',
@@ -246,13 +246,13 @@
 //             $validatedData = $request->validate($validationRules);
 
 //             Log::info('Validation passed', ['validated_keys' => array_keys($validatedData)]);
-            
+
 //         } catch (\Illuminate\Validation\ValidationException $e) {
 //             Log::error('Validation failed', [
 //                 'errors' => $e->errors(),
 //                 'request_data' => $request->except(['attachments'])
 //             ]);
-            
+
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Validation failed',
@@ -263,7 +263,7 @@
 //         try {
 //             // Step 2: Get recipients
 //             $recipients = $this->getEmailRecipients($request);
-            
+
 //             if (empty($recipients)) {
 //                 Log::warning('No recipients found');
 //                 return response()->json([
@@ -276,7 +276,7 @@
 //             $attachmentPaths = [];
 //             if ($request->hasFile('attachments')) {
 //                 Log::info('Files detected', ['file_count' => count($request->file('attachments'))]);
-                
+
 //                 foreach ($request->file('attachments') as $file) {
 //                     $path = $file->store('email_attachments', 'private');
 //                     $attachmentPaths[] = [
@@ -296,7 +296,7 @@
 //             }
 
 //             // Step 5: Create email record
-            
+
 //             $emailData = [
 //                 'sender_id' => auth()->id(),
 //                 'subject' => $request->subject,
@@ -319,18 +319,18 @@
 //                     'name' => $recipient['name'],
 //                     'user_id' => $recipient['user_id'] ?? null
 //                 ];
-                
+
 //                 $email->recipients()->create($recipientData);
 //             }
 
 //             // Step 7: Handle email sending/scheduling
-            
+
 //             if ($request->is_draft) {
 //                 $message = 'Email saved as draft successfully';
 //             } elseif ($request->schedule_email) {
 //                 // Schedule the email job
 //                 $scheduleTime = Carbon::parse($request->schedule_date);
-                
+
 //                 dispatch(new SendCustomEmailJob($email))->delay($scheduleTime);
 //                 $message = 'Email scheduled successfully for ' . $scheduleTime->format('M d, Y H:i');
 //             } else {
@@ -359,7 +359,7 @@
 //                 'user_id' => auth()->id(),
 //                 'request_data' => $request->except(['attachments'])
 //             ]);
-            
+
 //             return response()->json([
 //                 'success' => false,
 //                 'message' => 'Failed to send email: ' . $e->getMessage(),
@@ -378,7 +378,7 @@
 
 //     private function getEmailRecipients(Request $request)
 //     {
-        
+
 //         $recipients = [];
 
 //         try {
@@ -395,8 +395,8 @@
 //                     break;
 
 //                 case 'multiple':
-//                     $userIds = $request->multiple_recipients ?? [];                 
-                    
+//                     $userIds = $request->multiple_recipients ?? [];
+
 //                     $users = User::whereIn('id', $userIds)->get();
 //                     foreach ($users as $user) {
 //                         $recipients[] = [
@@ -411,7 +411,7 @@
 //                     $users = User::where('is_active', true)
 //                                 ->where('id', '!=', auth()->id())
 //                                 ->get();
-                    
+
 //                     foreach ($users as $user) {
 //                         $recipients[] = [
 //                             'email' => $user->email,
@@ -430,7 +430,7 @@
 //                     'user_id' => null
 //                 ];
 //             }
-            
+
 //         } catch (\Exception $e) {
 //             Log::error('Error getting recipients', [
 //                 'error' => $e->getMessage(),
@@ -442,7 +442,6 @@
 //         return $recipients;
 //     }
 
-
 //     /**
 //      * Get email statistics
 //      */
@@ -450,7 +449,7 @@
 //     {
 //         try {
 //             $userId = auth()->id();
-            
+
 //             $stats = [
 //                 'total_sent' => CustomEmail::where('sender_id', $userId)->count(),
 //                 'delivered' => CustomEmail::where('sender_id', $userId)->where('status', 'sent')->count(),
@@ -700,10 +699,10 @@
 
 //         $callback = function() use ($email) {
 //             $file = fopen('php://output', 'w');
-            
+
 //             // CSV headers
 //             fputcsv($file, ['Email Subject', 'Recipient Name', 'Recipient Email', 'Status', 'Sent At', 'Error Message']);
-            
+
 //             // Data rows
 //             foreach ($email->recipients as $recipient) {
 //                 fputcsv($file, [
@@ -715,7 +714,7 @@
 //                     $recipient->error_message ?? ''
 //                 ]);
 //             }
-            
+
 //             fclose($file);
 //         };
 
@@ -723,29 +722,22 @@
 //     }
 // }
 
-
-
-
 namespace App\Http\Controllers\Dashboard;
 
-use Carbon\Carbon;
-use App\Models\User;
-use App\Models\CustomEmail;
-use App\Models\EmailTemplate;
-use Illuminate\Http\Request;
-use App\Jobs\SendCustomEmailJob;
-use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Jobs\SendCustomEmailJob;
+use App\Models\CustomEmail;
+use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class EmailController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            
+
         ];
     }
 
@@ -769,9 +761,9 @@ class EmailController extends Controller
         }
 
         if ($request->filled('search')) {
-            $query->where(function($q) use ($request) {
-                $q->where('subject', 'like', '%' . $request->search . '%')
-                ->orWhere('body', 'like', '%' . $request->search . '%');
+            $query->where(function ($q) use ($request) {
+                $q->where('subject', 'like', '%'.$request->search.'%')
+                    ->orWhere('body', 'like', '%'.$request->search.'%');
             });
         }
 
@@ -779,7 +771,7 @@ class EmailController extends Controller
 
         // Set breadcrumbs for the view
         $breadcrumbs = [
-            ['title' => __('dashboard.emails.controller.emails'), 'url' => null]
+            ['title' => __('dashboard.emails.controller.emails'), 'url' => null],
         ];
 
         return view('dashboard.emails.index', compact('emails', 'breadcrumbs'));
@@ -843,17 +835,17 @@ class EmailController extends Controller
                 'custom_email' => 'nullable|email',
                 'priority' => 'nullable|in:normal,high,low',
                 'schedule_email' => 'nullable',
-                'schedule_date' => 'nullable|required_if:schedule_email,1|date|after:' . now()->addMinutes(5),
+                'schedule_date' => 'nullable|required_if:schedule_email,1|date|after:'.now()->addMinutes(5),
                 'send_copy' => 'nullable|boolean',
                 'attachments' => 'nullable|array|max:5',
                 'attachments.*' => 'file|max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif',
-                'keep_attachments' => 'nullable|array'
+                'keep_attachments' => 'nullable|array',
             ]);
 
             // Handle existing attachments
             $existingAttachments = $email->attachments ?? [];
             $keepIndices = $request->input('keep_attachments', []);
-            
+
             // Filter to keep only selected attachments
             $attachmentPaths = [];
             foreach ($keepIndices as $index) {
@@ -869,7 +861,7 @@ class EmailController extends Controller
                     $attachmentPaths[] = [
                         'path' => $path,
                         'name' => $file->getClientOriginalName(),
-                        'mime' => $file->getMimeType()
+                        'mime' => $file->getMimeType(),
                     ];
                 }
             }
@@ -891,7 +883,7 @@ class EmailController extends Controller
                 'attachments' => $attachmentPaths,
                 'scheduled_at' => $request->boolean('schedule_email') ? Carbon::parse($request->schedule_date) : null,
                 'status' => $status,
-                'send_copy_to_sender' => $request->boolean('send_copy', false)
+                'send_copy_to_sender' => $request->boolean('send_copy', false),
             ]);
 
             // Update recipients
@@ -900,7 +892,7 @@ class EmailController extends Controller
                 $email->recipients()->create([
                     'email' => $recipient['email'],
                     'name' => $recipient['name'],
-                    'user_id' => $recipient['user_id'] ?? null
+                    'user_id' => $recipient['user_id'] ?? null,
                 ]);
             }
 
@@ -913,8 +905,8 @@ class EmailController extends Controller
                 ->withInput()
                 ->with('error', __('dashboard.emails.controller.validation_errors'));
         } catch (\Exception $e) {
-            Log::error('Email update failed: ' . $e->getMessage());
-            
+            Log::error('Email update failed: '.$e->getMessage());
+
             return back()
                 ->withInput()
                 ->with('error', __('dashboard.emails.controller.email_update_failed', ['error' => $e->getMessage()]));
@@ -932,13 +924,14 @@ class EmailController extends Controller
 
             return response()->json([
                 'success' => true,
-                'users' => $users
+                'users' => $users,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading users list: ' . $e->getMessage());
+            Log::error('Error loading users list: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.users_list_failed')
+                'message' => __('dashboard.emails.controller.users_list_failed'),
             ], 500);
         }
     }
@@ -950,9 +943,9 @@ class EmailController extends Controller
             Log::info('Starting email send process', [
                 'user_id' => auth()->id(),
                 'recipient_type' => $request->recipient_type,
-                'has_files' => $request->hasFile('attachments')
+                'has_files' => $request->hasFile('attachments'),
             ]);
-            
+
             $validationRules = [
                 'recipient_type' => 'required|in:single,multiple,all',
                 'single_recipient' => 'required_if:recipient_type,single|exists:users,id',
@@ -963,39 +956,40 @@ class EmailController extends Controller
                 'body' => 'required|string',
                 'priority' => 'nullable|in:normal,high,low',
                 'schedule_email' => 'nullable|boolean',
-                'schedule_date' => 'nullable|required_if:schedule_email,1|date|after:' . now()->addMinutes(5),
+                'schedule_date' => 'nullable|required_if:schedule_email,1|date|after:'.now()->addMinutes(5),
                 'send_copy' => 'nullable|boolean',
                 'is_draft' => 'nullable|boolean',
                 'attachments' => 'nullable|array|max:5',
-                'attachments.*' => 'file|max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif'
+                'attachments.*' => 'file|max:10240|mimes:pdf,doc,docx,txt,jpg,jpeg,png,gif',
             ];
 
             $validatedData = $request->validate($validationRules);
 
             Log::info('Validation passed', ['validated_keys' => array_keys($validatedData)]);
-            
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::error('Validation failed', [
                 'errors' => $e->errors(),
-                'request_data' => $request->except(['attachments'])
+                'request_data' => $request->except(['attachments']),
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.emails.controller.validation_failed'),
-                'errors' => $e->errors()
+                'errors' => $e->errors(),
             ], 422);
         }
 
         try {
             // Step 2: Get recipients
             $recipients = $this->getEmailRecipients($request);
-            
+
             if (empty($recipients)) {
                 Log::warning('No recipients found');
+
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.controller.no_recipients_found')
+                    'message' => __('dashboard.emails.controller.no_recipients_found'),
                 ], 400);
             }
 
@@ -1003,13 +997,13 @@ class EmailController extends Controller
             $attachmentPaths = [];
             if ($request->hasFile('attachments')) {
                 Log::info('Files detected', ['file_count' => count($request->file('attachments'))]);
-                
+
                 foreach ($request->file('attachments') as $file) {
                     $path = $file->store('email_attachments', 'private');
                     $attachmentPaths[] = [
                         'path' => $path,
                         'name' => $file->getClientOriginalName(),
-                        'mime' => $file->getMimeType()
+                        'mime' => $file->getMimeType(),
                     ];
                 }
             }
@@ -1033,7 +1027,7 @@ class EmailController extends Controller
                 'attachments' => $attachmentPaths,
                 'scheduled_at' => $request->schedule_email ? Carbon::parse($request->schedule_date) : null,
                 'status' => $status,
-                'send_copy_to_sender' => $request->send_copy ?? false
+                'send_copy_to_sender' => $request->send_copy ?? false,
             ];
 
             $email = CustomEmail::create($emailData);
@@ -1043,9 +1037,9 @@ class EmailController extends Controller
                 $recipientData = [
                     'email' => $recipient['email'],
                     'name' => $recipient['name'],
-                    'user_id' => $recipient['user_id'] ?? null
+                    'user_id' => $recipient['user_id'] ?? null,
                 ];
-                
+
                 $email->recipients()->create($recipientData);
             }
 
@@ -1070,10 +1064,10 @@ class EmailController extends Controller
                 'debug_info' => [
                     'status' => $status,
                     'recipients' => count($recipients),
-                    'has_attachments' => !empty($attachmentPaths),
+                    'has_attachments' => ! empty($attachmentPaths),
                     'is_scheduled' => $request->schedule_email ? true : false,
-                    'schedule_time' => $request->schedule_email ? $request->schedule_date : null
-                ]
+                    'schedule_time' => $request->schedule_email ? $request->schedule_date : null,
+                ],
             ]);
 
         } catch (\Exception $e) {
@@ -1081,17 +1075,17 @@ class EmailController extends Controller
                 'error_message' => $e->getMessage(),
                 'error_trace' => $e->getTraceAsString(),
                 'user_id' => auth()->id(),
-                'request_data' => $request->except(['attachments'])
+                'request_data' => $request->except(['attachments']),
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.emails.controller.email_sending_failed', ['error' => $e->getMessage()]),
                 'debug_info' => [
                     'error_type' => get_class($e),
                     'error_line' => $e->getLine(),
-                    'error_file' => basename($e->getFile())
-                ]
+                    'error_file' => basename($e->getFile()),
+                ],
             ], 500);
         }
     }
@@ -1108,34 +1102,34 @@ class EmailController extends Controller
                         $recipients[] = [
                             'email' => $user->email,
                             'name' => $user->name,
-                            'user_id' => $user->id
+                            'user_id' => $user->id,
                         ];
                     }
                     break;
 
                 case 'multiple':
-                    $userIds = $request->multiple_recipients ?? [];                 
-                    
+                    $userIds = $request->multiple_recipients ?? [];
+
                     $users = User::whereIn('id', $userIds)->get();
                     foreach ($users as $user) {
                         $recipients[] = [
                             'email' => $user->email,
                             'name' => $user->name,
-                            'user_id' => $user->id
+                            'user_id' => $user->id,
                         ];
                     }
                     break;
 
                 case 'all':
                     $users = User::where('is_active', true)
-                                ->where('id', '!=', auth()->id())
-                                ->get();
-                    
+                        ->where('id', '!=', auth()->id())
+                        ->get();
+
                     foreach ($users as $user) {
                         $recipients[] = [
                             'email' => $user->email,
                             'name' => $user->name,
-                            'user_id' => $user->id
+                            'user_id' => $user->id,
                         ];
                     }
                     break;
@@ -1146,14 +1140,14 @@ class EmailController extends Controller
                 $recipients[] = [
                     'email' => $request->custom_email,
                     'name' => 'Custom Recipient',
-                    'user_id' => null
+                    'user_id' => null,
                 ];
             }
-            
+
         } catch (\Exception $e) {
             Log::error('Error getting recipients', [
                 'error' => $e->getMessage(),
-                'recipient_type' => $request->recipient_type
+                'recipient_type' => $request->recipient_type,
             ]);
             throw $e;
         }
@@ -1165,7 +1159,7 @@ class EmailController extends Controller
     {
         try {
             $userId = auth()->id();
-            
+
             $stats = [
                 'total_sent' => CustomEmail::where('sender_id', $userId)->count(),
                 'delivered' => CustomEmail::where('sender_id', $userId)->where('status', 'sent')->count(),
@@ -1175,13 +1169,14 @@ class EmailController extends Controller
 
             return response()->json([
                 'success' => true,
-                'stats' => $stats
+                'stats' => $stats,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading email stats: ' . $e->getMessage());
+            Log::error('Error loading email stats: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.email_stats_failed')
+                'message' => __('dashboard.emails.controller.email_stats_failed'),
             ], 500);
         }
     }
@@ -1206,9 +1201,9 @@ class EmailController extends Controller
             }
 
             if ($request->filled('search')) {
-                $query->where(function($q) use ($request) {
-                    $q->where('subject', 'like', '%' . $request->search . '%')
-                    ->orWhere('body', 'like', '%' . $request->search . '%');
+                $query->where(function ($q) use ($request) {
+                    $q->where('subject', 'like', '%'.$request->search.'%')
+                        ->orWhere('body', 'like', '%'.$request->search.'%');
                 });
             }
 
@@ -1224,7 +1219,7 @@ class EmailController extends Controller
                     'priority' => $email->priority ?? 'normal',
                     'sent_at' => $email->sent_at,
                     'created_at' => $email->created_at,
-                    'scheduled_at' => $email->scheduled_at
+                    'scheduled_at' => $email->scheduled_at,
                 ];
             });
 
@@ -1235,14 +1230,15 @@ class EmailController extends Controller
                     'current_page' => $emails->currentPage(),
                     'last_page' => $emails->lastPage(),
                     'total' => $emails->total(),
-                    'per_page' => $emails->perPage()
-                ]
+                    'per_page' => $emails->perPage(),
+                ],
             ]);
         } catch (\Exception $e) {
-            Log::error('Error fetching recent emails: ' . $e->getMessage());
+            Log::error('Error fetching recent emails: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.recent_emails_failed')
+                'message' => __('dashboard.emails.controller.recent_emails_failed'),
             ], 500);
         }
     }
@@ -1255,10 +1251,10 @@ class EmailController extends Controller
                 ->where('status', 'scheduled')
                 ->first();
 
-            if (!$email) {
+            if (! $email) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.controller.scheduled_email_not_found')
+                    'message' => __('dashboard.emails.controller.scheduled_email_not_found'),
                 ], 404);
             }
 
@@ -1266,13 +1262,14 @@ class EmailController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.emails.controller.scheduled_email_cancelled_success')
+                'message' => __('dashboard.emails.controller.scheduled_email_cancelled_success'),
             ]);
         } catch (\Exception $e) {
-            Log::error('Error cancelling email: ' . $e->getMessage());
+            Log::error('Error cancelling email: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.cancel_email_failed')
+                'message' => __('dashboard.emails.controller.cancel_email_failed'),
             ], 500);
         }
     }
@@ -1285,22 +1282,23 @@ class EmailController extends Controller
                 ->where('sender_id', auth()->id())
                 ->first();
 
-            if (!$email) {
+            if (! $email) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.controller.email_not_found')
+                    'message' => __('dashboard.emails.controller.email_not_found'),
                 ], 404);
             }
 
             return response()->json([
                 'success' => true,
-                'email' => $email
+                'email' => $email,
             ]);
         } catch (\Exception $e) {
-            Log::error('Error loading email details: ' . $e->getMessage());
+            Log::error('Error loading email details: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.email_details_failed')
+                'message' => __('dashboard.emails.controller.email_details_failed'),
             ], 500);
         }
     }
@@ -1317,18 +1315,19 @@ class EmailController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.emails.controller.email_queued_resending')
+                'message' => __('dashboard.emails.controller.email_queued_resending'),
             ]);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.email_not_eligible_resend')
+                'message' => __('dashboard.emails.controller.email_not_eligible_resend'),
             ], 404);
         } catch (\Exception $e) {
-            Log::error('Error resending email: ' . $e->getMessage());
+            Log::error('Error resending email: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.email_resend_failed')
+                'message' => __('dashboard.emails.controller.email_resend_failed'),
             ], 500);
         }
     }
@@ -1340,10 +1339,10 @@ class EmailController extends Controller
                 ->findOrFail($id);
 
             // Can only delete drafts or failed emails
-            if (!in_array($email->status, ['draft', 'failed', 'cancelled'])) {
+            if (! in_array($email->status, ['draft', 'failed', 'cancelled'])) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.emails.controller.cannot_delete_email')
+                    'message' => __('dashboard.emails.controller.cannot_delete_email'),
                 ], 400);
             }
 
@@ -1351,13 +1350,14 @@ class EmailController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.emails.controller.email_deleted_success')
+                'message' => __('dashboard.emails.controller.email_deleted_success'),
             ]);
         } catch (\Exception $e) {
-            Log::error('Error deleting email: ' . $e->getMessage());
+            Log::error('Error deleting email: '.$e->getMessage());
+
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.emails.controller.delete_email_failed')
+                'message' => __('dashboard.emails.controller.delete_email_failed'),
             ], 500);
         }
     }
@@ -1367,14 +1367,14 @@ class EmailController extends Controller
         $email = CustomEmail::where('sender_id', auth()->id())
             ->findOrFail($emailId);
 
-        if (!$email->attachments || !isset($email->attachments[$attachmentIndex])) {
+        if (! $email->attachments || ! isset($email->attachments[$attachmentIndex])) {
             abort(404, __('dashboard.emails.controller.attachment_not_found'));
         }
 
         $attachment = $email->attachments[$attachmentIndex];
-        $filePath = storage_path('app/private/' . $attachment['path']);
+        $filePath = storage_path('app/private/'.$attachment['path']);
 
-        if (!file_exists($filePath)) {
+        if (! file_exists($filePath)) {
             abort(404, __('dashboard.emails.controller.file_not_found'));
         }
 
@@ -1389,15 +1389,15 @@ class EmailController extends Controller
 
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="email-' . $emailId . '-report.csv"',
+            'Content-Disposition' => 'attachment; filename="email-'.$emailId.'-report.csv"',
         ];
 
-        $callback = function() use ($email) {
+        $callback = function () use ($email) {
             $file = fopen('php://output', 'w');
-            
+
             // CSV headers
             fputcsv($file, ['Email Subject', 'Recipient Name', 'Recipient Email', 'Status', 'Sent At', 'Error Message']);
-            
+
             // Data rows
             foreach ($email->recipients as $recipient) {
                 fputcsv($file, [
@@ -1406,10 +1406,10 @@ class EmailController extends Controller
                     $recipient->email,
                     $recipient->status ?? 'pending',
                     $recipient->sent_at ? $recipient->sent_at->format('Y-m-d H:i:s') : '',
-                    $recipient->error_message ?? ''
+                    $recipient->error_message ?? '',
                 ]);
             }
-            
+
             fclose($file);
         };
 

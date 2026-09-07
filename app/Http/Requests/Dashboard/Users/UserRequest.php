@@ -30,7 +30,7 @@ class UserRequest extends FormRequest
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($userId)
+                Rule::unique('users', 'email')->ignore($userId),
             ],
             'phone' => ['nullable', 'string', 'max:20'],
 
@@ -39,7 +39,7 @@ class UserRequest extends FormRequest
                 'nullable',
                 'image',
                 'mimes:jpeg,png,jpg,gif',
-                'max:2048' // 2MB max
+                'max:2048', // 2MB max
             ],
 
             // Avatar removal flag
@@ -61,7 +61,7 @@ class UserRequest extends FormRequest
         ];
 
         // Password rules - different for create vs update
-        if (!$isUpdate) {
+        if (! $isUpdate) {
             // For create (store method)
             $rules['password'] = ['nullable', 'string', 'min:8', 'confirmed'];
         } else {
@@ -133,7 +133,7 @@ class UserRequest extends FormRequest
                     $newRoles = $this->input('roles', []);
                     $willHaveAdminRole = array_intersect($newRoles, ['super-admin', 'admin']);
 
-                    if (!empty($hasAdminRole) && empty($willHaveAdminRole)) {
+                    if (! empty($hasAdminRole) && empty($willHaveAdminRole)) {
                         $validator->errors()->add('roles', __('dashboard.users.userRequest.roles_self_demotion'));
                     }
                 }
@@ -149,7 +149,7 @@ class UserRequest extends FormRequest
         // Convert checkbox value to boolean
         if ($this->has('is_active')) {
             $this->merge([
-                'is_active' => $this->boolean('is_active')
+                'is_active' => $this->boolean('is_active'),
             ]);
         } else {
             // If checkbox not present, set to false
@@ -159,16 +159,16 @@ class UserRequest extends FormRequest
         // Convert remove_avatar to boolean
         if ($this->has('remove_avatar')) {
             $this->merge([
-                'remove_avatar' => $this->boolean('remove_avatar')
+                'remove_avatar' => $this->boolean('remove_avatar'),
             ]);
         }
 
         // Ensure roles and permissions are arrays
-        if ($this->has('roles') && !is_array($this->input('roles'))) {
+        if ($this->has('roles') && ! is_array($this->input('roles'))) {
             $this->merge(['roles' => []]);
         }
 
-        if ($this->has('permissions') && !is_array($this->input('permissions'))) {
+        if ($this->has('permissions') && ! is_array($this->input('permissions'))) {
             $this->merge(['permissions' => []]);
         }
     }

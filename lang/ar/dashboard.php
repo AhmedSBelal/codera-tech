@@ -524,7 +524,6 @@ return [
             'updated_by' => 'تم التحديث بواسطة',
             'verified_at' => 'تم التحقق في',
 
-
             'branches_title' => 'الفروع',
             'branches' => 'الفروع',
             'no_branches' => 'لا توجد فروع مخصصة',
@@ -902,7 +901,7 @@ return [
             'invalid_email_address' => 'يرجى إدخال عنوان بريد إلكتروني صالح',
             'maximum_files_allowed' => 'الحد الأقصى :count ملفات مسموح بها',
             'file_too_large' => 'الملف ":name" كبير جدًا. الحد الأقصى للحجم هو 10 ميجابايت.',
-            'file_type_not_allowed' => 'نوع الملف غير مسموح به: :name'
+            'file_type_not_allowed' => 'نوع الملف غير مسموح به: :name',
         ],
         'edit' => [
             'edit_email' => 'تعديل البريد الإلكتروني',
@@ -967,7 +966,7 @@ return [
             'date_time_required' => 'التاريخ والوقت مطلوبان عند الجدولة',
             'max_files_allowed' => 'الحد الأقصى :count ملفات مسموح بها',
             'file_too_large' => 'الملف ":name" كبير جدًا. الحد الأقصى للحجم هو 10 ميجابايت.',
-            'file_type_not_allowed' => 'نوع الملف غير مسموح به: :name'
+            'file_type_not_allowed' => 'نوع الملف غير مسموح به: :name',
         ],
         'show' => [
             'email_details' => 'تفاصيل البريد الإلكتروني',
@@ -1311,7 +1310,7 @@ return [
                 'test_email_template_not_found' => 'لم يتم العثور على قالب البريد الإلكتروني.',
                 'test_email_failed' => 'فشل في إرسال بريد الاختبار. الخطأ: :error',
                 'test_email_success' => 'تم إرسال بريد الاختبار بنجاح إلى :email!',
-            ]
+            ],
         ],
         'controller' => [
             'email_draft_updated_success' => 'تم تحديث مسودة البريد الإلكتروني بنجاح',
@@ -1339,7 +1338,7 @@ return [
             'delete_email_failed' => 'فشل في حذف البريد الإلكتروني',
             'attachment_not_found' => 'لم يتم العثور على المرفق',
             'file_not_found' => 'الملف غير موجود',
-        ]
+        ],
     ],
     'permissions' => [
         'index' => [
@@ -1512,7 +1511,7 @@ return [
             'failed_to_bulk_delete_permissions' => 'فشل في حذف الصلاحيات. يرجى المحاولة مرة أخرى.',
             'invalid_export_format' => 'تنسيق تصدير غير صالح',
             'invalid_guard' => 'اسم الحارس غير صالح',
-        ]
+        ],
     ],
     'roles' => [
         'index' => [
@@ -1644,7 +1643,7 @@ return [
             'failed_to_delete_role' => 'فشل في حذف الدور.',
             'bulk_delete_success' => 'تم حذف {count} دور بنجاح.',
             'bulk_delete_failed' => 'فشل في حذف الأدوار.',
-        ]
+        ],
     ],
     'branches' => [
         'index' => [
@@ -2251,10 +2250,10 @@ return [
             'courses_deleted_permanently' => 'تم الحذف النهائي لـ :count دورات.',
         ],
         'validation' => [
-            "valid_from_must_be_future" => "يجب أن يكون تاريخ بداية سريان الخصم في المستقبل.",
-            "valid_to_must_be_after_valid_from" => "يجب أن يكون تاريخ نهاية السريان بعد تاريخ البداية.",
-            "valid_to_must_be_at_least_5_minutes" => "يجب أن يكون الفرق بين تاريخ البداية والنهاية 5 دقائق على الأقل.",
-            "please_check_discount_dates" => "يرجى التحقق من تواريخ الخصومات وتصحيح الأخطاء."
+            'valid_from_must_be_future' => 'يجب أن يكون تاريخ بداية سريان الخصم في المستقبل.',
+            'valid_to_must_be_after_valid_from' => 'يجب أن يكون تاريخ نهاية السريان بعد تاريخ البداية.',
+            'valid_to_must_be_at_least_5_minutes' => 'يجب أن يكون الفرق بين تاريخ البداية والنهاية 5 دقائق على الأقل.',
+            'please_check_discount_dates' => 'يرجى التحقق من تواريخ الخصومات وتصحيح الأخطاء.',
         ],
     ],
     'groups' => [
@@ -2362,17 +2361,17 @@ return [
             'cancel' => 'إلغاء',
             'end_date_before_start' => 'لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ البدء.',
             'fill_name_in_both_languages' => 'يرجى تعبئة اسم المجموعة باللغتين العربية والإنجليزية.',
-            "group_discounts" => "خصومات المجموعة",
-            "add_discount" => "إضافة خصم",
-            "no_discounts_added" => "لم يتم إضافة أي خصومات حتى الآن.",
-            "discount_type" => "نوع الخصم",
-            "percentage" => "نسبة مئوية",
-            "fixed" => "مبلغ ثابت",
-            "discount_value" => "القيمة",
-            "reason" => "السبب",
-            "valid_from" => "ساري من",
-            "valid_to" => "ساري حتى",
-            "is_active" => "نشط",
+            'group_discounts' => 'خصومات المجموعة',
+            'add_discount' => 'إضافة خصم',
+            'no_discounts_added' => 'لم يتم إضافة أي خصومات حتى الآن.',
+            'discount_type' => 'نوع الخصم',
+            'percentage' => 'نسبة مئوية',
+            'fixed' => 'مبلغ ثابت',
+            'discount_value' => 'القيمة',
+            'reason' => 'السبب',
+            'valid_from' => 'ساري من',
+            'valid_to' => 'ساري حتى',
+            'is_active' => 'نشط',
             'code_help' => 'الصيغة: [رمز الكورس]-[سنة+شهر]-[مسلسل]. مثال: CPP-202607-001. معرّف فريد تلقائي.',
             'remove_discount' => 'إزالة الخصم',
             'remove' => 'إزالة',
@@ -2415,17 +2414,17 @@ return [
             'cancel' => 'إلغاء',
             'end_date_before_start' => 'لا يمكن أن يكون تاريخ الانتهاء قبل تاريخ البدء.',
             'fill_name_in_both_languages' => 'يرجى تعبئة اسم المجموعة باللغتين العربية والإنجليزية.',
-            "group_discounts" => "خصومات المجموعة",
-            "add_discount" => "إضافة خصم",
-            "no_discounts_added" => "لم يتم إضافة أي خصومات حتى الآن.",
-            "discount_type" => "نوع الخصم",
-            "percentage" => "نسبة مئوية",
-            "fixed" => "مبلغ ثابت",
-            "discount_value" => "القيمة",
-            "reason" => "السبب",
-            "valid_from" => "ساري من",
-            "valid_to" => "ساري حتى",
-            "is_active" => "نشط",
+            'group_discounts' => 'خصومات المجموعة',
+            'add_discount' => 'إضافة خصم',
+            'no_discounts_added' => 'لم يتم إضافة أي خصومات حتى الآن.',
+            'discount_type' => 'نوع الخصم',
+            'percentage' => 'نسبة مئوية',
+            'fixed' => 'مبلغ ثابت',
+            'discount_value' => 'القيمة',
+            'reason' => 'السبب',
+            'valid_from' => 'ساري من',
+            'valid_to' => 'ساري حتى',
+            'is_active' => 'نشط',
             'saving' => 'جاري الحفظ...',
             'confirm_leave' => 'هل أنت متأكد أنك تريد مغادرة هذه الصفحة؟ قد تفقد التغييرات غير المحفوظة.',
             'unsaved_changes_warning' => 'لديك تغييرات غير محفوظة. هل أنت متأكد أنك تريد المغادرة؟',
@@ -2493,19 +2492,19 @@ return [
             'view' => 'عرض',
             'remove_confirm_title' => 'هل أنت متأكد؟',
             'remove_confirm_button' => 'نعم، قم بإزالته',
-            "discounts" => "الخصومات",
-            "group_discounts" => "خصومات المجموعة",
-            "manage_discounts" => "إدارة الخصومات",
-            "discount_type" => "نوع الخصم",
-            "discount_value" => "قيمة الخصم",
-            "reason" => "السبب",
-            "valid_from" => "ساري من",
-            "valid_to" => "ساري حتى",
-            "percentage" => "نسبة مئوية",
-            "fixed" => "مبلغ ثابت",
-            "inactive" => "غير نشط",
-            "expired" => "منتهي الصلاحية",
-            "offline" => "حضوري",
+            'discounts' => 'الخصومات',
+            'group_discounts' => 'خصومات المجموعة',
+            'manage_discounts' => 'إدارة الخصومات',
+            'discount_type' => 'نوع الخصم',
+            'discount_value' => 'قيمة الخصم',
+            'reason' => 'السبب',
+            'valid_from' => 'ساري من',
+            'valid_to' => 'ساري حتى',
+            'percentage' => 'نسبة مئوية',
+            'fixed' => 'مبلغ ثابت',
+            'inactive' => 'غير نشط',
+            'expired' => 'منتهي الصلاحية',
+            'offline' => 'حضوري',
             'description' => 'الوصف',
             'edit_notes' => 'تعديل الملاحظات',
             'delete_confirm_title' => 'حذف المجموعة',
@@ -3133,10 +3132,10 @@ return [
             'percentage_cannot_exceed_100' => 'لا يمكن أن تتجاوز النسبة 100%.',
         ],
         'validation' => [
-            "valid_from_must_be_future" => "يجب أن يكون تاريخ بداية سريان الخصم في المستقبل.",
-            "valid_to_must_be_after_valid_from" => "يجب أن يكون تاريخ نهاية السريان بعد تاريخ البداية.",
-            "valid_to_must_be_at_least_5_minutes" => "يجب أن يكون الفرق بين تاريخ البداية والنهاية 5 دقائق على الأقل.",
-            "please_check_discount_dates" => "يرجى التحقق من تواريخ الخصومات وتصحيح الأخطاء.",
+            'valid_from_must_be_future' => 'يجب أن يكون تاريخ بداية سريان الخصم في المستقبل.',
+            'valid_to_must_be_after_valid_from' => 'يجب أن يكون تاريخ نهاية السريان بعد تاريخ البداية.',
+            'valid_to_must_be_at_least_5_minutes' => 'يجب أن يكون الفرق بين تاريخ البداية والنهاية 5 دقائق على الأقل.',
+            'please_check_discount_dates' => 'يرجى التحقق من تواريخ الخصومات وتصحيح الأخطاء.',
             'percentage_cannot_exceed_100' => 'لا يمكن أن تتجاوز نسبة الخصم 100%.',
             'user_must_be_instructorq' => 'يجب أن يكون المستخدم محاضرًا لتعيينه كمحاضر للمجموعة.',
         ],
@@ -3929,7 +3928,6 @@ return [
             'convert_confirm' => 'هل أنت متأكد من تحويل هذا المستخدم إلى طالب؟',
             'convert_confirm_button' => 'نعم، تحويل',
 
-
             // Table Headers
             'full_name' => 'الاسم الكامل',
             'email' => 'البريد الإلكتروني',
@@ -4241,7 +4239,7 @@ return [
         'all_status' => 'كل الحالات',
         'active' => 'نشط',
         'inactive' => 'غير نشط',
-        'reset' => 'إعادة تعيين'
+        'reset' => 'إعادة تعيين',
     ],
     'campaigns' => [
         'index' => [
@@ -4408,7 +4406,7 @@ return [
         ],
         'controller' => [
             'payment_recorded_successfully' => 'تم تسجيل الدفعة بنجاح',
-        ]
+        ],
     ],
     'backups' => [
         'index' => [

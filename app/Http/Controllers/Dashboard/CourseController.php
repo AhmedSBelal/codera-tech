@@ -21,15 +21,15 @@ class CourseController extends Controller
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_COURSES->value, only: ['index', 'show', 'trashed', 'getByDeliveryMode']),
-            new Middleware('can:' . Permission::CREATE_COURSES->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_COURSES->value, only: ['edit', 'update']),
-            new Middleware('can:' . Permission::DELETE_COURSES->value, only: ['destroy']),
-            new Middleware('can:' . Permission::TOGGLE_COURSE_STATUS->value, only: ['toggleStatus']),
-            new Middleware('can:' . Permission::RESTORE_COURSES->value, only: ['restore']),
-            new Middleware('can:' . Permission::FORCE_DELETE_COURSES->value, only: ['forceDelete']),
-            new Middleware('can:' . Permission::BULK_RESTORE_COURSES->value, only: ['bulkRestore']),
-            new Middleware('can:' . Permission::BULK_DELETE_COURSES->value, only: ['bulkDelete']),
+            new Middleware('can:'.Permission::VIEW_COURSES->value, only: ['index', 'show', 'trashed', 'getByDeliveryMode']),
+            new Middleware('can:'.Permission::CREATE_COURSES->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_COURSES->value, only: ['edit', 'update']),
+            new Middleware('can:'.Permission::DELETE_COURSES->value, only: ['destroy']),
+            new Middleware('can:'.Permission::TOGGLE_COURSE_STATUS->value, only: ['toggleStatus']),
+            new Middleware('can:'.Permission::RESTORE_COURSES->value, only: ['restore']),
+            new Middleware('can:'.Permission::FORCE_DELETE_COURSES->value, only: ['forceDelete']),
+            new Middleware('can:'.Permission::BULK_RESTORE_COURSES->value, only: ['bulkRestore']),
+            new Middleware('can:'.Permission::BULK_DELETE_COURSES->value, only: ['bulkDelete']),
         ];
     }
 
@@ -43,7 +43,7 @@ class CourseController extends Controller
                 $q->whereIn('language', ['ar', 'en']);
             },
             'deliveryModes',
-            'discounts'
+            'discounts',
         ]);
 
         // Filter by active status
@@ -85,7 +85,7 @@ class CourseController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $courses,
-                'message' => __('dashboard.courses.controller.courses_retrieved_successfully')
+                'message' => __('dashboard.courses.controller.courses_retrieved_successfully'),
             ]);
         }
 
@@ -137,7 +137,7 @@ class CourseController extends Controller
                             }
                         }
                     }
-                }
+                },
             ],
             'translations' => 'required|array|min:1',
             'translations.*.language' => ['required', 'string', Rule::in(['ar', 'en'])],
@@ -167,9 +167,9 @@ class CourseController extends Controller
                 'updated_by' => Auth::id(),
             ]);
 
-            if (!empty($validated['pricing'])) {
+            if (! empty($validated['pricing'])) {
                 foreach ($validated['pricing'] as $mode => $price) {
-                    if (!is_null($price)) {
+                    if (! is_null($price)) {
                         $course->deliveryModes()->create([
                             'mode' => $mode,
                             'price' => $price,
@@ -195,7 +195,7 @@ class CourseController extends Controller
                 }
             }
 
-            if (!empty($validated['discounts'])) {
+            if (! empty($validated['discounts'])) {
                 foreach ($validated['discounts'] as $discount) {
                     $course->discounts()->create([
                         'type' => $discount['type'],
@@ -250,7 +250,7 @@ class CourseController extends Controller
             $response = [
                 'success' => true,
                 'data' => $course,
-                'message' => __('dashboard.courses.controller.course_created_successfully')
+                'message' => __('dashboard.courses.controller.course_created_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -258,17 +258,18 @@ class CourseController extends Controller
             }
 
             DB::commit();
+
             return redirect()
                 ->route('dashboard.courses.show', $course->id)
                 ->with('success', $response['message']);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::error('Course Creation Error: ' . $e->getMessage());
+            Log::error('Course Creation Error: '.$e->getMessage());
             $response = [
                 'success' => false,
                 'message' => __('dashboard.courses.controller.course_creation_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -290,7 +291,7 @@ class CourseController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $course,
-                'message' => __('dashboard.courses.controller.course_retrieved_successfully')
+                'message' => __('dashboard.courses.controller.course_retrieved_successfully'),
             ]);
         }
 
@@ -303,6 +304,7 @@ class CourseController extends Controller
     public function edit(string $id)
     {
         $course = Course::with(['translations', 'deliveryModes', 'discounts'])->findOrFail($id);
+
         return view('dashboard.courses.edit', compact('course'));
     }
 
@@ -344,7 +346,7 @@ class CourseController extends Controller
                             }
                         }
                     }
-                }
+                },
             ],
             'translations' => 'required|array|min:1',
             'translations.*.language' => ['required', 'string', Rule::in(['ar', 'en'])],
@@ -371,9 +373,9 @@ class CourseController extends Controller
             ]);
 
             $course->deliveryModes()->forceDelete();
-            if (!empty($validated['pricing'])) {
+            if (! empty($validated['pricing'])) {
                 foreach ($validated['pricing'] as $mode => $price) {
-                    if (!is_null($price)) {
+                    if (! is_null($price)) {
                         $course->deliveryModes()->create([
                             'mode' => $mode,
                             'price' => $price,
@@ -398,7 +400,7 @@ class CourseController extends Controller
             }
 
             $course->discounts()->forceDelete();
-            if (!empty($validated['discounts'])) {
+            if (! empty($validated['discounts'])) {
                 foreach ($validated['discounts'] as $discount) {
                     $course->discounts()->create([
                         'type' => $discount['type'],
@@ -453,7 +455,7 @@ class CourseController extends Controller
             $response = [
                 'success' => true,
                 'data' => $course,
-                'message' => __('dashboard.courses.controller.course_updated_successfully')
+                'message' => __('dashboard.courses.controller.course_updated_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -465,11 +467,11 @@ class CourseController extends Controller
                 ->with('success', $response['message']);
 
         } catch (\Exception $e) {
-            Log::error('Course Update Error: ' . $e->getMessage());
+            Log::error('Course Update Error: '.$e->getMessage());
             $response = [
                 'success' => false,
                 'message' => __('dashboard.courses.controller.course_update_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -492,7 +494,7 @@ class CourseController extends Controller
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.courses.controller.course_deleted_successfully')
+                'message' => __('dashboard.courses.controller.course_deleted_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -502,11 +504,11 @@ class CourseController extends Controller
             return redirect()->route('dashboard.courses.index')->with('success', $response['message']);
 
         } catch (\Exception $e) {
-            Log::error('Course Deletion Error: ' . $e->getMessage());
+            Log::error('Course Deletion Error: '.$e->getMessage());
             $response = [
                 'success' => false,
                 'message' => __('dashboard.courses.controller.course_deletion_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -532,7 +534,7 @@ class CourseController extends Controller
             $response = [
                 'success' => true,
                 'data' => $course->load(['translations', 'deliveryModes', 'discounts']),
-                'message' => __('dashboard.courses.controller.course_restored_successfully')
+                'message' => __('dashboard.courses.controller.course_restored_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -545,7 +547,7 @@ class CourseController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.courses.controller.course_restoration_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -568,7 +570,7 @@ class CourseController extends Controller
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.courses.controller.course_force_deleted_successfully')
+                'message' => __('dashboard.courses.controller.course_force_deleted_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -581,7 +583,7 @@ class CourseController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.courses.controller.course_force_deletion_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -603,7 +605,7 @@ class CourseController extends Controller
                     $q->whereIn('language', ['ar', 'en']);
                 },
                 'deliveryModes',
-                'discounts'
+                'discounts',
             ])
             ->paginate($request->get('per_page', 15));
 
@@ -611,7 +613,7 @@ class CourseController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $courses,
-                'message' => __('dashboard.courses.controller.trashed_courses_retrieved_successfully')
+                'message' => __('dashboard.courses.controller.trashed_courses_retrieved_successfully'),
             ]);
         }
 
@@ -627,14 +629,14 @@ class CourseController extends Controller
 
         try {
             $course->update([
-                'is_active' => !($course->is_active ?? false),
+                'is_active' => ! ($course->is_active ?? false),
                 'updated_by' => Auth::id(),
             ]);
 
             $response = [
                 'success' => true,
                 'data' => $course,
-                'message' => __('dashboard.courses.controller.course_status_updated_successfully')
+                'message' => __('dashboard.courses.controller.course_status_updated_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -647,7 +649,7 @@ class CourseController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.courses.controller.course_status_update_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -663,10 +665,10 @@ class CourseController extends Controller
      */
     public function getByDeliveryMode(Request $request, string $mode)
     {
-        if (!in_array($mode, DeliveryMode::values())) {
+        if (! in_array($mode, DeliveryMode::values())) {
             $response = [
                 'success' => false,
-                'message' => __('dashboard.courses.controller.invalid_delivery_mode')
+                'message' => __('dashboard.courses.controller.invalid_delivery_mode'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -685,14 +687,14 @@ class CourseController extends Controller
                     $q->whereIn('language', ['ar', 'en']);
                 },
                 'deliveryModes',
-                'discounts'
+                'discounts',
             ])
             ->paginate($request->get('per_page', 15));
 
         $response = [
             'success' => true,
             'data' => $courses,
-            'message' => __('dashboard.courses.controller.courses_by_delivery_mode_retrieved_successfully')
+            'message' => __('dashboard.courses.controller.courses_by_delivery_mode_retrieved_successfully'),
         ];
 
         if ($request->expectsJson() || $request->wantsJson()) {
@@ -709,7 +711,7 @@ class CourseController extends Controller
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'language' => 'nullable|string|in:ar,en'
+            'language' => 'nullable|string|in:ar,en',
         ]);
 
         $language = $validated['language'] ?? 'ar';
@@ -718,14 +720,14 @@ class CourseController extends Controller
         $counter = 1;
 
         while (Course::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter;
+            $slug = $originalSlug.'-'.$counter;
             $counter++;
         }
 
         $response = [
             'success' => true,
             'data' => ['slug' => $slug],
-            'message' => __('dashboard.courses.controller.slug_generated_successfully')
+            'message' => __('dashboard.courses.controller.slug_generated_successfully'),
         ];
 
         return response()->json($response);

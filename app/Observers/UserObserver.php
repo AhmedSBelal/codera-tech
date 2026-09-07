@@ -12,7 +12,7 @@ class UserObserver
     public function created(User $user): void
     {
         // Send custom email verification notification
-        if (!$user->hasVerifiedEmail()) {
+        if (! $user->hasVerifiedEmail()) {
             $user->sendEmailVerificationNotification();
         }
     }
@@ -23,7 +23,7 @@ class UserObserver
     public function updated(User $user): void
     {
         // If email was just verified, activate the account
-        if ($user->wasChanged('email_verified_at') && $user->email_verified_at && !$user->is_active) {
+        if ($user->wasChanged('email_verified_at') && $user->email_verified_at && ! $user->is_active) {
             $user->update(['is_active' => true]);
         }
     }

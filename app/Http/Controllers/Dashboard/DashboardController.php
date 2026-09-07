@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Models\CustomEmail;
+use App\Models\User;
 
 class DashboardController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            
+
         ];
     }
 
@@ -25,7 +24,7 @@ class DashboardController extends Controller
         // Calculate statistics
         $totalUsers = User::count();
         $newUsersThisWeek = User::where('created_at', '>=', now()->startOfWeek())->count();
-        
+
         // Email statistics (assuming you have an Email model)
         $totalEmails = 0;
         $emailsSentToday = 0;
@@ -33,7 +32,7 @@ class DashboardController extends Controller
             $totalEmails = CustomEmail::count();
             $emailsSentToday = CustomEmail::whereDate('created_at', today())->count();
         }
-        
+
         // Template statistics (assuming you have an EmailTemplate model)
         $totalTemplates = 0;
         $activeTemplates = 0;
@@ -41,23 +40,23 @@ class DashboardController extends Controller
             $totalTemplates = \App\Models\EmailTemplate::count();
             $activeTemplates = \App\Models\EmailTemplate::where('is_active', true)->count();
         }
-        
+
         // Mock data for pending tasks and completed today
         $pendingTasks = 0;
         $completedToday = 0;
-        
+
         // Recent users (last 5)
         $recentUsers = User::with('roles')
             ->latest()
             ->take(5)
             ->get();
-        
+
         // Generate sample visitors data for the chart
         $visitorsData = $this->generateVisitorsData();
-        
+
         // Active users percentage (mock data - replace with real analytics)
         $activeUsersPercentage = 78;
-        
+
         return view('dashboard.index', compact(
             'totalUsers',
             'newUsersThisWeek',
@@ -81,14 +80,14 @@ class DashboardController extends Controller
     {
         $data = [];
         $baseValue = 1000;
-        
+
         // Generate 30 days of sample data
         for ($i = 29; $i >= 0; $i--) {
             $date = now()->subDays($i);
             $value = $baseValue + rand(-200, 400);
             $data[] = $value;
         }
-        
+
         return $data;
     }
 
@@ -141,12 +140,12 @@ class DashboardController extends Controller
     {
         // This should be replaced with real analytics data
         $data = $this->generateVisitorsData();
-        
+
         return response()->json([
             'data' => $data,
             'labels' => collect(range(29, 0))->map(function ($days) {
                 return now()->subDays($days)->format('Y-m-d');
-            })->toArray()
+            })->toArray(),
         ]);
     }
 
@@ -174,5 +173,4 @@ class DashboardController extends Controller
 
         return response()->json($recentUsers);
     }
-
 }

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateStudentRequest extends FormRequest
 {
@@ -26,8 +26,8 @@ class UpdateStudentRequest extends FormRequest
             'name' => 'required|string|max:255',
             'email' => [
                 'nullable',
-            'email',
-                Rule::unique('students')->ignore($this->student)
+                'email',
+                Rule::unique('students')->ignore($this->student),
             ],
             'phone' => 'nullable|string|max:255',
             'is_active' => 'nullable|boolean',

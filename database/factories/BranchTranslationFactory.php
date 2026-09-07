@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\Languages;
 use App\Models\Branch;
 use App\Models\BranchTranslation;
-use App\Enums\Languages;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

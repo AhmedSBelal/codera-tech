@@ -901,7 +901,7 @@ return [
             'invalid_email_address' => 'Please enter a valid email address',
             'maximum_files_allowed' => 'Maximum :count files allowed',
             'file_too_large' => 'File ":name" is too large. Maximum size is 10MB.',
-            'file_type_not_allowed' => 'File type not allowed: :name'
+            'file_type_not_allowed' => 'File type not allowed: :name',
         ],
         'edit' => [
             'edit_email' => 'Edit Email',
@@ -966,7 +966,7 @@ return [
             'date_time_required' => 'Both date and time are required when scheduling',
             'max_files_allowed' => 'Maximum :count files allowed',
             'file_too_large' => 'File ":name" is too large. Maximum size is 10MB.',
-            'file_type_not_allowed' => 'File type not allowed: :name'
+            'file_type_not_allowed' => 'File type not allowed: :name',
         ],
         'show' => [
             'email_details' => 'Email Details',
@@ -1310,7 +1310,7 @@ return [
                 'test_email_template_not_found' => 'Email template not found.',
                 'test_email_failed' => 'Failed to send test email. Error: :error',
                 'test_email_success' => 'Test email sent successfully to :email!',
-            ]
+            ],
         ],
         'controller' => [
             'email_draft_updated_success' => 'Email draft updated successfully',
@@ -1338,7 +1338,7 @@ return [
             'delete_email_failed' => 'Failed to delete email',
             'attachment_not_found' => 'Attachment not found',
             'file_not_found' => 'File not found',
-        ]
+        ],
     ],
     'permissions' => [
         'index' => [
@@ -1511,7 +1511,7 @@ return [
             'failed_to_bulk_delete_permissions' => 'Failed to delete permissions. Please try again.',
             'invalid_export_format' => 'Invalid export format',
             'invalid_guard' => 'Invalid guard name',
-        ]
+        ],
     ],
     'roles' => [
         'index' => [
@@ -1643,7 +1643,7 @@ return [
             'failed_to_delete_role' => 'Failed to delete role.',
             'bulk_delete_success' => '{count} roles deleted successfully.',
             'bulk_delete_failed' => 'Failed to delete roles.',
-        ]
+        ],
     ],
     'branches' => [
         'index' => [
@@ -2253,11 +2253,11 @@ return [
             'percentage_cannot_exceed_100' => 'Percentage cannot exceed 100%.',
         ],
         'validation' => [
-            "valid_from_must_be_future" => "The discount start date must be in the future.",
-            "valid_to_must_be_after_valid_from" => "The end date must be after the start date.",
-            "valid_to_must_be_at_least_5_minutes" => "The difference between the start and end date must be at least 5 minutes.",
-            "please_check_discount_dates" => "Please check the discount dates and correct the errors."
-        ]
+            'valid_from_must_be_future' => 'The discount start date must be in the future.',
+            'valid_to_must_be_after_valid_from' => 'The end date must be after the start date.',
+            'valid_to_must_be_at_least_5_minutes' => 'The difference between the start and end date must be at least 5 minutes.',
+            'please_check_discount_dates' => 'Please check the discount dates and correct the errors.',
+        ],
     ],
     'groups' => [
         'index' => [
@@ -2363,17 +2363,17 @@ return [
             'cancel' => 'Cancel',
             'end_date_before_start' => 'End date cannot be before start date.',
             'fill_name_in_both_languages' => 'Please fill the group name in both Arabic and English.',
-            "group_discounts" => "Group Discounts",
-            "add_discount" => "Add Discount",
-            "no_discounts_added" => "No discounts added yet.",
-            "discount_type" => "Discount Type",
-            "percentage" => "Percentage",
-            "fixed" => "Fixed Amount",
-            "discount_value" => "Value",
-            "reason" => "Reason",
-            "valid_from" => "Valid From",
-            "valid_to" => "Valid To",
-            "is_active" => "Active",
+            'group_discounts' => 'Group Discounts',
+            'add_discount' => 'Add Discount',
+            'no_discounts_added' => 'No discounts added yet.',
+            'discount_type' => 'Discount Type',
+            'percentage' => 'Percentage',
+            'fixed' => 'Fixed Amount',
+            'discount_value' => 'Value',
+            'reason' => 'Reason',
+            'valid_from' => 'Valid From',
+            'valid_to' => 'Valid To',
+            'is_active' => 'Active',
             'code_help' => 'Format: [Course Code]-[YYYYMM]-[Sequence]. Example: CPP-202607-001. Auto-generated unique identifier.',
             'remove_discount' => 'Remove Discount',
             'remove' => 'Remove',
@@ -2416,17 +2416,17 @@ return [
             'cancel' => 'Cancel',
             'end_date_before_start' => 'End date cannot be before start date.',
             'fill_name_in_both_languages' => 'Please fill the group name in both Arabic and English.',
-            "group_discounts" => "خصومات المجموعة",
-            "add_discount" => "إضافة خصم",
-            "no_discounts_added" => "لم يتم إضافة أي خصومات حتى الآن.",
-            "discount_type" => "نوع الخصم",
-            "percentage" => "نسبة مئوية",
-            "fixed" => "مبلغ ثابت",
-            "discount_value" => "القيمة",
-            "reason" => "السبب",
-            "valid_from" => "ساري من",
-            "valid_to" => "ساري حتى",
-            "is_active" => "نشط",
+            'group_discounts' => 'خصومات المجموعة',
+            'add_discount' => 'إضافة خصم',
+            'no_discounts_added' => 'لم يتم إضافة أي خصومات حتى الآن.',
+            'discount_type' => 'نوع الخصم',
+            'percentage' => 'نسبة مئوية',
+            'fixed' => 'مبلغ ثابت',
+            'discount_value' => 'القيمة',
+            'reason' => 'السبب',
+            'valid_from' => 'ساري من',
+            'valid_to' => 'ساري حتى',
+            'is_active' => 'نشط',
             'saving' => 'Saving...',
             'confirm_leave' => 'Are you sure you want to leave this page? Unsaved changes will be lost.',
             'unsaved_changes_warning' => 'You have unsaved changes. Are you sure you want to leave this page?',
@@ -2492,18 +2492,18 @@ return [
             'delete_confirm' => 'Are you sure you want to delete this group?',
             'view_member_details' => 'View member details',
             'view' => 'View',
-            "discounts" => "Discounts",
-            "group_discounts" => "Group Discounts",
-            "manage_discounts" => "Manage Discounts",
-            "discount_type" => "Discount Type",
-            "discount_value" => "Discount Value",
-            "reason" => "Reason",
-            "valid_from" => "Valid From",
-            "valid_to" => "Valid To",
-            "percentage" => "Percentage",
-            "fixed" => "Fixed Amount",
-            "inactive" => "Inactive",
-            "expired" => "Expired",
+            'discounts' => 'Discounts',
+            'group_discounts' => 'Group Discounts',
+            'manage_discounts' => 'Manage Discounts',
+            'discount_type' => 'Discount Type',
+            'discount_value' => 'Discount Value',
+            'reason' => 'Reason',
+            'valid_from' => 'Valid From',
+            'valid_to' => 'Valid To',
+            'percentage' => 'Percentage',
+            'fixed' => 'Fixed Amount',
+            'inactive' => 'Inactive',
+            'expired' => 'Expired',
             'offline' => 'Offline',
             'description' => 'Description',
             'edit_notes' => 'Edit Notes',
@@ -3124,16 +3124,15 @@ return [
             'groups_deleted_permanently' => 'Selected groups (:count) deleted permanently.',
             'bulk_delete_failed' => 'Bulk delete failed.',
 
-
         ],
         'validation' => [
-            "valid_from_must_be_future" => "The discount start date must be in the future.",
-            "valid_to_must_be_after_valid_from" => "The end date must be after the start date.",
-            "valid_to_must_be_at_least_5_minutes" => "The difference between the start and end date must be at least 5 minutes.",
-            "please_check_discount_dates" => "Please check the discount dates and correct the errors.",
+            'valid_from_must_be_future' => 'The discount start date must be in the future.',
+            'valid_to_must_be_after_valid_from' => 'The end date must be after the start date.',
+            'valid_to_must_be_at_least_5_minutes' => 'The difference between the start and end date must be at least 5 minutes.',
+            'please_check_discount_dates' => 'Please check the discount dates and correct the errors.',
             'percentage_cannot_exceed_100' => 'Percentage discount cannot exceed 100%.',
             'user_must_be_instructor' => 'The selected user must be an instructor.',
-        ]
+        ],
     ],
     'lectures' => [
         'index' => [
@@ -3347,7 +3346,7 @@ return [
             'mark_delivered_confirm' => 'Are you sure you want to mark this lecture as delivered?',
             'link_copied' => 'Link Copied!',
             'copy_failed' => 'Failed to Copy',
-            "note_for" => "Note for",
+            'note_for' => 'Note for',
             'note' => 'Note',
             'close' => 'Close',
             'location' => 'Location',
@@ -4108,7 +4107,7 @@ return [
             'deleted_successfully' => 'Lead deleted successfully!',
             'converted_successfully' => 'Lead converted to student successfully!',
             'conversion_failed' => 'Lead conversion failed. Please try again.',
-        ]
+        ],
     ],
     'lead_sources' => [
         'index' => [
@@ -4347,7 +4346,7 @@ return [
             'full_payment' => 'دفعة كاملة (غير مرتبط بقسط)',
             'installment_help' => 'اختر قسطاً محدداً إذا كانت الفاتورة لقسط معين، أو اتركه فارغاً للدفع الكامل',
             'language' => 'لغة الفاتورة',
-        ]
+        ],
     ],
     'expenses' => [
         'index' => [
@@ -4441,7 +4440,7 @@ return [
             'category_utilities' => 'مرافق (كهرباء، ماء، إنترنت)',
             'category_maintenance' => 'صيانة',
             'category_other' => 'أخرى',
-        ]
+        ],
     ],
     'campaigns' => [
         'index' => [
@@ -4622,7 +4621,7 @@ return [
             'reference_number' => 'الرقم المرجعي',
             'reference_placeholder' => 'رقم العملية البنكية أو الحوالة',
             'notes' => 'ملاحظات',
-        ]
+        ],
     ],
     'report' => [
         'index' => [
@@ -4723,7 +4722,7 @@ return [
             'method' => 'الطريقة',
             'status' => 'الحالة',
             'no_payments' => 'لا توجد مدفوعات',
-        ]
+        ],
     ],
     'backups' => [
         'index' => [
@@ -4925,7 +4924,7 @@ return [
         ],
         'controller' => [
             'payment_recorded_successfully' => 'Payment recorded successfully',
-        ]
+        ],
     ],
     'footer' => [
         'support' => 'Support',

@@ -22,19 +22,19 @@ class RolesSeeder extends Seeder
             ['name' => Str::slug('Moderator'), 'label' => 'Moderator', 'description' => 'Has limited access to manage users', 'is_active' => true, 'guard_name' => 'web'],
             ['name' => Str::slug('User'), 'label' => 'User', 'description' => 'Has basic access to the system', 'is_active' => true, 'guard_name' => 'web'],
             ['name' => Str::slug('Instructor'), 'label' => 'Instructor', 'description' => 'Has minimal access to the system', 'is_active' => true, 'guard_name' => 'web'],
-            ['name' => Str::slug('Manager'), 'label' => 'Manager', 'description' => 'Has managerial access to the system', 'is_active' => true, 'guard_name' => 'web']
+            ['name' => Str::slug('Manager'), 'label' => 'Manager', 'description' => 'Has managerial access to the system', 'is_active' => true, 'guard_name' => 'web'],
         ];
 
         if ($teams) {
             foreach ($roleData as &$role) {
-                $role[$teamForeignKey] = 1; 
+                $role[$teamForeignKey] = 1;
             }
         }
 
         foreach ($roleData as $role) {
             Role::firstOrCreate(
                 [
-                    'name'       => $role['name'],
+                    'name' => $role['name'],
                     'guard_name' => $role['guard_name'],
                 ],
                 $role
@@ -42,6 +42,6 @@ class RolesSeeder extends Seeder
         }
 
         $this->command->info('✅ Roles validated and created successfully!');
-        $this->command->info('👥 Total Roles: ' . Role::count());
+        $this->command->info('👥 Total Roles: '.Role::count());
     }
 }

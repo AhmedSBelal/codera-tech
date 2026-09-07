@@ -15,8 +15,8 @@ class LeadSourceSeeder extends Seeder
             LeadSourceModel::updateOrCreate(
                 ['key' => $case->value],
                 [
-                    'name_en'   => __('enums.lead_source.' . $case->value, [], 'en'),
-                    'name_ar'   => __('enums.lead_source.' . $case->value, [], 'ar'),
+                    'name_en' => __('enums.lead_source.'.$case->value, [], 'en'),
+                    'name_ar' => __('enums.lead_source.'.$case->value, [], 'ar'),
                     'sort_order' => $i,
                     'is_active' => true,
                 ]
@@ -27,7 +27,7 @@ class LeadSourceSeeder extends Seeder
         DB::table('leads')->whereNull('source_id')->orderBy('id')
             ->chunkById(500, function ($leads) {
                 foreach ($leads as $lead) {
-                    if (!$lead->source) {
+                    if (! $lead->source) {
                         continue;
                     }
                     $sourceId = DB::table('lead_sources')->where('key', $lead->source)->value('id');

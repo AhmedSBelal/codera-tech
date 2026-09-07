@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\GroupMember;
 use App\Models\Installment;
-use Illuminate\Database\Seeder;
-use Illuminate\Database\Eloquent\Factories\Sequence; // <-- 1. استدعاء الـ Sequence
+use Illuminate\Database\Eloquent\Factories\Sequence;
+use Illuminate\Database\Seeder; // <-- 1. استدعاء الـ Sequence
 
 class InstallmentSeeder extends Seeder
 {

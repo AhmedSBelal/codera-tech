@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\SendCustomEmailJob;
 use App\Models\CustomEmail;
 use Illuminate\Console\Command;
-use App\Jobs\SendCustomEmailJob;
 use Illuminate\Support\Facades\Log;
 
 class ProcessScheduledEmails extends Command
@@ -35,6 +35,7 @@ class ProcessScheduledEmails extends Command
 
         if ($scheduledEmails->isEmpty()) {
             $this->info('No scheduled emails ready to be sent.');
+
             return;
         }
 
@@ -45,18 +46,18 @@ class ProcessScheduledEmails extends Command
                 // Dispatch the job immediately
                 dispatch(new SendCustomEmailJob($email));
                 $processedCount++;
-                
+
                 $this->line("Queued email ID: {$email->id} - {$email->subject}");
-                
+
             } catch (\Exception $e) {
-                $this->error("Failed to queue email ID: {$email->id} - " . $e->getMessage());
-                
+                $this->error("Failed to queue email ID: {$email->id} - ".$e->getMessage());
+
                 // Mark as failed
                 $email->markAsFailed($e->getMessage());
-                
+
                 Log::error('Failed to process scheduled email', [
                     'email_id' => $email->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }

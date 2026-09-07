@@ -17,13 +17,12 @@ enum Languages: string
         return array_column(self::cases(), 'name');
     }
 
-
     /**
      * Get the display name for the language
      */
     public function displayName(): string
     {
-        return match($this) {
+        return match ($this) {
             self::EN => 'English',
             self::AR => 'العربية',
         };
@@ -35,7 +34,7 @@ enum Languages: string
     public static function options(): array
     {
         return collect(self::cases())
-            ->mapWithKeys(fn($case) => [$case->value => $case->displayName()])
+            ->mapWithKeys(fn ($case) => [$case->value => $case->displayName()])
             ->toArray();
     }
 
@@ -44,7 +43,7 @@ enum Languages: string
      */
     public function direction(): string
     {
-        return match($this) {
+        return match ($this) {
             self::EN => 'ltr',
             self::AR => 'rtl',
         };
@@ -57,5 +56,4 @@ enum Languages: string
     {
         return $this->direction() === 'rtl';
     }
-
 }

@@ -1,10 +1,10 @@
 <?php
 
-use App\Enums\EmailStatus;
 use App\Enums\EmailPriority;
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
+use App\Enums\EmailStatus;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->boolean('send_copy_to_sender')->default(false);
             $table->text('error_message')->nullable();
             $table->timestamps();
-            
+
             $table->index(['sender_id', 'status']);
             $table->index('scheduled_at');
         });

@@ -1,16 +1,13 @@
 <?php
 
+use Google\Client;
 use Illuminate\Support\Facades\Route;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-
-
-use Google\Client;
-
 
 Route::group(
     [
         'prefix' => LaravelLocalization::setLocale(),
-        'middleware' => ['localeSessionRedirect', 'localizationRedirect', 'localeViewPath']
+        'middleware' => ['localeSessionRedirect', 'localizationRedirect', 'localeViewPath'],
     ],
     function () {
         /** ADD ALL LOCALIZED ROUTES INSIDE THIS GROUP **/
@@ -20,14 +17,12 @@ Route::group(
     }
 );
 
-
 Route::get('/test', function () {
     return view('test');
 });
 
-
-   Route::get('/google/authorize', function () {
-    $client = new Client();
+Route::get('/google/authorize', function () {
+    $client = new Client;
 
     $client->setClientId(env('GOOGLE_DRIVE_CLIENT_ID'));
     $client->setClientSecret(env('GOOGLE_DRIVE_CLIENT_SECRET'));
@@ -41,7 +36,7 @@ Route::get('/test', function () {
 });
 
 Route::get('/google/callback', function () {
-    $client = new Client();
+    $client = new Client;
 
     $client->setClientId(env('GOOGLE_DRIVE_CLIENT_ID'));
     $client->setClientSecret(env('GOOGLE_DRIVE_CLIENT_SECRET'));

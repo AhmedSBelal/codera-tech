@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
-use App\Models\CustomEmail;
 use App\Enums\EmailRecipientsStatus;
+use App\Models\CustomEmail;
 use App\Models\CustomEmailRecipient;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class CustomEmailRecipientFactory extends Factory
 {
-
     protected $model = CustomEmailRecipient::class;
 
     /**
@@ -24,9 +23,10 @@ class CustomEmailRecipientFactory extends Factory
     public function definition(): array
     {
         $isRegisteredUser = $this->faker->boolean(70); // 70% chance it's a registered user
-        
+
         if ($isRegisteredUser) {
             $user = User::factory()->create();
+
             return [
                 'custom_email_id' => CustomEmail::factory(),
                 'user_id' => $user->id,
@@ -57,6 +57,7 @@ class CustomEmailRecipientFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             $user = User::factory()->create();
+
             return [
                 'user_id' => $user->id,
                 'email' => $user->email,

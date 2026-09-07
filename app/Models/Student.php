@@ -3,10 +3,6 @@
 namespace App\Models;
 
 use App\Enums\LeadSource;
-use App\Models\GroupMember;
-use App\Models\Installment;
-use App\Models\Invoice;
-use App\Models\MarketingCampaign;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,7 +36,7 @@ class Student extends Model
     public function branches()
     {
         return $this->belongsToMany(Branch::class, 'branch_student')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     public function creator()
@@ -194,6 +190,6 @@ class Student extends Model
      */
     public function isFromLead(): bool
     {
-        return !is_null($this->lead_id);
+        return ! is_null($this->lead_id);
     }
 }

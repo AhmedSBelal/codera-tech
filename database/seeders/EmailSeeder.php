@@ -2,12 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\CustomEmail;
-use App\Models\EmailTemplate;
-use Illuminate\Database\Seeder;
 use App\Models\CustomEmailRecipient;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\EmailTemplate;
+use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class EmailSeeder extends Seeder
 {
@@ -83,7 +82,7 @@ class EmailSeeder extends Seeder
 
         // Create additional random templates
         EmailTemplate::factory(10)->create();
-        
+
         // Create some inactive templates
         EmailTemplate::factory(5)->inactive()->create();
     }
@@ -98,7 +97,7 @@ class EmailSeeder extends Seeder
         }
 
         // Create various types of emails
-        
+
         // 1. Recently sent emails
         $sentEmails = CustomEmail::factory(15)
             ->sent()
@@ -137,10 +136,10 @@ class EmailSeeder extends Seeder
 
         // Create recipients for all emails
         $allEmails = CustomEmail::all();
-        
+
         foreach ($allEmails as $email) {
             // Determine number of recipients based on recipient_type
-            $recipientCount = match($email->recipient_type) {
+            $recipientCount = match ($email->recipient_type) {
                 'single' => 1,
                 'multiple' => rand(2, 8),
                 'all' => rand(10, 20),
@@ -172,5 +171,4 @@ class EmailSeeder extends Seeder
             ]);
         }
     }
-
 }

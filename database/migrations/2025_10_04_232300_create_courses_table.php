@@ -25,19 +25,17 @@ return new class extends Migration
                 ->nullable()
                 ->comment('مدة المحاضرة بالساعة (مثلاً 1.5 = ساعة ونص)');
 
-                $table->decimal('total_hours', 6, 2)
+            $table->decimal('total_hours', 6, 2)
                 ->nullable()
                 ->comment('إجمالي ساعات الكورس = عدد المحاضرات × مدة المحاضرة');
-           
-            
+
             $table->boolean('is_active')->default(true);
 
-           
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();
             $table->softDeletes();
-            
+
             $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
             $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');
             $table->index(['is_active']);

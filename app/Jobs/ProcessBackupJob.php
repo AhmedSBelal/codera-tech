@@ -25,7 +25,9 @@ class ProcessBackupJob implements ShouldQueue
     public $tries = 1;
 
     protected $backupId;
+
     protected $filename;
+
     protected $diskName;
 
     public function __construct($backupId, $filename, $diskName)
@@ -39,9 +41,10 @@ class ProcessBackupJob implements ShouldQueue
     {
         $backupRecord = Backup::find($this->backupId);
 
-        if (!$backupRecord) {
+        if (! $backupRecord) {
             // ✅ استخدام الترجمة
             Log::warning(__('dashboard.backups.job.record_not_found'));
+
             return;
         }
 
@@ -73,7 +76,7 @@ class ProcessBackupJob implements ShouldQueue
 
                 // اسم فولدر النسخة الاحتياطية كما هو معرف في config/backup.php
                 $backupName = config('backup.backup.name');
-                $filePath = $backupName . '/' . $this->filename;
+                $filePath = $backupName.'/'.$this->filename;
 
                 $fileFound = false;
 
@@ -101,7 +104,7 @@ class ProcessBackupJob implements ShouldQueue
                     }
                 } catch (\Throwable $e) {
                     // فشل في جلب الحجم فقط، مش فشل في النسخة الاحتياطية نفسها
-                    Log::warning(__('dashboard.backups.job.file_size_check_failed') . $e->getMessage(), [
+                    Log::warning(__('dashboard.backups.job.file_size_check_failed').$e->getMessage(), [
                         'backup_id' => $this->backupId,
                         'path' => $filePath,
                     ]);
@@ -117,9 +120,9 @@ class ProcessBackupJob implements ShouldQueue
         } catch (\Throwable $e) {
             // ❌ فشل العملية
             // ✅ استخدام الترجمة
-            Log::error(__('dashboard.backups.job.failed') . $e->getMessage(), [
+            Log::error(__('dashboard.backups.job.failed').$e->getMessage(), [
                 'backup_id' => $this->backupId,
-                'exception' => $e
+                'exception' => $e,
             ]);
 
             $backupRecord->update([

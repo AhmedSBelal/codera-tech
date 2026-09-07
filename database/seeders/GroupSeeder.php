@@ -8,7 +8,6 @@ use App\Models\Course;
 use App\Models\Group;
 use App\Models\GroupMember;
 use App\Models\GroupSchedule;
-use App\Models\GroupTranslation;
 use App\Models\Student;
 use App\Models\User;
 use Faker\Generator as Faker;
@@ -39,6 +38,7 @@ class GroupSeeder extends Seeder
 
         if ($courses->isEmpty() || $branches->isEmpty() || $instructors->isEmpty() || $admins->isEmpty()) {
             $this->command->warn('Skipping GroupSeeder: Missing required courses, branches, instructors, or admins');
+
             return;
         }
 
@@ -52,7 +52,7 @@ class GroupSeeder extends Seeder
         foreach ($courses as $course) {
             // Create 1-3 groups for each course
             $groupCount = $this->getFaker()->numberBetween(1, 3);
-            
+
             for ($i = 1; $i <= $groupCount; $i++) {
                 // Create group with factory
                 $group = Group::factory()
@@ -64,7 +64,7 @@ class GroupSeeder extends Seeder
 
                 // Create schedules for the group
                 $this->createSchedulesForGroup($group);
-                
+
                 // Create members for the group
                 $this->createMembersForGroup($group);
             }
@@ -104,7 +104,7 @@ class GroupSeeder extends Seeder
         // Check if instructors exist, create if not
         if (User::role('instructor')->count() === 0) {
             $this->command->info('Creating sample instructors...');
-            
+
             // Create 5 instructors
             for ($i = 1; $i <= 5; $i++) {
                 $instructor = User::factory()->create([
@@ -118,7 +118,7 @@ class GroupSeeder extends Seeder
         // Check if admins exist, create if not
         if (User::role(['administrator', 'manager'])->count() === 0) {
             $this->command->info('Creating sample admins...');
-            
+
             // Create an admin
             $admin = User::factory()->create([
                 'name' => 'Admin User',
@@ -135,10 +135,10 @@ class GroupSeeder extends Seeder
     {
         // Create 1-3 schedules per group
         $scheduleCount = $this->getFaker()->numberBetween(1, 3);
-        
+
         for ($i = 0; $i < $scheduleCount; $i++) {
             $dayOfWeek = $this->getFaker()->numberBetween(0, 6); // 0=Sunday, 6=Saturday
-            
+
             // Generate time slots
             $timeSlots = [
                 ['09:00', '11:00'],
@@ -147,19 +147,19 @@ class GroupSeeder extends Seeder
                 ['16:00', '18:00'],
                 ['18:00', '20:00'],
             ];
-            
+
             $timeSlot = $this->getFaker()->randomElement($timeSlots);
-            
+
             GroupSchedule::create([
                 'group_id' => $group->id,
                 'day_of_week' => $dayOfWeek,
                 'start_time' => $timeSlot[0],
                 'end_time' => $timeSlot[1],
-                'room' => $group->delivery_mode === Group::DELIVERY_OFFLINE || $group->delivery_mode === Group::DELIVERY_HYBRID 
-                    ? 'Room ' . $this->getFaker()->bothify('##?') 
+                'room' => $group->delivery_mode === Group::DELIVERY_OFFLINE || $group->delivery_mode === Group::DELIVERY_HYBRID
+                    ? 'Room '.$this->getFaker()->bothify('##?')
                     : null,
-                'online_link' => $group->delivery_mode === Group::DELIVERY_ONLINE || $group->delivery_mode === Group::DELIVERY_HYBRID 
-                    ? $this->getFaker()->url() 
+                'online_link' => $group->delivery_mode === Group::DELIVERY_ONLINE || $group->delivery_mode === Group::DELIVERY_HYBRID
+                    ? $this->getFaker()->url()
                     : null,
             ]);
         }
@@ -172,7 +172,7 @@ class GroupSeeder extends Seeder
     {
         // Get all students
         $students = Student::all();
-        
+
         if ($students->isEmpty()) {
             // Create some students if none exist
             for ($i = 1; $i <= 20; $i++) {
@@ -183,11 +183,11 @@ class GroupSeeder extends Seeder
                 $students->push($student);
             }
         }
-        
+
         // Enroll random number of students (0 to capacity)
         $memberCount = $this->getFaker()->numberBetween(0, $group->capacity);
         $selectedStudents = $students->random(min($memberCount, $students->count()));
-        
+
         foreach ($selectedStudents as $student) {
             GroupMember::create([
                 'group_id' => $group->id,
@@ -211,7 +211,9 @@ class GroupSeeder extends Seeder
      */
     private function createTestScenarios($courses, $branches, $instructors, $admins): void
     {
-        if ($courses->isEmpty() || $branches->isEmpty() || $instructors->isEmpty()) return;
+        if ($courses->isEmpty() || $branches->isEmpty() || $instructors->isEmpty()) {
+            return;
+        }
 
         $course = $courses->first();
         $branch = $branches->first();
@@ -222,7 +224,7 @@ class GroupSeeder extends Seeder
         $activeGroup = Group::create([
             'course_id' => $course->id,
             'branch_id' => $branch->id,
-            'code' => $course->code . '-ACTIVE-01',
+            'code' => $course->code.'-ACTIVE-01',
             'delivery_mode' => Group::DELIVERY_HYBRID,
             'capacity' => 20,
             'start_date' => now()->format('Y-m-d'),
@@ -252,7 +254,7 @@ class GroupSeeder extends Seeder
         $plannedGroup = Group::create([
             'course_id' => $course->id,
             'branch_id' => $branch->id,
-            'code' => $course->code . '-PLANNED-01',
+            'code' => $course->code.'-PLANNED-01',
             'delivery_mode' => Group::DELIVERY_ONLINE,
             'capacity' => 15,
             'start_date' => now()->addMonth()->format('Y-m-d'),
@@ -272,7 +274,7 @@ class GroupSeeder extends Seeder
         $completedGroup = Group::create([
             'course_id' => $course->id,
             'branch_id' => $branch->id,
-            'code' => $course->code . '-COMPLETED-01',
+            'code' => $course->code.'-COMPLETED-01',
             'delivery_mode' => Group::DELIVERY_OFFLINE,
             'capacity' => 25,
             'start_date' => now()->subMonths(6)->format('Y-m-d'),

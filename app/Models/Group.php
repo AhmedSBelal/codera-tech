@@ -40,14 +40,20 @@ class Group extends Model
 
     // Constants for status
     const STATUS_PLANNED = 'planned';
+
     const STATUS_ACTIVE = 'active';
+
     const STATUS_COMPLETED = 'completed';
+
     const STATUS_CANCELLED = 'cancelled';
+
     const STATUS_POSTPONED = 'postponed';
 
     // Constants for delivery mode
     const DELIVERY_ONLINE = 'online';
+
     const DELIVERY_OFFLINE = 'offline';
+
     const DELIVERY_HYBRID = 'hybrid';
 
     // Relationships
@@ -97,7 +103,6 @@ class Group extends Model
         return $this->hasManyThrough(Payment::class, GroupMember::class);
     }
 
-
     /**
      * Get all instructor evaluations for this group through its lectures.
      */
@@ -125,8 +130,8 @@ class Group extends Model
         $language = $language ?? app()->getLocale() ?? 'ar';
 
         // ✅ السحر هنا: التحقق مما إذا كانت العلاقة محملة مسبقاً في الذاكرة
-        $translationsCollection = $this->relationLoaded('translations') 
-            ? $this->translations 
+        $translationsCollection = $this->relationLoaded('translations')
+            ? $this->translations
             : $this->translations()->get(); // Fallback في حالة عدم التحميل المسبق
 
         // البحث في الـ Collection (بدون Query جديد)
@@ -135,7 +140,7 @@ class Group extends Model
         });
 
         // Fallback للغة العربية إذا لم توجد ترجمة للغة الحالية
-        if (!$translation && $language !== 'ar') {
+        if (! $translation && $language !== 'ar') {
             $translation = $translationsCollection->firstWhere(function ($t) use ($field) {
                 return $t->field_name === $field && $t->language === 'ar';
             });
@@ -176,8 +181,10 @@ class Group extends Model
 
     public function getDurationInDaysAttribute()
     {
-        if (!$this->end_date)
+        if (! $this->end_date) {
             return null;
+        }
+
         return $this->start_date->diffInDays($this->end_date) + 1;
     }
 
@@ -263,7 +270,7 @@ class Group extends Model
         }
 
         // Check if group is active
-        if (!in_array($this->status, [self::STATUS_PLANNED, self::STATUS_ACTIVE])) {
+        if (! in_array($this->status, [self::STATUS_PLANNED, self::STATUS_ACTIVE])) {
             return false;
         }
 
@@ -278,7 +285,7 @@ class Group extends Model
 
     public function enrollStudent($studentId, $status = GroupMember::STATUS_ACTIVE): GroupMember
     {
-        if (!$this->canEnrollStudent($studentId)) {
+        if (! $this->canEnrollStudent($studentId)) {
             throw new \Exception('Cannot enroll student in this group');
         }
 
@@ -293,7 +300,7 @@ class Group extends Model
     {
         $member = $this->members()->where('student_id', $studentId)->first();
 
-        if (!$member) {
+        if (! $member) {
             return false;
         }
 

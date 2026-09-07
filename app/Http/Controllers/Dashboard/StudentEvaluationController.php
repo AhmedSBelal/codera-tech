@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\GroupMember;
 use App\Models\Lecture;
 use App\Models\StudentEvaluation;
-use App\Models\GroupMember;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -35,8 +35,8 @@ class StudentEvaluationController extends Controller
             'total' => $evaluations->count(),
             'submitted' => $evaluations->whereNotNull('submitted_at')->count(),
             'pending' => $evaluations->whereNull('submitted_at')->count(),
-            'submission_rate' => $evaluations->count() > 0 
-                ? round(($evaluations->whereNotNull('submitted_at')->count() / $evaluations->count()) * 100) 
+            'submission_rate' => $evaluations->count() > 0
+                ? round(($evaluations->whereNotNull('submitted_at')->count() / $evaluations->count()) * 100)
                 : 0,
             'avg_clarity' => round($evaluations->whereNotNull('submitted_at')->avg('clarity_score') ?? 0, 1),
             'avg_engagement' => round($evaluations->whereNotNull('submitted_at')->avg('engagement_score') ?? 0, 1),
@@ -111,7 +111,7 @@ class StudentEvaluationController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             \Log::error('Student evaluation creation failed', [
                 'lecture_id' => $lecture->id,
                 'error' => $e->getMessage(),

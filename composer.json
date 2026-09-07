@@ -61,7 +61,7 @@
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
-            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74,#22c55e\" \"php artisan serve\" \"php artisan queue:work --timeout=120 --tries=1\" \"php artisan queue:work restore --timeout=120 --tries=1 --queue=restores\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,restore-queue,logs,vite --kill-others"
+            "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74,#22c55e,#facc15\" \"php artisan serve\" \"php artisan queue:work --timeout=120 --tries=1\" \"php artisan queue:work restore --timeout=120 --tries=1 --queue=restores\" \"php artisan pail --timeout=0\" \"npm run dev\" \"php artisan schedule:work\" --names=server,queue,restore-queue,logs,vite,schedule --kill-others"
         ],
         "test": [
             "@php artisan config:clear --ansi",

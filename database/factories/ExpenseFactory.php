@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\ExpenseCategory;
 use App\Models\Branch;
 use App\Models\Expense;
 use App\Models\User;
-use App\Enums\ExpenseCategory;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

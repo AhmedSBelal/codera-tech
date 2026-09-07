@@ -20,23 +20,22 @@ use Illuminate\Validation\Rule;
 
 class GroupController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_GROUPS->value, only: ['index', 'show', 'trashed', 'members', 'getNextSchedule', 'getGroupStudents']),
-            new Middleware('can:' . Permission::CREATE_GROUPS->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_GROUPS->value, only: ['edit', 'update']),
-            new Middleware('can:' . Permission::DELETE_GROUPS->value, only: ['destroy']),
-            new Middleware('can:' . Permission::TOGGLE_GROUP_STATUS->value, only: ['toggleStatus']),
-            new Middleware('can:' . Permission::RESTORE_GROUPS->value, only: ['restore']),
-            new Middleware('can:' . Permission::FORCE_DELETE_GROUPS->value, only: ['forceDelete']),
-            new Middleware('can:' . Permission::EMPTY_GROUP_TRASH->value, only: ['emptyTrash']),
-            new Middleware('can:' . Permission::ENROLL_STUDENTS_IN_GROUPS->value, only: ['enrollStudent']),
-            new Middleware('can:' . Permission::REMOVE_STUDENTS_FROM_GROUPS->value, only: ['removeStudent']),
-            new Middleware('can:' . Permission::BULK_RESTORE_GROUPS->value, only: ['bulkRestore']),
-            new Middleware('can:' . Permission::BULK_DELETE_GROUPS->value, only: ['bulkDelete']),
-            new Middleware('can:' . Permission::VIEW_GROUP_SCHEDULES->value, only: ['schedules']),
+            new Middleware('can:'.Permission::VIEW_GROUPS->value, only: ['index', 'show', 'trashed', 'members', 'getNextSchedule', 'getGroupStudents']),
+            new Middleware('can:'.Permission::CREATE_GROUPS->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_GROUPS->value, only: ['edit', 'update']),
+            new Middleware('can:'.Permission::DELETE_GROUPS->value, only: ['destroy']),
+            new Middleware('can:'.Permission::TOGGLE_GROUP_STATUS->value, only: ['toggleStatus']),
+            new Middleware('can:'.Permission::RESTORE_GROUPS->value, only: ['restore']),
+            new Middleware('can:'.Permission::FORCE_DELETE_GROUPS->value, only: ['forceDelete']),
+            new Middleware('can:'.Permission::EMPTY_GROUP_TRASH->value, only: ['emptyTrash']),
+            new Middleware('can:'.Permission::ENROLL_STUDENTS_IN_GROUPS->value, only: ['enrollStudent']),
+            new Middleware('can:'.Permission::REMOVE_STUDENTS_FROM_GROUPS->value, only: ['removeStudent']),
+            new Middleware('can:'.Permission::BULK_RESTORE_GROUPS->value, only: ['bulkRestore']),
+            new Middleware('can:'.Permission::BULK_DELETE_GROUPS->value, only: ['bulkDelete']),
+            new Middleware('can:'.Permission::VIEW_GROUP_SCHEDULES->value, only: ['schedules']),
         ];
     }
 
@@ -63,7 +62,7 @@ class GroupController extends Controller
             'instructor',
             'translations' => function ($q) use ($languagesToFetch) { // لترجمة اسم الجروب نفسه
                 $q->whereIn('language', $languagesToFetch);
-            }
+            },
         ])->withCount('activeMembers');
 
         // ── Status filter ──────────────────────────────────────────────
@@ -147,30 +146,30 @@ class GroupController extends Controller
 
         // ── Reference data for filter dropdowns ────────────────────────
         $branches = \App\Models\Branch::select('id', 'slug', 'is_active')
-        ->with(['translations' => function ($q) use ($languagesToFetch) {
-            $q->whereIn('language', $languagesToFetch);
-        }])
-        ->get()
-        ->sortBy(fn($branch) => $branch->name);
+            ->with(['translations' => function ($q) use ($languagesToFetch) {
+                $q->whereIn('language', $languagesToFetch);
+            }])
+            ->get()
+            ->sortBy(fn ($branch) => $branch->name);
         $instructors = \App\Models\User::select('id', 'name', 'avatar')
-        ->whereHas('roles', function ($q) {
-            $q->where('name', 'instructor');
-        })
-        ->orderBy('name')
-        ->get();
+            ->whereHas('roles', function ($q) {
+                $q->where('name', 'instructor');
+            })
+            ->orderBy('name')
+            ->get();
         $courses = \App\Models\Course::select('id', 'slug', 'is_active')
-        ->with(['translations' => function ($q) use ($languagesToFetch) {
-            $q->whereIn('language', $languagesToFetch);
-        }])
-        ->get()
-        ->sortBy(fn($course) => $course->title); // يستخدم الـ Accessor المحسن
+            ->with(['translations' => function ($q) use ($languagesToFetch) {
+                $q->whereIn('language', $languagesToFetch);
+            }])
+            ->get()
+            ->sortBy(fn ($course) => $course->title); // يستخدم الـ Accessor المحسن
 
         // ── JSON for API requests ──────────────────────────────────────
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'data' => $groups,
-                'message' => __('dashboard.groups.controller.groups_retrieved_successfully')
+                'message' => __('dashboard.groups.controller.groups_retrieved_successfully'),
             ]);
         }
 
@@ -238,7 +237,7 @@ class GroupController extends Controller
                             }
                         }
                     }
-                }
+                },
             ],
             'discounts.*.is_active' => ['nullable', 'boolean'],
         ]);
@@ -271,7 +270,7 @@ class GroupController extends Controller
             }
 
             // ✅ حفظ الخصومات
-            if (!empty($validated['discounts'])) {
+            if (! empty($validated['discounts'])) {
                 foreach ($validated['discounts'] as $discount) {
                     $group->discounts()->create([
                         'type' => $discount['type'],
@@ -292,7 +291,7 @@ class GroupController extends Controller
             $response = [
                 'success' => true,
                 'data' => $group,
-                'message' => __('dashboard.groups.controller.group_created_successfully')
+                'message' => __('dashboard.groups.controller.group_created_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -306,7 +305,7 @@ class GroupController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group_creation_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -329,7 +328,7 @@ class GroupController extends Controller
             'schedules',
             'activeMembers.student',
             'translations',
-            'discounts'
+            'discounts',
         ])->findOrFail($id);
 
         // Return JSON for API requests, view for web requests
@@ -337,7 +336,7 @@ class GroupController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $group,
-                'message' => __('dashboard.groups.controller.group_retrieved_successfully')
+                'message' => __('dashboard.groups.controller.group_retrieved_successfully'),
             ]);
         }
 
@@ -385,11 +384,11 @@ class GroupController extends Controller
                     if ($value) {
                         $user = \App\Models\User::find($value);
                         // ✅ التحقق إن المستخدم عنده دور instructor
-                        if (!$user || !$user->hasRole('instructor')) {
+                        if (! $user || ! $user->hasRole('instructor')) {
                             $fail(__('dashboard.groups.controller.user_must_be_instructor'));
                         }
                     }
-                }
+                },
             ],
 
             'translations' => 'required|array|min:1',
@@ -415,7 +414,7 @@ class GroupController extends Controller
                             $fail(__('dashboard.groups.controller.percentage_cannot_exceed_100'));
                         }
                     }
-                }
+                },
             ],
 
             'discounts.*.reason' => ['nullable', 'string', 'max:255'],
@@ -439,7 +438,7 @@ class GroupController extends Controller
                             }
                         }
                     }
-                }
+                },
             ],
             'discounts.*.is_active' => ['nullable', 'boolean'],
         ]);
@@ -474,7 +473,7 @@ class GroupController extends Controller
             if ($request->has('discounts')) {
                 $incomingDiscountIds = [];
 
-                if (!empty($validated['discounts'])) {
+                if (! empty($validated['discounts'])) {
                     foreach ($validated['discounts'] as $discount) {
                         $discountData = [
                             'type' => $discount['type'],
@@ -486,7 +485,7 @@ class GroupController extends Controller
                             'updated_by' => Auth::id(),
                         ];
 
-                        if (!empty($discount['id'])) {
+                        if (! empty($discount['id'])) {
                             // ✅ تحديث خصم موجود (مع التأكد إنه تابع لنفس المجموعة)
                             $groupDiscount = GroupDiscount::where('id', $discount['id'])
                                 ->where('group_id', $group->id)
@@ -519,7 +518,7 @@ class GroupController extends Controller
             $response = [
                 'success' => true,
                 'data' => $group,
-                'message' => __('dashboard.groups.controller.group_updated_successfully')
+                'message' => __('dashboard.groups.controller.group_updated_successfully'),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -536,7 +535,7 @@ class GroupController extends Controller
                 'view_name' => 'dashboard.groups.edit',
                 'group_id' => $id,
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
 
             $response = [
@@ -565,7 +564,7 @@ class GroupController extends Controller
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.groups.controller.group_deleted_successfully')
+                'message' => __('dashboard.groups.controller.group_deleted_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -581,7 +580,7 @@ class GroupController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group_deletion_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -603,8 +602,8 @@ class GroupController extends Controller
         $query = GroupMember::where('group_id', $group->id)
             ->with([
                 'student',
-                'payments' => fn($q) => $q->latest('payment_date'),
-                'installments' => fn($q) => $q->orderBy('installment_number'),
+                'payments' => fn ($q) => $q->latest('payment_date'),
+                'installments' => fn ($q) => $q->orderBy('installment_number'),
             ])
             ->withCount(['payments', 'installments']);
 
@@ -667,7 +666,7 @@ class GroupController extends Controller
         $sortOrder = $request->get('sort_order', 'desc');
 
         $allowedSorts = ['joined_at', 'total_cost', 'status', 'student_name'];
-        if (!in_array($sortBy, $allowedSorts)) {
+        if (! in_array($sortBy, $allowedSorts)) {
             $sortBy = 'joined_at';
         }
 
@@ -699,7 +698,7 @@ class GroupController extends Controller
                     'members' => $members,
                     'stats' => $stats,
                 ],
-                'message' => __('dashboard.groups.members.members_retrieved_successfully')
+                'message' => __('dashboard.groups.members.members_retrieved_successfully'),
             ]);
         }
 
@@ -784,7 +783,7 @@ class GroupController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $schedules,
-                'message' => __('dashboard.groups.controller.group_schedules_retrieved_successfully')
+                'message' => __('dashboard.groups.controller.group_schedules_retrieved_successfully'),
             ]);
         }
 
@@ -812,7 +811,7 @@ class GroupController extends Controller
             $response = [
                 'success' => true,
                 'data' => $member,
-                'message' => __('dashboard.groups.controller.student_enrolled_successfully')
+                'message' => __('dashboard.groups.controller.student_enrolled_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -830,7 +829,7 @@ class GroupController extends Controller
 
             $response = [
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -853,13 +852,13 @@ class GroupController extends Controller
         try {
             $success = $group->removeStudent($studentId);
 
-            if (!$success) {
+            if (! $success) {
                 throw new \Exception(__('dashboard.groups.controller.student_not_found_in_group'));
             }
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.groups.controller.student_removed_successfully')
+                'message' => __('dashboard.groups.controller.student_removed_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -874,7 +873,7 @@ class GroupController extends Controller
         } catch (\Exception $e) {
             $response = [
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -907,7 +906,7 @@ class GroupController extends Controller
             $response = [
                 'success' => true,
                 'data' => $group,
-                'message' => __('dashboard.groups.controller.group_status_updated_successfully')
+                'message' => __('dashboard.groups.controller.group_status_updated_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -923,7 +922,7 @@ class GroupController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group_status_update_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -945,17 +944,17 @@ class GroupController extends Controller
 
         $nextSchedule = $group->getNextSchedule();
 
-        if (!$nextSchedule) {
+        if (! $nextSchedule) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.groups.controller.no_upcoming_schedule')
+                'message' => __('dashboard.groups.controller.no_upcoming_schedule'),
             ], 404);
         }
 
         return response()->json([
             'success' => true,
             'data' => $nextSchedule,
-            'message' => __('dashboard.groups.controller.next_schedule_retrieved_successfully')
+            'message' => __('dashboard.groups.controller.next_schedule_retrieved_successfully'),
         ]);
     }
 
@@ -973,7 +972,7 @@ class GroupController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $groups,
-                'message' => __('dashboard.groups.controller.trashed_groups_retrieved_successfully')
+                'message' => __('dashboard.groups.controller.trashed_groups_retrieved_successfully'),
             ]);
         }
 
@@ -993,7 +992,7 @@ class GroupController extends Controller
             $response = [
                 'success' => true,
                 'data' => $group,
-                'message' => __('dashboard.groups.controller.group_restored_successfully')
+                'message' => __('dashboard.groups.controller.group_restored_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -1009,7 +1008,7 @@ class GroupController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group_restore_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -1034,7 +1033,7 @@ class GroupController extends Controller
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.groups.controller.group_deleted_permanently')
+                'message' => __('dashboard.groups.controller.group_deleted_permanently'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -1050,7 +1049,7 @@ class GroupController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.group_permanent_deletion_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -1073,7 +1072,7 @@ class GroupController extends Controller
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.groups.controller.trash_emptied_successfully')
+                'message' => __('dashboard.groups.controller.trash_emptied_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -1089,7 +1088,7 @@ class GroupController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.groups.controller.empty_trash_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -1112,7 +1111,7 @@ class GroupController extends Controller
         if (empty($ids)) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.groups.controller.no_groups_selected')
+                'message' => __('dashboard.groups.controller.no_groups_selected'),
             ], 400);
         }
 
@@ -1121,14 +1120,14 @@ class GroupController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.groups.controller.groups_restored_successfully', ['count' => count($ids)])
+                'message' => __('dashboard.groups.controller.groups_restored_successfully', ['count' => count($ids)]),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.groups.controller.bulk_restore_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
@@ -1143,7 +1142,7 @@ class GroupController extends Controller
         if (empty($ids)) {
             return response()->json([
                 'success' => false,
-                'message' => __('dashboard.groups.controller.no_groups_selected')
+                'message' => __('dashboard.groups.controller.no_groups_selected'),
             ], 400);
         }
 
@@ -1152,18 +1151,17 @@ class GroupController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => __('dashboard.groups.controller.groups_deleted_permanently', ['count' => count($ids)])
+                'message' => __('dashboard.groups.controller.groups_deleted_permanently', ['count' => count($ids)]),
             ]);
 
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.groups.controller.bulk_delete_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
-
 
     public function getGroupStudents(Request $request, Group $group)
     {
@@ -1180,8 +1178,7 @@ class GroupController extends Controller
 
         return response()->json([
             'success' => true,
-            'data' => $students
+            'data' => $students,
         ]);
     }
-
 }

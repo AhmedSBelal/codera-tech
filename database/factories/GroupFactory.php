@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Group;
-use App\Models\Course;
 use App\Models\Branch;
+use App\Models\Course;
+use App\Models\Group;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -30,17 +30,17 @@ class GroupFactory extends Factory
         // Get random course and branch
         $course = Course::inRandomOrder()->first() ?? Course::factory()->create();
         $branch = Branch::inRandomOrder()->first() ?? Branch::factory()->create();
-        
+
         // Generate dates
         $startDate = $this->faker->dateTimeBetween('-1 month', '+3 months');
-        $endDate = (clone $startDate)->modify('+'. $this->faker->numberBetween(30, 180) .' days');
-        
+        $endDate = (clone $startDate)->modify('+'.$this->faker->numberBetween(30, 180).' days');
+
         // Generate status based on dates
         $status = $this->determineStatus($startDate, $endDate);
-        
+
         // Generate a unique group code
         $code = $this->generateGroupCode($course->code);
-        
+
         return [
             'course_id' => $course->id,
             'branch_id' => $branch->id,
@@ -48,7 +48,7 @@ class GroupFactory extends Factory
             'delivery_mode' => $this->faker->randomElement([
                 Group::DELIVERY_ONLINE,
                 Group::DELIVERY_OFFLINE,
-                Group::DELIVERY_HYBRID
+                Group::DELIVERY_HYBRID,
             ]),
             'capacity' => $this->faker->numberBetween(10, 30),
             'start_date' => $startDate,
@@ -70,14 +70,14 @@ class GroupFactory extends Factory
     private function determineStatus($startDate, $endDate): string
     {
         $now = now();
-        
+
         if ($startDate > $now) {
             return Group::STATUS_PLANNED;
         } elseif ($endDate < $now) {
             return $this->faker->randomElement([
                 Group::STATUS_COMPLETED,
                 Group::STATUS_CANCELLED,
-                Group::STATUS_POSTPONED
+                Group::STATUS_POSTPONED,
             ]);
         } else {
             return Group::STATUS_ACTIVE;
@@ -91,16 +91,16 @@ class GroupFactory extends Factory
     {
         // Generate a random suffix
         $suffix = $this->faker->bothify('??-##');
-        
+
         // Combine course code with suffix
-        $code = $courseCode . '-' . $suffix;
-        
+        $code = $courseCode.'-'.$suffix;
+
         // Ensure uniqueness
         while (Group::where('code', $code)->exists()) {
             $suffix = $this->faker->bothify('??-##');
-            $code = $courseCode . '-' . $suffix;
+            $code = $courseCode.'-'.$suffix;
         }
-        
+
         return $code;
     }
 
@@ -121,8 +121,8 @@ class GroupFactory extends Factory
     public function active(): static
     {
         $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
-        $endDate = (clone $startDate)->modify('+'. $this->faker->numberBetween(30, 120) .' days');
-        
+        $endDate = (clone $startDate)->modify('+'.$this->faker->numberBetween(30, 120).' days');
+
         return $this->state(fn (array $attributes) => [
             'status' => Group::STATUS_ACTIVE,
             'start_date' => $startDate,
@@ -136,8 +136,8 @@ class GroupFactory extends Factory
     public function completed(): static
     {
         $endDate = $this->faker->dateTimeBetween('-3 months', '-1 week');
-        $startDate = (clone $endDate)->modify('-'. $this->faker->numberBetween(30, 120) .' days');
-        
+        $startDate = (clone $endDate)->modify('-'.$this->faker->numberBetween(30, 120).' days');
+
         return $this->state(fn (array $attributes) => [
             'status' => Group::STATUS_COMPLETED,
             'start_date' => $startDate,
@@ -151,8 +151,8 @@ class GroupFactory extends Factory
     public function cancelled(): static
     {
         $startDate = $this->faker->dateTimeBetween('-3 months', '-1 week');
-        $endDate = (clone $startDate)->modify('+'. $this->faker->numberBetween(30, 120) .' days');
-        
+        $endDate = (clone $startDate)->modify('+'.$this->faker->numberBetween(30, 120).' days');
+
         return $this->state(fn (array $attributes) => [
             'status' => Group::STATUS_CANCELLED,
             'start_date' => $startDate,
@@ -166,8 +166,8 @@ class GroupFactory extends Factory
     public function postponed(): static
     {
         $startDate = $this->faker->dateTimeBetween('-3 months', '-1 week');
-        $endDate = (clone $startDate)->modify('+'. $this->faker->numberBetween(30, 120) .' days');
-        
+        $endDate = (clone $startDate)->modify('+'.$this->faker->numberBetween(30, 120).' days');
+
         return $this->state(fn (array $attributes) => [
             'status' => Group::STATUS_POSTPONED,
             'start_date' => $startDate,
@@ -275,7 +275,7 @@ class GroupFactory extends Factory
             // Create Arabic translation
             $group->setTranslation('name', $this->faker->sentence(3), 'ar');
             $group->setTranslation('notes', $this->faker->paragraph(), 'ar');
-            
+
             // Create English translation
             $group->setTranslation('name', $this->faker->sentence(3), 'en');
             $group->setTranslation('notes', $this->faker->paragraph(), 'en');

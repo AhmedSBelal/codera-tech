@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum EmailRecipientsStatus : string
+enum EmailRecipientsStatus: string
 {
     case Pending = 'pending';
     case Sent = 'sent';

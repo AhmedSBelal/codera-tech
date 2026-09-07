@@ -26,13 +26,12 @@ enum LeadSource: string
         return array_column(self::cases(), 'value');
     }
 
-
-        /**
+    /**
      * Get translated label based on current locale.
      */
     public function label(): string
     {
-        return __('enums.lead_source.' . $this->value);
+        return __('enums.lead_source.'.$this->value);
     }
 
     /**

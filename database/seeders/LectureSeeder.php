@@ -3,12 +3,12 @@
 namespace Database\Seeders;
 
 use App\Enums\LectureStatus;
-use App\Models\Lecture;
 use App\Models\Group;
+use App\Models\Lecture;
 use App\Models\User;
+use Faker\Generator as Faker;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Faker\Generator as Faker;
 
 class LectureSeeder extends Seeder
 {
@@ -25,6 +25,7 @@ class LectureSeeder extends Seeder
 
         if ($groups->isEmpty() || $instructors->isEmpty() || $admins->isEmpty()) {
             $this->command->warn('Skipping LectureSeeder: Missing required groups, instructors, or admins');
+
             return;
         }
 
@@ -32,14 +33,14 @@ class LectureSeeder extends Seeder
 
         foreach ($groups as $group) {
             $lectureCount = $this->getFaker()->numberBetween(10, 30);
-            
+
             for ($i = 1; $i <= $lectureCount; $i++) {
-                $startDate = $group->created_at->gt(now()->subMonths(3)) 
-                    ? $group->created_at 
+                $startDate = $group->created_at->gt(now()->subMonths(3))
+                    ? $group->created_at
                     : now()->subMonths(3);
-                
+
                 $lectureDate = (clone $startDate)->addDays(($i - 1) * $this->getFaker()->numberBetween(5, 14));
-                
+
                 if ($lectureDate > now()->addMonths(3)) {
                     continue;
                 }
@@ -50,13 +51,13 @@ class LectureSeeder extends Seeder
                     ['14:00', '16:00'],
                     ['16:00', '18:00'],
                 ];
-                
+
                 $timeSlot = $this->getFaker()->randomElement($timeSlots);
                 $isDelivered = $lectureDate < now() ? $this->getFaker()->boolean(75) : false;
-                
+
                 // ✅ جيب schedule عشوائي من المجموعة
                 $schedule = $group->schedules()->inRandomOrder()->first();
-                
+
                 Lecture::create([
                     'group_id' => $group->id,
                     'schedule_id' => $schedule?->id, // ✅ أضف schedule_id
@@ -85,25 +86,28 @@ class LectureSeeder extends Seeder
     private function generateTopics(): string
     {
         $topics = [
-            "Introduction to programming concepts and variables",
-            "Data types and operators in programming",
-            "Control structures: if-else statements and loops",
-            "Functions and modular programming",
-            "Arrays and data structures basics",
-            "Object-oriented programming principles",
-            "Classes and objects in detail",
-            "Inheritance and polymorphism",
-            "Exception handling and error management",
-            "File I/O operations",
+            'Introduction to programming concepts and variables',
+            'Data types and operators in programming',
+            'Control structures: if-else statements and loops',
+            'Functions and modular programming',
+            'Arrays and data structures basics',
+            'Object-oriented programming principles',
+            'Classes and objects in detail',
+            'Inheritance and polymorphism',
+            'Exception handling and error management',
+            'File I/O operations',
         ];
 
         $selectedTopics = $this->getFaker()->randomElements($topics, $this->getFaker()->numberBetween(2, 4));
+
         return implode("\n\n", $selectedTopics);
     }
 
     private function createTestScenarios($groups, $instructors, $admins): void
     {
-        if ($groups->isEmpty()) return;
+        if ($groups->isEmpty()) {
+            return;
+        }
 
         $group = $groups->first();
         $instructor = $instructors->first();

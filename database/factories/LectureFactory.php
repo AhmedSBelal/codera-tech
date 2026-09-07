@@ -28,17 +28,17 @@
 //     {
 //         // Get a random group
 //         $group = Group::inRandomOrder()->first() ?? Group::factory()->create();
-        
+
 //         // Generate a date within the last 3 months to next 3 months
 //         $date = $this->faker->dateTimeBetween('-3 months', '+3 months');
-        
+
 //         // Generate start and end times
 //         $startTime = $this->faker->dateTimeBetween('08:00', '18:00');
 //         $endTime = (clone $startTime)->modify('+'. $this->faker->numberBetween(1, 3) .' hours');
-        
+
 //         // Determine if lecture should be delivered based on date
 //         $delivered = $date < now() ? $this->faker->boolean(80) : false;
-        
+
 //         return [
 //             'group_id' => $group->id,
 //             'lecture_number' => $this->faker->unique()->numberBetween(1, 50),
@@ -150,13 +150,11 @@
 //     }
 // }
 
-
-
 namespace Database\Factories;
 
 use App\Enums\LectureStatus;
-use App\Models\Lecture;
 use App\Models\Group;
+use App\Models\Lecture;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -167,16 +165,16 @@ class LectureFactory extends Factory
     public function definition(): array
     {
         $group = Group::inRandomOrder()->first() ?? Group::factory()->create();
-        
+
         // ✅ جيب schedule عشوائي من المجموعة
         $schedule = $group->schedules()->inRandomOrder()->first();
-        
+
         $date = $this->faker->dateTimeBetween('-3 months', '+3 months');
         $startTime = $this->faker->dateTimeBetween('08:00', '18:00');
-        $endTime = (clone $startTime)->modify('+'. $this->faker->numberBetween(1, 3) .' hours');
-        
+        $endTime = (clone $startTime)->modify('+'.$this->faker->numberBetween(1, 3).' hours');
+
         $delivered = $date < now() ? $this->faker->boolean(80) : false;
-        
+
         return [
             'group_id' => $group->id,
             'schedule_id' => $schedule?->id, // ✅ أضف schedule_id

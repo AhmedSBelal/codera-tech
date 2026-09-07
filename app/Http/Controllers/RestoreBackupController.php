@@ -18,9 +18,11 @@ class RestoreBackupController extends Controller
 
         try {
             $this->performRestore($path);
+
             return back()->with('success', __('backups.restored'));
         } catch (\Throwable $e) {
             report($e);
+
             return back()->with('error', __('backups.restore_failed'));
         }
     }
@@ -28,10 +30,10 @@ class RestoreBackupController extends Controller
     protected function performRestore(string $remotePath): void
     {
         $disk = Storage::disk('google');
-        $tempDir = storage_path('app/restore-temp-' . time());
+        $tempDir = storage_path('app/restore-temp-'.time());
         mkdir($tempDir, 0755, true);
 
-        $zipLocalPath = $tempDir . '/backup.zip';
+        $zipLocalPath = $tempDir.'/backup.zip';
         file_put_contents($zipLocalPath, $disk->get($remotePath));
 
         $zip = new \ZipArchive;
@@ -40,13 +42,13 @@ class RestoreBackupController extends Controller
         $zip->close();
 
         // 1) استرجاع الداتابيز
-        $sqlFiles = glob($tempDir . '/db-dumps/*.sql');
-        if (!empty($sqlFiles)) {
+        $sqlFiles = glob($tempDir.'/db-dumps/*.sql');
+        if (! empty($sqlFiles)) {
             $dbConfig = config('database.connections.mysql');
             $process = new \Symfony\Component\Process\Process([
                 'mysql',
-                '-u' . $dbConfig['username'],
-                '-p' . $dbConfig['password'],
+                '-u'.$dbConfig['username'],
+                '-p'.$dbConfig['password'],
                 $dbConfig['database'],
             ]);
             $process->setInput(file_get_contents($sqlFiles[0]));
@@ -55,7 +57,7 @@ class RestoreBackupController extends Controller
         }
 
         // 2) استرجاع الملفات والصور
-        $extractedFilesPath = $tempDir . '/' . str_replace(base_path() . '/', '', storage_path('app/public'));
+        $extractedFilesPath = $tempDir.'/'.str_replace(base_path().'/', '', storage_path('app/public'));
         if (is_dir($extractedFilesPath)) {
             \Illuminate\Support\Facades\File::copyDirectory($extractedFilesPath, storage_path('app/public'));
         }

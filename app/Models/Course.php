@@ -65,7 +65,7 @@ class Course extends Model
     // ✅ Accessor لصيغة نصية للمدة
     public function getFormattedDurationAttribute(): string
     {
-        if (!$this->total_hours) {
+        if (! $this->total_hours) {
             return 'غير محدد';
         }
 
@@ -92,7 +92,7 @@ class Course extends Model
     // ✅ Accessor لصيغة نصية لمدة المحاضرة
     public function getFormattedLectureDurationAttribute(): string
     {
-        if (!$this->lecture_duration_hours) {
+        if (! $this->lecture_duration_hours) {
             return 'غير محدد';
         }
 
@@ -140,8 +140,8 @@ class Course extends Model
         $language = $language ?? app()->getLocale() ?? 'ar';
 
         // ✅ السحر هنا: التحقق مما إذا كانت العلاقة محملة مسبقاً في الذاكرة
-        $translationsCollection = $this->relationLoaded('translations') 
-            ? $this->translations 
+        $translationsCollection = $this->relationLoaded('translations')
+            ? $this->translations
             : $this->translations()->get(); // Fallback في حالة عدم التحميل المسبق
 
         // البحث في الـ Collection (بدون Query جديد)
@@ -150,7 +150,7 @@ class Course extends Model
         });
 
         // Fallback للغة العربية إذا لم توجد ترجمة للغة الحالية
-        if (!$translation && $language !== 'ar') {
+        if (! $translation && $language !== 'ar') {
             $translation = $translationsCollection->firstWhere(function ($t) use ($field) {
                 return $t->field_name === $field && $t->language === 'ar';
             });
@@ -196,12 +196,14 @@ class Course extends Model
     public function getCourseGoalsAttribute()
     {
         $goals = $this->getTranslation('course_goals');
+
         return $goals ? json_decode($goals, true) : [];
     }
 
     public function getCourseOutlineAttribute()
     {
         $outline = $this->getTranslation('course_outline');
+
         return $outline ? json_decode($outline, true) : [];
     }
 
@@ -224,5 +226,4 @@ class Course extends Model
     {
         return $this->getTranslation('certificate');
     }
-
 }

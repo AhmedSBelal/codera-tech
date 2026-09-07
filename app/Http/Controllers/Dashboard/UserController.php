@@ -2,35 +2,34 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Enums\Permission as PermissionEnum;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Dashboard\Users\UserRequest;
 use App\Models\Branch;
 use App\Models\Permission;
+use App\Models\Role;
 use App\Models\StaffProfile;
-use Illuminate\Http\Request;
-use SweetAlert2\Laravel\Swal;
-use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Storage;
-use App\Http\Requests\Dashboard\Users\UserRequest;
-use App\Enums\Permission as PermissionEnum;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
+use SweetAlert2\Laravel\Swal;
 
 class UserController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . PermissionEnum::VIEW_USERS->value, only: ['index']),
-            new Middleware('can:' . PermissionEnum::VIEW_USER_DETAILS->value, only: ['show', 'showStaffProfile']),
-            new Middleware('can:' . PermissionEnum::CREATE_USERS->value, only: ['create', 'store']),
-            new Middleware('can:' . PermissionEnum::EDIT_USERS->value, only: ['edit', 'update', 'toggleStatus']),
-            new Middleware('can:' . PermissionEnum::DELETE_USERS->value, only: ['destroy', 'bulkDelete', 'bulkDeleteAjax']),
-            new Middleware('can:' . PermissionEnum::RESEND_USER_VERIFICATION->value, only: ['resendVerification']),
-            new Middleware('can:' . PermissionEnum::MANAGE_STAFF_PROFILES->value, only: ['updateStaffProfile']),
+            new Middleware('can:'.PermissionEnum::VIEW_USERS->value, only: ['index']),
+            new Middleware('can:'.PermissionEnum::VIEW_USER_DETAILS->value, only: ['show', 'showStaffProfile']),
+            new Middleware('can:'.PermissionEnum::CREATE_USERS->value, only: ['create', 'store']),
+            new Middleware('can:'.PermissionEnum::EDIT_USERS->value, only: ['edit', 'update', 'toggleStatus']),
+            new Middleware('can:'.PermissionEnum::DELETE_USERS->value, only: ['destroy', 'bulkDelete', 'bulkDeleteAjax']),
+            new Middleware('can:'.PermissionEnum::RESEND_USER_VERIFICATION->value, only: ['resendVerification']),
+            new Middleware('can:'.PermissionEnum::MANAGE_STAFF_PROFILES->value, only: ['updateStaffProfile']),
         ];
     }
 
@@ -46,12 +45,12 @@ class UserController extends Controller
         $languagesToFetch = array_unique([$currentLocale, 'ar']);
 
         $query = User::with([
-            'creator', 
-            'roles', 
-            'branches', 
+            'creator',
+            'roles',
+            'branches',
             'staffProfile.translations' => function ($q) use ($languagesToFetch) {
-            $q->whereIn('language', $languagesToFetch);
-        }]);
+                $q->whereIn('language', $languagesToFetch);
+            }]);
 
         // Search functionality
         if ($request->filled('search')) {
@@ -101,7 +100,6 @@ class UserController extends Controller
         return view('dashboard.users.create', compact('roles', 'permissions', 'branches'));
     }
 
-
     public function store(UserRequest $request)
     {
         try {
@@ -109,7 +107,7 @@ class UserController extends Controller
 
             // Handle avatar upload
             if ($request->hasFile('avatar')) {
-                $data['avatar'] = 'avatars/' . $this->uploadAvatar($request->file('avatar'));
+                $data['avatar'] = 'avatars/'.$this->uploadAvatar($request->file('avatar'));
             }
 
             // Always use default password for new users
@@ -132,7 +130,7 @@ class UserController extends Controller
             // Assign roles if provided
             if ($request->filled('roles') && is_array($request->roles)) {
                 $validRoles = Role::whereIn('name', $request->roles)->pluck('name')->toArray();
-                if (!empty($validRoles)) {
+                if (! empty($validRoles)) {
                     $user->assignRole($validRoles);
                     $rolesAssigned = count($validRoles);
 
@@ -140,7 +138,7 @@ class UserController extends Controller
                         'user_id' => $user->id,
                         'user_name' => $user->name,
                         'roles' => $validRoles,
-                        'assigned_by' => auth()->id()
+                        'assigned_by' => auth()->id(),
                     ]);
                 }
             }
@@ -148,7 +146,7 @@ class UserController extends Controller
             // Assign direct permissions if provided
             if ($request->filled('permissions') && is_array($request->permissions)) {
                 $validPermissions = Permission::whereIn('name', $request->permissions)->pluck('name')->toArray();
-                if (!empty($validPermissions)) {
+                if (! empty($validPermissions)) {
                     $user->givePermissionTo($validPermissions);
                     $permissionsAssigned = count($validPermissions);
 
@@ -156,7 +154,7 @@ class UserController extends Controller
                         'user_id' => $user->id,
                         'user_name' => $user->name,
                         'permissions' => $validPermissions,
-                        'assigned_by' => auth()->id()
+                        'assigned_by' => auth()->id(),
                     ]);
                 }
             }
@@ -164,7 +162,7 @@ class UserController extends Controller
             // Assign branches if provided
             if ($request->filled('branches') && is_array($request->branches)) {
                 $validBranches = Branch::whereIn('id', $request->branches)->pluck('id')->toArray();
-                if (!empty($validBranches)) {
+                if (! empty($validBranches)) {
                     $user->branches()->sync($validBranches);
                     $branchesAssigned = count($validBranches);
 
@@ -172,7 +170,7 @@ class UserController extends Controller
                         'user_id' => $user->id,
                         'user_name' => $user->name,
                         'branch_ids' => $validBranches,
-                        'assigned_by' => auth()->id()
+                        'assigned_by' => auth()->id(),
                     ]);
                 }
             }
@@ -192,9 +190,9 @@ class UserController extends Controller
                 $assignmentDetails[] = "{$branchesAssigned} branch(es)";
             }
 
-            $assignmentText = !empty($assignmentDetails)
-                ? " with " . implode(', ', $assignmentDetails)
-                : "";
+            $assignmentText = ! empty($assignmentDetails)
+                ? ' with '.implode(', ', $assignmentDetails)
+                : '';
 
             Swal::success([
                 'title' => __('dashboard.users.userController.store_success_title'),
@@ -213,7 +211,7 @@ class UserController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
                 'request_data' => $request->except(['password', 'password_confirmation']),
-                'created_by' => auth()->id()
+                'created_by' => auth()->id(),
             ]);
 
             Swal::error([
@@ -228,7 +226,6 @@ class UserController extends Controller
         }
     }
 
-
     /**
      * Display the specified resource.
      */
@@ -241,12 +238,11 @@ class UserController extends Controller
             'roles',
             'permissions',
             'branches',
-            'staffProfile.translations' // Load staff profile with translations
+            'staffProfile.translations', // Load staff profile with translations
         ]);
 
         return view('dashboard.users.show', compact('user'));
     }
-
 
     public function edit(User $user)
     {
@@ -280,17 +276,17 @@ class UserController extends Controller
                     'user_id' => $user->id,
                     'user_name' => $user->name,
                     'old_avatar' => $user->avatar,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             }
 
             // Handle new avatar upload (only if not removing)
-            if ($request->hasFile('avatar') && !$request->boolean('remove_avatar')) {
+            if ($request->hasFile('avatar') && ! $request->boolean('remove_avatar')) {
                 if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
                     Storage::disk('public')->delete($user->avatar);
                 }
 
-                $newAvatarPath = 'avatars/' . $this->uploadAvatar($request->file('avatar'));
+                $newAvatarPath = 'avatars/'.$this->uploadAvatar($request->file('avatar'));
                 $data['avatar'] = $newAvatarPath;
                 $avatarUpdated = true;
 
@@ -299,7 +295,7 @@ class UserController extends Controller
                     'user_name' => $user->name,
                     'old_avatar' => $user->avatar,
                     'new_avatar' => $newAvatarPath,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             }
 
@@ -310,7 +306,7 @@ class UserController extends Controller
                 Log::info('User password updated', [
                     'user_id' => $user->id,
                     'user_name' => $user->name,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             } else {
                 unset($data['password']);
@@ -332,7 +328,7 @@ class UserController extends Controller
                     'user_name' => $user->name,
                     'old_roles' => $oldRoles,
                     'new_roles' => $request->roles,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             } else {
                 $user->syncRoles([]);
@@ -341,7 +337,7 @@ class UserController extends Controller
                     'user_id' => $user->id,
                     'user_name' => $user->name,
                     'old_roles' => $oldRoles,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             }
 
@@ -355,7 +351,7 @@ class UserController extends Controller
                     'user_name' => $user->name,
                     'old_permissions' => $oldPermissions,
                     'new_permissions' => $request->permissions,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             } else {
                 $user->syncPermissions([]);
@@ -364,7 +360,7 @@ class UserController extends Controller
                     'user_id' => $user->id,
                     'user_name' => $user->name,
                     'old_permissions' => $oldPermissions,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             }
 
@@ -378,7 +374,7 @@ class UserController extends Controller
                     'user_name' => $user->name,
                     'old_branches' => $oldBranches,
                     'new_branches' => $request->branches,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             } else {
                 $user->branches()->sync([]);
@@ -387,7 +383,7 @@ class UserController extends Controller
                     'user_id' => $user->id,
                     'user_name' => $user->name,
                     'old_branches' => $oldBranches,
-                    'updated_by' => auth()->id()
+                    'updated_by' => auth()->id(),
                 ]);
             }
 
@@ -407,9 +403,9 @@ class UserController extends Controller
                 $assignmentDetails[] = "{$branchesCount} branch(es)";
             }
 
-            $assignmentText = !empty($assignmentDetails)
-                ? " with " . implode(', ', $assignmentDetails)
-                : "";
+            $assignmentText = ! empty($assignmentDetails)
+                ? ' with '.implode(', ', $assignmentDetails)
+                : '';
 
             $avatarText = '';
             if ($avatarUpdated) {
@@ -442,13 +438,12 @@ class UserController extends Controller
                 'trace' => $e->getTraceAsString(),
                 'user_id' => $user->id,
                 'request_data' => $request->except(['password', 'password_confirmation']),
-                'updated_by' => auth()->id()
+                'updated_by' => auth()->id(),
             ]);
 
             return redirect()->back()->withInput();
         }
     }
-
 
     /**
      * Remove the specified resource from storage.
@@ -465,6 +460,7 @@ class UserController extends Controller
                 'confirmButtonText' => __('dashboard.users.userController.destroy_self_confirm_button'),
                 'confirmButtonColor' => '#3085d6',
             ]);
+
             return redirect()->back();
         }
 
@@ -476,7 +472,7 @@ class UserController extends Controller
                 'user_id' => $user->id,
                 'user_name' => $userName,
                 'attempted_by' => auth()->id(),
-                'ip' => request()->ip()
+                'ip' => request()->ip(),
             ]);
 
             // Check for users with important roles (same as bulk delete)
@@ -496,6 +492,7 @@ class UserController extends Controller
                     'confirmButtonText' => __('dashboard.users.userController.destroy_protected_confirm_button'),
                     'confirmButtonColor' => '#dc3545',
                 ]);
+
                 return redirect()->back();
             }
 
@@ -519,9 +516,9 @@ class UserController extends Controller
                 'deleted_user' => [
                     'id' => $user->id,
                     'name' => $userName,
-                    'email' => $user->email
+                    'email' => $user->email,
                 ],
-                'deleted_by' => auth()->id()
+                'deleted_by' => auth()->id(),
             ]);
 
             Swal::success([
@@ -543,7 +540,7 @@ class UserController extends Controller
                 'trace' => $e->getTraceAsString(),
                 'user_id' => $user->id ?? null,
                 'user_name' => $user->name ?? 'Unknown',
-                'attempted_by' => auth()->id()
+                'attempted_by' => auth()->id(),
             ]);
 
             Swal::error([
@@ -557,7 +554,7 @@ class UserController extends Controller
                         'dashboard.users.userController.destroy_error_footer_debug',
                         ['error' => $e->getMessage()]
                     )
-                    : __('dashboard.users.userController.destroy_error_footer')
+                    : __('dashboard.users.userController.destroy_error_footer'),
             ]);
         }
 
@@ -578,16 +575,16 @@ class UserController extends Controller
                 'toast' => [
                     'title' => __('dashboard.users.userController.toggle_status_self_error_title'),
                     'text' => __('dashboard.users.userController.toggle_status_self_error_text'),
-                    'icon' => 'warning'
-                ]
+                    'icon' => 'warning',
+                ],
             ], 422);
         }
 
         try {
-            $newStatus = !$user->is_active;
+            $newStatus = ! $user->is_active;
             $user->update([
                 'is_active' => $newStatus,
-                'updated_by' => auth()->id()
+                'updated_by' => auth()->id(),
             ]);
 
             $statusText = $newStatus ? 'activated' : 'deactivated';
@@ -612,8 +609,8 @@ class UserController extends Controller
                         : 'dashboard.users.userController.toggle_status_success_text_deactivated',
                         ['name' => $user->name]
                     ),
-                    'icon' => $icon
-                ]
+                    'icon' => $icon,
+                ],
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -622,8 +619,8 @@ class UserController extends Controller
                 'toast' => [
                     'title' => __('dashboard.users.userController.toggle_status_error_title'),
                     'text' => __('dashboard.users.userController.toggle_status_error_text'),
-                    'icon' => 'error'
-                ]
+                    'icon' => 'error',
+                ],
             ], 500);
         }
     }
@@ -637,7 +634,7 @@ class UserController extends Controller
         // Validate the request
         $request->validate([
             'user_ids' => 'required|array|min:1',
-            'user_ids.*' => 'exists:users,id|integer'
+            'user_ids.*' => 'exists:users,id|integer',
         ], [
             'user_ids.required' => __('dashboard.users.userController.bulk_delete_validation_required'),
             'user_ids.array' => __('dashboard.users.userController.bulk_delete_validation_array'),
@@ -669,6 +666,7 @@ class UserController extends Controller
                     'text' => __('dashboard.users.userController.bulk_delete_no_valid_text'),
                     'icon' => 'info',
                 ]);
+
                 return redirect()->back();
             }
 
@@ -694,6 +692,7 @@ class UserController extends Controller
                     ),
                     'icon' => 'error',
                 ]);
+
                 return redirect()->back();
             }
 
@@ -716,7 +715,7 @@ class UserController extends Controller
 
             $deletedCount = count($filteredIds);
             $displayNames = count($userNames) > 5
-                ? implode(', ', array_slice($userNames, 0, 5)) . ' and ' . (count($userNames) - 5) . ' more'
+                ? implode(', ', array_slice($userNames, 0, 5)).' and '.(count($userNames) - 5).' more'
                 : implode(', ', $userNames);
 
             Swal::success([
@@ -743,7 +742,7 @@ class UserController extends Controller
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
                 'user_ids' => $request->user_ids ?? [],
-                'user' => $currentUserId
+                'user' => $currentUserId,
             ]);
 
             Swal::error([
@@ -755,7 +754,7 @@ class UserController extends Controller
                         'dashboard.users.userController.bulk_delete_error_footer_debug',
                         ['error' => $e->getMessage()]
                     )
-                    : __('dashboard.users.userController.bulk_delete_error_footer')
+                    : __('dashboard.users.userController.bulk_delete_error_footer'),
             ]);
         }
 
@@ -771,7 +770,7 @@ class UserController extends Controller
         // Same validation as above
         $request->validate([
             'user_ids' => 'required|array|min:1',
-            'user_ids.*' => 'exists:users,id|integer'
+            'user_ids.*' => 'exists:users,id|integer',
         ], [
             'user_ids.required' => __('dashboard.users.userController.bulk_delete_validation_required'),
             'user_ids.array' => __('dashboard.users.userController.bulk_delete_validation_array'),
@@ -792,7 +791,7 @@ class UserController extends Controller
             if (empty($filteredIds)) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('dashboard.users.userController.bulk_delete_ajax_no_valid_message')
+                    'message' => __('dashboard.users.userController.bulk_delete_ajax_no_valid_message'),
                 ], 422);
             }
 
@@ -816,16 +815,16 @@ class UserController extends Controller
                     'dashboard.users.userController.bulk_delete_success_text',
                     [
                         'count' => count($filteredIds),
-                        'names' => implode(', ', $usersToDelete->pluck('name')->toArray())
+                        'names' => implode(', ', $usersToDelete->pluck('name')->toArray()),
                     ]
                 ),
                 'deleted_count' => count($filteredIds),
-                'deleted_users' => $usersToDelete->pluck('name')->toArray()
+                'deleted_users' => $usersToDelete->pluck('name')->toArray(),
             ]);
         } catch (\Exception $e) {
             \Log::error('AJAX bulk delete failed', [
                 'error' => $e->getMessage(),
-                'user_ids' => $request->user_ids ?? []
+                'user_ids' => $request->user_ids ?? [],
             ]);
 
             return response()->json([
@@ -833,7 +832,7 @@ class UserController extends Controller
                 'message' => __('dashboard.users.userController.bulk_delete_ajax_error_message'),
                 'error' => config('app.debug')
                     ? $e->getMessage()
-                    : __('dashboard.users.userController.bulk_delete_ajax_error_debug')
+                    : __('dashboard.users.userController.bulk_delete_ajax_error_debug'),
             ], 500);
         }
     }
@@ -850,6 +849,7 @@ class UserController extends Controller
                 'text' => __('dashboard.users.userController.resend_verification_already_verified_text'),
                 'icon' => 'info',
             ]);
+
             return redirect()->back();
         }
 
@@ -882,12 +882,11 @@ class UserController extends Controller
      */
     private function uploadAvatar($file)
     {
-        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $filename = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
         $file->storeAs('avatars', $filename, 'public');
+
         return $filename;
     }
-
-
 
     /**
      * Show staff profile for a user
@@ -895,14 +894,13 @@ class UserController extends Controller
     public function showStaffProfile(User $user)
     {
         $profile = $user->staffProfile;
-        if (!$profile) {
-            $profile = new StaffProfile();
+        if (! $profile) {
+            $profile = new StaffProfile;
             $profile->user_id = $user->id;
         }
 
         return view('dashboard.users.staff-profile', compact('user', 'profile'));
     }
-
 
     /**
      * Update staff profile (admin)
@@ -919,11 +917,11 @@ class UserController extends Controller
             'salary_notes' => 'nullable|string|max:500',
             'skills' => 'nullable|string', // Accept as JSON string
             'is_public' => 'boolean',
-            'public_order' => 'nullable|integer|min:0'
+            'public_order' => 'nullable|integer|min:0',
         ]);
 
         try {
-            $profile = $user->staffProfile ?? new StaffProfile();
+            $profile = $user->staffProfile ?? new StaffProfile;
             $profile->user_id = $user->id;
             $profile->hire_date = $request->hire_date;
             $profile->salary_notes = $request->salary_notes;
@@ -958,25 +956,23 @@ class UserController extends Controller
             Swal::success([
                 'title' => __('dashboard.users.staff_profile_updated'),
                 'text' => __('dashboard.users.staff_profile_updated_success', ['name' => $user->name]),
-                'icon' => 'success'
+                'icon' => 'success',
             ]);
 
             return redirect()->route('dashboard.users.show', $user);
         } catch (\Exception $e) {
             Log::error('Staff profile update failed', [
                 'error' => $e->getMessage(),
-                'user_id' => $user->id
+                'user_id' => $user->id,
             ]);
 
             Swal::error([
                 'title' => __('dashboard.users.staff_profile_update_failed'),
                 'text' => __('dashboard.users.staff_profile_update_error'),
-                'icon' => 'error'
+                'icon' => 'error',
             ]);
 
             return redirect()->back()->withInput();
         }
     }
-
-
 }

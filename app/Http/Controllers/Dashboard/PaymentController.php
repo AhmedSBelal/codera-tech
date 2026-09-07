@@ -32,7 +32,7 @@
 //             })
 //             ->orderBy('payment_date', 'desc')
 //             ->paginate(10);
-            
+
 //         return response()->json($payments);
 //     }
 
@@ -107,23 +107,18 @@
 //     }
 // }
 
-
-
-
 namespace App\Http\Controllers\Dashboard;
 
-use App\Models\Payment;
-use App\Models\GroupMember;
-use App\Services\PaymentService;
-use Illuminate\Http\Request;
-use Illuminate\Http\JsonResponse;
 use App\Http\Controllers\Controller;
+use App\Models\GroupMember;
+use App\Models\Payment;
+use App\Services\PaymentService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    public function __construct(protected PaymentService $paymentService)
-    {
-    }
+    public function __construct(protected PaymentService $paymentService) {}
 
     public function index(Request $request): JsonResponse
     {

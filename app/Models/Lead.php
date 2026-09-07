@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\LeadSource;
 use App\Enums\LeadStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -92,7 +91,8 @@ class Lead extends Model
         return $this->hasOne(Student::class, 'lead_id');
     }
 
-    public function campaign(): BelongsTo {
+    public function campaign(): BelongsTo
+    {
         return $this->belongsTo(MarketingCampaign::class, 'campaign_id');
     }
 
@@ -100,7 +100,6 @@ class Lead extends Model
     {
         return $this->belongsTo(\App\Models\LeadSource::class, 'source_id');
     }
-
 
     /*
     |--------------------------------------------------------------------------
@@ -157,7 +156,7 @@ class Lead extends Model
      */
     public function canBeConverted(): bool
     {
-        return $this->status !== LeadStatus::Enrolled && !$this->student;
+        return $this->status !== LeadStatus::Enrolled && ! $this->student;
     }
 
     /**
@@ -165,7 +164,7 @@ class Lead extends Model
      */
     public function convertToStudent(): Student
     {
-        if (!$this->canBeConverted()) {
+        if (! $this->canBeConverted()) {
             throw new \Exception('This lead cannot be converted to a student.');
         }
 

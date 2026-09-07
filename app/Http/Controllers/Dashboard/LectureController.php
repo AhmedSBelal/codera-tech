@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Dashboard;
 
 use App\Enums\LectureStatus;
@@ -18,15 +19,14 @@ use Illuminate\Validation\Rule;
 
 class LectureController extends Controller
 {
-
     public static function middleware(): array
     {
         return [
-            new Middleware('can:' . Permission::VIEW_LECTURES->value, only: ['index', 'show', 'getGroupLectures']),
-            new Middleware('can:' . Permission::CREATE_LECTURES->value, only: ['create', 'store']),
-            new Middleware('can:' . Permission::EDIT_LECTURES->value, only: ['edit', 'update', 'cancel']),
-            new Middleware('can:' . Permission::DELETE_LECTURES->value, only: ['destroy']),
-            new Middleware('can:' . Permission::MARK_LECTURES_AS_DELIVERED->value, only: ['markAsDelivered']),
+            new Middleware('can:'.Permission::VIEW_LECTURES->value, only: ['index', 'show', 'getGroupLectures']),
+            new Middleware('can:'.Permission::CREATE_LECTURES->value, only: ['create', 'store']),
+            new Middleware('can:'.Permission::EDIT_LECTURES->value, only: ['edit', 'update', 'cancel']),
+            new Middleware('can:'.Permission::DELETE_LECTURES->value, only: ['destroy']),
+            new Middleware('can:'.Permission::MARK_LECTURES_AS_DELIVERED->value, only: ['markAsDelivered']),
         ];
     }
 
@@ -42,7 +42,7 @@ class LectureController extends Controller
             'status' => ['nullable', Rule::in(['scheduled', 'delivered', 'cancelled', 'postponed'])],
             'date_from' => 'nullable|date',
             'date_to' => 'nullable|date|after_or_equal:date_from',
-            'per_page' => 'nullable|integer|min:10|max:100'
+            'per_page' => 'nullable|integer|min:10|max:100',
         ]);
 
         $currentLocale = app()->getLocale();
@@ -50,9 +50,9 @@ class LectureController extends Controller
 
         // ✅ تحميل العلاقات المطلوبة
         $query = Lecture::with([
-            'group.course.translations' => fn($q) => $q->whereIn('language', $languagesToFetch),
+            'group.course.translations' => fn ($q) => $q->whereIn('language', $languagesToFetch),
             'instructor',
-            'attendances'
+            'attendances',
         ]);
 
         // Filter by group
@@ -106,17 +106,17 @@ class LectureController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $lectures,
-                'message' => __('dashboard.lectures.controller.lectures_retrieved_successfully')
+                'message' => __('dashboard.lectures.controller.lectures_retrieved_successfully'),
             ]);
         }
 
-        $groups = Group::with(['course.translations' => fn($q) => $q->whereIn('language', $languagesToFetch)])
-        ->select('id', 'code', 'course_id')
-        ->orderBy('code')
-        ->get();
+        $groups = Group::with(['course.translations' => fn ($q) => $q->whereIn('language', $languagesToFetch)])
+            ->select('id', 'code', 'course_id')
+            ->orderBy('code')
+            ->get();
 
         $instructors = User::select('id', 'name')
-            ->whereHas('roles', fn($q) => $q->where('name', 'instructor'))
+            ->whereHas('roles', fn ($q) => $q->where('name', 'instructor'))
             ->orderBy('name')
             ->get();
 
@@ -143,11 +143,11 @@ class LectureController extends Controller
     {
         try {
             // تحقق من وجود البيانات المطلوبة
-            if (!$request->has('group_id') || !$request->has('lecture_number')) {
+            if (! $request->has('group_id') || ! $request->has('lecture_number')) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Missing required fields',
-                    'errors' => 'Group ID and Lecture Number are required'
+                    'errors' => 'Group ID and Lecture Number are required',
                 ], 400);
             }
 
@@ -159,7 +159,7 @@ class LectureController extends Controller
                     'min:1',
                     Rule::unique('lectures')->where(function ($query) use ($request) {
                         return $query->where('group_id', $request->group_id);
-                    })
+                    }),
                 ],
                 'date' => 'required|date|after_or_equal:today',
                 'start_time' => 'required|date_format:H:i',
@@ -189,7 +189,7 @@ class LectureController extends Controller
             if ($validated['enable_evaluations'] && $validated['delivered'] && isset($validated['evaluations'])) {
 
                 // تعيين معرف المحاضر إذا لم يتم توفيره
-                if (!$lecture->instructor_id && auth()->check() && auth()->user()->hasRole('instructor')) {
+                if (! $lecture->instructor_id && auth()->check() && auth()->user()->hasRole('instructor')) {
                     $lecture->update(['instructor_id' => auth()->id()]);
                 }
 
@@ -245,7 +245,7 @@ class LectureController extends Controller
             $response = [
                 'success' => true,
                 'data' => $lecture,
-                'message' => __('dashboard.lectures.controller.lecture_created_successfully')
+                'message' => __('dashboard.lectures.controller.lecture_created_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -264,20 +264,20 @@ class LectureController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
-                'errors' => $e->errors()
+                'errors' => $e->errors(),
             ], 422);
 
         } catch (\Exception $e) {
             DB::rollBack();
 
             // تسجيل الخطأ للتصحيح
-            \Log::error('Lecture creation failed: ' . $e->getMessage());
-            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            \Log::error('Lecture creation failed: '.$e->getMessage());
+            \Log::error('Stack trace: '.$e->getTraceAsString());
 
             $response = [
                 'success' => false,
                 'message' => __('dashboard.lectures.controller.lecture_creation_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -287,7 +287,7 @@ class LectureController extends Controller
             return redirect()
                 ->back()
                 ->withInput()
-                ->with('error', $response['message'] . ': ' . $e->getMessage());
+                ->with('error', $response['message'].': '.$e->getMessage());
         }
     }
 
@@ -313,7 +313,7 @@ class LectureController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $lecture,
-                'message' => __('dashboard.lectures.controller.lecture_retrieved_successfully')
+                'message' => __('dashboard.lectures.controller.lecture_retrieved_successfully'),
             ]);
         }
 
@@ -348,7 +348,7 @@ class LectureController extends Controller
                 'min:1',
                 Rule::unique('lectures')->where(function ($query) use ($request) {
                     return $query->where('group_id', $request->group_id);
-                })->ignore($lecture->id)
+                })->ignore($lecture->id),
             ],
             'date' => 'required|date',
             'start_time' => 'required|date_format:H:i',
@@ -395,10 +395,11 @@ class LectureController extends Controller
             ]);
 
             // 2. Save Attendance
-            if (!empty($validated['attendances'])) {
+            if (! empty($validated['attendances'])) {
                 foreach ($validated['attendances'] as $studentId => $data) {
-                    if (empty($data['status']))
+                    if (empty($data['status'])) {
                         continue;
+                    }
 
                     $lecture->attendances()->updateOrCreate(
                         ['student_id' => $studentId],
@@ -412,7 +413,7 @@ class LectureController extends Controller
             }
 
             // 3. Save Instructor Evaluations
-            if (!empty($validated['instructor_evaluations'])) {
+            if (! empty($validated['instructor_evaluations'])) {
                 foreach ($validated['instructor_evaluations'] as $studentId => $data) {
                     // لو كل الحقول فاضية، نتخطى
                     if (
@@ -455,7 +456,8 @@ class LectureController extends Controller
                 ->withInput()
                 ->with('error', __('dashboard.lectures.controller.lecture_update_failed'));
         }
-    } 
+    }
+
     public function destroy(Request $request, string $id)
     {
         $lecture = Lecture::findOrFail($id);
@@ -465,7 +467,7 @@ class LectureController extends Controller
 
             $response = [
                 'success' => true,
-                'message' => __('dashboard.lectures.controller.lecture_deleted_successfully')
+                'message' => __('dashboard.lectures.controller.lecture_deleted_successfully'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -481,7 +483,7 @@ class LectureController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.lectures.controller.lecture_deletion_failed'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -509,7 +511,7 @@ class LectureController extends Controller
             $lecture->update(['delivered' => true]);
 
             // Set instructor ID if not provided
-            if (!$lecture->instructor_id && auth()->check() && auth()->user()->hasRole('instructor')) {
+            if (! $lecture->instructor_id && auth()->check() && auth()->user()->hasRole('instructor')) {
                 $lecture->update(['instructor_id' => auth()->id()]);
 
                 Log::info('Instructor auto-assigned to lecture', [
@@ -534,9 +536,9 @@ class LectureController extends Controller
                 'success' => true,
                 'data' => [
                     'lecture' => $lecture,
-                    'evaluation_link' => $evaluationLink
+                    'evaluation_link' => $evaluationLink,
                 ],
-                'message' => __('dashboard.lectures.controller.lecture_marked_as_delivered')
+                'message' => __('dashboard.lectures.controller.lecture_marked_as_delivered'),
             ];
 
             // Return JSON for API requests, redirect for web requests
@@ -562,7 +564,7 @@ class LectureController extends Controller
             $response = [
                 'success' => false,
                 'message' => __('dashboard.lectures.controller.failed_to_mark_lecture_as_delivered'),
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ];
 
             if ($request->expectsJson() || $request->wantsJson()) {
@@ -588,7 +590,7 @@ class LectureController extends Controller
         return response()->json([
             'success' => true,
             'data' => $lectures,
-            'message' => __('dashboard.lectures.controller.group_lectures_retrieved_successfully')
+            'message' => __('dashboard.lectures.controller.group_lectures_retrieved_successfully'),
         ]);
     }
 
@@ -617,5 +619,4 @@ class LectureController extends Controller
                 ->with('error', __('dashboard.lectures.controller.lecture_cancellation_failed'));
         }
     }
-
 }

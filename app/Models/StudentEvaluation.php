@@ -34,7 +34,6 @@ class StudentEvaluation extends Model
         'submitted_at' => 'datetime',
     ];
 
-
     // ✅ Boot method لتوليد token تلقائياً
     protected static function boot()
     {
@@ -88,7 +87,7 @@ class StudentEvaluation extends Model
     }
 
     // Business Logic
-    public function submit(array $scores, string $feedback = null): bool
+    public function submit(array $scores, ?string $feedback = null): bool
     {
         return $this->update([
             'clarity_score' => $scores['clarity_score'] ?? null,
@@ -107,6 +106,7 @@ class StudentEvaluation extends Model
             'evaluation_token' => $newToken,
             'token_expires_at' => now()->addDays(7),
         ]);
+
         return $newToken;
     }
 
@@ -125,5 +125,4 @@ class StudentEvaluation extends Model
     {
         return $query->where('token_expires_at', '>', now());
     }
-
 }

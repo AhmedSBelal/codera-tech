@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\Student;
 use App\Models\Branch;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -30,7 +30,7 @@ class StudentSeeder extends Seeder
             ->create([
                 'created_by' => $admin->id,
             ])
-            ->each(function ($student) use ($branches, $admin) {
+            ->each(function ($student) use ($branches) {
                 // Create profile for each student
                 $student->profile()->create([
                     'guardian_phone' => fake()->phoneNumber(),
@@ -39,7 +39,7 @@ class StudentSeeder extends Seeder
                         'Middle School',
                         'High School',
                         'University',
-                        'Graduate'
+                        'Graduate',
                     ]),
                     'age' => fake()->numberBetween(5, 65),
                     'notes' => fake()->optional(0.6)->paragraph(),
@@ -47,7 +47,7 @@ class StudentSeeder extends Seeder
                 ]);
 
                 // Assign random branches (1-3 branches per student)
-                if (!empty($branches)) {
+                if (! empty($branches)) {
                     $studentBranches = fake()->randomElements(
                         $branches,
                         rand(1, min(3, count($branches)))
@@ -68,10 +68,10 @@ class StudentSeeder extends Seeder
                     ])->id;
                 },
             ])
-            ->each(function ($student) use ($branches, $admin) {
+            ->each(function ($student) {
                 // Get the associated lead
                 $lead = $student->lead;
-                
+
                 // Create profile based on lead data
                 $student->profile()->create([
                     'notes' => $lead->message,
@@ -137,7 +137,7 @@ class StudentSeeder extends Seeder
             ]));
 
             // Assign to random branches
-            if (!empty($branches)) {
+            if (! empty($branches)) {
                 $student->branches()->attach(
                     fake()->randomElements($branches, rand(1, 2))
                 );
