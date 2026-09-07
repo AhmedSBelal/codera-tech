@@ -243,6 +243,13 @@ Route::prefix('dashboard')
         Route::resource('leads', LeadController::class);
         Route::post('leads/{lead}/convert', [LeadController::class, 'convertToStudent'])->name('leads.convert');
 
+        // Lead Sources Management
+        Route::resource('lead-sources', \App\Http\Controllers\Dashboard\LeadSourceController::class)
+            ->except(['show'])
+            ->names('lead-sources');
+        Route::patch('lead-sources/{leadSource}/toggle-active', [\App\Http\Controllers\Dashboard\LeadSourceController::class, 'toggleActive'])
+            ->name('lead-sources.toggle-active');
+
         // Installments routes
         Route::prefix('installments')->name('installments.')->group(function () {
             // List Views

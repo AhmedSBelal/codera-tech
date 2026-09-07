@@ -39,7 +39,6 @@ class Lead extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'source' => LeadSource::class,
         'status' => LeadStatus::class,
         'branch_id' => 'integer',
         'interested_course_id' => 'integer',
@@ -97,6 +96,12 @@ class Lead extends Model
         return $this->belongsTo(MarketingCampaign::class, 'campaign_id');
     }
 
+    public function source(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(\App\Models\LeadSource::class, 'source_id');
+    }
+
+
     /*
     |--------------------------------------------------------------------------
     | ACCESSORS & MUTATORS (Optional but useful)
@@ -116,7 +121,7 @@ class Lead extends Model
      */
     public function getSourceLabelAttribute(): string
     {
-        return LeadSource::labels()[$this->source->value] ?? $this->source->value;
+        return $this->source?->name ?? '—';
     }
 
     /*

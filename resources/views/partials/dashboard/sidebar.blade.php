@@ -184,7 +184,7 @@
         @endcan
 
         <!-- Leads Management -->
-        @can(App\Enums\Permission::VIEW_LEADS->value)
+        {{-- @can(App\Enums\Permission::VIEW_LEADS->value)
           <li class="nav-item {{ request()->routeIs('dashboard.leads.*') ? 'active' : '' }}">
             <a class="nav-link" href="{{ route('dashboard.leads.index') }}">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
@@ -193,7 +193,38 @@
               <span class="nav-link-title">{{ __('dashboard.sidebar.leads') }}</span>
             </a>
           </li>
-        @endcan
+        @endcan --}}
+
+        <!-- Leads Management -->
+@can(App\Enums\Permission::VIEW_LEADS->value)
+  <li class="nav-item dropdown {{ request()->routeIs('dashboard.leads.*') || request()->routeIs('dashboard.lead-sources.*') ? 'active' : '' }}">
+    <a class="nav-link dropdown-toggle" href="#navbar-leads" data-bs-toggle="dropdown" role="button"
+       aria-expanded="false">
+      <span class="nav-link-icon d-md-none d-lg-inline-block">
+        <x-icon name="clipboard-check" class="icon" />
+      </span>
+      <span class="nav-link-title">{{ __('dashboard.sidebar.leads') }}</span>
+    </a>
+    <div class="dropdown-menu">
+      <a class="dropdown-item" href="{{ route('dashboard.leads.index') }}">
+        {{ __('dashboard.sidebar.all_leads') }}
+      </a>
+
+      @can(App\Enums\Permission::CREATE_LEADS->value)
+        <a class="dropdown-item" href="{{ route('dashboard.leads.create') }}">
+          {{ __('dashboard.sidebar.add_lead') }}
+        </a>
+      @endcan
+
+      @can(App\Enums\Permission::VIEW_LEAD_SOURCES->value)
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="{{ route('dashboard.lead-sources.index') }}">
+          {{ __('dashboard.sidebar.lead_sources') }}
+        </a>
+      @endcan
+    </div>
+  </li>
+@endcan
 
         <!-- Installment Management -->
         @can(App\Enums\Permission::VIEW_INSTALLMENTS->value)

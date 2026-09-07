@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
-use App\Enums\LeadSource;
+use App\Models\LeadSource;
 use App\Enums\LeadStatus;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
@@ -51,7 +51,7 @@ class LeadController extends Controller
         
         // Filter by source
         if ($request->filled('source')) {
-            $query->where('source', $request->input('source'));
+            $query->where('source_id', $request->input('source')); // بدل source
         }
         
         $perPage = $request->get('per_page', 10);
@@ -69,7 +69,7 @@ class LeadController extends Controller
         // Get all data needed for the dropdowns
         $branches = Branch::all();
         $courses = Course::all();
-        $sources = LeadSource::labels();
+        $sources = LeadSource::active()->ordered()->get();
         $statuses = LeadStatus::labels();
 
         return view('dashboard.leads.create', compact('branches', 'courses', 'sources', 'statuses'));
@@ -87,7 +87,7 @@ class LeadController extends Controller
             'branch_id' => 'nullable|integer|exists:branches,id',
             'interested_course_id' => 'nullable|integer|exists:courses,id',
             'preferred_mode' => 'nullable|string|max:255',
-            'source' => ['required', 'string', 'in:' . implode(',', LeadSource::values())],
+            'source_id' => ['required', 'integer', 'exists:lead_sources,id'],
             'message' => 'nullable|string',
             'status' => ['required', 'string', 'in:' . implode(',', LeadStatus::values())],
         ]);
@@ -121,7 +121,9 @@ class LeadController extends Controller
         // Get all data needed for the dropdowns
         $branches = Branch::all();
         $courses = Course::all();
-        $sources = LeadSource::labels();
+        $sources = LeadSource::active()
+        ->orWhere('id', $lead->source_id)
+        ->ordered()->get();
         $statuses = LeadStatus::labels();
 
         return view('dashboard.leads.edit', compact('lead', 'branches', 'courses', 'sources', 'statuses'));
@@ -139,7 +141,7 @@ class LeadController extends Controller
             'branch_id' => 'nullable|integer|exists:branches,id',
             'interested_course_id' => 'nullable|integer|exists:courses,id',
             'preferred_mode' => 'nullable|string|max:255',
-            'source' => ['required', 'string', 'in:' . implode(',', LeadSource::values())],
+            'source_id' => ['required', 'integer', 'exists:lead_sources,id'],
             'message' => 'nullable|string',
             'status' => ['required', 'string', 'in:' . implode(',', LeadStatus::values())],
         ]);

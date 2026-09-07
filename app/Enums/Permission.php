@@ -151,6 +151,12 @@ enum Permission: string
     case RESTORE_BACKUPS = 'restore-backups';
     case RECOVER_BACKUPS = 'recover-backups';
 
+    // Lead Sources
+    case VIEW_LEAD_SOURCES = 'view-lead-sources';
+    case CREATE_LEAD_SOURCES = 'create-lead-sources';
+    case EDIT_LEAD_SOURCES = 'edit-lead-sources';
+    case DELETE_LEAD_SOURCES = 'delete-lead-sources';
+
     /**
      * Get permission value
      */

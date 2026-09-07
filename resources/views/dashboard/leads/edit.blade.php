@@ -101,10 +101,10 @@
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">{{ __('dashboard.leads.edit.source') }} *</label>
-                                    <select class="form-select @error('source') is-invalid @enderror" name="source" required>
+                                    <select class="form-select @error('source_id') is-invalid @enderror" name="source_id" required>
                                         <option value="">{{ __('dashboard.leads.edit.select_source') }}</option>
-                                        @foreach($sources as $value => $label)
-                                            <option value="{{ $value }}" {{ old('source', $lead->source->value) == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                        @foreach($sources as $source)
+                                            <option value="{{ $source->id }}" {{ old('source_id', $lead->source_id) == $source->id ? 'selected' : '' }}>{{ $source->name }}</option>
                                         @endforeach
                                     </select>
                                     @error('source')<span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>@enderror

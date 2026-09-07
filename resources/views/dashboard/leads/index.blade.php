@@ -76,8 +76,8 @@
                     <label for="source" class="form-label">{{ __('dashboard.leads.index.source') }}</label>
                     <select name="source" class="form-select me-2" onchange="this.form.submit()">
                         <option value="">{{ __('dashboard.leads.index.all_sources') }}</option>
-                        @foreach(App\Enums\LeadSource::labels() as $value => $label)
-                            <option value="{{ $value }}" {{ request('source') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @foreach(\App\Models\LeadSource::ordered()->get() as $s)
+                            <option value="{{ $s->id }}" {{ request('source') == $s->id ? 'selected' : '' }}>{{ $s->name }}</option>
                         @endforeach
                     </select>
                 </div>
