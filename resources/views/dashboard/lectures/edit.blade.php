@@ -125,7 +125,7 @@
                                 <input type="time" 
                                        class="form-control @error('start_time') is-invalid @enderror" 
                                        id="start_time" name="start_time" 
-                                       value="{{ old('start_time', substr($lecture->attributes['start_time'] ?? '', 0, 5)) }}" required>
+                                       value="{{ old('start_time', $lecture->start_time ? substr($lecture->start_time, 0, 5) : '') }}" required>
                                 @error('start_time')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -139,7 +139,7 @@
                                 <input type="time" 
                                        class="form-control @error('end_time') is-invalid @enderror" 
                                        id="end_time" name="end_time" 
-                                       value="{{ old('end_time', substr($lecture->attributes['end_time'] ?? '', 0, 5)) }}" required>
+                                        value="{{ old('end_time', $lecture->end_time ? substr($lecture->end_time, 0, 5) : '') }}" required>
                                 @error('end_time')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
