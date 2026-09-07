@@ -257,6 +257,7 @@ Route::prefix('dashboard')
             Route::get('/{installment}', [InstallmentController::class, 'show'])->name('show');
             Route::patch('/{installment}/status', [InstallmentController::class, 'updateStatus'])->name('update-status');
             Route::patch('/{installment}/add-payment', [InstallmentController::class, 'addPayment'])->name('add-payment');
+            Route::post('installments/{installment}/pay', [InstallmentController::class, 'pay'])->name('pay');
         });
 
         // Payments routes
