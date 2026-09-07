@@ -68,7 +68,11 @@
                     <div class="datagrid-item">
                         <div class="datagrid-title">{{ __('dashboard.students.show.email') }}</div>
                         <div class="datagrid-content">
-                            <a href="mailto:{{ $student->email }}" class="text-reset">{{ $student->email }}</a>
+                            @if($student->email)
+                                <a href="mailto:{{ $student->email }}" class="text-reset">{{ $student->email }}</a>
+                            @else
+                                <span class="text-muted">—</span>
+                            @endif
                         </div>
                     </div>
                     <div class="datagrid-item">

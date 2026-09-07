@@ -42,9 +42,9 @@
               </div>
 
               <div class="col-md-6">
-                <label class="form-label required">{{ __('dashboard.students.create.email') }}</label>
+                <label class="form-label">{{ __('dashboard.students.create.email') }}</label>
                 <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
-                  value="{{ old('email') }}" placeholder="{{ __('dashboard.students.create.student_email_placeholder') }}" required>
+                    value="{{ old('email') }}" placeholder="{{ __('dashboard.students.create.student_email_placeholder') }}">
                 @error('email')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror

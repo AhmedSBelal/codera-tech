@@ -23,7 +23,7 @@ class StoreStudentRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email',
+            'email' => 'nullable|email|unique:students,email',
             'phone' => 'nullable|string|max:255',
             'is_active' => 'boolean',
             'branches' => 'nullable|array',

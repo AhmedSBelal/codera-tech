@@ -25,8 +25,8 @@ class UpdateStudentRequest extends FormRequest
         return [
             'name' => 'required|string|max:255',
             'email' => [
-                'required',
-                'email',
+                'nullable',
+            'email',
                 Rule::unique('students')->ignore($this->student)
             ],
             'phone' => 'nullable|string|max:255',
@@ -45,7 +45,7 @@ class UpdateStudentRequest extends FormRequest
     {
         return [
             'name.required' => __('dashboard.students.update-request.student_name_required'),
-            'email.required' => __('dashboard.students.update-request.email_required'),
+            'email.nullable' => __('dashboard.students.update-request.email_nullable'),
             'email.email' => __('dashboard.students.update-request.email_valid'),
             'email.unique' => __('dashboard.students.update-request.email_unique'),
         ];
