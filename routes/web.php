@@ -13,6 +13,7 @@ Route::group(
         /** ADD ALL LOCALIZED ROUTES INSIDE THIS GROUP **/
         Route::get('/', function () {
             return view('welcome');
+            // return "here";
         })->name('home');
     }
 );

@@ -27,6 +27,11 @@
     <!-- SweetAlert2 Example -->
     <button id="alertBtn" class="btn btn-primary">Show SweetAlert</button>
 
+    @php
+        use App\Models\Group;
+        dd(Group::all()); 
+    @endphp
+
     <script>
         // Wait for the DOM and all dependencies to be fully loaded
         document.addEventListener('DOMContentLoaded', function() {
