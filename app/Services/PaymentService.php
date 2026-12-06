@@ -199,6 +199,7 @@ class PaymentService
     {
         $totalCost = round($totalCost, 2);
 
+        // حالة الخصم 100%
         if ($totalCost <= 0) {
             Installment::create([
                 'group_member_id' => $member->id,
@@ -220,6 +221,7 @@ class PaymentService
 
             for ($i = 1; $i <= $installmentsCount; $i++) {
                 $amount = $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount;
+                $lectureNumber = 1 + ($i - 1) * 5; // كل قسط بيتأخر 5 محاضرات عن اللي قبله  
 
                 Installment::create([
                     'group_member_id' => $member->id,
@@ -227,7 +229,7 @@ class PaymentService
                     'due_amount' => $amount,
                     'paid_amount' => 0,
                     'remaining_amount' => $amount,
-                    'due_date' => now()->addMonths($i - 1),
+                    'due_on_lecture_number' => $lectureNumber,
                     'status' => InstallmentStatus::PENDING->value,
                 ]);
             }
@@ -235,14 +237,87 @@ class PaymentService
             return;
         }
 
+        // قسط واحد فقط
         Installment::create([
             'group_member_id' => $member->id,
             'installment_number' => 1,
             'due_amount' => $totalCost,
             'paid_amount' => 0,
             'remaining_amount' => $totalCost,
-            'due_date' => now(),
+            'due_on_lecture_number' => 1,
             'status' => InstallmentStatus::PENDING->value,
         ]);
+    }
+
+    /**
+     * ✅ جديد: بناء جدول الأقساط من جدول معدّل يدوياً من الـ UI.
+     *
+     * @param GroupMember $member
+     * @param float $totalCost السعر النهائي (للتحقق فقط)
+     * @param array $scheduleFormat:
+     *   [
+     *     ['installment_number' => 1, 'due_on_lecture_number' => 2, 'amount' => 1500],
+     *     ['installment_number' => 2, 'due_on_lecture_number' => 8, 'amount' => 1000],
+     *     ['installment_number' => 3, 'due_on_lecture_number' => 10, 'amount' => 500],
+     *   ]
+     */
+    public function generateInstallmentsFromSchedule(
+        GroupMember $member,
+        float $totalCost,
+        array $schedule
+    ): void {
+        $totalCost = round($totalCost, 2);
+
+        // ✅ حالة الخصم 100
+        if ($totalCost <= 0) {
+            Installment::create([
+                'group_member_id' => $member->id,
+                'installment_number' => 1,
+                'due_amount' => 0,
+                'paid_amount' => 0,
+                'remaining_amount' => 0,
+                'due_on_lecture_number' => (int) ($schedule[0]['due_on_lecture_number'] ?? 1),
+                'status' => InstallmentStatus::PAID->value,
+                'paid_at' => now(),
+            ]);
+
+            return;
+        }
+
+        // ✅ التحقق من إن الـ schedule مش فاضي
+        if (empty($schedule)) {
+            throw new \RuntimeException('Cannot create installments: schedule is empty.');
+        }
+
+        // ✅ إنشاء كل قسط بناءً على البيانات المعدّلة
+        foreach ($schedule as $index => $row) {
+            $number = $index + 1;
+            $amount = round((float) ($row['amount'] ?? 0), 2);
+            $lectureNumber = (int) ($row['due_on_lecture_number'] ?? 0);
+
+            // ✅ حماية: لو رقم المحاضرة مش صالح، نستخدم الـ default
+            if ($lectureNumber < 1) {
+                $lectureNumber = 1 + $index * 5;
+            }
+
+            Installment::create([
+                'group_member_id' => $member->id,
+                'installment_number' => $number,
+                'due_amount' => $amount,
+                'paid_amount' => 0,
+                'remaining_amount' => $amount,
+                'due_on_lecture_number' => $lectureNumber,
+                'status' => InstallmentStatus::PENDING->value,
+            ]);
+        }
+    }
+
+    private function resolveLectureDate(int $groupId, int $lectureNumber): ?\Carbon\Carbon
+    {
+        $date = \App\Models\Lecture::where('group_id', $groupId)
+            ->where('lecture_number', $lectureNumber)
+            ->value('date');
+
+        return $date ? \Carbon\Carbon::parse($date) : null;
     }
 }

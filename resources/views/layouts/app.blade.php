@@ -1,5 +1,5 @@
 {{-- layouts.app --}}
-@php
+{{-- @php
   use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
   $isRtl = LaravelLocalization::getCurrentLocaleDirection() === 'rtl';
 @endphp
@@ -52,65 +52,6 @@
       <!-- BEGIN PAGE BODY -->
       <div class="page-body">
         <div class="container-xl">
-          <!-- BEGIN FLASH MESSAGES -->
-          {{-- @if (session('success'))
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-              <div class="d-flex">
-                <div>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
-                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                    <path d="M5 12l5 5l10 -10" />
-                  </svg>
-                </div>
-                <div>{{ session('success') }}</div>
-              </div>
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          @endif
-
-          @if (session('error'))
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-              <div class="d-flex">
-                <div>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
-                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                    <path
-                      d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z" />
-                    <path d="M12 9v4" />
-                    <path d="M12 17h.01" />
-                  </svg>
-                </div>
-                <div>{{ session('error') }}</div>
-              </div>
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          @endif
-
-          @if (session('warning'))
-            <div class="alert alert-warning alert-dismissible fade show" role="alert">
-              <div class="d-flex">
-                <div>
-                  <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24"
-                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                    <path
-                      d="M10.24 3.957l-8.422 14.06a1.989 1.989 0 0 0 1.7 2.983h16.845a1.989 1.989 0 0 0 1.7 -2.983l-8.423 -14.06a1.989 1.989 0 0 0 -3.4 0z" />
-                    <path d="M12 9v4" />
-                    <path d="M12 17h.01" />
-                  </svg>
-                </div>
-                <div>{{ session('warning') }}</div>
-              </div>
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-          @endif --}}
-          <!-- END FLASH MESSAGES -->
-
           @yield('content')
         </div>
       </div>
@@ -205,6 +146,178 @@
       });
     </script>
   @endif
+</body>
+
+</html> --}}
+
+
+{{-- layouts.app --}}
+@php
+  use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
+  $isRtl = LaravelLocalization::getCurrentLocaleDirection() === 'rtl';
+@endphp
+<!DOCTYPE html>
+<html lang="{{ LaravelLocalization::getCurrentLocale() }}" dir="{{ LaravelLocalization::getCurrentLocaleDirection() }}">
+
+<head>
+  @vite(['resources/js/app.js'])
+  @include('partials.dashboard.head')
+</head>
+
+<body class="layout-fluid {{ $isRtl ? 'rtl' : '' }}">
+  @include('sweetalert2::index')
+
+  <!-- BEGIN GLOBAL THEME SCRIPT -->
+  <script src="{{ asset('tabler/dist/dist/js/tabler-theme.min.js?1759006247') }}"></script>
+  <!-- END GLOBAL THEME SCRIPT -->
+
+  <div class="page">
+    <!-- BEGIN NAVBAR  -->
+    @include('partials.dashboard.navbar')
+    <!-- END NAVBAR  -->
+    <!--  BEGIN SIDEBAR  -->
+    @include('partials.dashboard.sidebar')
+    <!--  END SIDEBAR  -->
+    <div class="page-wrapper">
+      <!-- BEGIN PAGE HEADER -->
+      @hasSection('page-header')
+        <div class="page-header d-print-none">
+          <div class="container-xl">
+            <div class="row g-2 align-items-center">
+              <div class="col">
+                @hasSection('page-pretitle')
+                  <div class="page-pretitle">@yield('page-pretitle')</div>
+                @endif
+                <h1 class="page-title">@yield('page-title')</h1>
+              </div>
+              @hasSection('page-actions')
+                <div class="col-auto ms-auto d-print-none">
+                  <div class="btn-list">
+                    @yield('page-actions')
+                  </div>
+                </div>
+              @endif
+            </div>
+          </div>
+        </div>
+      @endif
+      <!-- END PAGE HEADER -->
+
+      <!-- BEGIN PAGE BODY -->
+      <div class="page-body">
+        <div class="container-xl">
+          {{-- ✅ Flash messages تم حذفها — هتتحول لـ toasts في الأسفل --}}
+          @yield('content')
+        </div>
+      </div>
+      <!-- END PAGE BODY -->
+
+      <!-- BEGIN FOOTER -->
+      @include('partials.dashboard.footer')
+      <!-- END FOOTER -->
+    </div>
+  </div>
+
+  <!-- BEGIN THEME SETTINGS -->
+  <div class="settings">
+    <a href="#" class="btn btn-floating btn-icon btn-primary" data-bs-toggle="offcanvas"
+      data-bs-target="#offcanvasSettings" aria-controls="offcanvasSettings" aria-label="{{ __('Theme Settings') }}">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+        <path d="M3 21v-4a4 4 0 1 1 4 4h-4" />
+        <path d="M21 3a16 16 0 0 0 -12.8 10.2" />
+        <path d="M21 3a16 16 0 0 1 -10.2 12.8" />
+        <path d="M10.6 9a9 9 0 0 1 4.4 4.4" />
+      </svg>
+    </a>
+    @include('partials.dashboard.theme-settings')
+  </div>
+  <!-- END THEME SETTINGS -->
+
+  @include('partials.dashboard.scripts')
+
+  {{-- ✅ Global Toast Helper Function (متاح لكل الصفحات) --}}
+  <script>
+    window.showToast = function(type, title, text = '', options = {}) {
+      const defaultConfig = {
+          toast: true,
+          position: "{{ app()->getLocale() === 'ar' ? 'bottom-left' : 'bottom-right' }}",
+          showConfirmButton: false,
+          showCloseButton: true,
+          timer: type === 'error' ? 0 : 5000,
+          timerProgressBar: type !== 'error',
+          width: 'auto',
+          padding: '0.75em',
+          title: title,
+          text: text,
+          customClass: {
+              popup: 'installment-toast',
+              title: 'installment-toast-title',
+              content: 'installment-toast-content',
+              closeButton: 'installment-toast-close',
+              progressbar: 'installment-toast-progress',
+          },
+          ...options,
+      };
+
+      const icons = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
+      if (type in icons) defaultConfig.icon = icons[type];
+
+      return Swal.fire(defaultConfig);
+    };
+  </script>
+
+  {{-- ✅ Session Messages as Stacked Toasts --}}
+  @if(session('success') || session('error') || session('warning') || session('info'))
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const messages = [
+        @if(session('success'))
+          { type: 'success', title: @json(__('dashboard.common.success')), text: @json(session('success')) },
+        @endif
+        @if(session('error'))
+          { type: 'error', title: @json(__('dashboard.common.error')), text: @json(session('error')) },
+        @endif
+        @if(session('warning'))
+          { type: 'warning', title: @json(__('dashboard.common.warning')), text: @json(session('warning')) },
+        @endif
+        @if(session('info'))
+          { type: 'info', title: @json(__('dashboard.common.info')), text: @json(session('info')) },
+        @endif
+      ];
+
+      messages.forEach((msg, idx) => {
+        setTimeout(() => {
+          showToast(msg.type, msg.title, msg.text);
+        }, idx * 300);
+      });
+    });
+  </script>
+  @endif
+
+  {{-- ✅ Validation Errors as Stacked Toasts --}}
+  @if($errors->any())
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const serverErrors = @json($errors->all());
+      const serverTitle = @json(__('dashboard.common.validation_error'));
+
+      serverErrors.forEach((msg, idx) => {
+        setTimeout(() => {
+          showToast('error', idx === 0 ? serverTitle : '', msg, { timer: 0 });
+        }, idx * 250);
+      });
+
+      // ✅ تظليل الحقول الغلط
+      @foreach ($errors->getMessages() as $field => $messages)
+        document.querySelectorAll(`[name="${'{{ $field }}'}"], [name="${'{{ $field }}'}[]"]`)
+          .forEach(el => { if (el) el.classList.add('is-invalid'); });
+      @endforeach
+    });
+  </script>
+  @endif
+
+  @stack('js')
 </body>
 
 </html>
