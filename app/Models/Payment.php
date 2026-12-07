@@ -20,6 +20,9 @@ class Payment extends Model
         'receipt_image',
         'notes',
         'received_by',
+        'status',
+        'reversed_by',
+        'reversed_at',
     ];
 
     protected $casts = [
@@ -27,6 +30,13 @@ class Payment extends Model
         'payment_date' => 'date',
         'payment_method' => PaymentMethod::class, // وهنا كمان
     ];
+
+    // Relationships
+
+    public function reversedBy()
+    {
+        return $this->belongsTo(User::class, 'reversed_by');
+    }
 
     public function groupMember()
     {

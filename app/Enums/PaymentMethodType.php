@@ -6,12 +6,14 @@ enum PaymentMethodType: string
 {
     case FULL = 'full';
     case INSTALLMENTS = 'installments';
+    case StudentWallet = 'student_wallet';
 
     public function label(): string
     {
         return match ($this) {
             self::FULL => 'Full',
             self::INSTALLMENTS => 'Installments',
+            self::StudentWallet => 'محفظة الطالب',
         };
     }
 

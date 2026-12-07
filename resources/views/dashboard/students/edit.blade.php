@@ -25,6 +25,7 @@
 @endsection
 
 @section('page-header')
+<!-- This ensures the section has content -->
 @endsection
 
 @section('content')

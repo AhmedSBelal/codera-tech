@@ -127,8 +127,12 @@ Route::prefix('dashboard')
         // Students Management
         Route::resource('students', StudentController::class);
         Route::post('students/{student}/toggle-status', [StudentController::class, 'toggleStatus'])->name('students.toggle-status');
+        // students accounts
         Route::post('students/{student}/deposit', [StudentController::class, 'deposit'])
         ->name('students.deposit');
+        Route::patch('installments/{installment}', [App\Http\Controllers\Dashboard\InstallmentController::class, 'update'])->name('installments.update');
+        Route::post('installments/{installment}/reverse-payment/{paymentId}', [App\Http\Controllers\Dashboard\InstallmentController::class, 'reversePaymentApi'])->name('installments.reverse-payment');
+                
 
         // ================================================================
         // COURSES ROUTES

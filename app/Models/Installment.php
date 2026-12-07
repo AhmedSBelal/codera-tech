@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\InstallmentStatus;
+use App\Models\InstallmentPayment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -32,6 +33,12 @@ class Installment extends Model
         'due_date' => 'date',
     ];
 
+    // relationships
+
+    public function installmentPayments(): HasMany
+    {
+        return $this->hasMany(InstallmentPayment::class, 'installment_id');
+    }
     public function groupMember()
     {
         return $this->belongsTo(GroupMember::class);
@@ -118,4 +125,14 @@ class Installment extends Model
 
         $this->save();
     }
+
+        /**
+     * الحصول على الجروب المرتبط بالقسط (عن طريق الـ GroupMember)
+     * بيسمح باستخدام $installment->group
+     */
+    public function getGroupAttribute()
+    {
+        return $this->groupMember?->group;
+    }
+
 }

@@ -205,6 +205,7 @@ $paths = [
 
 
     'archive' => '<path d="M22 9l-10 -4l-10 4l10 4l10 -4v6"/><path d="M6 10.5v6c0 1.657 2.686 3 6 3s6 -1.343 6 -3v-6"/>',
+    'player-pause' => '<path d="M6 5m0 1a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M9 9l6 0"/><path d="M9 13l6 0"/>',
 
 ];
 @endphp

@@ -22,6 +22,11 @@ class InstallmentPayment extends Model
 
     // ==================== Relationships ====================
 
+    public function accountTransaction()
+    {
+        return $this->belongsTo(StudentAccountTransaction::class, 'account_transaction_id');
+    }
+
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(StudentAccountTransaction::class, 'account_transaction_id');

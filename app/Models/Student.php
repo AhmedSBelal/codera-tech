@@ -139,7 +139,8 @@ class Student extends Model
     public function allGroups()
     {
         return $this->belongsToMany(Group::class, 'group_members')
-            ->withPivot(['status', 'joined_at', 'left_at', 'total_cost', 'discount_amount', 'payment_method']);
+             ->withPivot('id', 'status', 'total_cost', 'total_paid', 'discount_amount', 'joined_at', 'left_at') 
+                ->withTimestamps();
     }
 
     public function campaign(): BelongsTo
@@ -159,7 +160,7 @@ class Student extends Model
         );
     }
 
-    public function installments(): HasMany
+    public function installments(): HasManyThrough 
     {
         return $this->hasManyThrough(
             Installment::class,
@@ -249,6 +250,21 @@ class Student extends Model
     public function getTotalPaidAttribute(): float
     {
         return $this->payments()->sum('amount');
+    }
+
+        /**
+     * المدفوعات المباشرة (كاش/فيزا) للطالب
+     */
+    public function payments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Payment::class,
+            GroupMember::class,
+            'student_id',         // Foreign key on group_members
+            'group_member_id',    // Foreign key on payments
+            'id',                 // Local key on students
+            'id'                  // Local key on group_members
+        );
     }
 
     public function getTotalCostAttribute(): float

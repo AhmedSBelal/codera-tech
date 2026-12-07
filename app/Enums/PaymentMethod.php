@@ -13,6 +13,7 @@ enum PaymentMethod: string
     case InstaPay = 'instapay';
     case CreditCard = 'credit_card';
     case Check = 'check';
+    case StudentWallet = 'student_wallet';
     case Other = 'other';
 
     public function label(): string

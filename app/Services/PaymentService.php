@@ -8,33 +8,8 @@ use App\Models\Installment;
 use App\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
-/**
- * PaymentService
- *
- * القاعدة الوحيدة اللي كل حاجة هنا بتلتزم بيها:
- *
- *   - "payments" هو مصدر الحقيقة الوحيد للفلوس اللي اتدفعت فعليًا.
- *   - "installments.paid_amount" و "remaining_amount" و "status" قيم
- *     محسوبة دايمًا من SUM(payments) الخاصة بالقسط - مش بتتحدث يدويًا
- *     في أي مكان تاني.
- *   - "group_members.total_paid" مجرد Cache بيتحدث من نفس المصدر.
- *
- * أي Controller يسجل/يعدل/يحذف دفعة لازم يعدي من هنا، ومفيش استثناء.
- */
 class PaymentService
 {
-    /**
-     * تسجيل دفعة جديدة لعضو في جروب، وتوزيعها تلقائيًا على الأقساط
-     * المفتوحة (الأقدم أولًا)، مع إعادة حساب كل حاجة مرتبطة بيها.
-     *
-     * $data يقبل:
-     *   amount (required), payment_date, payment_method, transaction_id,
-     *   receipt_image, notes, received_by, installment_id (اختياري - لو
-     *   عايز الدفعة دي تتوجه لقسط معين الأول قبل باقي الأقساط).
-     *
-     * @return Payment[] الدفعات اللي اتعملت فعليًا (ممكن تكون أكتر من
-     *                   واحدة لو المبلغ اتوزع على أكتر من قسط)
-     */
     public function recordPayment(GroupMember $member, array $data): array
     {
         $amount = round((float) $data['amount'], 2);
@@ -44,8 +19,6 @@ class PaymentService
         }
 
         return DB::transaction(function () use ($member, $data, $amount) {
-            // نقفل صف العضو والأقساط بتاعته عشان نمنع Race Condition
-            // لو حصل تسجيل دفعتين في نفس اللحظة.
             $member = GroupMember::whereKey($member->id)->lockForUpdate()->first();
 
             $installments = $member->installments()
@@ -53,7 +26,6 @@ class PaymentService
                 ->lockForUpdate()
                 ->get();
 
-            // لو محدد installment_id معين، يتحط الأول في الطابور
             if (! empty($data['installment_id'])) {
                 $installments = $installments
                     ->sortByDesc(fn ($i) => (int) ($i->id == $data['installment_id']))
@@ -69,7 +41,8 @@ class PaymentService
                 }
 
                 $due = round((float) $installment->due_amount, 2);
-                $paidSoFar = round((float) $installment->payments()->sum('amount'), 2);
+                // ✅ التعديل: بنجمع بس الدفعات الشغالة
+                $paidSoFar = round((float) $installment->payments()->where('status', '!=', 'reversed')->sum('amount'), 2);
                 $installmentRemaining = max(0, round($due - $paidSoFar, 2));
 
                 if ($installmentRemaining <= 0) {
@@ -88,6 +61,7 @@ class PaymentService
                     'receipt_image' => $data['receipt_image'] ?? null,
                     'notes' => $data['notes'] ?? null,
                     'received_by' => $data['received_by'] ?? auth()->id(),
+                    'status' => 'completed', // ✅ تأكيد الحالة
                 ]);
 
                 $createdPayments[] = $payment;
@@ -96,9 +70,6 @@ class PaymentService
                 $this->recalculateInstallment($installment);
             }
 
-            // لو فضل مبلغ زيادة عن كل الأقساط المفتوحة (Overpayment أو
-            // مفيش أقساط أصلًا)، بيتسجل كدفعة غير موزعة بدل ما يضيع.
-            // ملحوظة: لازم عمود installment_id يكون nullable في الـ DB.
             if ($remainingToApply > 0) {
                 $createdPayments[] = Payment::create([
                     'group_member_id' => $member->id,
@@ -110,6 +81,7 @@ class PaymentService
                     'receipt_image' => $data['receipt_image'] ?? null,
                     'notes' => trim(($data['notes'] ?? '').' [unallocated overpayment]'),
                     'received_by' => $data['received_by'] ?? auth()->id(),
+                    'status' => 'completed',
                 ]);
             }
 
@@ -119,20 +91,48 @@ class PaymentService
         });
     }
 
-    /**
-     * إلغاء دفعة (حذفها) وإعادة حساب كل حاجة اتأثرت بيها.
-     *
-     * عمدًا مفيش method اسمها updatePaymentAmount: تعديل مبلغ دفعة في
-     * مكانها بيكسر الـ Audit Trail. لو المبلغ غلط، إلغيها واعمل واحدة
-     * صح بدالها.
-     */
     public function reversePayment(Payment $payment): void
     {
         DB::transaction(function () use ($payment) {
+            // ✅ التعديل: منع التراجع لو الدفعة ملغية أصلاً
+            if ($payment->status === 'reversed') {
+                throw new \Exception('هذه الدفعة ملغية بالفعل.');
+            }
+
             $installment = $payment->installment;
             $member = $payment->groupMember;
 
-            $payment->delete();
+            // ✅ التعديل: إرجاع الفلوس للمحفظة فقط لو كانت الدفعة من المحفظة
+            $paymentMethod = $payment->payment_method instanceof \App\Enums\PaymentMethod
+                ? $payment->payment_method->value
+                : $payment->payment_method;
+
+            if (in_array($paymentMethod, ['wallet', 'student_wallet'])) {
+                $student = $member->student;
+                $account = $student->account()->lockForUpdate()->first();
+                
+                if ($account) {
+                    $account->increment('balance', $payment->amount);
+                    
+                    $account->transactions()->create([
+                        'type' => \App\Enums\TransactionType::Reversal->value,
+                        'direction' => \App\Enums\TransactionDirection::Credit->value,
+                        'amount' => $payment->amount,
+                        'status' => \App\Enums\TransactionStatus::Posted->value,
+                        'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
+                        'notes' => 'إلغاء سداد قسط (استرداد للمحفظة)',
+                        'created_by' => auth()->id(),
+                        'posted_at' => now(),
+                    ]);
+                }
+            }
+
+            // ✅ تغيير حالة الدفعة وتسجيل مين عمل التراجع
+            $payment->update([
+                'status' => 'reversed',
+                'reversed_by' => auth()->id(),
+                'reversed_at' => now(),
+            ]);
 
             if ($installment) {
                 $this->recalculateInstallment($installment->fresh());
@@ -142,12 +142,10 @@ class PaymentService
         });
     }
 
-    /**
-     * إعادة حساب قسط واحد من الصفر بناءً على SUM(payments) بتاعته فقط.
-     */
     public function recalculateInstallment(Installment $installment): void
     {
-        $paid = round((float) $installment->payments()->sum('amount'), 2);
+        // ✅ التعديل: بنجمع بس الدفعات اللي حالتها مش reversed
+        $paid = round((float) $installment->payments()->where('status', '!=', 'reversed')->sum('amount'), 2);
         $due = round((float) $installment->due_amount, 2);
         $remaining = max(0, round($due - $paid, 2));
 
@@ -168,19 +166,15 @@ class PaymentService
         ])->save();
     }
 
-    /**
-     * إعادة حساب عضو الجروب بالكامل: كل أقساطه + total_paid +
-     * last_payment_at، كلهم من payments مباشرة. استخدمها بعد أي تعديل
-     * يمكن يأثر على الأرقام (زي تغيير الخصم مثلًا).
-     */
     public function recalculateMember(GroupMember $member): void
     {
         foreach ($member->installments as $installment) {
             $this->recalculateInstallment($installment);
         }
 
-        $totalPaid = round((float) $member->payments()->sum('amount'), 2);
-        $lastPaymentAt = $member->payments()->max('payment_date');
+        // ✅ التعديل: بنجمع بس الدفعات اللي حالتها مش reversed
+        $totalPaid = round((float) $member->payments()->where('status', '!=', 'reversed')->sum('amount'), 2);
+        $lastPaymentAt = $member->payments()->where('status', '!=', 'reversed')->max('payment_date');
 
         $member->forceFill([
             'total_paid' => $totalPaid,
@@ -188,18 +182,10 @@ class PaymentService
         ])->save();
     }
 
-    /**
-     * بناء جدول الأقساط لأول مرة وقت تسجيل الطالب في الجروب.
-     *
-     * بيعالج حالة الخصم 100% (net price = 0): بدل ما يسيب قسط "pending"
-     * بقيمة صفر معلق للأبد، بيعمل قسط واحد بحالة "paid" فورًا - الطالب
-     * متسوّى ماليًا من غير ما يظهر إنه لسه عليه حاجة.
-     */
     public function generateInstallments(GroupMember $member, float $totalCost, int $installmentsCount): void
     {
         $totalCost = round($totalCost, 2);
 
-        // حالة الخصم 100%
         if ($totalCost <= 0) {
             Installment::create([
                 'group_member_id' => $member->id,
@@ -211,7 +197,6 @@ class PaymentService
                 'status' => InstallmentStatus::PAID->value,
                 'paid_at' => now(),
             ]);
-
             return;
         }
 
@@ -221,7 +206,7 @@ class PaymentService
 
             for ($i = 1; $i <= $installmentsCount; $i++) {
                 $amount = $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount;
-                $lectureNumber = 1 + ($i - 1) * 5; // كل قسط بيتأخر 5 محاضرات عن اللي قبله  
+                $lectureNumber = 1 + ($i - 1) * 5; 
 
                 Installment::create([
                     'group_member_id' => $member->id,
@@ -233,11 +218,9 @@ class PaymentService
                     'status' => InstallmentStatus::PENDING->value,
                 ]);
             }
-
             return;
         }
 
-        // قسط واحد فقط
         Installment::create([
             'group_member_id' => $member->id,
             'installment_number' => 1,
@@ -249,26 +232,10 @@ class PaymentService
         ]);
     }
 
-    /**
-     * ✅ جديد: بناء جدول الأقساط من جدول معدّل يدوياً من الـ UI.
-     *
-     * @param GroupMember $member
-     * @param float $totalCost السعر النهائي (للتحقق فقط)
-     * @param array $scheduleFormat:
-     *   [
-     *     ['installment_number' => 1, 'due_on_lecture_number' => 2, 'amount' => 1500],
-     *     ['installment_number' => 2, 'due_on_lecture_number' => 8, 'amount' => 1000],
-     *     ['installment_number' => 3, 'due_on_lecture_number' => 10, 'amount' => 500],
-     *   ]
-     */
-    public function generateInstallmentsFromSchedule(
-        GroupMember $member,
-        float $totalCost,
-        array $schedule
-    ): void {
+    public function generateInstallmentsFromSchedule(GroupMember $member, float $totalCost, array $schedule): void
+    {
         $totalCost = round($totalCost, 2);
 
-        // ✅ حالة الخصم 100
         if ($totalCost <= 0) {
             Installment::create([
                 'group_member_id' => $member->id,
@@ -280,22 +247,18 @@ class PaymentService
                 'status' => InstallmentStatus::PAID->value,
                 'paid_at' => now(),
             ]);
-
             return;
         }
 
-        // ✅ التحقق من إن الـ schedule مش فاضي
         if (empty($schedule)) {
             throw new \RuntimeException('Cannot create installments: schedule is empty.');
         }
 
-        // ✅ إنشاء كل قسط بناءً على البيانات المعدّلة
         foreach ($schedule as $index => $row) {
             $number = $index + 1;
             $amount = round((float) ($row['amount'] ?? 0), 2);
             $lectureNumber = (int) ($row['due_on_lecture_number'] ?? 0);
 
-            // ✅ حماية: لو رقم المحاضرة مش صالح، نستخدم الـ default
             if ($lectureNumber < 1) {
                 $lectureNumber = 1 + $index * 5;
             }
@@ -312,12 +275,58 @@ class PaymentService
         }
     }
 
-    private function resolveLectureDate(int $groupId, int $lectureNumber): ?\Carbon\Carbon
+    public function payInstallmentFromWallet(Installment $installment, float $amount, array $data): Payment
     {
-        $date = \App\Models\Lecture::where('group_id', $groupId)
-            ->where('lecture_number', $lectureNumber)
-            ->value('date');
+        $amount = round($amount, 2);
+        
+        return DB::transaction(function () use ($installment, $amount, $data) {
+            $installment = Installment::whereKey($installment->id)->lockForUpdate()->first();
+            $member = $installment->groupMember;
+            $student = $member->student;
+            $account = $student->account()->lockForUpdate()->first();
 
-        return $date ? \Carbon\Carbon::parse($date) : null;
+            if (!$account) {
+                throw new \Exception('لا يوجد حساب محفظة لهذا الطالب.');
+            }
+
+            if ($account->balance < $amount) {
+                throw new \Exception('رصيد المحفظة غير كافٍ.');
+            }
+
+            $account->decrement('balance', $amount);
+
+            $transaction = $account->transactions()->create([
+                'type' => \App\Enums\TransactionType::InstallmentPayment->value,
+                'direction' => \App\Enums\TransactionDirection::Debit->value,
+                'amount' => $amount,
+                'status' => \App\Enums\TransactionStatus::Posted->value,
+                'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
+                'notes' => $data['notes'] ?? 'سداد قسط من المحفظة',
+                'created_by' => auth()->id(),
+                'posted_at' => $data['payment_date'] ?? now(),
+            ]);
+
+            $payment = Payment::create([
+                'group_member_id' => $member->id,
+                'installment_id' => $installment->id,
+                'amount' => $amount,
+                'payment_date' => $data['payment_date'] ?? now(),
+                'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
+                'notes' => $data['notes'] ?? null,
+                'received_by' => auth()->id(),
+                'status' => 'completed',
+            ]);
+
+            \App\Models\InstallmentPayment::create([
+                'account_transaction_id' => $transaction->id,
+                'installment_id' => $installment->id,
+                'amount' => $amount,
+            ]);
+
+            $this->recalculateInstallment($installment);
+            $this->recalculateMember($member);
+
+            return $payment;
+        });
     }
 }

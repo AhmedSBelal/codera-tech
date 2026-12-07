@@ -68,11 +68,16 @@ class StudentController extends Controller
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
         $students = $query->latest('students.created_at')->paginate($perPage)->withQueryString();
 
+        // جلب إحصائيات الحسابات للطلاب اللي لسه موجودين بس (مش ممسوحين)
+        $activeAccountsQuery = \App\Models\StudentAccount::whereHas('student', function($query) {
+            $query->whereNull('deleted_at'); // أو ->withoutTrashed() لو الموديل بيستخدم SoftDeletes
+        });
+
         $stats = [
             'total' => Student::count(),
             'active' => Student::where('is_active', true)->count(),
-            'with_balance' => Student::withPositiveBalance()->count(),
-            'total_balance' => StudentAccount::sum('balance'),
+            'with_balance' => (clone $activeAccountsQuery)->where('balance', '>', 0)->count(),
+            'total_balance' => (clone $activeAccountsQuery)->sum('balance'),
         ];
 
         return view('dashboard.students.index', compact('students', 'stats'));
@@ -123,9 +128,51 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
-        $student->load(['profile', 'branches', 'creator', 'updater']);
+        $student->load([
+            'profile', 
+            'branches.translations', 
+            'creator', 
+            'updater',
+            'account',
+            'transactions' => function ($q) {
+                $q->latest();
+            },
+            'transactions.creator',
+            'transactions.installmentPayments.installment.groupMember.group',
+            'transactions.installmentPayments.installment', 
+            'allGroups.course.translations', // ✅ عشان اسم الكورس يظهر وميعملش استعلام
+            'allGroups.translations',        // ✅ عشان اسم الجروب
+            'allGroups.instructor',
+             'allGroups.payments', // ✅ جديد: عشان نجيب المدفوعات من الذاكرة
+            'installments' => function ($q) {
+                $q->orderBy('installment_number', 'asc');
+            },
+            // ✅ Eager Load العلاقات اللي جوه الكومبوننت عشان نمنع الـ N+1
+            'installments.installmentPayments.accountTransaction.creator',
+            'installments.groupMember.student.account', 
+            'installments.groupMember.group.translations',
+            'allGroups.lectures' => function ($q) {
+                $q->orderBy('date', 'desc');
+            },
+            'allGroups.lectures.group.translations', // ✅ جديد: عشان المحاضرات تجيب اسم الجروب من الذاكرة
+            'allGroups.lectures.attendances' => function ($q) use ($student) {
+                $q->where('student_id', $student->id);
+            }
+        ]);
 
-        return view('dashboard.students.show', compact('student'));
+        // ✅ جلب كل الخصومات مرة واحدة بدل ما نستعلم جوه اللوب
+        $courseIds = $student->allGroups->pluck('course_id')->unique();
+        $groupIds = $student->allGroups->pluck('id')->unique();
+
+        $allCourseDiscounts = \App\Models\CourseDiscount::whereIn('course_id', $courseIds)
+            ->where('is_active', true)
+            ->get();
+
+        $allGroupDiscounts = \App\Models\GroupDiscount::whereIn('group_id', $groupIds)
+            ->where('is_active', true)
+            ->get();
+
+        return view('dashboard.students.show', compact('student', 'allCourseDiscounts', 'allGroupDiscounts'));
     }
 
     public function edit(Student $student)
