@@ -168,6 +168,9 @@ class PermissionsSeeder extends Seeder
             ['name' => Str::slug('Edit Lead Sources'), 'module' => 'lead_sources', 'label' => 'Edit Lead Sources', 'description' => 'Allows editing lead source records', 'is_active' => true, 'guard_name' => 'web'],
             ['name' => Str::slug('Delete Lead Sources'), 'module' => 'lead_sources', 'label' => 'Delete Lead Sources', 'description' => 'Allows deleting lead source records', 'is_active' => true, 'guard_name' => 'web'],
 
+            // Student Balance Deposit
+            ['name' => Str::slug('Deposit Student Balance'), 'module' => 'student_balance', 'label' => 'Deposit Student Balance', 'description' => 'Allows depositing funds into student accounts', 'is_active' => true, 'guard_name' => 'web']
+
         ];
 
         foreach ($permissions as $permission) {

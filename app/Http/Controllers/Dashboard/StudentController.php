@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Dashboard;
 use App\Enums\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\Students\DepositStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Branch;
 use App\Models\Student;
+use App\Models\StudentAccount;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
 
@@ -27,7 +29,7 @@ class StudentController extends Controller
     public function index(Request $request)
     {
 
-        $query = Student::with(['profile', 'branches']);
+        $query = Student::with(['profile', 'branches.translations', 'account']);
 
         // Search functionality
         if ($request->filled('search')) {
@@ -44,11 +46,36 @@ class StudentController extends Controller
             $query->where('is_active', $request->status);
         }
 
+        // Filter by balance
+        if ($request->filled('balance_filter')) {
+            match ($request->balance_filter) {
+                'positive' => $query->withPositiveBalance(),
+                'negative' => $query->withNegativeBalance(),
+                'zero' => $query->whereHas('account', fn($q) => $q->where('balance', 0)),
+                'no_account' => $query->withoutAccount(),
+                default => null,
+            };
+        }
+
+        if ($request->filled('sort_by') && $request->sort_by === 'balance') {
+            $order = $request->get('order') === 'asc' ? 'asc' : 'desc';
+            $query->leftJoin('student_accounts', 'students.id', '=', 'student_accounts.student_id')
+                ->orderByRaw('COALESCE(student_accounts.balance, 0) ' . $order)
+                ->select('students.*');
+        }
+
         $perPage = $request->get('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100]) ? $perPage : 10;
-        $students = $query->latest()->paginate($perPage)->withQueryString();
+        $students = $query->latest('students.created_at')->paginate($perPage)->withQueryString();
 
-        return view('dashboard.students.index', compact('students'));
+        $stats = [
+            'total' => Student::count(),
+            'active' => Student::where('is_active', true)->count(),
+            'with_balance' => Student::withPositiveBalance()->count(),
+            'total_balance' => StudentAccount::sum('balance'),
+        ];
+
+        return view('dashboard.students.index', compact('students', 'stats'));
     }
 
     public function create()
@@ -167,4 +194,32 @@ class StudentController extends Controller
             return back()->with('error', __('dashboard.students.controller.student_status_updated_error', ['message' => $e->getMessage()]));
         }
     }
+
+    public function deposit(DepositStudentRequest $request, Student $student)
+    {
+        try {
+            $account = StudentAccount::firstOrCreate(
+                ['student_id' => $student->id],
+                ['balance' => 0]
+            );
+
+            $account->credit((float) $request->validated('amount'), [
+                'type'       => 'deposit',   // تأكد إنها من القيم المسموحة عندك
+                'notes'      => $request->validated('notes'),
+                'created_by' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'message' => __('dashboard.students.controller.deposit_success'),
+                'balance' => number_format($account->fresh()->balance, 2),
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'message' => __('dashboard.students.controller.deposit_error'),
+            ], 500);
+        }
+    }
+
 }

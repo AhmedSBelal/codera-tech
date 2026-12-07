@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use App\Enums\LeadSource;
+use App\Models\StudentAccount;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Student extends Model
@@ -28,6 +31,73 @@ class Student extends Model
     ];
 
     // Relationships
+
+     // ... الكود الموجود ...
+
+    // ==================== Financial Relationships ====================
+
+    /**
+     * الحساب المالي للطالب
+     */
+    public function account(): HasOne
+    {
+        return $this->hasOne(StudentAccount::class);
+    }
+
+    /**
+     * كل الحركات المالية للطالب
+     */
+    public function transactions(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            StudentAccountTransaction::class,
+            StudentAccount::class,
+            'student_id',           // Foreign key on student_accounts
+            'student_account_id',   // Foreign key on transactions
+            'id',                   // Local key on students
+            'id'                    // Local key on student_accounts
+        );
+    }
+
+    // ==================== Scopes ====================
+
+    /**
+     * طلاب عندهم رصيد موجب
+     */
+    public function scopeWithPositiveBalance($query)
+    {
+        return $query->whereHas('account', fn($q) => $q->where('balance', '>', 0));
+    }
+
+    /**
+     * طلاب عندهم رصيد سالب
+     */
+    public function scopeWithNegativeBalance($query)
+    {
+        return $query->whereHas('account', fn($q) => $q->where('balance', '<', 0));
+    }
+
+    /**
+     * طلاب بدون حساب مالي
+     */
+    public function scopeWithoutAccount($query)
+    {
+        return $query->doesntHave('account');
+    }
+
+    /**
+     * طلاب برصيد معين (أكبر من / أقل من)
+     */
+    public function scopeWithBalanceGreaterThan($query, float $amount)
+    {
+        return $query->whereHas('account', fn($q) => $q->where('balance', '>', $amount));
+    }
+
+    public function scopeWithBalanceLessThan($query, float $amount)
+    {
+        return $query->whereHas('account', fn($q) => $q->where('balance', '<', $amount));
+    }
+
     public function profile()
     {
         return $this->hasOne(StudentProfile::class);
@@ -140,6 +210,33 @@ class Student extends Model
     | ACCESSORS & MUTATORS
     |--------------------------------------------------------------------------
     */
+
+    // ==================== Accessors ====================
+
+    /**
+     * الرصيد الحالي (shortcut)
+     */
+    public function getBalanceAttribute(): float
+    {
+        return $this->account?->balance ?? 0;
+    }
+
+    /**
+     * هل الطالب عنده رصيد موجب؟
+     */
+    public function getHasPositiveBalanceAttribute(): bool
+    {
+        return ($this->account?->balance ?? 0) > 0;
+    }
+
+    /**
+     * تنسيق الرصيد للعرض
+     */
+    public function getFormattedBalanceAttribute(): string
+    {
+        $balance = $this->account?->balance ?? 0;
+        return number_format($balance, 2) . ' EGP';
+    }
 
     /**
      * Get the lead source label.

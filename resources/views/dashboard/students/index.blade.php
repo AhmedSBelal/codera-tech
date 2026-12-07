@@ -61,12 +61,7 @@
     @can(\App\Enums\Permission::CREATE_STUDENTS->value)
         <div class="page-actions">
             <a href="{{ route('dashboard.students.create') }}" class="btn-primary">
-                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24" viewBox="0 0 24 24"
-                    stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                    <path d="M12 5l0 14" />
-                    <path d="M5 12l14 0" />
-                </svg>
+                <x-icon name="plus" class="me-2" />
                 {{ __('dashboard.students.index.add_student') }}
             </a>
         </div>
@@ -74,6 +69,89 @@
 @endsection
 
 @section('content')
+
+    {{-- ════════════════════════════════════════════════════
+    FINANCIAL STATS CARDS
+    ════════════════════════════════════════════════════ ══ --}}
+    <div class="row row-cards mb-3">
+        {{-- Total Students --}}
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="bg-primary text-white avatar">
+                                <x-icon name="users" />
+                            </span>
+                        </div>
+                        <div class="col">
+                            <div class="font-weight-medium">{{ $stats['total'] }}</div>
+                            <div class="text-muted">{{ __('dashboard.students.index.total_students') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Active Students --}}
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="bg-success text-white avatar">
+                                <x-icon name="circle-check" />
+                            </span>
+                        </div>
+                        <div class="col">
+                            <div class="font-weight-medium">{{ $stats['active'] }}</div>
+                            <div class="text-muted">{{ __('dashboard.students.index.active_students') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Students with Balance --}}
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="bg-info text-white avatar">
+                                <x-icon name="currency-dollar" />
+                            </span>
+                        </div>
+                        <div class="col">
+                            <div class="font-weight-medium">{{ $stats['with_balance'] }}</div>
+                            <div class="text-muted">{{ __('dashboard.students.index.students_with_balance') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Total Balance --}}
+        <div class="col-sm-6 col-lg-3">
+            <div class="card card-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <span class="bg-azure text-white avatar">
+                                <x-icon name="credit-card" />
+                            </span>
+                        </div>
+                        <div class="col">
+                            <div class="font-weight-medium">{{ number_format($stats['total_balance'], 2) }}
+                                <small>EGP</small>
+                            </div>
+                            <div class="text-muted">{{ __('dashboard.students.index.total_balance') }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <div class="row row-deck row-cards">
         <div class="col-12">
@@ -94,18 +172,36 @@
                             </option>
                         </select>
                     </div>
+                    <div class="col-md-2">
+                        <label for="balance_filter" class="form-label">{{ __('dashboard.students.index.balance') }}</label>
+                        <select name="balance_filter" class="form-select">
+                            <option value="">{{ __('dashboard.students.index.all_balances') }}</option>
+                            <option value="positive" {{ request('balance_filter') === 'positive' ? 'selected' : '' }}>
+                                {{ __('dashboard.students.index.with_balance') }}
+                            </option>
+                            <option value="negative" {{ request('balance_filter') === 'negative' ? 'selected' : '' }}>
+                                {{ __('dashboard.students.index.negative_balance') }}
+                            </option>
+                            <option value="zero" {{ request('balance_filter') === 'zero' ? 'selected' : '' }}>
+                                {{ __('dashboard.students.index.zero_balance') }}
+                            </option>
+                            <option value="no_account" {{ request('balance_filter') === 'no_account' ? 'selected' : '' }}>
+                                {{ __('dashboard.students.index.no_account') }}
+                            </option>
+                        </select>
+                    </div>
                 </x-table-filter>
 
                 <!-- ════════════════════════════════════════════════════
-                         DATA TABLE
-                         · id              → used by JS to target this table
-                         · show-checkboxes → false (no bulk actions needed)
-                         · has-rows        → false triggers the empty state
-                         · empty-colspan   → must equal total column count (8)
-                    ════════════════════════════════════════════════════ -->
+                                 DATA TABLE
+                                 · id              → used by JS to target this table
+                                 · show-checkboxes → false (no bulk actions needed)
+                                 · has-rows        → false triggers the empty state
+                                 · empty-colspan   → must equal total column count (8)
+                            ════════════════════════════════════════════════════ -->
                 <x-data-table id="students-table" :show-checkboxes="false" :has-rows="$students->isNotEmpty()"
                     :empty-title="__('dashboard.students.index.no_students_found')"
-                    :empty-subtitle="__('dashboard.students.index.try_adjusting_search')" :empty-colspan="8">
+                    :empty-subtitle="__('dashboard.students.index.try_adjusting_search')" :empty-colspan="9">
                     <!-- ── Header ──────────────────────────────────── -->
                     <x-slot:header>
                         <th>{{ __('dashboard.students.index.id') }}</th>
@@ -113,6 +209,15 @@
                         <th>{{ __('dashboard.students.index.email') }}</th>
                         <th>{{ __('dashboard.students.index.phone') }}</th>
                         <th>{{ __('dashboard.students.index.branches') }}</th>
+                        <th class="text-end">
+                            <a href="{{ route('dashboard.students.index', array_merge(request()->query(), ['sort_by' => 'balance', 'order' => request('order') === 'asc' ? 'desc' : 'asc'])) }}"
+                                class="text-decoration-none text-reset">
+                                {{ __('dashboard.students.index.balance') }}
+                                @if(request('sort_by') === 'balance')
+                                    <span class="ms-1">{{ request('order') === 'asc' ? '↑' : '↓' }}</span>
+                                @endif
+                            </a>
+                        </th>
                         <th>{{ __('dashboard.students.index.status') }}</th>
                         <th>{{ __('dashboard.students.index.created_at') }}</th>
                         <th class="w-1">{{ __('dashboard.students.index.actions') }}</th>
@@ -120,26 +225,15 @@
 
                     <!-- ── Empty-state icon ────────────────────────── -->
                     <x-slot:emptyIcon>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-4x text-muted" width="128" height="128"
-                            viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round"
-                            stroke-linejoin="round">
-                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                            <path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" />
-                            <path d="M6 10.5v6c0 1.657 2.686 3 6 3s6 -1.343 6 -3v-6" />
-                        </svg>
+                        {{-- تأكد من إضافة 'archive' في ملف icon.blade.php --}}
+                        <x-icon name="archive" class="icon-4x text-muted" />
                     </x-slot:emptyIcon>
 
                     <!-- ── Empty-state action ──────────────────────── -->
                     <x-slot:emptyAction>
                         @can(\App\Enums\Permission::CREATE_STUDENTS->value)
                             <a href="{{ route('dashboard.students.create') }}" class="btn btn-primary">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24"
-                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                    stroke-linecap="round" stroke-linejoin="round">
-                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                    <path d="M12 5l0 14" />
-                                    <path d="M5 12l14 0" />
-                                </svg>
+                                <x-icon name="plus" class="me-2" />
                                 {{ __('dashboard.students.index.add_first_student') }}
                             </a>
                         @endcan
@@ -158,7 +252,7 @@
                                 <div class="d-flex py-1 align-items-center">
                                     <span class="avatar me-2"
                                         style="background-image: url(https://ui-avatars.com/api/?name={{ urlencode($student->name) }}&background=random&color=fff)">
-                                        {{ substr($student->name, 0, 2) }}
+                                        {{ mb_substr($student->name, 0, 2) }}
                                     </span>
                                     <div class="flex-fill">
                                         <a href="{{ route('dashboard.students.show', $student) }}"
@@ -184,13 +278,7 @@
                             <td>
                                 @if($student->phone)
                                     <div class="text-secondary">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24" height="24"
-                                            viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                            stroke-linecap="round" stroke-linejoin="round">
-                                            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                            <path
-                                                d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2" />
-                                        </svg>
+                                        <x-icon name="phone" class="icon-sm me-1" />
                                         {{ $student->phone }}
                                     </div>
                                 @else
@@ -198,10 +286,13 @@
                                 @endif
                             </td>
 
+
+
                             <!-- Branches -->
                             <td>
                                 @if($student->branches->count() > 0)
-                                    <div class="d-flex flex-wrap gap-1">
+                                    {{-- استبدلنا flex-wrap بـ flex-column واضفنا align-items-start --}}
+                                    <div class="d-flex flex-column gap-1 align-items-start">
                                         @foreach($student->branches->take(2) as $branch)
                                             <span class="badge bg-blue-lt">{{ $branch->name }}</span>
                                         @endforeach
@@ -212,6 +303,37 @@
                                 @else
                                     <span class="text-muted">{{ __('dashboard.students.index.no_branches') }}</span>
                                 @endif
+                            </td>
+
+                            <!-- Balance -->
+                            <td class="text-end">
+                                @php
+                                    $balance = $student->balance;
+                                    $balanceClass = match (true) {
+                                        $balance > 0 => 'text-success',
+                                        $balance < 0 => 'text-danger',
+                                        default => 'text-muted',
+                                    };
+                                @endphp
+
+                                <div class="d-flex flex-column align-items-end gap-1">
+                                    @if(!$student->account)
+                                        <span class="badge bg-secondary-lt">
+                                            {{ __('dashboard.students.index.no_account') }}
+                                        </span>
+                                    @elseif($balance >= 0)
+                                        <span class="badge bg-success-lt">
+                                            {{ __('dashboard.students.index.has_balance') }}
+                                        </span>
+                                    @endif
+
+                                    <div>
+                                        <span class="font-weight-medium {{ $balanceClass }}">
+                                            {{ number_format($balance, 2) }}
+                                        </span>
+                                        <span class="text-muted small">EGP</span>
+                                    </div>
+                                </div>
                             </td>
 
                             <!-- Status (soft badge + clickable toggle) -->
@@ -225,23 +347,12 @@
                                             data-bs-toggle="tooltip">
                                             @if($student->is_active)
                                                 <span class="badge badge-sm bg-green-lt">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                                        fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path d="M5 12l5 5l10 -10" />
-                                                    </svg>
+                                                    <x-icon name="check" class="icon-sm me-1" />
                                                     {{ __('dashboard.students.index.active') }}
                                                 </span>
                                             @else
                                                 <span class="badge badge-sm bg-red-lt">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24"
-                                                        height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                                        fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                        <path d="M18 6l-12 12" />
-                                                        <path d="M6 6l12 12" />
-                                                    </svg>
+                                                    <x-icon name="x" class="icon-sm me-1" />
                                                     {{ __('dashboard.students.index.inactive') }}
                                                 </span>
                                             @endif
@@ -250,23 +361,12 @@
                                 @else
                                     @if($student->is_active)
                                         <span class="badge badge-sm bg-green-lt">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path d="M5 12l5 5l10 -10" />
-                                            </svg>
+                                            <x-icon name="check" class="icon-sm me-1" />
                                             {{ __('dashboard.students.index.active') }}
                                         </span>
                                     @else
                                         <span class="badge badge-sm bg-red-lt">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm me-1" width="24" height="24"
-                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                <path d="M18 6l-12 12" />
-                                                <path d="M6 6l12 12" />
-                                            </svg>
+                                            <x-icon name="x" class="icon-sm me-1" />
                                             {{ __('dashboard.students.index.inactive') }}
                                         </span>
                                     @endif
@@ -278,162 +378,70 @@
                                 <div class="text-secondary">{{ $student->created_at->format('M d, Y') }}</div>
                             </td>
 
-                            <!-- Actions (smart inline / dropdown based on count) -->
+                            <!-- Actions -->
                             <td>
                                 @php
-                                    $actions = [];
-
-                                    // View action
-                                    $actions[] = [
-                                        'key' => 'view',
-                                        'html' => '<a href="' . e(route('dashboard.students.show', $student)) . '"
-                                                                               class="btn btn-sm btn-icon btn-primary"
-                                                                               title="' . e(__('dashboard.students.index.view')) . '">
-                                                                               <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                                   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                                   <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/>
-                                                                                   <path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/>
-                                                                               </svg>
-                                                                           </a>',
-                                        'permission' => \App\Enums\Permission::VIEW_STUDENTS->value,
+                                    $rowActions = [];
+                                    $perms = [
+                                        'view' => \App\Enums\Permission::VIEW_STUDENTS->value,
+                                        'deposit' => \App\Enums\Permission::DEPOSIT_STUDENT_BALANCE->value,
+                                        'edit' => \App\Enums\Permission::EDIT_STUDENTS->value,
+                                        'delete' => \App\Enums\Permission::DELETE_STUDENTS->value,
                                     ];
 
-                                    // Edit action
-                                    $actions[] = [
-                                        'key' => 'edit',
-                                        'html' => '<a href="' . e(route('dashboard.students.edit', $student)) . '"
-                                                                               class="btn btn-sm btn-icon btn-outline-primary"
-                                                                               title="' . e(__('dashboard.students.index.edit')) . '">
-                                                                               <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                                   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                                   <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1"/>
-                                                                                   <path d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z"/>
-                                                                                   <path d="M16 5l3 3"/>
-                                                                               </svg>
-                                                                           </a>',
-                                        'permission' => \App\Enums\Permission::EDIT_STUDENTS->value,
-                                    ];
+                                    if (auth()->user()->can($perms['view'])) {
+                                        $rowActions[] = [
+                                            'type' => 'link',
+                                            'url' => route('dashboard.students.show', $student),
+                                            'label' => __('dashboard.students.index.view'),
+                                            'icon' => 'eye',
+                                            'class' => 'btn-primary',
+                                        ];
+                                    }
 
-                                    // Delete action
-                                    $actions[] = [
-                                        'key' => 'delete',
-                                        'html' => '<form action="' . e(route('dashboard.students.destroy', $student)) . '" method="POST" class="delete-form d-inline">
-                                                                               ' . csrf_field() . method_field('DELETE') . '
-                                                                               <button type="submit"
-                                                                                       class="btn btn-sm btn-icon btn-outline-danger"
-                                                                                       title="' . e(__('dashboard.students.index.delete')) . '">
-                                                                                   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                                       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-                                                                                       <path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/>
-                                                                                       <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/>
-                                                                                       <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/>
-                                                                                   </svg>
-                                                                               </button>
-                                                                           </form>',
-                                        'permission' => \App\Enums\Permission::DELETE_STUDENTS->value,
-                                    ];
+                                    if (auth()->user()->can($perms['deposit'])) {
+                                        $rowActions[] = [
+                                            'type' => 'button',
+                                            'label' => __('dashboard.students.index.deposit'),
+                                            'icon' => 'plus',
+                                            'class' => 'btn-success',
+                                            'dropdown_class' => 'text-success',
+                                            'attributes' => [
+                                                'class' => 'deposit-btn',
+                                                'data-url' => route('dashboard.students.deposit', $student),
+                                                'data-name' => $student->name
+                                            ]
+                                        ];
+                                    }
 
-                                    // Filter actions based on permissions
-                                    $actions = array_filter($actions, function ($action) {
-                                        return auth()->user()->can($action['permission']);
-                                    });
-                                    $actions = array_values($actions);
+                                    if (auth()->user()->can($perms['edit'])) {
+                                        $rowActions[] = [
+                                            'type' => 'link',
+                                            'url' => route('dashboard.students.edit', $student),
+                                            'label' => __('dashboard.students.index.edit'),
+                                            'icon' => 'edit',
+                                            'class' => 'btn-outline-primary',
+                                        ];
+                                    }
 
-                                    // Threshold for dropdown
-                                    $threshold = 3;
-                                    $total = count($actions);
-                                    $useDropdown = $total > $threshold;
-
-                                    if ($useDropdown) {
-                                        $inlineActions = array_slice($actions, 0, 2);
-                                        $dropdownActions = array_slice($actions, 2);
-                                    } else {
-                                        $inlineActions = $actions;
-                                        $dropdownActions = [];
+                                    if (auth()->user()->can($perms['delete'])) {
+                                        $rowActions[] = [
+                                            'type' => 'form',
+                                            'action' => route('dashboard.students.destroy', $student),
+                                            'method' => 'DELETE',
+                                            'label' => __('dashboard.students.index.delete'),
+                                            'icon' => 'trash',
+                                            'class' => 'btn-outline-danger',
+                                            'dropdown_class' => 'text-danger',
+                                            'divider' => true,
+                                            'form_class' => 'delete-form'
+                                        ];
                                     }
                                 @endphp
 
-                                <div class="btn-list flex-nowrap">
-
-                                    @if(count($actions) === 0)
-                                        <span class="text-muted">—</span>
-                                    @endif
-
-                                    <!-- Inline buttons -->
-                                    @foreach($inlineActions as $action)
-                                        {!! $action['html'] !!}
-                                    @endforeach
-
-                                    <!-- Dropdown for remaining actions -->
-                                    @if($useDropdown)
-                                        <div class="dropdown">
-                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
-                                                data-bs-toggle="dropdown" aria-expanded="false"
-                                                title="{{ __('dashboard.students.index.more_actions') }}">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24"
-                                                    viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                    stroke-linecap="round" stroke-linejoin="round">
-                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-                                                </svg>
-                                            </button>
-                                            <div class="dropdown-menu dropdown-menu-end">
-                                                @foreach($dropdownActions as $action)
-                                                    @if($action['key'] === 'view')
-                                                        <a class="dropdown-item" href="{{ route('dashboard.students.show', $student) }}">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24"
-                                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                                stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
-                                                                <path
-                                                                    d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" />
-                                                            </svg>
-                                                            {{ __('dashboard.students.index.view') }}
-                                                        </a>
-                                                    @elseif($action['key'] === 'edit')
-                                                        <a class="dropdown-item" href="{{ route('dashboard.students.edit', $student) }}">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24" height="24"
-                                                                viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none"
-                                                                stroke-linecap="round" stroke-linejoin="round">
-                                                                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                <path d="M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1" />
-                                                                <path
-                                                                    d="M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415z" />
-                                                                <path d="M16 5l3 3" />
-                                                            </svg>
-                                                            {{ __('dashboard.students.index.edit') }}
-                                                        </a>
-                                                    @elseif($action['key'] === 'delete')
-                                                        <div class="dropdown-divider"></div>
-                                                        <form action="{{ route('dashboard.students.destroy', $student) }}" method="POST"
-                                                            class="delete-form d-block">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="dropdown-item text-danger">
-                                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2" width="24"
-                                                                    height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"
-                                                                    fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                                                                    <path d="M4 7l16 0" />
-                                                                    <path d="M10 11l0 6" />
-                                                                    <path d="M14 11l0 6" />
-                                                                    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
-                                                                    <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
-                                                                </svg>
-                                                                {{ __('dashboard.students.index.delete') }}
-                                                            </button>
-                                                        </form>
-                                                    @endif
-                                                @endforeach
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                </div>
+                                <x-table-actions :actions="$rowActions" />
                             </td>
+
 
                         </tr>
                     @endforeach
@@ -449,35 +457,98 @@
 @push('js')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const csrfToken = @json(csrf_token());
 
-            /* ── Initialize tooltips ─────────────────────────────────────── */
-            if (typeof bootstrap !== 'undefined') {
-                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-                tooltipTriggerList.map(function (el) { return new bootstrap.Tooltip(el); });
-            }
+            document.querySelectorAll('.deposit-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    Swal.fire({
+                        title: @json(__('dashboard.students.index.deposit_title')),
+                        // text: btn.dataset.name, // text مش html عشان نتجنب XSS
+                        html: `
+                                <p class="mb-3 text-muted">${btn.dataset.name}</p>
+                                <input id="deposit-amount" type="number" min="0.01" step="0.01"
+                                    class="swal2-input" placeholder="{{ __('dashboard.students.index.amount') }}">
+                                <input id="deposit-notes" type="text" maxlength="255"
+                                    class="swal2-input" placeholder="{{ __('dashboard.students.index.notes') }}">
+                            `,
+                        focusConfirm: false,
+                        showCancelButton: true,
+                        confirmButtonText: @json(__('dashboard.students.index.deposit')),
+                        cancelButtonText: @json(__('dashboard.students.index.cancel')),
+                        showLoaderOnConfirm: true,
+                        allowOutsideClick: () => !Swal.isLoading(),
+                        preConfirm: async () => {
+                            const amount = document.getElementById('deposit-amount').value;
+                            const notes = document.getElementById('deposit-notes').value;
 
-            /* ── Delete confirmation with SweetAlert2 ────────────────────── */
-            if (typeof Swal !== 'undefined') {
-                document.querySelectorAll('.delete-form').forEach(form => {
-                    form.addEventListener('submit', function (e) {
-                        e.preventDefault();
+                            if (!amount || parseFloat(amount) <= 0) {
+                                Swal.showValidationMessage(@json(__('dashboard.students.index.amount_invalid')));
+                                return false;
+                            }
 
-                        Swal.fire({
-                            title: "{{ __('dashboard.students.index.confirm_delete_title') }}",
-                            text: "{{ __('dashboard.students.index.confirm_delete') }}",
-                            icon: 'warning',
-                            showCancelButton: true,
-                            confirmButtonColor: '#dc3545',
-                            cancelButtonColor: '#6c757d',
-                            confirmButtonText: "{{ __('dashboard.students.index.yes_delete') }}",
-                            cancelButtonText: "{{ __('dashboard.students.index.cancel') }}",
-                            reverseButtons: true,
-                        }).then((result) => {
-                            if (result.isConfirmed) form.submit();
-                        });
+                            try {
+                                const response = await fetch(btn.dataset.url, {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'Accept': 'application/json',
+                                        'X-CSRF-TOKEN': csrfToken,
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                    },
+                                    body: JSON.stringify({ amount, notes }),
+                                });
+
+                                const data = await response.json();
+
+                                if (!response.ok) {
+                                    const msg = data.errors
+                                        ? Object.values(data.errors).flat().join(' | ')
+                                        : (data.message || 'Error');
+                                    Swal.showValidationMessage(msg);
+                                    return false;
+                                }
+                                return data;
+                            } catch (error) {
+                                Swal.showValidationMessage(`Request failed: ${error}`);
+                                return false;
+                            }
+                        },
+                    }).then(result => {
+                        if (result.isConfirmed) {
+                            // استخدام الفانكشن العامة اللي انت عاملها
+                            window.showToast('success', result.value.message, '', {
+                                timer: 2000 // (اختياري) عشان تعمل ريفريش أسرع زي ما كنت عامل
+                            }).then(() => {
+                                location.reload();
+                            });
+                        }
                     });
                 });
-            }
+            });
+
+            // ════════════════════════════════════════════════════
+            // Delete Confirmation
+            // ════════════════════════════════════════════════════
+            document.querySelectorAll('.delete-form').forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault(); // منع الحذف المباشر
+
+                    Swal.fire({
+                        title: @json(__('dashboard.students.index.are_you_sure')),
+                        text: @json(__('dashboard.students.index.delete_warning')),
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',   // لون أحمر للحذف
+                        cancelButtonColor: '#6c757d', // لون رمادي للإلغاء
+                        confirmButtonText: @json(__('dashboard.students.index.yes_delete')),
+                        cancelButtonText: @json(__('dashboard.students.index.cancel')),
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit(); // تنفيذ الحذف الفعلي
+                        }
+                    });
+                });
+            });
 
         });
     </script>

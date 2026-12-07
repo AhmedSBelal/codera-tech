@@ -127,6 +127,8 @@ Route::prefix('dashboard')
         // Students Management
         Route::resource('students', StudentController::class);
         Route::post('students/{student}/toggle-status', [StudentController::class, 'toggleStatus'])->name('students.toggle-status');
+        Route::post('students/{student}/deposit', [StudentController::class, 'deposit'])
+        ->name('students.deposit');
 
         // ================================================================
         // COURSES ROUTES

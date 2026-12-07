@@ -155,6 +155,9 @@ enum Permission: string
     case EDIT_LEAD_SOURCES = 'edit-lead-sources';
     case DELETE_LEAD_SOURCES = 'delete-lead-sources';
 
+    // Student Balance Deposit
+    case DEPOSIT_STUDENT_BALANCE = 'deposit-student-balance';
+
     /**
      * Get permission value
      */

@@ -203,6 +203,9 @@ $paths = [
     'layout-grid' => '<path d="M4 4h6v6H4z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6H4z"/><path d="M14 14h6v6h-6z"/>',
     'briefcase' => '<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v11a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11z"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
 
+
+    'archive' => '<path d="M22 9l-10 -4l-10 4l10 4l10 -4v6"/><path d="M6 10.5v6c0 1.657 2.686 3 6 3s6 -1.343 6 -3v-6"/>',
+
 ];
 @endphp
 

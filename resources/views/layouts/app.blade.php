@@ -206,7 +206,6 @@
       <!-- BEGIN PAGE BODY -->
       <div class="page-body">
         <div class="container-xl">
-          {{-- ✅ Flash messages تم حذفها — هتتحول لـ toasts في الأسفل --}}
           @yield('content')
         </div>
       </div>
@@ -236,38 +235,40 @@
 
   @include('partials.dashboard.scripts')
 
-  {{-- ✅ Global Toast Helper Function (متاح لكل الصفحات) --}}
+  {{-- Global Toast Helper (متاح لكل الصفحات) --}}
   <script>
-    window.showToast = function(type, title, text = '', options = {}) {
-      const defaultConfig = {
-          toast: true,
-          position: "{{ app()->getLocale() === 'ar' ? 'bottom-left' : 'bottom-right' }}",
-          showConfirmButton: false,
-          showCloseButton: true,
-          timer: type === 'error' ? 0 : 5000,
-          timerProgressBar: type !== 'error',
-          width: 'auto',
-          padding: '0.75em',
-          title: title,
-          text: text,
-          customClass: {
-              popup: 'installment-toast',
-              title: 'installment-toast-title',
-              content: 'installment-toast-content',
-              closeButton: 'installment-toast-close',
-              progressbar: 'installment-toast-progress',
-          },
-          ...options,
+    window.showToast = function (type, title, text = '', options = {}) {
+      const config = {
+        toast: true,
+        position: "{{ app()->getLocale() === 'ar' ? 'bottom-left' : 'bottom-right' }}",
+        showConfirmButton: false,
+        showCloseButton: true,
+        timer: type === 'error' ? 0 : 5000,
+        timerProgressBar: type !== 'error',
+        width: 'auto',
+        padding: '0.75em',
+        title: title,
+        text: text,
+        // اسماء الـ keys دي هي بتاعت SweetAlert2 v11 (content → htmlContainer, progressbar → timerProgressBar)
+        customClass: {
+          popup: 'app-toast',
+          title: 'app-toast-title',
+          htmlContainer: 'app-toast-content',
+          closeButton: 'app-toast-close',
+          timerProgressBar: 'app-toast-progress',
+        },
+        ...options,
       };
 
-      const icons = { success: 'success', error: 'error', warning: 'warning', info: 'info' };
-      if (type in icons) defaultConfig.icon = icons[type];
+      if (['success', 'error', 'warning', 'info'].includes(type)) {
+        config.icon = type;
+      }
 
-      return Swal.fire(defaultConfig);
+      return Swal.fire(config);
     };
   </script>
 
-  {{-- ✅ Session Messages as Stacked Toasts --}}
+  {{-- Session Messages as Stacked Toasts --}}
   @if(session('success') || session('error') || session('warning') || session('info'))
   <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -287,15 +288,13 @@
       ];
 
       messages.forEach((msg, idx) => {
-        setTimeout(() => {
-          showToast(msg.type, msg.title, msg.text);
-        }, idx * 300);
+        setTimeout(() => showToast(msg.type, msg.title, msg.text), idx * 300);
       });
     });
   </script>
   @endif
 
-  {{-- ✅ Validation Errors as Stacked Toasts --}}
+  {{-- Validation Errors as Stacked Toasts --}}
   @if($errors->any())
   <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -308,11 +307,17 @@
         }, idx * 250);
       });
 
-      // ✅ تظليل الحقول الغلط
-      @foreach ($errors->getMessages() as $field => $messages)
-        document.querySelectorAll(`[name="${'{{ $field }}'}"], [name="${'{{ $field }}'}[]"]`)
-          .forEach(el => { if (el) el.classList.add('is-invalid'); });
-      @endforeach
+      // تظليل الحقول الغلط (بيدعم أسماء زي items.0.name → items[0][name])
+      const errorFields = @json(array_keys($errors->getMessages()));
+      errorFields.forEach(field => {
+        const parts = field.split('.');
+        const base = parts[0];
+        const bracketed = base + parts.slice(1).map(p => `[${p}]`).join('');
+        [bracketed, bracketed + '[]', field].forEach(name => {
+          document.querySelectorAll(`[name="${CSS.escape(name)}"]`)
+            .forEach(el => el.classList.add('is-invalid'));
+        });
+      });
     });
   </script>
   @endif
