@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\GroupMember;
+use App\Models\Installment;
 use App\Models\Payment;
 use App\Services\PaymentService;
 use Illuminate\Http\JsonResponse;
@@ -50,31 +51,33 @@ class PaymentController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'group_member_id' => 'required|exists:group_members,id',
-            'installment_id' => 'nullable|exists:installments,id',
-            'amount' => 'required|numeric|min:0.01',
-            'payment_date' => 'required|date',
-            'payment_method' => 'required|string',
-            'transaction_id' => 'nullable|string',
-            'notes' => 'nullable|string',
+            'installment_id' => 'required|exists:installments,id', // إجباري في المنطق الجديد
+            'amount'         => 'required|numeric|min:0.01',
+            'payment_date'   => 'required|date',
+            'notes'          => 'nullable|string',
         ]);
 
-        $member = GroupMember::findOrFail($request->group_member_id);
+        $installment = Installment::with('groupMember.student.account')->findOrFail($request->installment_id);
 
-        $payments = $this->paymentService->recordPayment($member, [
-            'amount' => $request->amount,
-            'payment_date' => $request->payment_date,
-            'payment_method' => $request->payment_method,
-            'transaction_id' => $request->transaction_id,
-            'notes' => $request->notes,
-            'installment_id' => $request->installment_id,
-            'received_by' => auth()->id(),
-        ]);
+        try {
+            // نستخدم المنطق الجديد الموحد
+            $payment = $this->paymentService->payInstallmentFromWallet($installment, (float) $request->amount, [
+                'payment_date' => $request->payment_date,
+                'notes'        => $request->notes,
+            ]);
 
-        return response()->json([
-            'payments' => $payments,
-            'member' => $member->fresh(['installments', 'payments']),
-        ], 201);
+            return response()->json([
+                'success' => true,
+                'payment' => $payment,
+                'message' => 'تم سداد القسط من المحفظة بنجاح',
+            ], 201);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
     }
 
     public function show(Payment $payment): JsonResponse

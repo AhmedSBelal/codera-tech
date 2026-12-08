@@ -24,8 +24,8 @@
 @section('content')
     <div class="row row-deck row-cards">
         <!-- ════════════════════════════════════════════════════
-             Statistics Cards
-        ════════════════════════════════════════════════════ -->
+                 Statistics Cards
+            ════════════════════════════════════════════════════ -->
         <div class="col-sm-6 col-lg-3">
             <div class="card">
                 <div class="card-body">
@@ -85,9 +85,10 @@
                     </div>
                     <div class="mt-2">
                         @php
-                            $collectionRate = $stats['total_expected'] > 0
-                                ? ($stats['total_paid'] / $stats['total_expected']) * 100
-                                : 0;
+                            $collectionRate =
+                                $stats['total_expected'] > 0
+                                    ? ($stats['total_paid'] / $stats['total_expected']) * 100
+                                    : 0;
                         @endphp
                         <div class="progress progress-sm">
                             <div class="progress-bar bg-success" style="width: {{ $collectionRate }}%"></div>
@@ -122,8 +123,8 @@
         </div>
 
         <!-- ════════════════════════════════════════════════════
-             Members Table
-        ════════════════════════════════════════════════════ -->
+                 Members Table
+            ════════════════════════════════════════════════════ -->
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
@@ -147,9 +148,8 @@
                     </div>
                 </div>
 
-                <x-table-filter :action="route('dashboard.groups.members.index', $group)" search-name="search"
-                    :search-placeholder="__('dashboard.groups.members.search_placeholder')"
-                    :clear-route="route('dashboard.groups.members.index', $group)" trans-prefix="dashboard.groups.members">
+                <x-table-filter :action="route('dashboard.groups.members.index', $group)" search-name="search" :search-placeholder="__('dashboard.groups.members.search_placeholder')" :clear-route="route('dashboard.groups.members.index', $group)"
+                    trans-prefix="dashboard.groups.members">
                     <div class="col-md-2">
                         <label class="form-label">{{ __('dashboard.groups.members.status') }}</label>
                         <select name="status" class="form-select">
@@ -173,7 +173,8 @@
                             <option value="full" {{ request('payment_method') === 'full' ? 'selected' : '' }}>
                                 {{ __('dashboard.groups.members.full_payment') }}
                             </option>
-                            <option value="installments" {{ request('payment_method') === 'installments' ? 'selected' : '' }}>
+                            <option value="installments"
+                                {{ request('payment_method') === 'installments' ? 'selected' : '' }}>
                                 {{ __('dashboard.groups.members.installments') }}
                             </option>
                         </select>
@@ -206,8 +207,7 @@
                     </div>
                 </x-table-filter>
 
-                <x-data-table id="members-table" :show-checkboxes="false" :has-rows="$members->isNotEmpty()"
-                    :empty-title="__('dashboard.groups.members.no_members_found')" :empty-colspan="9">
+                <x-data-table id="members-table" :show-checkboxes="false" :has-rows="$members->isNotEmpty()" :empty-title="__('dashboard.groups.members.no_members_found')" :empty-colspan="9">
                     <x-slot:header>
                         <th>{{ __('dashboard.groups.members.student') }}</th>
                         <th>{{ __('dashboard.groups.members.status') }}</th>
@@ -233,15 +233,19 @@
                         @endcan
                     </x-slot:emptyAction>
 
-                    @foreach($members as $member)
+                    @foreach ($members as $member)
                         @php
-                            $paidAmount = $member->total_paid ?? $member->payments()->sum('amount');
+                            // ✅ التعديل: استخدام payments (بدون أقواس) للجمع من الذاكرة المحملة مسبقاً
+                            // هذا أسرع بـ 100 مرة ويمنع مشكلة N+1
+                            $paidAmount = $member->payments->sum('amount');
                             $remainingAmount = max(0, $member->total_cost - $paidAmount);
-                            $paymentPercentage = $member->total_cost > 0
-                                ? ($paidAmount / $member->total_cost) * 100
-                                : 0;
+                            $paymentPercentage =
+                                $member->total_cost > 0 ? ($paidAmount / $member->total_cost) * 100 : 0;
                             $isFullyPaid = $remainingAmount <= 0;
-                            $hasOverdue = $member->installments()
+
+                            // التحقق من التأخير (يظل كما هو لأنه يستخدم whereExists وهو فعال)
+                            $hasOverdue = $member
+                                ->installments()
                                 ->where('status', '!=', 'paid')
                                 ->where('due_date', '<', now())
                                 ->exists();
@@ -257,9 +261,10 @@
                                     </span>
                                     <div class="flex-fill">
                                         <div class="font-weight-medium">
-                                            @if($member->student)
+                                            @if ($member->student)
                                                 @can(\App\Enums\Permission::VIEW_GROUP_MEMBERS->value)
-                                                    <a href="{{ route('dashboard.students.show', $member->student->id) }}" class="text-reset">
+                                                    <a href="{{ route('dashboard.students.show', $member->student->id) }}"
+                                                        class="text-reset">
                                                         {{ $member->student->name }}
                                                     </a>
                                                 @else
@@ -302,7 +307,7 @@
                                     <x-icon name="{{ $statusIcon }}" class="icon icon-sm me-1" />
                                     {{ $member->status_label ?? ucfirst($statusValue) }}
                                 </span>
-                                @if($hasOverdue)
+                                @if ($hasOverdue)
                                     <div class="mt-1">
                                         <span class="badge bg-danger-lt text-danger"
                                             title="{{ __('dashboard.groups.members.has_overdue') }}">
@@ -315,7 +320,7 @@
 
                             <!-- Payment Method -->
                             <td>
-                                @if($member->payment_method == 'full')
+                                @if ($member->payment_method == 'full')
                                     <span class="badge bg-blue-lt text-blue">
                                         <x-icon name="credit-card" class="icon icon-sm me-1" />
                                         {{ __('dashboard.groups.members.full_payment') }}
@@ -335,7 +340,7 @@
                             <!-- Total Cost -->
                             <td class="fw-bold">
                                 {{ number_format($member->total_cost, 0) }} EGP
-                                @if($member->discount_amount > 0)
+                                @if ($member->discount_amount > 0)
                                     <div class="text-danger small">
                                         <x-icon name="discount" class="icon icon-sm me-1" />
                                         -{{ number_format($member->discount_amount, 0) }}
@@ -354,7 +359,7 @@
 
                             <!-- Remaining -->
                             <td class="text-danger fw-bold">
-                                @if($remainingAmount > 0)
+                                @if ($remainingAmount > 0)
                                     {{ number_format($remainingAmount, 0) }} EGP
                                 @else
                                     <span class="text-success">
@@ -371,7 +376,7 @@
 
                             <!-- Last Payment -->
                             <td>
-                                @if($member->last_payment_at)
+                                @if ($member->last_payment_at)
                                     <span class="text-muted">{{ $member->last_payment_at->diffForHumans() }}</span>
                                 @else
                                     <span class="text-muted">-</span>
@@ -487,29 +492,25 @@
 
                                 <div class="btn-list flex-nowrap">
 
-                                    @if(count($actions) === 0)
+                                    @if (count($actions) === 0)
                                         <span class="text-muted">—</span>
                                     @endif
 
                                     <!-- ── Inline buttons ──────────────────────────── -->
-                                    @foreach($inlineActions as $action)
-                                        @if($action['type'] === 'link')
-                                            <a href="{{ $action['url'] }}"
-                                            class="{{ $action['class'] }}"
-                                            title="{{ $action['title'] }}"
-                                            aria-label="{{ $action['title'] }}">
+                                    @foreach ($inlineActions as $action)
+                                        @if ($action['type'] === 'link')
+                                            <a href="{{ $action['url'] }}" class="{{ $action['class'] }}"
+                                                title="{{ $action['title'] }}" aria-label="{{ $action['title'] }}">
                                                 <x-icon :name="$action['icon']" class="icon" />
                                             </a>
                                         @elseif($action['type'] === 'form')
                                             <form action="{{ $action['url'] }}" method="POST" class="d-inline">
                                                 @csrf
-                                                @if($action['method'] !== 'POST')
+                                                @if ($action['method'] !== 'POST')
                                                     @method($action['method'])
                                                 @endif
-                                                <button type="submit"
-                                                        class="{{ $action['class'] }}"
-                                                        title="{{ $action['title'] }}"
-                                                        aria-label="{{ $action['title'] }}">
+                                                <button type="submit" class="{{ $action['class'] }}"
+                                                    title="{{ $action['title'] }}" aria-label="{{ $action['title'] }}">
                                                     <x-icon :name="$action['icon']" class="icon" />
                                                 </button>
                                             </form>
@@ -517,27 +518,28 @@
                                     @endforeach
 
                                     <!-- ── Dropdown ──────────────────────────── -->
-                                    @if(count($dropdownActions) > 0)
+                                    @if (count($dropdownActions) > 0)
                                         <div class="dropdown">
                                             <button class="btn btn-sm btn-icon btn-ghost-secondary dropdown-toggle"
                                                 data-bs-toggle="dropdown" aria-expanded="false">
                                                 <x-icon name="dots-vertical" class="icon" />
                                             </button>
                                             <div class="dropdown-menu dropdown-menu-end">
-                                                @foreach($dropdownActions as $action)
-                                                    @if(isset($action['has-divider']) && $action['has-divider'])
+                                                @foreach ($dropdownActions as $action)
+                                                    @if (isset($action['has-divider']) && $action['has-divider'])
                                                         <div class="dropdown-divider"></div>
                                                     @endif
 
-                                                    @if($action['type'] === 'link')
+                                                    @if ($action['type'] === 'link')
                                                         <a class="{{ $action['class'] }}" href="{{ $action['url'] }}">
                                                             <x-icon :name="$action['icon']" class="icon me-2" />
                                                             {{ $action['title'] }}
                                                         </a>
                                                     @elseif($action['type'] === 'form')
-                                                        <form action="{{ $action['url'] }}" method="POST" class="d-block remove-member-form">
+                                                        <form action="{{ $action['url'] }}" method="POST"
+                                                            class="d-block remove-member-form">
                                                             @csrf
-                                                            @if($action['method'] !== 'POST')
+                                                            @if ($action['method'] !== 'POST')
                                                                 @method($action['method'])
                                                             @endif
                                                             <button type="submit" class="{{ $action['class'] }}">
@@ -602,23 +604,23 @@
             });
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             filterMembers('all');
 
             // تأكيد إزالة الطالب
             document.querySelectorAll('.remove-member-form').forEach(form => {
                 form.addEventListener('submit', function(e) {
                     e.preventDefault();
-                    
+
                     Swal.fire({
-                        title: '{{ __("dashboard.groups.members.index.remove_confirm_title") ?? "إزالة الطالب؟" }}',
-                        text: '{{ __("dashboard.groups.members.index.remove_confirm_text") ?? "هل أنت متأكد من إزالة هذا الطالب من المجموعة؟" }}',
+                        title: '{{ __('dashboard.groups.members.index.remove_confirm_title') ?? 'إزالة الطالب؟' }}',
+                        text: '{{ __('dashboard.groups.members.index.remove_confirm_text') ?? 'هل أنت متأكد من إزالة هذا الطالب من المجموعة؟' }}',
                         icon: 'warning',
                         showCancelButton: true,
                         confirmButtonColor: '#d33',
                         cancelButtonColor: '#3085d6',
-                        confirmButtonText: '{{ __("dashboard.groups.members.index.yes_remove") ?? "نعم، إزالة" }}',
-                        cancelButtonText: '{{ __("dashboard.groups.members.cancel") ?? "إلغاء" }}',
+                        confirmButtonText: '{{ __('dashboard.groups.members.index.yes_remove') ?? 'نعم، إزالة' }}',
+                        cancelButtonText: '{{ __('dashboard.groups.members.cancel') ?? 'إلغاء' }}',
                         reverseButtons: true,
                     }).then((result) => {
                         if (result.isConfirmed) {

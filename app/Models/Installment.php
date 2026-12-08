@@ -35,10 +35,6 @@ class Installment extends Model
 
     // relationships
 
-    public function installmentPayments(): HasMany
-    {
-        return $this->hasMany(InstallmentPayment::class, 'installment_id');
-    }
     public function groupMember()
     {
         return $this->belongsTo(GroupMember::class);

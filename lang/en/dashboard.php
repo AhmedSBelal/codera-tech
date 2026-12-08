@@ -2978,6 +2978,11 @@ return [
                 'no_lectures' => 'No lectures found in this group. Please add lectures first.',
                 'installments_count_mismatch' => 'The number of installments in the table does not match the specified count.',
                 'installments_required' => 'You must generate the installments schedule before enrolling.',
+                'discount_clamped_title'  => 'Discount Adjusted',
+                'discount_clamped'        => 'The additional discount exceeded the base price and was automatically adjusted.',
+                'deposit_amount_required' => 'Please enter a valid deposit amount greater than zero.',
+                'deposit_hint_default'    => 'Enter the amount to add to the student\'s balance',
+                'deposit_hint_amount'     => ':amount EGP will be added to the student\'s wallet balance.',
             ],
             'edit' => [
                 'back_to_details' => 'Back to Details',

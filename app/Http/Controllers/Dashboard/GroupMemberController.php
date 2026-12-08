@@ -286,41 +286,53 @@ class GroupMemberController extends Controller
 
             // ---------- إنشاء العضو ----------
             $member = GroupMember::create([
-                'group_id' => $group->id,
-                'student_id' => $validated['student_id'],
-                'joined_at' => $validated['joined_at'] ?? now(),
-                'status' => 'active',
+                'group_id'        => $group->id,
+                'student_id'      => $validated['student_id'],
+                'joined_at'       => $validated['joined_at'] ?? now(),
+                'status'          => 'active',
                 'discount_amount' => $manualDiscount,
-                'total_cost' => $totalCost,
-                'total_paid' => 0,
-                'payment_method' => $validated['installments_count'] == 1 ? PaymentMethodType::FULL->value : PaymentMethodType::INSTALLMENTS->value,
-                'notes' => $validated['notes'] ?? null,
+                'total_cost'      => $totalCost,
+                'total_paid'      => 0,
+                'payment_method'  => $validated['installments_count'] == 1
+                                        ? PaymentMethodType::FULL->value
+                                        : PaymentMethodType::INSTALLMENTS->value,
+                'notes'           => $validated['notes'] ?? null,
             ]);
 
-             // ---------- بناء الأقساط ----------
-            $this->paymentService->generateInstallmentsFromSchedule($member, $totalCost, $validated['installments']);
+            // ---------- بناء الأقساط ----------
+            // الأقساط بتتسجل كـ "مستحقة" فقط، ومش بتتدفع تلقائيًا.
+            $this->paymentService->generateInstallmentsFromSchedule(
+                $member,
+                $totalCost,
+                $validated['installments']
+            );
 
-            //  تسجيل الدفعة الأولى 
-            if (!empty($validated['payment']['amount']) && $validated['payment']['amount'] > 0) {
+            // ---------- إيداع المبلغ في محفظة الطالب (بدون سداد أي قسط) ----------
+            $paymentAmount = (float) ($validated['payment']['amount'] ?? 0);
+
+            if ($paymentAmount > 0) {
+                // رفع الإيصال لو موجود
                 $receiptPath = null;
-
-                if ($request->hasFile('payment.receipt_image')) {
-                    $receiptPath = $request->file('payment.receipt_image')->store('receipts', 'public');
+                if ($storeGroupMemberRequest->hasFile('payment.receipt_image')) {
+                    $receiptPath = $storeGroupMemberRequest
+                        ->file('payment.receipt_image')
+                        ->store('receipts', 'public');
                 }
 
-                $paymentAmount = min((float) $validated['payment']['amount'], $totalCost);
+                $student = $member->student;
 
-                if ($paymentAmount > 0) {
-                    $this->paymentService->recordPayment($member, [
-                        'amount' => $paymentAmount,
-                        'payment_date' => $validated['payment']['payment_date'] ?? now(),
-                        'payment_method' => $validated['payment']['payment_method'],
-                        'transaction_id' => $validated['payment']['transaction_id'] ?? null,
-                        'receipt_image' => $receiptPath,
-                        'notes' => $validated['payment']['notes'] ?? null,
-                        'received_by' => auth()->id(),
-                    ]);
-                }
+                // إنشاء الحساب تلقائيًا لو مش موجود
+                $account = $student->account()->firstOrCreate([], ['balance' => 0]);
+
+                $account->credit($paymentAmount, [
+                    'type'             => \App\Enums\TransactionType::Deposit->value,
+                    'direction'        => \App\Enums\TransactionDirection::Credit->value,
+                    'payment_method'   => $validated['payment']['payment_method'],
+                    'reference_number' => $validated['payment']['transaction_id'] ?? null,
+                    'receipt_image'    => $receiptPath,
+                    'notes'            => 'إيداع عند التسجيل في الجروب',
+                    'created_by'       => auth()->id(),
+                ]);
             }
 
             DB::commit();
@@ -328,6 +340,7 @@ class GroupMemberController extends Controller
             return redirect()
                 ->route('dashboard.groups.members.index', $group)
                 ->with('success', __('dashboard.groups.members.student_enrolled_successfully'));
+
         } catch (\Exception $e) {
             DB::rollBack();
 

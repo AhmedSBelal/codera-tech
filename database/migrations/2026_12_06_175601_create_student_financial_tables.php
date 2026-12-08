@@ -103,30 +103,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // ============================================================
-        // ✅ ربط الحركات بالأقساط (Installment Payments)
-        // جدول وسيط — بيقول "الحركة الفلانية دفعت كذا من القسط الفلاني"
-        // ليه جدول منفصل؟ لأن حركة واحدة قد تدفع أكثر من قسط (split payment)
-        // ============================================================
-        Schema::create('installment_payments', function (Blueprint $table) {
-            // المفتاح الأساسي
-            $table->id();
-
-            // الحركة المالية اللي بتدفع (FK لـ student_account_transactions)
-            // لو الحركة دي اتمسحت، الربط يختفي (لكن الحركة نفسها في الغالب مش هتتمسح)
-            $table->foreignId('account_transaction_id')->constrained('student_account_transactions')->cascadeOnUpdate();
-
-            // القسط اللي اتدفع (FK لجدول installments)
-            $table->foreignId('installment_id')->constrained()->cascadeOnUpdate();
-
-            // المبلغ المخصص لهذا القسط من إجمالي الحركة
-            // مهم لو الحركة بتدفع أكثر من قسط — كل صف بياخد جزئه
-            // مجموع الـ amount في صفوف نفس الحركة = amount الحركة الأصلية
-            $table->decimal('amount', 12, 2);
-
-            // created_at + updated_at
-            $table->timestamps();
-        });
     }
 
     /**
@@ -135,7 +111,6 @@ return new class extends Migration
     public function down(): void
     {
         // الترتيب مهم — الأبناء الأول ثم الآباء
-        Schema::dropIfExists('installment_payments');
         Schema::dropIfExists('student_account_transactions');
         Schema::dropIfExists('student_accounts');
     }

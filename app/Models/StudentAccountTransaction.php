@@ -64,9 +64,10 @@ class StudentAccountTransaction extends Model
         return $this->hasMany(self::class, 'reversal_of_id');
     }
 
-    public function installmentPayments(): HasMany
+    // ✅ العلاقة الجديدة: الحركة الواحدة قد يكون لها دفعة (أو دفعات في حالات نادرة)
+    public function payments(): HasMany
     {
-        return $this->hasMany(InstallmentPayment::class, 'account_transaction_id');
+        return $this->hasMany(Payment::class, 'account_transaction_id');
     }
 
     // ==================== Scopes ====================
@@ -128,17 +129,7 @@ class StudentAccountTransaction extends Model
     {
         return $this->type === TransactionType::INSTALLMENT_PAYMENT;
     }
-
-    /**
-     * الحصول على الأقساط المدفوعة من هذه الحركة
-     */
-    public function getInstallments(): \Illuminate\Database\Eloquent\Collection
-    {
-        return Installment::whereIn('id', 
-            $this->installmentPayments()->pluck('installment_id')
-        )->get();
-    }
-
+    
     /**
      * توليد مفتاح idempotency تلقائياً لو مش موجود
      */

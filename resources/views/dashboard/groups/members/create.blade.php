@@ -9,9 +9,9 @@
 @endsection
 
 @section('page-actions')
-    <a href="{{ route('dashboard.groups.members.index', $group) }}" 
-       class="btn btn-link d-inline-flex align-items-center gap-1">
-        @if(app()->getLocale() === 'ar')
+    <a href="{{ route('dashboard.groups.members.index', $group) }}"
+        class="btn btn-link d-inline-flex align-items-center gap-1">
+        @if (app()->getLocale() === 'ar')
             {{ __('dashboard.groups.members.create.back_to_members') }}
             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="20" height="20" viewBox="0 0 24 24"
                 fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -47,9 +47,15 @@
         // 2. دالة مساعدة للتحقق من صلاحية الخصم
         $now = now();
         $isActiveDiscount = function ($discount) use ($now) {
-            if (!$discount->is_active) return false;
-            if ($discount->valid_from && \Carbon\Carbon::parse($discount->valid_from)->gt($now)) return false;
-            if ($discount->valid_to && \Carbon\Carbon::parse($discount->valid_to)->lt($now)) return false;
+            if (!$discount->is_active) {
+                return false;
+            }
+            if ($discount->valid_from && \Carbon\Carbon::parse($discount->valid_from)->gt($now)) {
+                return false;
+            }
+            if ($discount->valid_to && \Carbon\Carbon::parse($discount->valid_to)->lt($now)) {
+                return false;
+            }
             return true;
         };
 
@@ -94,7 +100,8 @@
         $autoDiscountTotal = min($autoDiscountTotal, $basePrice);
     @endphp
 
-    <form action="{{ route('dashboard.groups.members.store', $group) }}" method="POST" enctype="multipart/form-data" id="enroll-form" novalidate>
+    <form action="{{ route('dashboard.groups.members.store', $group) }}" method="POST" enctype="multipart/form-data"
+        id="enroll-form" novalidate>
         @csrf
 
         <div class="row row-cards">
@@ -108,9 +115,10 @@
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label required">{{ __('dashboard.groups.members.create.student') }}</label>
-                            <select name="student_id" class="form-select @error('student_id') is-invalid @enderror" required>
+                            <select name="student_id" class="form-select @error('student_id') is-invalid @enderror"
+                                required>
                                 <option value="">{{ __('dashboard.groups.members.create.select_student') }}</option>
-                                @foreach($students as $student)
+                                @foreach ($students as $student)
                                     <option value="{{ $student->id }}" @selected(old('student_id') == $student->id)>
                                         {{ $student->name }} — {{ $student->email }}
                                     </option>
@@ -119,7 +127,7 @@
                             @error('student_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            @if($students->isEmpty())
+                            @if ($students->isEmpty())
                                 <div class="form-hint text-warning mt-1">
                                     {{ __('dashboard.groups.members.create.no_eligible_students') }}
                                 </div>
@@ -137,13 +145,15 @@
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">{{ __('dashboard.groups.members.create.delivery_mode') }}</label>
-                                <input type="text" class="form-control" value="{{ $group->delivery_mode->label() }}" disabled>
+                                <input type="text" class="form-control" value="{{ $group->delivery_mode->label() }}"
+                                    disabled>
                             </div>
                         </div>
 
                         <div class="row g-3 mt-1">
                             <div class="col-md-6">
-                                <label class="form-label required">{{ __('dashboard.groups.members.create.joined_date') }}</label>
+                                <label
+                                    class="form-label required">{{ __('dashboard.groups.members.create.joined_date') }}</label>
                                 <input type="date" name="joined_at"
                                     class="form-control @error('joined_at') is-invalid @enderror"
                                     value="{{ old('joined_at', now()->format('Y-m-d')) }}" required>
@@ -190,18 +200,21 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="2" class="text-muted">{{ __('dashboard.groups.members.create.no_automatic_discounts') }}</td>
+                                        <td colspan="2" class="text-muted">
+                                            {{ __('dashboard.groups.members.create.no_automatic_discounts') }}</td>
                                     </tr>
                                 @endforelse
 
                                 <tr>
                                     <td>
                                         {{ __('dashboard.groups.members.create.extra_discount') }}
-                                        <div class="form-hint">{{ __('dashboard.groups.members.create.optional_additional_discount') }}</div>
+                                        <div class="form-hint">
+                                            {{ __('dashboard.groups.members.create.optional_additional_discount') }}</div>
                                     </td>
                                     <td class="text-end" style="max-width:160px; margin-inline-start:auto;">
-                                        <input type="number" min="0" step="0.01" id="manual-discount" name="manual_discount_amount"
-                                            class="form-control text-end" value="{{ old('manual_discount_amount', 0) }}">
+                                        <input type="number" min="0" step="0.01" id="manual-discount"
+                                            name="manual_discount_amount" class="form-control text-end"
+                                            value="{{ old('manual_discount_amount', 0) }}">
                                     </td>
                                 </tr>
                                 <tr class="border-top">
@@ -210,7 +223,8 @@
                                 </tr>
                                 <tr>
                                     <td class="fs-3 fw-bold">{{ __('dashboard.groups.members.create.final_total') }}</td>
-                                    <td class="text-end fs-3 fw-bold text-primary" data-final-total>{{ number_format($basePrice, 2) }}</td>
+                                    <td class="text-end fs-3 fw-bold text-primary" data-final-total>
+                                        {{ number_format($basePrice, 2) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -237,8 +251,9 @@
                         <div id="installments-section">
                             {{-- معلومات توضيحية --}}
                             <div class="alert alert-info d-flex align-items-start mb-3" role="alert">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2 flex-shrink-0" width="20" height="20" viewBox="0 0 24 24"
-                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="icon me-2 flex-shrink-0" width="20"
+                                    height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                     <circle cx="12" cy="12" r="9" />
                                     <path d="M12 8h.01" />
@@ -248,7 +263,8 @@
                                     <strong>{{ __('dashboard.groups.members.create.installment_info') }}:</strong>
                                     {{ __('dashboard.groups.members.create.installment_linked_to_lecture') }}
                                     <div class="mt-1 small text-muted">
-                                        {{ __('dashboard.groups.members.create.max_installments') }}: {{ $maxInstallments }}
+                                        {{ __('dashboard.groups.members.create.max_installments') }}:
+                                        {{ $maxInstallments }}
                                         — {{ __('dashboard.groups.members.create.total_lectures') }}: {{ $totalLectures }}
                                     </div>
                                 </div>
@@ -256,10 +272,12 @@
 
                             {{-- عدد الأقساط + زر إنشاء الجدول --}}
                             <div class="mb-3">
-                                <label class="form-label">{{ __('dashboard.groups.members.create.number_of_installments') }}</label>
+                                <label
+                                    class="form-label">{{ __('dashboard.groups.members.create.number_of_installments') }}</label>
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="flex-grow-1 position-relative">
-                                        <input type="number" min="1" max="{{ $maxInstallments }}" id="installments-count"
+                                        <input type="number" min="1" max="{{ $maxInstallments }}"
+                                            id="installments-count"
                                             class="form-control @error('installments_count') is-invalid @enderror"
                                             name="installments_count"
                                             value="{{ old('installments_count', min($installmentsDefault, $maxInstallments)) }}">
@@ -267,9 +285,11 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    <button type="button" class="btn btn-primary flex-shrink-0" id="generate-schedule-btn">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="18" height="18" viewBox="0 0 24 24"
-                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <button type="button" class="btn btn-primary flex-shrink-0"
+                                        id="generate-schedule-btn">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="icon me-1" width="18"
+                                            height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path stroke="none" d="M0 0h24v24H0z" fill="none" />
                                             <path d="M12 5l0 14" />
                                             <path d="M5 12l14 0" />
@@ -288,7 +308,8 @@
                                     <thead>
                                         <tr>
                                             <th style="width: 50px;">#</th>
-                                            <th style="width: 150px;">{{ __('dashboard.groups.members.create.lecture_number') }}</th>
+                                            <th style="width: 150px;">
+                                                {{ __('dashboard.groups.members.create.lecture_number') }}</th>
                                             <th>{{ __('dashboard.groups.members.create.amount') }}</th>
                                         </tr>
                                     </thead>
@@ -307,7 +328,8 @@
                                         </tr>
                                         <tr id="redistribute-row" class="d-none">
                                             <td colspan="3" class="text-center py-2">
-                                                <button type="button" class="btn btn-sm btn-outline-primary" id="redistribute-btn">
+                                                <button type="button" class="btn btn-sm btn-outline-primary"
+                                                    id="redistribute-btn">
                                                     {{ __('dashboard.groups.members.create.redistribute_amounts') }}
                                                 </button>
                                             </td>
@@ -323,60 +345,74 @@
 
                         <hr>
 
-                        {{-- ✅ تسجيل دفعة أولى (اختياري) --}}
+                        {{-- ✅ قسم الإيداع المبدئي في المحفظة --}}
                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="record-payment-toggle"
-                                @checked(old('payment.amount') && old('payment.amount') > 0)>
-                            <label class="form-check-label" for="record-payment-toggle">
-                                {{ __('dashboard.groups.members.create.record_payment_now') }}
+                                @checked(old('payment.amount') && (float) old('payment.amount') > 0)>
+                            <label class="form-check-label fw-bold text-primary" for="record-payment-toggle">
+                                <x-icon name="wallet" class="icon icon-sm me-1" />
+                                {{ __('dashboard.groups.members.create.add_initial_wallet_deposit') ?? 'إيداع مبلغ مبدئي في محفظة الطالب' }}
                             </label>
                         </div>
 
-                        <div id="payment-fields" class="{{ old('payment.amount') && old('payment.amount') > 0 ? '' : 'd-none' }}">
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label">{{ __('dashboard.groups.members.create.amount_paid') }}</label>
-                                    <div class="input-group">
-                                        <input type="number" min="0" step="0.01" name="payment[amount]"
-                                            id="payment-amount" class="form-control"
-                                            value="{{ old('payment.amount') }}">
-                                        <button type="button" class="btn btn-outline-secondary" id="pay-full-btn">
-                                            {{ __('dashboard.groups.members.create.full_amount') }}
-                                        </button>
-                                    </div>
-                                    <div class="form-hint" id="remaining-hint"></div>
+                        <div id="payment-fields"
+                            class="{{ old('payment.amount') && (float) old('payment.amount') > 0 ? '' : 'd-none' }}">
+
+                            {{-- رسالة توضيحية هامة --}}
+                            <div class="alert alert-azure d-flex align-items-start mb-3" role="alert">
+                                <x-icon name="info-circle" class="icon me-2 flex-shrink-0" />
+                                <div class="small">
+                                    <strong>تنويه:</strong> المبلغ المدخل هنا سيتم إضافته كرصيد في <strong>محفظة
+                                        الطالب</strong> فقط.
+                                    الأقساط ستظل بحالة "غير مدفوعة" (Pending) حتى تقوم بسدادها لاحقاً من رصيد المحفظة عبر
+                                    صفحة الأقساط أو ملف الطالب.
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">{{ __('dashboard.groups.members.create.payment_date') }}</label>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label
+                                        class="form-label required">{{ __('dashboard.groups.members.create.deposit_amount') ?? 'مبلغ الإيداع' }}</label>
+                                    <div class="input-group">
+                                        <input type="number" min="0.01" step="0.01" name="payment[amount]"
+                                            id="payment-amount" class="form-control" value="{{ old('payment.amount') }}"
+                                            required>
+                                        <span class="input-group-text">EGP</span>
+                                    </div>
+                                    <div class="form-hint text-muted" id="deposit-hint">أدخل المبلغ المراد إضافته لرصيد
+                                        الطالب</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label
+                                        class="form-label required">{{ __('dashboard.groups.members.create.payment_method_select') ?? 'طريقة الإيداع' }}</label>
+                                    <select name="payment[payment_method]" class="form-select" required>
+                                        <option value="cash" @selected(old('payment.payment_method') === 'cash')>نقدي (Cash)</option>
+                                        <option value="bank_transfer" @selected(old('payment.payment_method') === 'bank_transfer')>تحويل بنكي</option>
+                                        <option value="instapay" @selected(old('payment.payment_method') === 'instapay')>إنستاباي (Instapay)</option>
+                                        <option value="card" @selected(old('payment.payment_method') === 'card')>بطاقة ائتمان</option>
+                                        <option value="other" @selected(old('payment.payment_method') === 'other')>أخرى</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label
+                                        class="form-label">{{ __('dashboard.groups.members.create.payment_date') ?? 'تاريخ الإيداع' }}</label>
                                     <input type="date" name="payment[payment_date]" class="form-control"
                                         value="{{ old('payment.payment_date', now()->format('Y-m-d')) }}">
                                 </div>
-                                <div class="col-md-4">
-                                    <label class="form-label">{{ __('dashboard.groups.members.create.payment_method_select') }}</label>
-                                    <select name="payment[payment_method]" class="form-select">
-                                        <option value="cash" @selected(old('payment.payment_method') === 'cash')>{{ __('dashboard.groups.members.create.cash') }}</option>
-                                        <option value="bank_transfer" @selected(old('payment.payment_method') === 'bank_transfer')>{{ __('dashboard.groups.members.create.bank_transfer') }}</option>
-                                        <option value="instapay" @selected(old('payment.payment_method') === 'instapay')>{{ __('dashboard.groups.members.create.instapay') }}</option>
-                                        <option value="card" @selected(old('payment.payment_method') === 'card')>{{ __('dashboard.groups.members.create.card') }}</option>
-                                        <option value="other" @selected(old('payment.payment_method') === 'other')>{{ __('dashboard.groups.members.create.other') }}</option>
-                                    </select>
-                                </div>
+
                                 <div class="col-md-6">
-                                    <label class="form-label">{{ __('dashboard.groups.members.create.transaction_id') }}</label>
+                                    <label
+                                        class="form-label">{{ __('dashboard.groups.members.create.transaction_id') ?? 'رقم المرجع / العملية' }}</label>
                                     <input type="text" name="payment[transaction_id]" class="form-control"
-                                        value="{{ old('payment.transaction_id') }}">
+                                        value="{{ old('payment.transaction_id') }}" placeholder="اختياري">
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">{{ __('dashboard.groups.members.create.receipt_image') }}</label>
-                                    <input type="file" name="payment[receipt_image]" id="receipt-image"
-                                        accept="image/*" class="form-control">
-                                </div>
+
                                 <div class="col-12">
-                                    <img id="receipt-preview" class="img-thumbnail mt-2 d-none" style="max-height:150px;">
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label">{{ __('dashboard.groups.members.create.payment_notes') }}</label>
-                                    <textarea name="payment[notes]" rows="2" class="form-control">{{ old('payment.notes') }}</textarea>
+                                    <label
+                                        class="form-label">{{ __('dashboard.groups.members.create.payment_notes') ?? 'ملاحظات' }}</label>
+                                    <textarea name="payment[notes]" rows="2" class="form-control" placeholder="أي ملاحظات إضافية على الإيداع...">{{ old('payment.notes') }}</textarea>
                                 </div>
                             </div>
                         </div>
@@ -384,7 +420,7 @@
                     </div>
                 </div>
 
-                
+
             </div>
 
             <!-- Summary sidebar -->
@@ -423,561 +459,613 @@
 
 
 @push('css')
-<style>
-    /* ✅ بس الـ CSS الخاص بالصفحة دي — مش للـ toast */
-    .installment-error {
-        border-color: #d63939 !important;
-        background-image: none !important;
-        box-shadow: 0 0 0 1px rgba(214, 57, 57, 0.35) !important;
-    }
-    .installment-error:focus {
-        border-color: #206bc4 !important;
-        box-shadow: 0 0 0 2px rgba(32, 107, 196, 0.25) !important;
-    }
-    .lecture-input.is-invalid,
-    .amount-input.is-invalid {
-        background-image: none !important;
-    }
-</style>
+    <style>
+        /* ✅ بس الـ CSS الخاص بالصفحة دي — مش للـ toast */
+        .installment-error {
+            border-color: #d63939 !important;
+            background-image: none !important;
+            box-shadow: 0 0 0 1px rgba(214, 57, 57, 0.35) !important;
+        }
+
+        .installment-error:focus {
+            border-color: #206bc4 !important;
+            box-shadow: 0 0 0 2px rgba(32, 107, 196, 0.25) !important;
+        }
+
+        .lecture-input.is-invalid,
+        .amount-input.is-invalid {
+            background-image: none !important;
+        }
+    </style>
 @endpush
 
-
 @push('js')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
 
-    // =========================================================
-    // Constants & Elements
-    // =========================================================
-    const basePrice = {{ $basePrice }};
-    const autoDiscountTotal = {{ $autoDiscountTotal }};
-    const totalLectures = {{ $totalLectures }};
-    const maxInstallments = {{ $maxInstallments }};
+            // =========================================================
+            // Constants & Elements
+            // =========================================================
+            const basePrice = {{ $basePrice }};
+            const autoDiscountTotal = {{ $autoDiscountTotal }};
+            const totalLectures = {{ $totalLectures }};
+            const maxInstallments = {{ $maxInstallments }};
 
-    const manualDiscountInput = document.getElementById('manual-discount');
-    const discountAmountInput = document.getElementById('discount_amount_input');
-    const totalCostInput = document.getElementById('total_cost_input');
-    const installmentsSection = document.getElementById('installments-section');
-    const installmentsCountInput = document.getElementById('installments-count');
+            const manualDiscountInput = document.getElementById('manual-discount');
+            const discountAmountInput = document.getElementById('discount_amount_input');
+            const totalCostInput = document.getElementById('total_cost_input');
+            const installmentsCountInput = document.getElementById('installments-count');
+            const installmentsTbody = document.getElementById('installments-tbody');
+            const installmentsTfoot = document.getElementById('installments-tfoot');
+            const redistributeRow = document.getElementById('redistribute-row');
+            const redistributeBtn = document.getElementById('redistribute-btn');
+            const enrollForm = document.getElementById('enroll-form');
 
-    function fmt(n) {
-        return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
+            const oldInstallments = @json(old('installments', []));
+            const oldPaymentAmount = {{ (float) old('payment.amount', 0) }};
 
-    const oldInstallments = @json(old('installments', []));
-    const oldPaymentAmount = {{ (float) old('payment.amount', 0) }};
+            // نصوص الترجمة
+            const T = {
+                noLecturesTitle: @json(__('dashboard.groups.members.create.no_lectures_title')),
+                noLectures: @json(__('dashboard.groups.members.create.no_lectures')),
+                exceedMaxTitle: @json(__('dashboard.groups.members.create.installments_exceed_max_title')),
+                exceedMax: @json(__('dashboard.groups.members.create.installments_exceed_max', ['max' => $maxInstallments])),
+                totalZeroTitle: @json(__('dashboard.groups.members.create.total_cost_zero_title')),
+                totalZero: @json(__('dashboard.groups.members.create.total_cost_zero')),
+                generatedTitle: @json(__('dashboard.groups.members.create.schedule_generated_title')),
+                generated: @json(__('dashboard.groups.members.create.schedule_generated')),
+                discountClampedTitle: @json(__('dashboard.groups.members.create.discount_clamped_title')),
+                discountClamped: @json(__('dashboard.groups.members.create.discount_clamped')),
+                sumOk: @json(__('dashboard.groups.members.create.installments_sum_ok')),
+                sumShort: @json(__('dashboard.groups.members.create.installments_sum_diff_short')),
+                sumExtra: @json(__('dashboard.groups.members.create.installments_sum_diff_extra')),
+                studentRequired: @json(__('dashboard.groups.members.create.student_required')),
+                countMismatch: @json(__('dashboard.groups.members.create.installments_count_mismatch')),
+                lectureRequired: @json(__('dashboard.groups.members.create.installment_lecture_required')),
+                lectureInvalid: @json(__('dashboard.groups.members.create.installment_lecture_invalid')),
+                lectureDuplicate: @json(__('dashboard.groups.members.create.installment_lecture_duplicate')),
+                lectureOrder: @json(__('dashboard.groups.members.create.installment_lecture_order')),
+                amountRequired: @json(__('dashboard.groups.members.create.installment_amount_required')),
+                amountInvalid: @json(__('dashboard.groups.members.create.installment_amount_invalid')),
+                amountNegative: @json(__('dashboard.groups.members.create.installment_amount_negative')),
+                sumInvalid: @json(__('dashboard.groups.members.create.installments_sum_invalid')),
+                installmentsRequired: @json(__('dashboard.groups.members.create.installments_required')),
+                depositAmountRequired: @json(__('dashboard.groups.members.create.deposit_amount_required')),
+                depositHintDefault: @json(__('dashboard.groups.members.create.deposit_hint_default')),
+                depositHintAmount: @json(__('dashboard.groups.members.create.deposit_hint_amount')),
+                validationTitle: @json(__('dashboard.groups.members.create.installments_validation_title')),
+                ok: @json(__('dashboard.common.ok')),
+            };
 
-    // =========================================================
-    // 1) حساب السعر النهائي
-    // =========================================================
-    function recalc() {
-        let manual = parseFloat(manualDiscountInput.value) || 0;
-        if (manual < 0) manual = 0;
-
-        let totalDiscount = autoDiscountTotal + manual;
-        if (totalDiscount > basePrice) {
-            totalDiscount = basePrice;
-            if (manual > 0) manualDiscountInput.value = (basePrice - autoDiscountTotal).toFixed(2);
-        }
-
-        const finalTotal = basePrice - totalDiscount;
-
-        document.querySelector('[data-total-discount]').textContent = fmt(totalDiscount);
-        document.querySelector('[data-final-total]').textContent = fmt(finalTotal);
-        document.querySelector('[data-summary-discount]').textContent = '-' + fmt(totalDiscount);
-        document.querySelector('[data-summary-total]').textContent = fmt(finalTotal);
-
-        discountAmountInput.value = totalDiscount.toFixed(2);
-        totalCostInput.value = finalTotal.toFixed(2);
-
-        updateRemainingHint();
-        updateInstallmentsTotal();
-        markVisualErrors();
-    }
-
-    manualDiscountInput.addEventListener('input', recalc);
-
-    // =========================================================
-    // 2) توليد الجدول
-    // =========================================================
-    function generateTable(count, prefillData = []) {
-        const total = parseFloat(totalCostInput.value) || 0;
-        if (total <= 0) return;
-
-        const base = Math.floor((total / count) * 100) / 100;
-        const remainder = +(total - base * count).toFixed(2);
-
-        const tbody = document.getElementById('installments-tbody');
-        const tfoot = document.getElementById('installments-tfoot');
-        tbody.innerHTML = '';
-        tfoot.classList.remove('d-none');
-
-        for (let i = 1; i <= count; i++) {
-            const amount = i === count ? +(base + remainder).toFixed(2) : base;
-            const lectureNumber = 1 + (i - 1) * 5;
-
-            const oldData = prefillData[i - 1] || {};
-            const finalLecture = oldData.due_on_lecture_number ?? lectureNumber;
-            const finalAmount = Number(oldData.amount ?? amount);
-
-            const row = document.createElement('tr');
-            row.innerHTML = `
-                <td class="text-muted fw-bold">${i}</td>
-                <td>
-                    <input type="number" class="form-control form-control-sm lecture-input"
-                        value="${finalLecture}" data-index="${i - 1}">
-                    <input type="hidden" name="installments[${i - 1}][installment_number]" value="${i}">
-                    <input type="hidden" name="installments[${i - 1}][due_on_lecture_number]"
-                        class="lecture-number-input" value="${finalLecture}">
-                </td>
-                <td class="text-end">
-                    <div class="input-group input-group-sm" style="max-width: 180px; margin-inline-start: auto;">
-                        <input type="number" step="0.01"
-                            name="installments[${i - 1}][amount]"
-                            class="form-control form-control-sm text-end amount-input"
-                            value="${finalAmount.toFixed(2)}" data-index="${i - 1}">
-                        <span class="input-group-text">EGP</span>
-                    </div>
-                </td>
-            `;
-            tbody.appendChild(row);
-        }
-
-        updateInstallmentsTotal();
-        markVisualErrors();
-    }
-
-    document.getElementById('generate-schedule-btn').addEventListener('click', function () {
-        if (totalLectures === 0) {
-            showToast('warning',
-                "{{ __('dashboard.groups.members.create.no_lectures_title') }}",
-                "{{ __('dashboard.groups.members.create.no_lectures') }}"
-            );
-            return;
-        }
-
-        const count = parseInt(installmentsCountInput.value) || 1;
-
-        if (count > maxInstallments) {
-            installmentsCountInput.value = maxInstallments;
-            showToast('warning',
-                "{{ __('dashboard.groups.members.create.installments_exceed_max_title') }}",
-                "{{ __('dashboard.groups.members.create.installments_exceed_max', ['max' => $maxInstallments]) }}"
-            );
-            return;
-        }
-
-        const total = parseFloat(totalCostInput.value) || 0;
-        if (total <= 0) {
-            showToast('info',
-                "{{ __('dashboard.groups.members.create.total_cost_zero_title') }}",
-                "{{ __('dashboard.groups.members.create.total_cost_zero') }}"
-            );
-            return;
-        }
-
-        generateTable(count);
-
-        showToast('success',
-            "{{ __('dashboard.groups.members.create.schedule_generated_title') }}",
-            "{{ __('dashboard.groups.members.create.schedule_generated', ['count' => '__COUNT__']) }}".replace('__COUNT__', count),
-            { timer: 3000 }
-        );
-    });
-
-    // =========================================================
-    // 3) ربط الـ events (Event Delegation)
-    // =========================================================
-    const tbody = document.getElementById('installments-tbody');
-
-    tbody.addEventListener('input', function (e) {
-        if (e.target.classList.contains('lecture-input')) {
-            syncHiddenLecture(e.target);
-            markVisualErrors();
-        } else if (e.target.classList.contains('amount-input')) {
-            updateInstallmentsTotal();
-            markVisualErrors();
-        }
-    });
-
-    tbody.addEventListener('keydown', function (e) {
-        if (e.key !== 'Enter') return;
-
-        if (e.target.classList.contains('lecture-input')) {
-            e.preventDefault();
-            const row = e.target.closest('tr');
-            const amountInput = row.querySelector('.amount-input');
-            if (amountInput) amountInput.focus();
-        } else if (e.target.classList.contains('amount-input')) {
-            e.preventDefault();
-            const nextRow = e.target.closest('tr').nextElementSibling;
-            if (nextRow) {
-                const nextLecture = nextRow.querySelector('.lecture-input');
-                if (nextLecture) nextLecture.focus();
+            // =========================================================
+            // Helpers
+            // =========================================================
+            function fmt(n) {
+                return Number(n).toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
             }
-        }
-    });
 
-    function syncHiddenLecture(input) {
-        const row = input.closest('tr');
-        const hidden = row.querySelector('.lecture-number-input');
-        const val = parseInt(input.value, 10);
-        hidden.value = isNaN(val) ? '' : val;
-    }
-
-    // =========================================================
-    // 4) قراءة الأقساط
-    // =========================================================
-    function collectInstallments() {
-        const rows = document.querySelectorAll('#installments-tbody tr');
-        const items = [];
-        rows.forEach((row, idx) => {
-            const lectureEl = row.querySelector('.lecture-input');
-            const amountEl = row.querySelector('.amount-input');
-            if (!lectureEl || !amountEl) return;
-            items.push({
-                index: idx + 1,
-                lectureRaw: lectureEl.value.trim(),
-                amountRaw: amountEl.value.trim(),
-                lecture: lectureEl.value.trim() === '' ? null : parseInt(lectureEl.value, 10),
-                amount: amountEl.value.trim() === '' ? null : parseFloat(amountEl.value),
-                lectureEl, amountEl,
-            });
-        });
-        return items;
-    }
-
-    // =========================================================
-    // 5) أدوات الإشارة البصرية
-    // =========================================================
-    function markError(el) {
-        el.classList.add('installment-error');
-        el.classList.remove('is-invalid');
-    }
-
-    function clearError(el) {
-        el.classList.remove('installment-error');
-        el.classList.remove('is-invalid');
-    }
-
-    function markVisualErrors() {
-        const items = collectInstallments();
-        const seen = {};
-
-        items.forEach(it => {
-            let bad = false;
-
-            if (it.lecture !== null && !isNaN(it.lecture)) {
-                if (it.lecture < 1 || it.lecture > totalLectures) {
-                    bad = true;
-                } else if (seen[it.lecture] !== undefined) {
-                    bad = true;
-                } else {
-                    seen[it.lecture] = it.index;
+            function toast(type, title, msg, opts) {
+                if (typeof showToast === 'function') {
+                    showToast(type, title, msg, opts || {});
+                } else if (window.Swal) {
+                    Swal.fire({
+                        icon: type,
+                        title: title,
+                        text: msg
+                    });
                 }
             }
 
-            bad ? markError(it.lectureEl) : clearError(it.lectureEl);
-
-            const badAmount = it.amount !== null && (isNaN(it.amount) || it.amount < 0);
-            badAmount ? markError(it.amountEl) : clearError(it.amountEl);
-        });
-
-        for (let i = 1; i < items.length; i++) {
-            const a = items[i - 1].lecture, b = items[i].lecture;
-            if (a !== null && b !== null && !isNaN(a) && !isNaN(b) && b <= a) {
-                markError(items[i].lectureEl);
-            }
-        }
-    }
-
-    // =========================================================
-    // 6) تحديث المجموع
-    // =========================================================
-    function updateInstallmentsTotal() {
-        const amountInputs = document.querySelectorAll('.amount-input');
-        const total = parseFloat(totalCostInput.value) || 0;
-
-        if (amountInputs.length === 0) {
-            document.getElementById('installments-tfoot').classList.add('d-none');
-            return;
-        }
-
-        let sum = 0;
-        amountInputs.forEach(inp => sum += parseFloat(inp.value) || 0);
-        sum = Math.round(sum * 100) / 100;
-
-        const totalSpan = document.getElementById('installments-total');
-        const diffSpan = document.getElementById('installments-diff');
-        totalSpan.textContent = fmt(sum);
-
-        const diff = Math.round((total - sum) * 100) / 100;
-
-        if (Math.abs(diff) < 0.01) {
-            totalSpan.className = 'fw-bold text-success';
-            diffSpan.innerHTML = `<span class="badge bg-success-lt">✓ {{ __('dashboard.groups.members.create.installments_sum_ok') }}</span>`;
-        } else {
-            totalSpan.className = 'fw-bold text-danger';
-            const diffWord = diff > 0
-                ? "{{ __('dashboard.groups.members.create.installments_sum_diff_short') }}"
-                : "{{ __('dashboard.groups.members.create.installments_sum_diff_extra') }}";
-            diffSpan.innerHTML = `<span class="badge bg-danger-lt">${diffWord} ${fmt(Math.abs(diff))}</span>`;
-        }
-    }
-
-    // =========================================================
-    // 7) الـ Submit validation
-    // =========================================================
-    document.getElementById('enroll-form').addEventListener('submit', function (e) {
-        const errors = [];
-
-        // ✅ (0) التحقق من اختيار الطالب
-        const studentSelect = document.querySelector('select[name="student_id"]');
-        if (!studentSelect || !studentSelect.value) {
-            errors.push("{{ __('dashboard.groups.members.create.student_required') }}");
-            studentSelect?.classList.add('is-invalid');
-        } else {
-            studentSelect?.classList.remove('is-invalid');
-        }
-
-        // ✅ (1) التحقق من الأقساط — دايماً شغال
-        const amountInputs = document.querySelectorAll('.amount-input');
-        if (amountInputs.length > 0) {
-            const items = collectInstallments();
-            const total = parseFloat(totalCostInput.value) || 0;
-
-            // تحقق من تطابق عدد الأقساط
-            const expectedCount = parseInt(installmentsCountInput.value) || 0;
-            if (expectedCount > 0 && items.length !== expectedCount) {
-                errors.push("{{ __('dashboard.groups.members.create.installments_count_mismatch') }}");
+            // الأقساط اختيارية لو مفيش محاضرات أو السعر النهائي صفر
+            function installmentsOptional() {
+                const total = parseFloat(totalCostInput.value) || 0;
+                return totalLectures === 0 || total <= 0;
             }
 
-            // أرقام المحاضرات
-            items.forEach(it => {
-                if (it.lectureRaw === '') {
-                    errors.push(@json(__('dashboard.groups.members.create.installment_lecture_required')).replace(':index', it.index));
-                    markError(it.lectureEl);
-                } else if (isNaN(it.lecture) || it.lecture < 1 || it.lecture > totalLectures) {
-                    errors.push(@json(__('dashboard.groups.members.create.installment_lecture_invalid'))
-                        .replace(':index', it.index)
-                        .replace(':lecture', it.lectureRaw)
-                        .replace(':total', totalLectures));
-                    markError(it.lectureEl);
+            // =========================================================
+            // 1) حساب السعر النهائي
+            // =========================================================
+            function recalc() {
+                let manual = parseFloat(manualDiscountInput.value) || 0;
+                if (manual < 0) manual = 0;
+
+                let totalDiscount = autoDiscountTotal + manual;
+                if (totalDiscount > basePrice) {
+                    totalDiscount = basePrice;
+                    if (manual > 0) {
+                        manualDiscountInput.value = Math.max(0, basePrice - autoDiscountTotal).toFixed(2);
+                        toast('info', T.discountClampedTitle, T.discountClamped, {
+                            timer: 2500
+                        });
+                    }
+                }
+
+                const finalTotal = basePrice - totalDiscount;
+
+                document.querySelector('[data-total-discount]').textContent = fmt(totalDiscount);
+                document.querySelector('[data-final-total]').textContent = fmt(finalTotal);
+                document.querySelector('[data-summary-discount]').textContent = '-' + fmt(totalDiscount);
+                document.querySelector('[data-summary-total]').textContent = fmt(finalTotal);
+
+                discountAmountInput.value = totalDiscount.toFixed(2);
+                totalCostInput.value = finalTotal.toFixed(2);
+
+                updateInstallmentsTotal();
+                markVisualErrors();
+            }
+
+            manualDiscountInput.addEventListener('input', recalc);
+
+            // =========================================================
+            // 2) توليد الجدول
+            // =========================================================
+            function clearTable() {
+                installmentsTbody.innerHTML = '';
+                installmentsTfoot.classList.add('d-none');
+                redistributeRow?.classList.add('d-none');
+            }
+
+            function generateTable(count, prefillData = []) {
+                const total = parseFloat(totalCostInput.value) || 0;
+                if (total <= 0 || totalLectures === 0) {
+                    clearTable();
+                    return;
+                }
+
+                count = Math.min(Math.max(1, count), maxInstallments);
+
+                const base = Math.floor((total / count) * 100) / 100;
+                const remainder = +(total - base * count).toFixed(2);
+
+                installmentsTbody.innerHTML = '';
+                installmentsTfoot.classList.remove('d-none');
+
+                for (let i = 1; i <= count; i++) {
+                    const amount = i === count ? +(base + remainder).toFixed(2) : base;
+                    const lectureNumber = Math.min(1 + (i - 1) * 5, totalLectures);
+
+                    const oldData = prefillData[i - 1] || {};
+                    const finalLecture = oldData.due_on_lecture_number ?? lectureNumber;
+                    const finalAmount = Number(oldData.amount ?? amount);
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="text-muted fw-bold">${i}</td>
+                        <td>
+                            <input type="number" class="form-control form-control-sm lecture-input"
+                                value="${finalLecture}" data-index="${i - 1}">
+                            <input type="hidden" name="installments[${i - 1}][installment_number]" value="${i}">
+                            <input type="hidden" name="installments[${i - 1}][due_on_lecture_number]"
+                                class="lecture-number-input" value="${finalLecture}">
+                        </td>
+                        <td class="text-end">
+                            <div class="input-group input-group-sm" style="max-width: 180px; margin-inline-start: auto;">
+                                <input type="number" step="0.01"
+                                    name="installments[${i - 1}][amount]"
+                                    class="form-control form-control-sm text-end amount-input"
+                                    value="${finalAmount.toFixed(2)}" data-index="${i - 1}">
+                                <span class="input-group-text">EGP</span>
+                            </div>
+                        </td>
+                    `;
+                    installmentsTbody.appendChild(row);
+                }
+
+                updateInstallmentsTotal();
+                markVisualErrors();
+            }
+
+            document.getElementById('generate-schedule-btn').addEventListener('click', function() {
+                if (totalLectures === 0) {
+                    toast('warning', T.noLecturesTitle, T.noLectures);
+                    return;
+                }
+
+                const count = parseInt(installmentsCountInput.value) || 1;
+
+                if (count > maxInstallments) {
+                    installmentsCountInput.value = maxInstallments;
+                    toast('warning', T.exceedMaxTitle, T.exceedMax);
+                    return;
+                }
+
+                const total = parseFloat(totalCostInput.value) || 0;
+                if (total <= 0) {
+                    toast('info', T.totalZeroTitle, T.totalZero);
+                    return;
+                }
+
+                generateTable(count);
+
+                toast('success', T.generatedTitle, T.generated.replace(':count', count), {
+                    timer: 3000
+                });
+            });
+
+            // =========================================================
+            // 3) Event Delegation على الجدول
+            // =========================================================
+            installmentsTbody.addEventListener('input', function(e) {
+                if (e.target.classList.contains('lecture-input')) {
+                    syncHiddenLecture(e.target);
+                    markVisualErrors();
+                } else if (e.target.classList.contains('amount-input')) {
+                    updateInstallmentsTotal();
+                    markVisualErrors();
                 }
             });
 
-            // التكرار
-            const seen = {};
-            items.forEach(it => {
-                if (it.lecture !== null && !isNaN(it.lecture) && it.lecture >= 1 && it.lecture <= totalLectures) {
-                    if (seen[it.lecture] !== undefined) {
-                        errors.push(@json(__('dashboard.groups.members.create.installment_lecture_duplicate'))
-                            .replace(':lecture', it.lecture)
-                            .replace(':first', seen[it.lecture])
-                            .replace(':second', it.index));
-                        markError(it.lectureEl);
+            installmentsTbody.addEventListener('keydown', function(e) {
+                if (e.key !== 'Enter') return;
+
+                if (e.target.classList.contains('lecture-input')) {
+                    e.preventDefault();
+                    e.target.closest('tr').querySelector('.amount-input')?.focus();
+                } else if (e.target.classList.contains('amount-input')) {
+                    e.preventDefault();
+                    const nextRow = e.target.closest('tr').nextElementSibling;
+                    if (nextRow) {
+                        nextRow.querySelector('.lecture-input')?.focus();
                     } else {
-                        seen[it.lecture] = it.index;
+                        enrollForm.querySelector('button[type="submit"]')?.focus();
                     }
                 }
             });
 
-            // الترتيب
-            for (let i = 1; i < items.length; i++) {
-                const a = items[i - 1].lecture, b = items[i].lecture;
-                if (a !== null && b !== null && !isNaN(a) && !isNaN(b) &&
-                    a >= 1 && a <= totalLectures && b >= 1 && b <= totalLectures && b <= a) {
-                    errors.push(@json(__('dashboard.groups.members.create.installment_lecture_order'))
-                        .replace(':first', i)
-                        .replace(':lecture_a', a)
-                        .replace(':second', i + 1)
-                        .replace(':lecture_b', b));
-                    markError(items[i].lectureEl);
+            function syncHiddenLecture(input) {
+                const hidden = input.closest('tr').querySelector('.lecture-number-input');
+                const val = parseInt(input.value, 10);
+                hidden.value = isNaN(val) ? '' : val;
+            }
+
+            // =========================================================
+            // 4) قراءة الأقساط
+            // =========================================================
+            function collectInstallments() {
+                const rows = installmentsTbody.querySelectorAll('tr');
+                const items = [];
+                rows.forEach((row, idx) => {
+                    const lectureEl = row.querySelector('.lecture-input');
+                    const amountEl = row.querySelector('.amount-input');
+                    if (!lectureEl || !amountEl) return;
+                    const lectureRaw = lectureEl.value.trim();
+                    const amountRaw = amountEl.value.trim();
+                    items.push({
+                        index: idx + 1,
+                        lectureRaw,
+                        amountRaw,
+                        lecture: lectureRaw === '' ? null : parseInt(lectureRaw, 10),
+                        amount: amountRaw === '' ? null : parseFloat(amountRaw),
+                        lectureEl,
+                        amountEl,
+                    });
+                });
+                return items;
+            }
+
+            // =========================================================
+            // 5) الإشارة البصرية للأخطاء
+            // =========================================================
+            function markError(el) {
+                el.classList.add('installment-error');
+                el.classList.remove('is-invalid');
+            }
+
+            function clearError(el) {
+                el.classList.remove('installment-error');
+                el.classList.remove('is-invalid');
+            }
+
+            function markVisualErrors() {
+                const items = collectInstallments();
+                const seen = {};
+
+                items.forEach(it => {
+                    let bad = false;
+
+                    if (it.lecture !== null && !isNaN(it.lecture)) {
+                        if (it.lecture < 1 || (totalLectures > 0 && it.lecture > totalLectures)) {
+                            bad = true;
+                        } else if (seen[it.lecture] !== undefined) {
+                            bad = true;
+                        } else {
+                            seen[it.lecture] = it.index;
+                        }
+                    }
+
+                    bad ? markError(it.lectureEl) : clearError(it.lectureEl);
+
+                    const badAmount = it.amount !== null && (isNaN(it.amount) || it.amount < 0);
+                    badAmount ? markError(it.amountEl) : clearError(it.amountEl);
+                });
+
+                for (let i = 1; i < items.length; i++) {
+                    const a = items[i - 1].lecture;
+                    const b = items[i].lecture;
+                    if (a !== null && b !== null && !isNaN(a) && !isNaN(b) && b <= a) {
+                        markError(items[i].lectureEl);
+                    }
                 }
             }
 
-            // المبالغ + المجموع
-            let sum = 0, amountsOk = true;
-            items.forEach(it => {
-                if (it.amountRaw === '') {
-                    errors.push(@json(__('dashboard.groups.members.create.installment_amount_required')).replace(':index', it.index));
-                    markError(it.amountEl);
-                    amountsOk = false;
-                } else if (isNaN(it.amount)) {
-                    errors.push(@json(__('dashboard.groups.members.create.installment_amount_invalid'))
-                        .replace(':index', it.index)
-                        .replace(':amount', it.amountRaw));
-                    markError(it.amountEl);
-                    amountsOk = false;
-                } else if (it.amount < 0) {
-                    errors.push(@json(__('dashboard.groups.members.create.installment_amount_negative'))
-                        .replace(':index', it.index)
-                        .replace(':amount', fmt(it.amount)));
-                    markError(it.amountEl);
-                    amountsOk = false;
-                } else {
-                    sum += it.amount;
-                }
-            });
+            // =========================================================
+            // 6) تحديث المجموع + زر إعادة التوزيع
+            // =========================================================
+            function updateInstallmentsTotal() {
+                const amountInputs = document.querySelectorAll('.amount-input');
+                const total = parseFloat(totalCostInput.value) || 0;
 
-            if (amountsOk) {
+                if (amountInputs.length === 0) {
+                    installmentsTfoot.classList.add('d-none');
+                    redistributeRow?.classList.add('d-none');
+                    return;
+                }
+
+                installmentsTfoot.classList.remove('d-none');
+
+                let sum = 0;
+                amountInputs.forEach(inp => sum += parseFloat(inp.value) || 0);
                 sum = Math.round(sum * 100) / 100;
+
+                const totalSpan = document.getElementById('installments-total');
+                const diffSpan = document.getElementById('installments-diff');
+                totalSpan.textContent = fmt(sum);
+
                 const diff = Math.round((total - sum) * 100) / 100;
-                if (Math.abs(diff) > 0.01) {
-                    const diffWord = diff > 0
-                        ? @json(__('dashboard.groups.members.create.installments_sum_diff_short'))
-                        : @json(__('dashboard.groups.members.create.installments_sum_diff_extra'));
-                    errors.push(@json(__('dashboard.groups.members.create.installments_sum_invalid'))
-                        .replace(':sum', fmt(sum))
-                        .replace(':total', fmt(total))
-                        .replace(':diff', diffWord)
-                        .replace(':amount', fmt(Math.abs(diff))));
+
+                if (Math.abs(diff) < 0.01) {
+                    totalSpan.className = 'fw-bold text-success';
+                    diffSpan.innerHTML = `<span class="badge bg-success-lt">✓ ${T.sumOk}</span>`;
+                    redistributeRow?.classList.add('d-none');
+                } else {
+                    totalSpan.className = 'fw-bold text-danger';
+                    const diffWord = diff > 0 ? T.sumShort : T.sumExtra;
+                    diffSpan.innerHTML =
+                        `<span class="badge bg-danger-lt">${diffWord} ${fmt(Math.abs(diff))}</span>`;
+                    redistributeRow?.classList.remove('d-none');
                 }
             }
-        } else {
-            errors.push("{{ __('dashboard.groups.members.create.installments_required') }}");
-        }
 
-        // ✅ عرض الأخطاء
-        if (errors.length > 0) {
-            e.preventDefault();
+            if (redistributeBtn) {
+                redistributeBtn.addEventListener('click', function() {
+                    const items = collectInstallments();
+                    const total = parseFloat(totalCostInput.value) || 0;
+                    if (items.length === 0 || total <= 0) return;
 
-            const title = @json(__('dashboard.groups.members.create.installments_validation_title'));
+                    const base = Math.floor((total / items.length) * 100) / 100;
+                    const remainder = +(total - base * items.length).toFixed(2);
 
-            if (errors.length === 1) {
-                showToast('error', title, errors[0], { timer: 0 });
-            } else {
-                const list = errors.map(err => `<li class="mb-1">${err}</li>`).join('');
-                Swal.fire({
-                    icon: 'error',
-                    title: title,
-                    html: `<ul class="text-start mb-0 ps-3">${list}</ul>`,
-                    confirmButtonText: @json(__('dashboard.common.ok')),
-                    confirmButtonColor: '#206bc4',
-                    width: 600,
-                    showCloseButton: true,
+                    items.forEach((it, idx) => {
+                        const amount = idx === items.length - 1 ? +(base + remainder).toFixed(2) :
+                            base;
+                        it.amountEl.value = amount.toFixed(2);
+                    });
+
+                    updateInstallmentsTotal();
+                    markVisualErrors();
                 });
             }
 
-            const firstError = document.querySelector('.installment-error, .is-invalid');
-            if (firstError) firstError.focus();
-            return;
-        }
-    });
+            // =========================================================
+            // 7) Submit validation
+            // =========================================================
+            enrollForm.addEventListener('submit', function(e) {
+                const errors = [];
 
-    // =========================================================
-    // 8) باقي الـ UI
-    // =========================================================
-    const recordToggle = document.getElementById('record-payment-toggle');
-    const paymentFields = document.getElementById('payment-fields');
-    const paymentInputs = paymentFields.querySelectorAll('input, select, textarea');
+                // (0) الطالب
+                const studentSelect = document.querySelector('select[name="student_id"]');
+                if (!studentSelect || !studentSelect.value) {
+                    errors.push(T.studentRequired);
+                    studentSelect?.classList.add('is-invalid');
+                } else {
+                    studentSelect.classList.remove('is-invalid');
+                }
 
-    recordToggle.addEventListener('change', function () {
-        paymentFields.classList.toggle('d-none', !this.checked);
-        paymentInputs.forEach(input => input.disabled = !this.checked);
-    });
+                // (1) الأقساط
+                const items = collectInstallments();
+                const total = parseFloat(totalCostInput.value) || 0;
 
-    // ✅ Initialize من الـ old payment.amount
-    if (oldPaymentAmount > 0) {
-        recordToggle.checked = true;
-        paymentFields.classList.remove('d-none');
-        paymentInputs.forEach(input => input.disabled = false);
-        updateRemainingHint();
-    } else {
-        paymentInputs.forEach(input => input.disabled = true);
-    }
+                if (items.length > 0) {
+                    const expectedCount = parseInt(installmentsCountInput.value) || 0;
+                    if (expectedCount > 0 && items.length !== expectedCount) {
+                        errors.push(T.countMismatch);
+                    }
 
-    document.getElementById('pay-full-btn').addEventListener('click', function () {
-        document.getElementById('payment-amount').value = totalCostInput.value;
-        updateRemainingHint();
-    });
-    document.getElementById('payment-amount').addEventListener('input', updateRemainingHint);
+                    // أرقام المحاضرات
+                    items.forEach(it => {
+                        if (it.lectureRaw === '') {
+                            errors.push(T.lectureRequired.replace(':index', it.index));
+                            markError(it.lectureEl);
+                        } else if (isNaN(it.lecture) || it.lecture < 1 || it.lecture > totalLectures) {
+                            errors.push(T.lectureInvalid
+                                .replace(':index', it.index)
+                                .replace(':lecture', it.lectureRaw)
+                                .replace(':total', totalLectures));
+                            markError(it.lectureEl);
+                        }
+                    });
 
-    function updateRemainingHint() {
-        const finalTotal = parseFloat(totalCostInput.value) || 0;
-        const paid = parseFloat(document.getElementById('payment-amount').value) || 0;
-        const remaining = finalTotal - paid;
-        const hint = document.getElementById('remaining-hint');
-        hint.textContent = remaining > 0
-            ? "{{ __('dashboard.groups.members.create.remaining') }}: " + fmt(remaining)
-            : "{{ __('dashboard.groups.members.create.fully_paid') }}";
-        hint.className = 'form-hint ' + (remaining > 0 ? 'text-warning' : 'text-success');
-    }
+                    // التكرار
+                    const seen = {};
+                    items.forEach(it => {
+                        if (it.lecture !== null && !isNaN(it.lecture) && it.lecture >= 1 &&
+                            it.lecture <= totalLectures) {
+                            if (seen[it.lecture] !== undefined) {
+                                errors.push(T.lectureDuplicate
+                                    .replace(':lecture', it.lecture)
+                                    .replace(':first', seen[it.lecture])
+                                    .replace(':second', it.index));
+                                markError(it.lectureEl);
+                            } else {
+                                seen[it.lecture] = it.index;
+                            }
+                        }
+                    });
 
-    document.getElementById('receipt-image').addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        const preview = document.getElementById('receipt-preview');
-        if (file) {
-            preview.src = URL.createObjectURL(file);
-            preview.classList.remove('d-none');
-        } else {
-            preview.classList.add('d-none');
-        }
-    });
+                    // الترتيب
+                    for (let i = 1; i < items.length; i++) {
+                        const a = items[i - 1].lecture;
+                        const b = items[i].lecture;
+                        if (a !== null && b !== null && !isNaN(a) && !isNaN(b) &&
+                            a >= 1 && a <= totalLectures && b >= 1 && b <= totalLectures && b <= a) {
+                            errors.push(T.lectureOrder
+                                .replace(':first', i)
+                                .replace(':lecture_a', a)
+                                .replace(':second', i + 1)
+                                .replace(':lecture_b', b));
+                            markError(items[i].lectureEl);
+                        }
+                    }
 
-    if (window.TomSelect) {
-        new TomSelect('select[name="student_id"]', { create: false, sortField: 'text' });
-    }
+                    // المبالغ + المجموع
+                    let sum = 0;
+                    let amountsOk = true;
+                    items.forEach(it => {
+                        if (it.amountRaw === '') {
+                            errors.push(T.amountRequired.replace(':index', it.index));
+                            markError(it.amountEl);
+                            amountsOk = false;
+                        } else if (isNaN(it.amount)) {
+                            errors.push(T.amountInvalid
+                                .replace(':index', it.index)
+                                .replace(':amount', it.amountRaw));
+                            markError(it.amountEl);
+                            amountsOk = false;
+                        } else if (it.amount < 0) {
+                            errors.push(T.amountNegative
+                                .replace(':index', it.index)
+                                .replace(':amount', fmt(it.amount)));
+                            markError(it.amountEl);
+                            amountsOk = false;
+                        } else {
+                            sum += it.amount;
+                        }
+                    });
 
-    // ✅ زر إعادة التوزيع
-    const redistributeRow = document.getElementById('redistribute-row');
-    const redistributeBtn = document.getElementById('redistribute-btn');
+                    if (amountsOk) {
+                        sum = Math.round(sum * 100) / 100;
+                        const diff = Math.round((total - sum) * 100) / 100;
+                        if (Math.abs(diff) > 0.01) {
+                            errors.push(T.sumInvalid
+                                .replace(':sum', fmt(sum))
+                                .replace(':total', fmt(total))
+                                .replace(':diff', diff > 0 ? T.sumShort : T.sumExtra)
+                                .replace(':amount', fmt(Math.abs(diff))));
+                        }
+                    }
+                } else if (!installmentsOptional()) {
+                    errors.push(T.installmentsRequired);
+                }
 
-    if (redistributeBtn) {
-        redistributeBtn.addEventListener('click', function () {
-            const items = collectInstallments();
-            const total = parseFloat(totalCostInput.value) || 0;
-            if (items.length === 0 || total <= 0) return;
+                // (2) الإيداع المبدئي
+                if (recordToggle.checked) {
+                    const dep = parseFloat(paymentAmountInput.value) || 0;
+                    if (dep <= 0) {
+                        errors.push(T.depositAmountRequired);
+                        paymentAmountInput.classList.add('is-invalid');
+                    } else {
+                        paymentAmountInput.classList.remove('is-invalid');
+                    }
+                }
 
-            const base = Math.floor((total / items.length) * 100) / 100;
-            const remainder = +(total - base * items.length).toFixed(2);
+                // عرض الأخطاء
+                if (errors.length > 0) {
+                    e.preventDefault();
 
-            items.forEach((it, idx) => {
-                const amount = idx === items.length - 1 ? +(base + remainder).toFixed(2) : base;
-                it.amountEl.value = amount.toFixed(2);
+                    if (errors.length === 1) {
+                        toast('error', T.validationTitle, errors[0], {
+                            timer: 0
+                        });
+                    } else if (window.Swal) {
+                        const list = errors.map(err => `<li class="mb-1">${err}</li>`).join('');
+                        Swal.fire({
+                            icon: 'error',
+                            title: T.validationTitle,
+                            html: `<ul class="text-start mb-0 ps-3">${list}</ul>`,
+                            confirmButtonText: T.ok,
+                            confirmButtonColor: '#206bc4',
+                            width: 600,
+                            showCloseButton: true,
+                        });
+                    }
+
+                    const firstError = document.querySelector('.installment-error, .is-invalid');
+                    if (firstError) firstError.focus();
+                }
             });
 
-            updateInstallmentsTotal();
-            markVisualErrors();
+            // =========================================================
+            // 8) الإيداع المبدئي
+            // =========================================================
+            const recordToggle = document.getElementById('record-payment-toggle');
+            const paymentFields = document.getElementById('payment-fields');
+            const paymentInputs = paymentFields.querySelectorAll('input, select, textarea');
+            const paymentAmountInput = document.getElementById('payment-amount');
+            const depositHint = document.getElementById('deposit-hint');
+
+            function setPaymentEnabled(enabled) {
+                paymentFields.classList.toggle('d-none', !enabled);
+                paymentInputs.forEach(input => {
+                    input.disabled = !enabled;
+                    const isRequiredField = input.id === 'payment-amount' ||
+                        input.name === 'payment[payment_method]';
+                    if (enabled && isRequiredField) {
+                        input.setAttribute('required', 'required');
+                    } else {
+                        input.removeAttribute('required');
+                    }
+                });
+                if (enabled) updateDepositHint();
+            }
+
+            function updateDepositHint() {
+                const amount = parseFloat(paymentAmountInput.value) || 0;
+                if (amount > 0) {
+                    depositHint.textContent = T.depositHintAmount.replace(':amount', amount.toFixed(2));
+                    depositHint.className = 'form-hint text-success fw-bold';
+                } else {
+                    depositHint.textContent = T.depositHintDefault;
+                    depositHint.className = 'form-hint text-muted';
+                }
+            }
+
+            recordToggle.addEventListener('change', function() {
+                setPaymentEnabled(this.checked);
+            });
+
+            paymentAmountInput.addEventListener('input', updateDepositHint);
+
+            // الحالة الابتدائية
+            if (oldPaymentAmount > 0) {
+                recordToggle.checked = true;
+            }
+            setPaymentEnabled(recordToggle.checked);
+
+            // =========================================================
+            // 9) TomSelect
+            // =========================================================
+            if (window.TomSelect) {
+                new TomSelect('select[name="student_id"]', {
+                    create: false,
+                    sortField: 'text'
+                });
+            }
+
+            // =========================================================
+            // 10) التهيئة الأولية
+            // recalc الأول عشان totalCostInput يتملى، وبعدين نولّد الجدول
+            // =========================================================
+            recalc();
+
+            if (oldInstallments.length > 0) {
+                installmentsCountInput.value = oldInstallments.length;
+                generateTable(oldInstallments.length, oldInstallments);
+            } else {
+                generateTable(parseInt(installmentsCountInput.value) || 1);
+            }
         });
-    }
-
-    function updateRedistributeVisibility() {
-        const amountInputs = document.querySelectorAll('.amount-input');
-        if (amountInputs.length === 0) {
-            redistributeRow?.classList.add('d-none');
-            return;
-        }
-
-        const total = parseFloat(totalCostInput.value) || 0;
-        let sum = 0;
-        amountInputs.forEach(inp => sum += parseFloat(inp.value) || 0);
-        sum = Math.round(sum * 100) / 100;
-
-        const diff = Math.round((total - sum) * 100) / 100;
-        if (Math.abs(diff) > 0.01 && redistributeRow) {
-            redistributeRow.classList.remove('d-none');
-        } else if (redistributeRow) {
-            redistributeRow.classList.add('d-none');
-        }
-    }
-
-    const originalUpdateTotal = updateInstallmentsTotal;
-    updateInstallmentsTotal = function () {
-        originalUpdateTotal();
-        updateRedistributeVisibility();
-    };
-
-    // ✅ توليد الجدول تلقائياً عند التحميل (قبل recalc)
-    if (oldInstallments.length > 0) {
-        installmentsCountInput.value = oldInstallments.length;
-        generateTable(oldInstallments.length, oldInstallments);
-    } else {
-        const defaultCount = parseInt(installmentsCountInput.value) || 1;
-        generateTable(defaultCount);
-    }
-
-    recalc();
-});
-</script>                                                                                                                                                                    
-@endpush                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+    </script>
+@endpush

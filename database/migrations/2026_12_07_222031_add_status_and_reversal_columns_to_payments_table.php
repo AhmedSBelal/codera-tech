@@ -12,6 +12,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('payments', function (Blueprint $table) {
+            // نضيف العمود كـ nullable عشان ما يبوظش الداتا القديمة الموجودة بالفعل
+            $table->foreignId('account_transaction_id')
+                  ->nullable()
+                  ->after('installment_id')
+                  ->constrained('student_account_transactions')
+                  ->nullOnDelete(); // لو الحركة اتمسحت (نظرياً)، الدفعة تفضل محفوظة للأرشفة
+            
+
             // ✅ إضافة حالة الدفعة (شغالة أو ملغية)
             $table->string('status')->default('completed')->after('amount'); 
             
@@ -33,6 +41,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('payments', function (Blueprint $table) {
+            $table->dropForeign(['account_transaction_id']);
+            $table->dropColumn('account_transaction_id');
             // ✅ لازم نفك الـ Foreign Key الأول قبل ما نمسح العمود
             $table->dropForeign(['reversed_by']);
             

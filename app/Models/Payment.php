@@ -3,8 +3,10 @@
 namespace App\Models;
 
 use App\Enums\PaymentMethod;
+use App\Models\StudentAccountTransaction;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
@@ -13,6 +15,7 @@ class Payment extends Model
     protected $fillable = [
         'group_member_id',
         'installment_id',
+        'account_transaction_id',
         'amount',
         'payment_date',
         'payment_method',
@@ -28,7 +31,8 @@ class Payment extends Model
     protected $casts = [
         'amount' => 'decimal:2',
         'payment_date' => 'date',
-        'payment_method' => PaymentMethod::class, // وهنا كمان
+        'payment_method' => PaymentMethod::class,
+        'reversed_at' => 'datetime',
     ];
 
     // Relationships
@@ -52,4 +56,10 @@ class Payment extends Model
     {
         return $this->belongsTo(User::class, 'received_by');
     }
+
+        public function accountTransaction(): BelongsTo
+    {
+        return $this->belongsTo(StudentAccountTransaction::class, 'account_transaction_id');
+    }
+
 }

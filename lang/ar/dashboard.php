@@ -2979,6 +2979,11 @@ return [
                 'no_lectures' => 'لا توجد محاضرات في هذا الجروب. يرجى إضافة محاضرات أولاً.',
                 'installments_count_mismatch' => 'عدد الأقساط في الجدول لا يتطابق مع العدد المحدد.',
                 'installments_required' => 'يجب إنشاء جدول الأقساط قبل التسجيل.',
+                'discount_clamped_title' => 'تم تعديل الخصم',
+                'discount_clamped'       => 'الخصم الإضافي تعدى السعر الأساسي فتم تعديله تلقائياً.',
+                'deposit_amount_required'=> 'من فضلك أدخل مبلغ إيداع صحيح أكبر من صفر.',
+                'deposit_hint_default'   => 'أدخل المبلغ المراد إضافته لرصيد الطالب',
+                'deposit_hint_amount'    => 'سيتم إضافة :amount EGP إلى رصيد محفظة الطالب.',
             ],
             'edit' => [
                 'back_to_details' => 'العودة للتفاصيل',

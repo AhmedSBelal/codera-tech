@@ -6,139 +6,41 @@ use App\Enums\InstallmentStatus;
 use App\Models\GroupMember;
 use App\Models\Installment;
 use App\Models\Payment;
+use App\Models\StudentAccountTransaction;
 use Illuminate\Support\Facades\DB;
 
 class PaymentService
 {
-    public function recordPayment(GroupMember $member, array $data): array
-    {
-        $amount = round((float) $data['amount'], 2);
-
-        if ($amount <= 0) {
-            throw new \InvalidArgumentException('Payment amount must be greater than zero.');
-        }
-
-        return DB::transaction(function () use ($member, $data, $amount) {
-            $member = GroupMember::whereKey($member->id)->lockForUpdate()->first();
-
-            $installments = $member->installments()
-                ->orderBy('installment_number')
-                ->lockForUpdate()
-                ->get();
-
-            if (! empty($data['installment_id'])) {
-                $installments = $installments
-                    ->sortByDesc(fn ($i) => (int) ($i->id == $data['installment_id']))
-                    ->values();
-            }
-
-            $createdPayments = [];
-            $remainingToApply = $amount;
-
-            foreach ($installments as $installment) {
-                if ($remainingToApply <= 0) {
-                    break;
-                }
-
-                $due = round((float) $installment->due_amount, 2);
-                // ✅ التعديل: بنجمع بس الدفعات الشغالة
-                $paidSoFar = round((float) $installment->payments()->where('status', '!=', 'reversed')->sum('amount'), 2);
-                $installmentRemaining = max(0, round($due - $paidSoFar, 2));
-
-                if ($installmentRemaining <= 0) {
-                    continue;
-                }
-
-                $applyAmount = min($remainingToApply, $installmentRemaining);
-
-                $payment = Payment::create([
-                    'group_member_id' => $member->id,
-                    'installment_id' => $installment->id,
-                    'amount' => $applyAmount,
-                    'payment_date' => $data['payment_date'] ?? now(),
-                    'payment_method' => $data['payment_method'],
-                    'transaction_id' => $data['transaction_id'] ?? null,
-                    'receipt_image' => $data['receipt_image'] ?? null,
-                    'notes' => $data['notes'] ?? null,
-                    'received_by' => $data['received_by'] ?? auth()->id(),
-                    'status' => 'completed', // ✅ تأكيد الحالة
-                ]);
-
-                $createdPayments[] = $payment;
-                $remainingToApply = round($remainingToApply - $applyAmount, 2);
-
-                $this->recalculateInstallment($installment);
-            }
-
-            if ($remainingToApply > 0) {
-                $createdPayments[] = Payment::create([
-                    'group_member_id' => $member->id,
-                    'installment_id' => null,
-                    'amount' => $remainingToApply,
-                    'payment_date' => $data['payment_date'] ?? now(),
-                    'payment_method' => $data['payment_method'],
-                    'transaction_id' => $data['transaction_id'] ?? null,
-                    'receipt_image' => $data['receipt_image'] ?? null,
-                    'notes' => trim(($data['notes'] ?? '').' [unallocated overpayment]'),
-                    'received_by' => $data['received_by'] ?? auth()->id(),
-                    'status' => 'completed',
-                ]);
-            }
-
-            $this->recalculateMember($member);
-
-            return $createdPayments;
-        });
-    }
-
     public function reversePayment(Payment $payment): void
     {
         DB::transaction(function () use ($payment) {
-            // ✅ التعديل: منع التراجع لو الدفعة ملغية أصلاً
             if ($payment->status === 'reversed') {
                 throw new \Exception('هذه الدفعة ملغية بالفعل.');
             }
 
-            $installment = $payment->installment;
-            $member = $payment->groupMember;
+            // ✅ الإصلاح الجذري: نستخدم الرابط المباشر لعكس حركة المحفظة بدقة متناهية
+            if ($payment->account_transaction_id) {
+                $transaction = StudentAccountTransaction::find($payment->account_transaction_id);
 
-            // ✅ التعديل: إرجاع الفلوس للمحفظة فقط لو كانت الدفعة من المحفظة
-            $paymentMethod = $payment->payment_method instanceof \App\Enums\PaymentMethod
-                ? $payment->payment_method->value
-                : $payment->payment_method;
-
-            if (in_array($paymentMethod, ['wallet', 'student_wallet'])) {
-                $student = $member->student;
-                $account = $student->account()->lockForUpdate()->first();
-                
-                if ($account) {
-                    $account->increment('balance', $payment->amount);
-                    
-                    $account->transactions()->create([
-                        'type' => \App\Enums\TransactionType::Reversal->value,
-                        'direction' => \App\Enums\TransactionDirection::Credit->value,
-                        'amount' => $payment->amount,
-                        'status' => \App\Enums\TransactionStatus::Posted->value,
-                        'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
-                        'notes' => 'إلغاء سداد قسط (استرداد للمحفظة)',
-                        'created_by' => auth()->id(),
-                        'posted_at' => now(),
-                    ]);
+                if ($transaction && $transaction->status !== 'reversed') {
+                    // دالة reverseTransaction الموجودة في Model StudentAccount 
+                    // ستقوم بخصم/إضافة الرصيد وإنشاء قيد عكسي (Reversal) تلقائياً وبأمان
+                    $payment->groupMember->student->account->reverseTransaction($transaction);
                 }
             }
 
-            // ✅ تغيير حالة الدفعة وتسجيل مين عمل التراجع
+            // تحديث حالة الدفعة نفسها
             $payment->update([
                 'status' => 'reversed',
                 'reversed_by' => auth()->id(),
                 'reversed_at' => now(),
             ]);
 
-            if ($installment) {
-                $this->recalculateInstallment($installment->fresh());
+            if ($payment->installment) {
+                $this->recalculateInstallment($payment->installment->fresh());
             }
 
-            $this->recalculateMember($member->fresh());
+            $this->recalculateMember($payment->groupMember->fresh());
         });
     }
 
@@ -206,7 +108,7 @@ class PaymentService
 
             for ($i = 1; $i <= $installmentsCount; $i++) {
                 $amount = $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount;
-                $lectureNumber = 1 + ($i - 1) * 5; 
+                $lectureNumber = 1 + ($i - 1) * 5;
 
                 Installment::create([
                     'group_member_id' => $member->id,
@@ -278,49 +180,36 @@ class PaymentService
     public function payInstallmentFromWallet(Installment $installment, float $amount, array $data): Payment
     {
         $amount = round($amount, 2);
-        
+
         return DB::transaction(function () use ($installment, $amount, $data) {
             $installment = Installment::whereKey($installment->id)->lockForUpdate()->first();
             $member = $installment->groupMember;
             $student = $member->student;
-            $account = $student->account()->lockForUpdate()->first();
+            $account = $student->account()->lockForUpdate()->firstOrCreate([], ['balance' => 0]);
 
-            if (!$account) {
-                throw new \Exception('لا يوجد حساب محفظة لهذا الطالب.');
-            }
-
-            if ($account->balance < $amount) {
-                throw new \Exception('رصيد المحفظة غير كافٍ.');
-            }
-
-            $account->decrement('balance', $amount);
-
-            $transaction = $account->transactions()->create([
-                'type' => \App\Enums\TransactionType::InstallmentPayment->value,
-                'direction' => \App\Enums\TransactionDirection::Debit->value,
-                'amount' => $amount,
-                'status' => \App\Enums\TransactionStatus::Posted->value,
+            // 2. استخدام دالة debit الموحدة والآمنة من الـ Model
+            // هذه الدالة تقوم تلقائياً بـ:
+            // أ) التحقق من كفاية الرصيد (ترمي Exception لو الرصيد غير كافٍ)
+            // ب) إنشاء حركة الخصم (Transaction Record)
+            // ج) خصم المبلغ من الرصيد (Decrement Balance)
+            $transaction = $account->debit($amount, [
+                'type'           => \App\Enums\TransactionType::InstallmentPayment->value,
                 'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
-                'notes' => $data['notes'] ?? 'سداد قسط من المحفظة',
-                'created_by' => auth()->id(),
-                'posted_at' => $data['payment_date'] ?? now(),
+                'notes'          => $data['notes'] ?? 'سداد قسط من المحفظة',
+                'created_by'     => auth()->id(),
+                'posted_at'      => $data['payment_date'] ?? now(),
             ]);
 
             $payment = Payment::create([
                 'group_member_id' => $member->id,
                 'installment_id' => $installment->id,
+                'account_transaction_id' => $transaction->id,
                 'amount' => $amount,
                 'payment_date' => $data['payment_date'] ?? now(),
                 'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
                 'notes' => $data['notes'] ?? null,
                 'received_by' => auth()->id(),
                 'status' => 'completed',
-            ]);
-
-            \App\Models\InstallmentPayment::create([
-                'account_transaction_id' => $transaction->id,
-                'installment_id' => $installment->id,
-                'amount' => $amount,
             ]);
 
             $this->recalculateInstallment($installment);

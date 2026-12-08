@@ -414,11 +414,17 @@
                                             $typeValue = $txn->type?->value ?? $txn->type;
                                             $installment = null;
 
-                                            if ($typeValue === 'installment_payment' && str_starts_with($txn->reference_number ?? '', 'INST-')) {
-                                                $instId = str_replace('INST-', '', $txn->reference_number);
-                                                $installment = $student->installments->firstWhere('id', $instId);
-                                            } else if ($txn->relationLoaded('installmentPayments') || isset($txn->installmentPayments)) {
-                                                $installment = $txn->installmentPayments->first()?->installment;
+                                            if ($txn->type === \App\Enums\TransactionType::InstallmentPayment) {
+                                                // إذا كان المرجع يبدأ بـ INST- كما في الـ migration التاريخية
+                                                if (str_starts_with($txn->reference_number ?? '', 'INST-')) {
+                                                    $instId = str_replace('INST-', '', $txn->reference_number);
+                                                    $installment = $student->installments->firstWhere('id', $instId);
+                                                } else {
+                                                    // محاولة البحث في الـ notes أو عبر علاقة مباشرة لو متوفرة
+                                                    $installment = $student->installments->first(function ($inst) use ($txn) {
+                                                        return str_contains($txn->notes ?? '', 'قسط #' . $inst->installment_number);
+                                                    });
+                                                }
                                             }
 
                                             $group = $installment?->groupMember?->group;

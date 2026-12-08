@@ -28,7 +28,6 @@ class StudentController extends Controller
 
     public function index(Request $request)
     {
-
         $query = Student::with(['profile', 'branches.translations', 'account']);
 
         // Search functionality
@@ -69,8 +68,8 @@ class StudentController extends Controller
         $students = $query->latest('students.created_at')->paginate($perPage)->withQueryString();
 
         // جلب إحصائيات الحسابات للطلاب اللي لسه موجودين بس (مش ممسوحين)
-        $activeAccountsQuery = \App\Models\StudentAccount::whereHas('student', function($query) {
-            $query->whereNull('deleted_at'); // أو ->withoutTrashed() لو الموديل بيستخدم SoftDeletes
+        $activeAccountsQuery = StudentAccount::whereHas('student', function($query) {
+            $query->whereNull('deleted_at'); 
         });
 
         $stats = [
@@ -85,35 +84,23 @@ class StudentController extends Controller
 
     public function create()
     {
-
         $branches = Branch::where('is_active', true)->get();
-
         return view('dashboard.students.create', compact('branches'));
     }
 
     public function store(StoreStudentRequest $request)
     {
-
         try {
             $student = Student::create($request->only([
-                'name',
-                'email',
-                'phone',
+                'name', 'email', 'phone',
             ]));
 
-            $updateData['is_active'] = $request->boolean('is_active');
+            $student->update(['is_active' => $request->boolean('is_active')]);
 
-            $student->update($updateData);
-
-            // Create profile
             $student->profile()->create($request->only([
-                'guardian_phone',
-                'education_level',
-                'age',
-                'notes',
+                'guardian_phone', 'education_level', 'age', 'notes',
             ]));
 
-            // Sync branches
             if ($request->filled('branches')) {
                 $student->branches()->sync($request->branches);
             }
@@ -128,6 +115,7 @@ class StudentController extends Controller
 
     public function show(Student $student)
     {
+        // ✅ التعديل الجوهري هنا: إزالة أي إشارة لـ installmentPayments
         $student->load([
             'profile', 
             'branches.translations', 
@@ -138,46 +126,49 @@ class StudentController extends Controller
                 $q->latest();
             },
             'transactions.creator',
-            'transactions.installmentPayments.installment.groupMember.group',
-            'transactions.installmentPayments.installment', 
-            'allGroups.course.translations', // ✅ عشان اسم الكورس يظهر وميعملش استعلام
-            'allGroups.translations',        // ✅ عشان اسم الجروب
+            
+            'allGroups.course.translations', 
+            'allGroups.translations',        
             'allGroups.instructor',
-             'allGroups.payments', // ✅ جديد: عشان نجيب المدفوعات من الذاكرة
+            'allGroups.payments', 
+            
             'installments' => function ($q) {
                 $q->orderBy('installment_number', 'asc');
             },
-            // ✅ Eager Load العلاقات اللي جوه الكومبوننت عشان نمنع الـ N+1
-            'installments.installmentPayments.accountTransaction.creator',
+            
+            // ✅ الجديد: جلب الدفعات المرتبطة بالقسط مباشرة (بدون جدول وسيط)
+            'installments.payments.reversedBy',
+            'installments.payments.receivedByUser',
+            
             'installments.groupMember.student.account', 
             'installments.groupMember.group.translations',
+            
             'allGroups.lectures' => function ($q) {
                 $q->orderBy('date', 'desc');
             },
-            'allGroups.lectures.group.translations', // ✅ جديد: عشان المحاضرات تجيب اسم الجروب من الذاكرة
+            'allGroups.lectures.group.translations', 
             'allGroups.lectures.attendances' => function ($q) use ($student) {
                 $q->where('student_id', $student->id);
             }
         ]);
 
-        // ✅ جلب كل الخصومات مرة واحدة بدل ما نستعلم جوه اللوب
-        $courseIds = $student->allGroups->pluck('course_id')->unique();
-        $groupIds = $student->allGroups->pluck('id')->unique();
+        // ✅ جلب كل الخصومات مرة واحدة (مع حماية ضد المجموعات الفارغة)
+        $courseIds = $student->allGroups->pluck('course_id')->unique()->filter();
+        $groupIds = $student->allGroups->pluck('id')->unique()->filter();
 
-        $allCourseDiscounts = \App\Models\CourseDiscount::whereIn('course_id', $courseIds)
-            ->where('is_active', true)
-            ->get();
+        $allCourseDiscounts = $courseIds->isNotEmpty() 
+            ? \App\Models\CourseDiscount::whereIn('course_id', $courseIds)->where('is_active', true)->get() 
+            : collect();
 
-        $allGroupDiscounts = \App\Models\GroupDiscount::whereIn('group_id', $groupIds)
-            ->where('is_active', true)
-            ->get();
+        $allGroupDiscounts = $groupIds->isNotEmpty() 
+            ? \App\Models\GroupDiscount::whereIn('group_id', $groupIds)->where('is_active', true)->get() 
+            : collect();
 
         return view('dashboard.students.show', compact('student', 'allCourseDiscounts', 'allGroupDiscounts'));
     }
 
     public function edit(Student $student)
     {
-
         $student->load(['profile', 'branches']);
         $branches = Branch::where('is_active', true)->get();
 
@@ -186,25 +177,18 @@ class StudentController extends Controller
 
     public function update(UpdateStudentRequest $request, Student $student)
     {
-
         try {
             $student->update($request->only([
-                'name',
-                'email',
-                'phone',
+                'name', 'email', 'phone',
             ]));
 
-            $updateData['is_active'] = $request->boolean('is_active');
+            $student->update(['is_active' => $request->boolean('is_active')]);
 
-            $student->update($updateData);
-
-            // Update or create profile
             $student->profile()->updateOrCreate(
                 ['student_id' => $student->id],
                 $request->only(['guardian_phone', 'education_level', 'age', 'notes'])
             );
 
-            // Sync branches
             if ($request->filled('branches')) {
                 $student->branches()->sync($request->branches);
             } else {
@@ -251,7 +235,7 @@ class StudentController extends Controller
             );
 
             $account->credit((float) $request->validated('amount'), [
-                'type'       => 'deposit',   // تأكد إنها من القيم المسموحة عندك
+                'type'       => 'deposit',
                 'notes'      => $request->validated('notes'),
                 'created_by' => auth()->id(),
             ]);
@@ -268,5 +252,4 @@ class StudentController extends Controller
             ], 500);
         }
     }
-
 }

@@ -141,12 +141,17 @@ class StudentAccount extends Model
         return DB::transaction(function () use ($transaction) {
             $this->lockForUpdate();
 
+            // ⚠️ التعديل الحاسم: منع الرصيد السالب عند عكس حركة إيداع (Credit)
+            if ($transaction->direction === 'credit' && $this->balance < $transaction->amount) {
+                throw new \RuntimeException('لا يمكن إلغاء هذه الحركة لأن الرصيد الحالي أقل من المبلغ المراد خصمه، مما سيسبب رصيداً سالباً.');
+            }
+
             $reversal = $this->transactions()->create([
                 'type' => 'reversal',
                 'direction' => $transaction->direction === 'credit' ? 'debit' : 'credit',
                 'amount' => $transaction->amount,
                 'status' => 'posted',
-                'notes' => 'عكس للحركة #' . $transaction->id,
+                'notes' => 'عكس للحركة #' . $transaction->id,   
                 'reversal_of_id' => $transaction->id,
                 'posted_at' => now(),
                 'created_by' => auth()->id(),
