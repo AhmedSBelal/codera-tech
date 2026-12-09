@@ -3028,6 +3028,9 @@ return [
                 'final_price' => 'السعر النهائي',
                 'no_individual_discount' => 'لا يوجد خصم فردي',
                 'individual_discount' => 'خصم فردي',
+                'enrollment_type' => 'نوع التسجيل',
+                'base_price'      => 'السعر الأساسي',
+                'pricing_locked'  => 'تعديل السعر والخصم غير متاح حالياً.',
             ],
         ],
         'group-schedule' => [

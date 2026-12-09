@@ -36,68 +36,9 @@
 @section('content')
 
     @php
-        // 1. الحصول على السعر الأساسي من وضع التسليم
-        $deliveryMode = $group->course->deliveryModes->firstWhere('mode', $group->delivery_mode);
-        $basePrice = $deliveryMode->price ?? 0;
-        $installmentsDefault = $deliveryMode->installments_count ?? 1;
-
-        $totalLectures = $group->course->lectures_count;
-        $maxInstallments = $totalLectures > 0 ? max(1, (int) floor($totalLectures / 5)) : 1;
-
-        // 2. دالة مساعدة للتحقق من صلاحية الخصم
-        $now = now();
-        $isActiveDiscount = function ($discount) use ($now) {
-            if (!$discount->is_active) {
-                return false;
-            }
-            if ($discount->valid_from && \Carbon\Carbon::parse($discount->valid_from)->gt($now)) {
-                return false;
-            }
-            if ($discount->valid_to && \Carbon\Carbon::parse($discount->valid_to)->lt($now)) {
-                return false;
-            }
-            return true;
-        };
-
-        // 3. دالة مساعدة لاستخراج نوع الخصم (Enum أو string)
-        $getDiscountType = function ($type) {
-            if ($type instanceof \App\Enums\DiscountType) {
-                return $type->value;
-            }
-            return (string) $type;
-        };
-
-        // 4. جمع كل الخصومات التلقائية
-        $autoDiscounts = collect();
-
-        // خصومات الكورس
-        foreach ($group->course->discounts->filter($isActiveDiscount) as $discount) {
-            $autoDiscounts->push([
-                'source' => __('dashboard.groups.members.create.course_discount'),
-                'reason' => $discount->reason ?? __('dashboard.groups.members.create.course_discount'),
-                'type' => $getDiscountType($discount->type),
-                'value' => (float) $discount->value,
-            ]);
-        }
-
-        // خصومات المجموعة
-        foreach ($group->discounts->filter($isActiveDiscount) as $discount) {
-            $autoDiscounts->push([
-                'source' => __('dashboard.groups.members.create.group_discount'),
-                'reason' => $discount->reason ?? __('dashboard.groups.members.create.group_discount'),
-                'type' => $getDiscountType($discount->type),
-                'value' => (float) $discount->value,
-            ]);
-        }
-
-        // 5. حساب إجمالي الخصومات التلقائية
-        $autoDiscountTotal = $autoDiscounts->sum(function ($d) use ($basePrice) {
-            if ($d['type'] === 'percentage') {
-                return round($basePrice * ($d['value'] / 100), 2);
-            }
-            return (float) $d['value'];
-        });
-        $autoDiscountTotal = min($autoDiscountTotal, $basePrice);
+        $basePrice = $pricing['base_price'];
+        $autoDiscounts = collect($pricing['auto_discounts']);
+        $autoDiscountTotal = $pricing['auto_total'];
     @endphp
 
     <form action="{{ route('dashboard.groups.members.store', $group) }}" method="POST" enctype="multipart/form-data"
@@ -174,7 +115,38 @@
                     <div class="card-header">
                         <h3 class="card-title">{{ __('dashboard.groups.members.create.pricing_discounts') }}</h3>
                     </div>
+
                     <div class="card-body">
+
+                        <div class="mb-3">
+                            <label class="form-label required">نوع التسجيل</label>
+                            <div class="form-selectgroup">
+                                <label class="form-selectgroup-item">
+                                    <input type="radio" name="enrollment_type" value="group"
+                                        class="form-selectgroup-input" @checked(old('enrollment_type', 'group') === 'group')>
+                                    <span class="form-selectgroup-label">مجموعة</span>
+                                </label>
+                                <label class="form-selectgroup-item">
+                                    <input type="radio" name="enrollment_type" value="private"
+                                        class="form-selectgroup-input" @checked(old('enrollment_type') === 'private')>
+                                    <span class="form-selectgroup-label">خصوصي (Private)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="private-price-box" class="mb-3 d-none">
+                            <label class="form-label required">سعر الخصوصي</label>
+                            <div class="input-group">
+                                <input type="number" min="0.01" step="0.01" name="private_price"
+                                    id="private-price" class="form-control @error('private_price') is-invalid @enderror"
+                                    value="{{ old('private_price') }}">
+                                <span class="input-group-text">EGP</span>
+                            </div>
+                            @error('private_price')
+                                <div class="text-danger small">{{ $message }}</div>
+                            @enderror
+                        </div>
+
                         <table class="table table-vcenter card-table">
                             <tbody>
                                 <tr>
@@ -182,11 +154,13 @@
                                         {{ __('dashboard.groups.members.create.base_price') }}
                                         <span class="text-muted">({{ $group->delivery_mode->label() }})</span>
                                     </td>
-                                    <td class="text-end fw-bold">{{ number_format($basePrice, 2) }}</td>
+                                    {{-- <td class="text-end fw-bold">{{ number_format($basePrice, 2) }}</td> --}}
+                                    <td class="text-end fw-bold" data-base-price>{{ number_format($basePrice, 2) }}</td>
                                 </tr>
 
                                 @forelse($autoDiscounts as $discount)
-                                    <tr>
+                                    {{-- <tr> --}}
+                                    <tr class="auto-discount-row">
                                         <td>
                                             <span class="badge bg-success-lt me-1">{{ $discount['source'] }}</span>
                                             {{ $discount['reason'] }}
@@ -199,7 +173,7 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr>
+                                    <tr class="auto-discount-row">
                                         <td colspan="2" class="text-muted">
                                             {{ __('dashboard.groups.members.create.no_automatic_discounts') }}</td>
                                     </tr>
@@ -432,7 +406,8 @@
                     <div class="list-group list-group-flush">
                         <div class="list-group-item d-flex justify-content-between">
                             <span class="text-muted">{{ __('dashboard.groups.members.create.base_price') }}</span>
-                            <span>{{ number_format($basePrice, 2) }}</span>
+                            {{-- <span>{{ number_format($basePrice, 2) }}</span> --}}
+                            <span data-summary-base>{{ number_format($basePrice, 2) }}</span>
                         </div>
                         <div class="list-group-item d-flex justify-content-between">
                             <span class="text-muted">{{ __('dashboard.groups.members.create.discount') }}</span>
@@ -486,8 +461,11 @@
             // =========================================================
             // Constants & Elements
             // =========================================================
-            const basePrice = {{ $basePrice }};
-            const autoDiscountTotal = {{ $autoDiscountTotal }};
+            const groupBasePrice = {{ $basePrice }};
+            const groupAutoDiscount = {{ $autoDiscountTotal }};
+            const typeRadios = document.querySelectorAll('input[name="enrollment_type"]');
+            const privateBox = document.getElementById('private-price-box');
+            const privatePriceInput = document.getElementById('private-price');
             const totalLectures = {{ $totalLectures }};
             const maxInstallments = {{ $maxInstallments }};
 
@@ -565,26 +543,39 @@
                 return totalLectures === 0 || total <= 0;
             }
 
+            function isPrivate() {
+                return document.querySelector('input[name="enrollment_type"]:checked').value === 'private';
+            }
+
             // =========================================================
             // 1) حساب السعر النهائي
             // =========================================================
+
             function recalc() {
+                const priv = isPrivate();
+                const basePrice = priv ?
+                    Math.max(0, parseFloat(privatePriceInput.value) || 0) :
+                    groupBasePrice;
+                const autoDiscountTotal = priv ? 0 : groupAutoDiscount;
+
                 let manual = parseFloat(manualDiscountInput.value) || 0;
                 if (manual < 0) manual = 0;
 
-                let totalDiscount = autoDiscountTotal + manual;
-                if (totalDiscount > basePrice) {
-                    totalDiscount = basePrice;
-                    if (manual > 0) {
-                        manualDiscountInput.value = Math.max(0, basePrice - autoDiscountTotal).toFixed(2);
-                        toast('info', T.discountClampedTitle, T.discountClamped, {
-                            timer: 2500
-                        });
-                    }
+                // الخصم اليدوي مايعدّيش (السعر الأساسي - الخصومات التلقائية)
+                const maxManual = Math.max(0, basePrice - autoDiscountTotal);
+                if (manual > maxManual) {
+                    manual = maxManual;
+                    manualDiscountInput.value = maxManual.toFixed(2);
+                    toast('info', T.discountClampedTitle, T.discountClamped, {
+                        timer: 2500
+                    });
                 }
 
-                const finalTotal = basePrice - totalDiscount;
+                const totalDiscount = autoDiscountTotal + manual;
+                const finalTotal = Math.max(0, basePrice - totalDiscount);
 
+                document.querySelector('[data-base-price]').textContent = fmt(basePrice);
+                document.querySelector('[data-summary-base]').textContent = fmt(basePrice);
                 document.querySelector('[data-total-discount]').textContent = fmt(totalDiscount);
                 document.querySelector('[data-final-total]').textContent = fmt(finalTotal);
                 document.querySelector('[data-summary-discount]').textContent = '-' + fmt(totalDiscount);
@@ -598,6 +589,24 @@
             }
 
             manualDiscountInput.addEventListener('input', recalc);
+
+            function applyTypeUI() {
+                const priv = isPrivate();
+                privateBox.classList.toggle('d-none', !priv);
+                document.querySelectorAll('.auto-discount-row').forEach(el => el.classList.toggle('d-none', priv));
+            }
+
+            function onPricingChanged() {
+                recalc();
+                generateTable(parseInt(installmentsCountInput.value) || 1);
+            }
+
+            typeRadios.forEach(r => r.addEventListener('change', function() {
+                applyTypeUI();
+                onPricingChanged();
+            }));
+
+            privatePriceInput.addEventListener('input', onPricingChanged);
 
             // =========================================================
             // 2) توليد الجدول
@@ -879,7 +888,8 @@
                         if (it.lectureRaw === '') {
                             errors.push(T.lectureRequired.replace(':index', it.index));
                             markError(it.lectureEl);
-                        } else if (isNaN(it.lecture) || it.lecture < 1 || it.lecture > totalLectures) {
+                        } else if (isNaN(it.lecture) || it.lecture < 1 || it.lecture >
+                            totalLectures) {
                             errors.push(T.lectureInvalid
                                 .replace(':index', it.index)
                                 .replace(':lecture', it.lectureRaw)
@@ -1058,6 +1068,7 @@
             // 10) التهيئة الأولية
             // recalc الأول عشان totalCostInput يتملى، وبعدين نولّد الجدول
             // =========================================================
+            applyTypeUI();
             recalc();
 
             if (oldInstallments.length > 0) {

@@ -20,7 +20,7 @@ return new class extends Migration
             $table->timestamp('left_at')->nullable();
             $table->string('status')->default(GroupMemberStatus::Active->value);
             $table->decimal('discount_amount', 10, 2)->default(0); //  مبلغ الخصم (لو فيه) للطالب دا بس
-            $table->decimal('total_cost', 10, 2); // السعر الإجمالي للطالب (بعد الخصم لو فيه)
+            $table->decimal('total_cost', 10, 2); // السعر الإجمالي للطالب (بعد الخصم لو فيه) او لو الطالب بيدفع خاص
             $table->enum('payment_method', ['full', 'installments']); // طريقة السداد
             $table->text('notes')->nullable();
             $table->timestamp('last_payment_at')->nullable();

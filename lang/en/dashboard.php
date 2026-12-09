@@ -3022,6 +3022,9 @@ return [
                 'no_individual_discount' => 'No individual discount',
                 'individual_discount' => 'Individual Discount',
                 'mark_delivered_confirm_title' => 'Mark as Delivered?',
+                'enrollment_type' => 'Enrollment type',
+                'base_price'      => 'Base price',
+                'pricing_locked'  => 'Editing price and discount is currently unavailable.',
             ],
         ],
         'group-schedule' => [
