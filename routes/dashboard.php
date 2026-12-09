@@ -129,10 +129,10 @@ Route::prefix('dashboard')
         Route::post('students/{student}/toggle-status', [StudentController::class, 'toggleStatus'])->name('students.toggle-status');
         // students accounts
         Route::post('students/{student}/deposit', [StudentController::class, 'deposit'])
-        ->name('students.deposit');
+            ->name('students.deposit');
         Route::patch('installments/{installment}', [App\Http\Controllers\Dashboard\InstallmentController::class, 'update'])->name('installments.update');
         Route::post('installments/{installment}/reverse-payment/{paymentId}', [App\Http\Controllers\Dashboard\InstallmentController::class, 'reversePaymentApi'])->name('installments.reverse-payment');
-                
+
 
         // ================================================================
         // COURSES ROUTES
@@ -165,7 +165,7 @@ Route::prefix('dashboard')
         Route::delete('groups/empty-trash', [GroupController::class, 'emptyTrash'])->name('groups.empty-trash');
 
         // Groups Additional Routes
-
+    
         Route::get('groups/{group}/members', [GroupController::class, 'members'])->name('groups.members');
         Route::get('groups/{group}/schedules', [GroupController::class, 'schedules'])->name('groups.schedules');
         Route::post('groups/{group}/enroll', [GroupController::class, 'enrollStudent'])->name('groups.enroll');
@@ -201,6 +201,8 @@ Route::prefix('dashboard')
         // Lecture Additional Routes
         Route::get('lectures/{id}/evaluate-students', [LectureController::class, 'evaluateStudents'])->name('lectures.evaluate-students');
         Route::post('lectures/{id}/store-student-evaluations', [LectureController::class, 'storeStudentEvaluations'])->name('lectures.store-student-evaluations');
+        Route::get('lectures/next-number', [LectureController::class, 'getNextLectureNumber'])
+            ->name('lectures.next-number');
         // ================================================================
         // LECTURES ROUTES
         // ================================================================
@@ -342,7 +344,7 @@ Route::prefix('dashboard')
         //     Route::post('/{entity}/import', [ImportExportController::class, 'import'])->name('import');
         //     Route::get('/{entity}/template', [ImportExportController::class, 'template'])->name('template');
         // });
-
+    
     });
 
 // برّه أي middleware group بتاع auth

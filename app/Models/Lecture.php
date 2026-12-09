@@ -32,11 +32,13 @@ class Lecture extends Model
         'created_by',
         'updated_by',
         'slug',
+        'is_manual',
     ];
 
     protected $casts = [
         'date' => 'date',
         'status' => LectureStatus::class,
+        'is_manual' => 'boolean',
     ];
 
     protected static function boot()
@@ -56,10 +58,6 @@ class Lecture extends Model
         static::updating(function ($model) {
             if (auth()->check()) {
                 $model->updated_by = auth()->id();
-            }
-
-            if ($model->isDirty(['group_id', 'lecture_number', 'date'])) {
-                $model->slug = static::generateUniqueSlug($model);
             }
         });
     }
@@ -86,8 +84,8 @@ class Lecture extends Model
         $slug = $baseSlug;
         $count = 1;
 
-        while (static::where('slug', $slug)->where('id', '!=', $lecture->id ?? 0)->exists()) {
-            $slug = $baseSlug.'-'.$count;
+        while (static::withTrashed()->where('slug', $slug)->where('id', '!=', $lecture->id ?? 0)->exists()) {
+            $slug = $baseSlug . '-' . $count;
             $count++;
         }
 
@@ -102,7 +100,7 @@ class Lecture extends Model
     // Relationships
     public function group(): BelongsTo
     {
-        return $this->belongsTo(Group::class);
+        return $this->belongsTo(Group::class)->withTrashed();
     }
 
     public function schedule(): BelongsTo
@@ -155,7 +153,7 @@ class Lecture extends Model
 
     public function getTimeRangeAttribute(): string
     {
-        return ($this->start_time ?? '').' - '.($this->end_time ?? '');
+        return ($this->start_time ?? '') . ' - ' . ($this->end_time ?? '');
     }
 
     // ✅ accessor جديد بدل getRoomAttribute
@@ -247,6 +245,14 @@ class Lecture extends Model
         ]);
     }
 
+    public function hasRecords(): bool
+    {
+        return $this->status === LectureStatus::Delivered
+            || $this->attendances()->exists()
+            || $this->instructorEvaluations()->exists()
+            || $this->studentEvaluations()->exists();
+    }
+
     public function postpone($newDate, $newStartTime = null, $reason = null)
     {
         $data = [
@@ -271,11 +277,14 @@ class Lecture extends Model
 
     public function generateAttendanceRecords(): int
     {
+        if ($this->status !== LectureStatus::Delivered) {
+            return 0;
+        }
         $activeMembers = $this->group->activeMembers()->with('student')->get();
         $createdCount = 0;
 
         foreach ($activeMembers as $member) {
-            if (! $member->student) {
+            if (!$member->student) {
                 continue;
             }
 
@@ -284,7 +293,7 @@ class Lecture extends Model
                 ->where('student_id', $member->student_id)
                 ->exists();
 
-            if (! $exists) {
+            if (!$exists) {
                 $this->attendances()->create([
                     'student_id' => $member->student_id,
                     'group_member_id' => $member->id,
@@ -343,17 +352,22 @@ class Lecture extends Model
      */
     public function getAttendanceStatsAttribute(): array
     {
-        $total = $this->attendances()->count();
+        $records = $this->relationLoaded('attendances')
+            ? $this->attendances
+            : $this->attendances()->get();
+
+        $total = $records->count();
+        $present = $records->where('status', AttendanceStatus::Present)->count();
+        $late = $records->where('status', AttendanceStatus::Late)->count();
 
         return [
             'total' => $total,
-            'present' => $this->attendances()->present()->count(),
-            'absent' => $this->attendances()->absent()->count(),
-            'late' => $this->attendances()->late()->count(),
-            'excused' => $this->attendances()->excused()->count(),
-            'attendance_rate' => $total > 0
-                ? round(($this->attendances()->present()->count() / $total) * 100, 1)
-                : 0,
+            'present' => $present,
+            'absent' => $records->where('status', AttendanceStatus::Absent)->count(),
+            'late' => $late,
+            'excused' => $records->where('status', AttendanceStatus::Excused)->count(),
+            // نفس تعريف GroupMember::attendance_rate (حاضر + متأخر)
+            'attendance_rate' => $total > 0 ? round((($present + $late) / $total) * 100, 1) : 0,
         ];
     }
 }
