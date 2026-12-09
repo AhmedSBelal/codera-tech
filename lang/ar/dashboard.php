@@ -3430,6 +3430,10 @@ return [
             'no_evaluations_warning' => 'لم يتم تقديم تقييمات',
             'no_evaluations_warning_text' => 'لقد قمت بتفعيل التقييمات ولكن لم تقدم أي درجات. هل تريد المتابعة على أي حال؟',
             'continue_anyway' => 'المتابعة على أي حال',
+            'room' => 'القاعة',
+            'meeting_link' => 'رابط الاجتماع',
+            'delivered_hint' => 'استخدمها لتسجيل محاضرة قديمة تم إعطاؤها بالفعل. يجب تحديد المدرّس والتاريخ لا يكون في المستقبل.',
+            'future_lecture_cannot_be_delivered' => 'لا يمكن تسليم محاضرة بتاريخ مستقبلي.',
         ],
         'show' => [
             'lecture_details' => 'تفاصيل المحاضرة',
@@ -3637,6 +3641,11 @@ return [
             'delivered' => 'تم التسليم',
             'cancelled' => 'ملغية',
             'postponed' => 'مؤجلة',
+            // dashboard.lectures.edit  (ar)
+            'group_locked' => 'لا يمكن نقل المحاضرة إلى مجموعة أخرى.',
+            'attendance_after_delivery' => 'الحضور وتقييم الطلاب متاحان بعد تسليم المحاضرة.',
+            // dashboard.lectures.controller (ar)
+            'cannot_change_status_with_records' => 'لا يمكن تغيير حالة محاضرة مُسلَّمة لها حضور أو تقييمات.',
         ],
         'controller' => [
             'lectures_retrieved_successfully' => 'تم استرجاع المحاضرات بنجاح',
@@ -3654,6 +3663,7 @@ return [
             'lecture_cancellation_failed' => 'فشل إلغاء المحاضرة. يرجى المحاولة مرة أخرى.',
             'lecture_has_records' => 'لا يمكن حذف المحاضرة لأن لها حضور أو تقييمات مسجّلة. يمكنك إلغاؤها بدلاً من ذلك.',
             'only_scheduled_can_be_cancelled' => 'يمكن إلغاء المحاضرات المجدولة فقط.',
+            'records_require_delivered' => 'لا يمكن تسجيل حضور أو تقييمات إلا لمحاضرة تم تسليمها.',
         ],
         'evaluations' => [
             'students' => [

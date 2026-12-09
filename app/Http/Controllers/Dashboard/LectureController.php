@@ -126,10 +126,11 @@ class LectureController extends Controller
      */
     public function create()
     {
-        $groups = Group::all();
-        $instructors = User::whereHas('roles', function ($query) {
-            $query->where('name', 'instructor');
-        })->get();
+        $groups = Group::with('course.translations')->orderBy('code')->get();
+        $instructors = User::select('id', 'name')
+            ->whereHas('roles', fn($q) => $q->where('name', 'instructor'))
+            ->orderBy('name')
+            ->get();
 
         return view('dashboard.lectures.create', compact('groups', 'instructors'));
     }
@@ -138,7 +139,7 @@ class LectureController extends Controller
      * Store a newly created resource in storage.
      */
 
-    public function store(Request $request)
+    public function store(Request $request, LectureDeliveryService $delivery)
     {
         $validated = $request->validate([
             'group_id' => 'required|exists:groups,id',
@@ -146,21 +147,55 @@ class LectureController extends Controller
                 'required',
                 'integer',
                 'min:1',
-                Rule::unique('lectures')
-                    ->where(fn($q) => $q->where('group_id', $request->group_id))
-                    ->whereNull('deleted_at'),
+                function ($attribute, $value, $fail) use ($request) {
+                    $group = \App\Models\Group::with('course')->find($request->group_id);
+                    if (!$group) {
+                        return $fail('Invalid group.');
+                    }
+
+                    $maxLectures = $group->course->lectures_count ?? 999;
+
+                    // 1. التحقق من عدم تجاوز الحد الأقصى للكورس
+                    if ($value > $maxLectures) {
+                        return $fail(__('dashboard.lectures.validation.exceeds_course_lectures_count', ['max' => $maxLectures]));
+                    }
+
+                    // 2. التحقق من عدم تكرار الرقم إلا إذا كانت المحاضرة القديمة "ملغاة"
+                    $existingLecture = \App\Models\Lecture::where('group_id', $request->group_id)
+                        ->where('lecture_number', $value)
+                        ->whereNull('deleted_at')
+                        ->first();
+
+                    if ($existingLecture && $existingLecture->status !== \App\Enums\LectureStatus::Cancelled) {
+                        return $fail(__('dashboard.lectures.validation.lecture_number_already_used'));
+                    }
+                },
             ],
-            'date' => 'required|date',
+            // التاريخ حر، إلا لو هتسلّمها فلازم تكون النهارده أو قبل كده
+            'date' => ['required', 'date', Rule::when($request->boolean('delivered'), ['before_or_equal:today'])],
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
-            'instructor_id' => 'nullable|exists:users,id',
+            'instructor_id' => 'nullable|required_if:delivered,1|exists:users,id',
             'room' => 'nullable|string|max:255',
             'meeting_link' => 'nullable|url|max:500',
             'topics_covered' => 'nullable|string|max:1000',
+            'delivered' => 'sometimes|boolean',
         ]);
 
+        $deliverNow = $request->boolean('delivered');
+        unset($validated['delivered']);
+        $validated['is_manual'] = true;
+
         try {
-            $lecture = Lecture::create($validated);
+            $lecture = DB::transaction(function () use ($validated, $deliverNow, $delivery) {
+                $lecture = Lecture::create($validated);
+
+                return $deliverNow ? $delivery->deliver($lecture) : $lecture;
+            });
+        } catch (\DomainException $e) {
+            return $request->wantsJson()
+                ? response()->json(['success' => false, 'message' => $e->getMessage()], 422)
+                : back()->withInput()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             report($e);
             $message = __('dashboard.lectures.controller.lecture_creation_failed');
@@ -213,12 +248,20 @@ class LectureController extends Controller
      */
     public function edit(Lecture $lecture)
     {
-        $groups = Group::all();
-        $instructors = User::whereHas('roles', function ($query) {
-            $query->where('name', 'instructor');
-        })->get();
+        $lecture->load([
+            'group.course.translations',
+            'group.activeMembers.student',
+            'attendances',
+            'instructorEvaluations',
+            'studentEvaluations',
+        ]);
 
-        return view('dashboard.lectures.edit', compact('lecture', 'groups', 'instructors'));
+        $instructors = User::select('id', 'name')
+            ->whereHas('roles', fn($q) => $q->where('name', 'instructor'))
+            ->orderBy('name')
+            ->get();
+
+        return view('dashboard.lectures.edit', compact('lecture', 'instructors'));
     }
 
 
@@ -236,10 +279,30 @@ class LectureController extends Controller
                 'required',
                 'integer',
                 'min:1',
-                Rule::unique('lectures')
-                    ->where(fn($query) => $query->where('group_id', $lecture->group_id))
-                    ->whereNull('deleted_at')
-                    ->ignore($lecture->id),
+                function ($attribute, $value, $fail) use ($lecture) {
+                    $group = $lecture->group()->with('course')->first();
+                    if (!$group) {
+                        return $fail('Invalid group.');
+                    }
+
+                    $maxLectures = $group->course->lectures_count ?? 999;
+
+                    // 1. التحقق من عدم تجاوز الحد الأقصى
+                    if ($value > $maxLectures) {
+                        return $fail(__('dashboard.lectures.validation.exceeds_course_lectures_count', ['max' => $maxLectures]));
+                    }
+
+                    // 2. التحقق من عدم تكرار الرقم (مع استثناء المحاضرة الحالية)
+                    $existingLecture = \App\Models\Lecture::where('group_id', $lecture->group_id)
+                        ->where('lecture_number', $value)
+                        ->where('id', '!=', $lecture->id) // ← استثناء المحاضرة الحالية
+                        ->whereNull('deleted_at')
+                        ->first();
+
+                    if ($existingLecture && $existingLecture->status !== \App\Enums\LectureStatus::Cancelled) {
+                        return $fail(__('dashboard.lectures.validation.lecture_number_already_used'));
+                    }
+                },
             ],
             // التاريخ حر (قديم أو قادم) عشان تسجيل المحاضرات السابقة
             'date' => 'required|date',
@@ -268,6 +331,34 @@ class LectureController extends Controller
             'instructor_evaluations.*.homework_completion' => 'nullable|integer|min:1|max:5',
             'instructor_evaluations.*.instructor_notes' => 'nullable|string|max:1000',
         ]);
+
+        if (
+            $lecture->status === LectureStatus::Delivered
+            && $validated['status'] !== LectureStatus::Delivered->value
+            && (
+                $lecture->attendances()->exists()
+                || $lecture->instructorEvaluations()->exists()
+                || $lecture->studentEvaluations()->exists()
+            )
+        ) {
+            return back()->withInput()->with('error', __('dashboard.lectures.controller.cannot_change_status_with_records'));
+        }
+
+        $willBeDelivered = $validated['status'] === LectureStatus::Delivered->value;
+
+        if (!$willBeDelivered) {
+            $submittedRecords = collect($validated['attendances'] ?? [])->contains(fn($a) => !empty($a['status']))
+                || collect($validated['instructor_evaluations'] ?? [])->contains(
+                    fn($e) => !empty($e['participation_score'])
+                        || !empty($e['understanding_score'])
+                        || !empty($e['homework_completion'])
+                        || !empty($e['instructor_notes'])
+                );
+
+            if ($submittedRecords) {
+                return back()->withInput()->with('error', __('dashboard.lectures.controller.records_require_delivered'));
+            }
+        }
 
         // لو الحالة بتتحول لـ delivered دلوقتي، التسليم بيتم عن طريق الـ service
         // (بيعمل tokens التقييم ويتأكد من المدرّس) بدل التعديل المباشر.
@@ -412,6 +503,14 @@ class LectureController extends Controller
     {
         $lecture = Lecture::where('slug', $slug)->firstOrFail();
 
+        if (in_array($lecture->status, [LectureStatus::Delivered, LectureStatus::Cancelled], true)) {
+            $message = __('dashboard.lectures.controller.lecture_cannot_be_delivered');
+
+            return $request->wantsJson()
+                ? response()->json(['success' => false, 'message' => $message], 422)
+                : back()->with('error', $message);
+        }
+
         try {
             $lecture = $delivery->deliver($lecture);
         } catch (\DomainException $e) {
@@ -486,4 +585,53 @@ class LectureController extends Controller
             ? response()->json(['success' => true, 'data' => ['lecture' => $lecture], 'message' => $message])
             : redirect()->route('dashboard.lectures.show', $lecture->slug)->with('success', $message);
     }
+
+
+    /**
+     * جلب رقم المحاضرة التالي المقترح لجروب معين
+     */
+    public function getNextLectureNumber(Request $request)
+    {
+        $validated = $request->validate([
+            'group_id' => 'required|exists:groups,id',
+        ]);
+
+        $group = Group::with('course')->findOrFail($validated['group_id']);
+        $maxLectures = $group->course->lectures_count ?? 999; // احتياطي لو العدد غير معرف
+
+        // نبحث عن أعلى رقم محاضرة موجود حالياً لهذا الجروب
+        $maxLectureNumber = Lecture::where('group_id', $group->id)
+            ->max('lecture_number');
+
+        $nextNumber = 1; // الافتراضي لو مفيش محاضرات خالص
+
+        if ($maxLectureNumber) {
+            // نتحقق من حالة آخر محاضرة (اللي عليها أعلى رقم)
+            $lastLecture = Lecture::where('group_id', $group->id)
+                ->where('lecture_number', $maxLectureNumber)
+                ->first();
+
+            // لو آخر محاضرة "ملغاة"، نعيد استخدام نفس الرقم
+            if ($lastLecture && $lastLecture->status === \App\Enums\LectureStatus::Cancelled) {
+                $nextNumber = $maxLectureNumber;
+            } else {
+                // غير كده، نزيد واحد على آخر رقم
+                $nextNumber = $maxLectureNumber + 1;
+            }
+        }
+
+        // نتأكد إن الرقم المقترح مش هيتجاوز عدد محاضرات الكورس
+        $isCourseFull = $nextNumber > $maxLectures;
+
+        return response()->json([
+            'success' => true,
+            'next_number' => $isCourseFull ? null : $nextNumber,
+            'max_allowed' => $maxLectures,
+            'is_course_full' => $isCourseFull,
+            'message' => $isCourseFull
+                ? __('dashboard.lectures.controller.course_lectures_limit_reached')
+                : __('dashboard.lectures.controller.next_number_fetched'),
+        ]);
+    }
+
 }

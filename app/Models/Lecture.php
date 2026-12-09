@@ -277,6 +277,9 @@ class Lecture extends Model
 
     public function generateAttendanceRecords(): int
     {
+        if ($this->status !== LectureStatus::Delivered) {
+            return 0;
+        }
         $activeMembers = $this->group->activeMembers()->with('student')->get();
         $createdCount = 0;
 
