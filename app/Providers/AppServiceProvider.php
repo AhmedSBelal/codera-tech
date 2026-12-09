@@ -29,8 +29,8 @@ class AppServiceProvider extends ServiceProvider
         User::observe(UserObserver::class);
         GroupSchedule::observe(GroupScheduleObserver::class);
         Lecture::observe(LectureObserver::class);
-         if (config('app.env') === 'local' || config('app.env') === 'development') {
-            URL::forceScheme('https');
-        }
+        //  if (config('app.env') === 'local' || config('app.env') === 'development') {
+        //     URL::forceScheme('https');
+        // }
     }
 }
