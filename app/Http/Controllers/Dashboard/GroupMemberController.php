@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\EnrollmentType;
 use App\Enums\GroupMemberStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentMethodType;
@@ -12,15 +13,19 @@ use App\Models\Group;
 use App\Models\GroupMember;
 use App\Models\Installment;
 use App\Models\Payment;
+use App\Services\EnrollmentPricingService;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class GroupMemberController extends Controller
 {
-    public function __construct(protected PaymentService $paymentService)
-    {
+    public function __construct(
+        protected PaymentService $paymentService,
+        protected EnrollmentPricingService $pricingService,
+    ) {
     }
 
     public static function middleware(): array
@@ -207,8 +212,26 @@ class GroupMemberController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('dashboard.groups.members.create', compact('group', 'students'));
+        // نفس الـ Service اللي بيستخدمه store() والـ FormRequest
+        $pricing = $this->pricingService->calculate($group, \App\Enums\EnrollmentType::Group);
+
+        $deliveryMode = $group->course->deliveryModes
+            ->firstWhere('mode', $group->delivery_mode);
+        $installmentsDefault = $deliveryMode->installments_count ?? 1;
+
+        $totalLectures = $group->course->lectures_count;
+        $maxInstallments = $totalLectures > 0 ? max(1, (int) floor($totalLectures / 5)) : 1;
+
+        return view('dashboard.groups.members.create', compact(
+            'group',
+            'students',
+            'pricing',
+            'installmentsDefault',
+            'totalLectures',
+            'maxInstallments'
+        ));
     }
+
 
     /**
      * Store a newly created member (enrollment)
@@ -216,6 +239,7 @@ class GroupMemberController extends Controller
     public function store(StoreGroupMemberRequest $storeGroupMemberRequest, Group $group)
     {
         $validated = $storeGroupMemberRequest->validated();
+        $type = EnrollmentType::from($validated['enrollment_type'] ?? 'group');
 
         // ---------- Business Rules ----------
         if ($group->activeMembers()->count() >= $group->capacity) {
@@ -230,73 +254,45 @@ class GroupMemberController extends Controller
             return back()->with('error', __('dashboard.groups.members.student_already_enrolled'));
         }
 
-        $deliveryMode = $group->course->deliveryModes()
-            ->where('mode', $group->delivery_mode)
-            ->where('is_active', true)
-            ->first();
+        // deliveryMode مطلوب للجروب العادي بس
+        if ($type === EnrollmentType::Group) {
+            $deliveryMode = $group->course->deliveryModes()
+                ->where('mode', $group->delivery_mode)
+                ->where('is_active', true)
+                ->first();
 
-        if (!$deliveryMode) {
-            return back()->with('error', __('dashboard.groups.members.delivery_mode_not_available'));
+            if (!$deliveryMode) {
+                return back()->with('error', __('dashboard.groups.members.delivery_mode_not_available'));
+            }
         }
 
         try {
             DB::beginTransaction();
 
-            // ---------- حساب السعر والخصومات ----------
-            $basePrice = $deliveryMode->price;
-            $now = now();
-
-            $isActive = function ($discount) use ($now) {
-                if (!$discount->is_active) {
-                    return false;
-                }
-                if ($discount->valid_from && $discount->valid_from->gt($now)) {
-                    return false;
-                }
-                if ($discount->valid_to && $discount->valid_to->lt($now)) {
-                    return false;
-                }
-
-                return true;
-            };
-
-            $autoDiscountTotal = 0;
-
-            foreach ($group->course->discounts->filter($isActive) as $discount) {
-                $autoDiscountTotal += $discount->type->value === 'percentage'
-                    ? round($basePrice * $discount->value / 100, 2)
-                    : (float) $discount->value;
-            }
-
-            foreach ($group->discounts->filter($isActive) as $discount) {
-                $autoDiscountTotal += $discount->type->value === 'percentage'
-                    ? round($basePrice * $discount->value / 100, 2)
-                    : (float) $discount->value;
-            }
-
-            $autoDiscountTotal = min($autoDiscountTotal, $basePrice);
-
-            $manualDiscount = min(
-                max(0, $validated['manual_discount_amount'] ?? 0),
-                $basePrice - $autoDiscountTotal
+            $pricing = $this->pricingService->calculate(
+                $group,
+                $type,
+                (float) ($validated['manual_discount_amount'] ?? 0),
+                isset($validated['private_price']) ? (float) $validated['private_price'] : null,
             );
 
-            $totalDiscount = $autoDiscountTotal + $manualDiscount;
-            $totalCost = max(0, $basePrice - $totalDiscount);
+            $totalCost = $pricing['total_cost'];
 
             // ---------- إنشاء العضو ----------
             $member = GroupMember::create([
-                'group_id'        => $group->id,
-                'student_id'      => $validated['student_id'],
-                'joined_at'       => $validated['joined_at'] ?? now(),
-                'status'          => 'active',
-                'discount_amount' => $manualDiscount,
-                'total_cost'      => $totalCost,
-                'total_paid'      => 0,
-                'payment_method'  => $validated['installments_count'] == 1
-                                        ? PaymentMethodType::FULL->value
-                                        : PaymentMethodType::INSTALLMENTS->value,
-                'notes'           => $validated['notes'] ?? null,
+                'group_id' => $group->id,
+                'student_id' => $validated['student_id'],
+                'joined_at' => $validated['joined_at'] ?? now(),
+                'status' => 'active',
+                'enrollment_type' => $type,
+                'base_price' => $pricing['base_price'],
+                'discount_amount' => $pricing['manual_discount'],
+                'total_cost' => $totalCost,
+                'total_paid' => 0,
+                'payment_method' => $validated['installments_count'] == 1
+                    ? PaymentMethodType::FULL->value
+                    : PaymentMethodType::INSTALLMENTS->value,
+                'notes' => $validated['notes'] ?? null,
             ]);
 
             // ---------- بناء الأقساط ----------
@@ -325,13 +321,13 @@ class GroupMemberController extends Controller
                 $account = $student->account()->firstOrCreate([], ['balance' => 0]);
 
                 $account->credit($paymentAmount, [
-                    'type'             => \App\Enums\TransactionType::Deposit->value,
-                    'direction'        => \App\Enums\TransactionDirection::Credit->value,
-                    'payment_method'   => $validated['payment']['payment_method'],
+                    'type' => \App\Enums\TransactionType::Deposit->value,
+                    'direction' => \App\Enums\TransactionDirection::Credit->value,
+                    'payment_method' => $validated['payment']['payment_method'],
                     'reference_number' => $validated['payment']['transaction_id'] ?? null,
-                    'receipt_image'    => $receiptPath,
-                    'notes'            => 'إيداع عند التسجيل في الجروب',
-                    'created_by'       => auth()->id(),
+                    'receipt_image' => $receiptPath,
+                    'notes' => 'إيداع عند التسجيل في الجروب',
+                    'created_by' => auth()->id(),
                 ]);
             }
 
@@ -344,13 +340,24 @@ class GroupMemberController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
+            // تسجيل الخطأ في الـ Log مع تفاصيل كاملة تساعد المطورين في التتبع
+            Log::error('فشل تسجيل الطالب في الجروب', [
+                'group_id' => $group->id,
+                'student_id' => $validated['student_id'] ?? null,
+                'error_message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+                'user_id' => auth()->id(),
+                'payload' => $validated,
+            ]);
+
+            // إرجاع رسالة خطأ عامة للمستخدم بدون تفاصيل تقنية
             return back()
                 ->withInput()
-                ->with('error', __('dashboard.groups.members.enrollment_failed') . ': ' . $e->getMessage());
+                ->with('error', __('dashboard.groups.members.enrollment_failed'));
         }
     }
-
-    
 
     /**
      * Display the specified member (enrollment) details.
@@ -437,85 +444,30 @@ class GroupMemberController extends Controller
     {
         abort_unless($member->group_id === $group->id, 404);
 
+        // ⚠️ التسعير مقفول مؤقتاً: مفيش discount_amount ولا base_price هنا.
+        // validate() بيرجّع الحقول المعرّفة بس، فأي قيمة مالية تتبعت تتجاهل.
         $validated = $request->validate([
             'joined_at' => 'required|date',
             'status' => 'required|in:active,left,suspended,completed',
             'notes' => 'nullable|string',
-            'discount_amount' => 'nullable|numeric|min:0',
         ]);
 
-        $paidAmount = $member->payments()->sum('amount');
-
-        $deliveryMode = $group->course->deliveryModes()
-            ->where('mode', $group->delivery_mode)
-            ->first();
-
-        $basePrice = $deliveryMode->price ?? ($member->total_cost + $member->discount_amount);
-
-        $newDiscount = $validated['discount_amount'] ?? $member->discount_amount;
-        $newTotalCost = max(0, $basePrice - $newDiscount);
-
-        if ($newTotalCost < $paidAmount) {
-            return back()->withInput()->with(
-                'error',
-                __('dashboard.groups.members.discount_below_paid', ['paid' => number_format($paidAmount, 2)])
-            );
-        }
-
         try {
-            DB::beginTransaction();
-
-            $oldTotalCost = $member->total_cost;
-
             $member->update([
                 'joined_at' => $validated['joined_at'],
                 'status' => $validated['status'],
                 'notes' => $validated['notes'] ?? null,
-                'discount_amount' => $newDiscount,
-                'total_cost' => $newTotalCost,
             ]);
-
-            if (bccomp((string) $newTotalCost, (string) $oldTotalCost, 2) !== 0) {
-                $unpaidInstallments = $member->installments()
-                    ->where('status', '!=', 'paid')
-                    ->orderBy('installment_number')
-                    ->get();
-
-                $remainingToDistribute = round($newTotalCost - $paidAmount, 2);
-
-                if ($unpaidInstallments->isNotEmpty()) {
-                    $count = $unpaidInstallments->count();
-                    $each = round($remainingToDistribute / $count, 2);
-
-                    $unpaidInstallments->values()->each(function ($installment, $i) use ($each, $count, $remainingToDistribute) {
-                        $isLast = $i === $count - 1;
-                        $remaining = $isLast
-                            ? round($remainingToDistribute - ($each * ($count - 1)), 2)
-                            : $each;
-
-                        $installment->update([
-                            'due_amount' => $remaining + $installment->paid_amount,
-                        ]);
-                    });
-                }
-
-                // ✅ نعيد الحساب من الصفر عشان remaining_amount وstatus
-                // على كل قسط، وtotal_paid على العضو، يبقوا متطابقين مع
-                // due_amount الجديد وpayments الفعلية
-                $this->paymentService->recalculateMember($member->fresh());
-            }
-
-            DB::commit();
 
             return redirect()
                 ->route('dashboard.groups.members.show', [$group, $member])
                 ->with('success', __('dashboard.groups.members.member_updated_successfully'));
-        } catch (\Exception $e) {
-            DB::rollBack();
+        } catch (\Throwable $e) {
+            report($e);
 
             return back()
                 ->withInput()
-                ->with('error', __('dashboard.groups.members.update_failed') . ': ' . $e->getMessage());
+                ->with('error', __('dashboard.groups.members.update_failed'));
         }
     }
 

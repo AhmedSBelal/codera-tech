@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests\Dashboard\Groups\Members;
 
+use App\Enums\EnrollmentType;
 use App\Models\Group;
+use App\Services\EnrollmentPricingService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreGroupMemberRequest extends FormRequest
 {
@@ -31,8 +34,10 @@ class StoreGroupMemberRequest extends FormRequest
         return [
             'student_id' => 'required|exists:students,id',
             'joined_at' => 'required|date',
-            'installments_count' => 'required|integer|min:1|max:' . $maxInstallments,
+            'enrollment_type' => ['required', Rule::enum(EnrollmentType::class)],
+            'private_price'   => ['required_if:enrollment_type,private', 'nullable', 'numeric', 'min:0.01'],
             'manual_discount_amount' => 'nullable|numeric|min:0',
+            'installments_count' => 'required|integer|min:1|max:' . $maxInstallments,
             'notes' => 'nullable|string',
 
             // ✅ الأقساط مع الـ validation الكامل
@@ -182,52 +187,12 @@ class StoreGroupMemberRequest extends FormRequest
      */
     private function calculateTotalCost(Group $group): float
     {
-        $deliveryMode = $group->course->deliveryModes()
-            ->where('mode', $group->delivery_mode)
-            ->where('is_active', true)
-            ->first();
-
-        if (!$deliveryMode) {
-            return 0;
-        }
-
-        $basePrice = (float) $deliveryMode->price;
-        $now = now();
-
-        $isActive = function ($discount) use ($now) {
-            if (!$discount->is_active)
-                return false;
-            if ($discount->valid_from && $discount->valid_from->gt($now))
-                return false;
-            if ($discount->valid_to && $discount->valid_to->lt($now))
-                return false;
-            return true;
-        };
-
-        $autoDiscountTotal = 0.0;
-
-        foreach ($group->course->discounts->filter($isActive) as $discount) {
-            $autoDiscountTotal += $discount->type->value === 'percentage'
-                ? round($basePrice * $discount->value / 100, 2)
-                : (float) $discount->value;
-        }
-
-        foreach ($group->discounts->filter($isActive) as $discount) {
-            $autoDiscountTotal += $discount->type->value === 'percentage'
-                ? round($basePrice * $discount->value / 100, 2)
-                : (float) $discount->value;
-        }
-
-        $autoDiscountTotal = min($autoDiscountTotal, $basePrice);
-
-        $manualDiscount = min(
-            max(0, (float) ($this->input('manual_discount_amount', 0))),
-            $basePrice - $autoDiscountTotal
-        );
-
-        $totalDiscount = $autoDiscountTotal + $manualDiscount;
-
-        return max(0, $basePrice - $totalDiscount);
+        return app(EnrollmentPricingService::class)->calculate(
+            $group,
+            EnrollmentType::from($this->input('enrollment_type', 'group')),
+            (float) $this->input('manual_discount_amount', 0),
+            $this->filled('private_price') ? (float) $this->input('private_price') : null,
+        )['total_cost'];
     }
 
 }

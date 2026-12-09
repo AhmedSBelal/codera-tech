@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AttendanceStatus;
+use App\Enums\EnrollmentType;
 use App\Enums\GroupMemberStatus;
 use App\Enums\PaymentMethodType;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,6 +21,8 @@ class GroupMember extends Model
         'joined_at',
         'left_at',
         'status',
+        'enrollment_type',
+        'base_price',
         'discount_amount',
         'total_cost',
         'total_paid',
@@ -37,6 +40,8 @@ class GroupMember extends Model
         'last_payment_at' => 'datetime',
         'total_paid' => 'decimal:2',
         'status' => GroupMemberStatus::class,
+        'enrollment_type' => EnrollmentType::class,
+        'base_price' => 'decimal:2'
     ];
 
     // ✅ مسحت الـ Constants القديمة
@@ -78,6 +83,17 @@ class GroupMember extends Model
     }
 
     // ✅ Accessors محسّنة باستخدام الـ Enum
+
+    public function getIsPrivateAttribute(): bool
+    {
+        return $this->enrollment_type === EnrollmentType::Private;
+    }
+
+    public function scopePrivate(Builder $q): Builder
+    {
+        return $q->where('enrollment_type', EnrollmentType::Private);
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return $this->status->label();
@@ -103,7 +119,7 @@ class GroupMember extends Model
 
     public function getDurationInDaysAttribute()
     {
-        if (! $this->left_at) {
+        if (!$this->left_at) {
             return null;
         }
 
