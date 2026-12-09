@@ -194,3 +194,4 @@ const chart = new ApexCharts(document.querySelector("#chart-daily-revenue"), opt
 chart.render();
 </script>
 @endpush
+

@@ -262,6 +262,27 @@
         </li>
         @endcan
 
+         {{-- ═══════════════════════════════════════════════════
+            Reports Section (جديد)
+        ═══════════════════════════════════════════════════ --}}
+        <li class="nav-item my-2"></li>
+        <div class="nav-text text-uppercase text-muted fw-bold small px-3 mb-2">
+            {{ __('dashboard.sidebar.reports') }}
+        </div>
+
+        <!-- Wallet Transactions Report -->
+        {{-- استخدمت VIEW_STUDENTS كـ permission مؤقت، يمكنك تغييره لـ VIEW_WALLET_REPORT لو أنشأت واحد --}}
+        @can(App\Enums\Permission::VIEW_STUDENTS->value)
+        <li class="nav-item {{ request()->routeIs('dashboard.reports.wallet.*') ? 'active' : '' }}">
+          <a class="nav-link" href="{{ route('dashboard.reports.wallet.index') }}">
+            <span class="nav-link-icon d-md-none d-lg-inline-block">
+              <x-icon name="wallet" class="icon" />
+            </span>
+            <span class="nav-link-title">{{ __('dashboard.sidebar.wallet_report') }}</span>
+          </a>
+        </li>
+        @endcan
+
       </ul>
     </div>
   </div>

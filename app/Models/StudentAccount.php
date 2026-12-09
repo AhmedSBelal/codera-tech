@@ -139,35 +139,35 @@ class StudentAccount extends Model
         }
 
         return DB::transaction(function () use ($transaction) {
-            $this->lockForUpdate();
-
-            // ⚠️ التعديل الحاسم: منع الرصيد السالب عند عكس حركة إيداع (Credit)
-            if ($transaction->direction === 'credit' && $this->balance < $transaction->amount) {
-                throw new \RuntimeException('لا يمكن إلغاء هذه الحركة لأن الرصيد الحالي أقل من المبلغ المراد خصمه، مما سيسبب رصيداً سالباً.');
+            if ($transaction->status->value === 'reversed') {
+                throw new \RuntimeException('الحركة معكوسة بالفعل');
             }
 
-            $reversal = $this->transactions()->create([
-                'type' => 'reversal',
-                'direction' => $transaction->direction === 'credit' ? 'debit' : 'credit',
-                'amount' => $transaction->amount,
-                'status' => 'posted',
-                'notes' => 'عكس للحركة #' . $transaction->id,   
-                'reversal_of_id' => $transaction->id,
-                'posted_at' => now(),
-                'created_by' => auth()->id(),
-            ]);
+            return DB::transaction(function () use ($transaction) {
+                $account = static::whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+                $isCredit = $transaction->direction->value === 'credit';
 
-            // تحديث الحركة الأصلية
-            $transaction->update(['status' => 'reversed']);
+                if ($isCredit && $account->balance < $transaction->amount) {
+                    throw new \RuntimeException('لا يمكن إلغاء الحركة لأن الرصيد الحالي أقل من المبلغ.');
+                }
 
-            // تحديث الرصيد
-            if ($transaction->direction === 'credit') {
-                $this->decrement('balance', $transaction->amount);
-            } else {
-                $this->increment('balance', $transaction->amount);
-            }
+                $reversal = $account->transactions()->create([
+                    'type' => 'reversal',
+                    'direction' => $isCredit ? 'debit' : 'credit',
+                    'amount' => $transaction->amount,
+                    'status' => 'posted',
+                    'notes' => 'عكس للحركة #' . $transaction->id,
+                    'reversal_of_id' => $transaction->id,
+                    'posted_at' => now(),
+                    'created_by' => auth()->id(),
+                ]);
 
-            return $reversal;
+                $transaction->update(['status' => 'reversed']);
+                $isCredit ? $account->decrement('balance', $transaction->amount)
+                    : $account->increment('balance', $transaction->amount);
+
+                return $reversal;
+            });
         });
     }
 }

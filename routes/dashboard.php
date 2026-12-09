@@ -28,6 +28,7 @@ use App\Http\Controllers\Dashboard\StatisticsController;
 use App\Http\Controllers\Dashboard\StudentController;
 use App\Http\Controllers\Dashboard\StudentEvaluationController;
 use App\Http\Controllers\Dashboard\UserController;
+use App\Http\Controllers\Dashboard\WalletReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -344,6 +345,12 @@ Route::prefix('dashboard')
         //     Route::post('/{entity}/import', [ImportExportController::class, 'import'])->name('import');
         //     Route::get('/{entity}/template', [ImportExportController::class, 'template'])->name('template');
         // });
+
+        // temp
+        Route::prefix('reports')->name('reports.')->group(function () {
+            Route::get('wallet', [WalletReportController::class, 'index'])->name('wallet.index');
+            Route::post('wallet/deposit', [WalletReportController::class, 'quickDeposit'])->name('wallet.deposit');
+        });
     
     });
 
