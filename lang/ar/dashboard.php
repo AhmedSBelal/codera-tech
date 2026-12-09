@@ -3352,6 +3352,8 @@ return [
             'present' => 'حاضر',
             'absent' => 'غائب',
             'total' => 'الإجمالي',
+            'instructor_required_for_delivery' => 'لا يمكن تسليم المحاضرة قبل تحديد المدرّس.',
+            'lecture_cannot_be_delivered'      => 'لا يمكن تسليم هذه المحاضرة (مُسلَّمة أو ملغاة بالفعل).',
         ],
         'create' => [
             // Page Headers
@@ -3650,6 +3652,8 @@ return [
             'group_lectures_retrieved_successfully' => 'تم استرجاع محاضرات المجموعة بنجاح',
             'lecture_cancelled_successfully' => 'تم إلغاء المحاضرة بنجاح.',
             'lecture_cancellation_failed' => 'فشل إلغاء المحاضرة. يرجى المحاولة مرة أخرى.',
+            'lecture_has_records' => 'لا يمكن حذف المحاضرة لأن لها حضور أو تقييمات مسجّلة. يمكنك إلغاؤها بدلاً من ذلك.',
+            'only_scheduled_can_be_cancelled' => 'يمكن إلغاء المحاضرات المجدولة فقط.',
         ],
         'evaluations' => [
             'students' => [

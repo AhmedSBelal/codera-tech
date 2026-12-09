@@ -3345,6 +3345,8 @@ return [
             'present' => 'Present',
             'absent' => 'Absent',
             'total' => 'Total',
+            'instructor_required_for_delivery' => 'A lecture cannot be delivered before an instructor is assigned.',
+            'lecture_cannot_be_delivered'      => 'This lecture cannot be delivered (already delivered or cancelled).',
         ],
         'create' => [
             // Page Headers
@@ -3642,6 +3644,8 @@ return [
             'group_lectures_retrieved_successfully' => 'Group lectures retrieved successfully',
             'lecture_cancelled_successfully' => 'Lecture cancelled successfully.',
             'lecture_cancellation_failed' => 'Failed to cancel lecture. Please try again.',
+            'lecture_has_records' => 'This lecture cannot be deleted because it has attendance or evaluation records. You can cancel it instead.',
+            'only_scheduled_can_be_cancelled' => 'Only scheduled lectures can be cancelled.',
         ],
         'evaluations' => [
             'students' => [
