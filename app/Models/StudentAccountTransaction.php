@@ -27,6 +27,7 @@ class StudentAccountTransaction extends Model
         'posted_at',
         'reversal_of_id',
         'idempotency_key',
+        'receipt_image',
     ];
 
     protected $casts = [
@@ -39,6 +40,20 @@ class StudentAccountTransaction extends Model
 
     // ==================== Relationships ====================
 
+    public function getAllocationsAttribute()
+    {
+        return $this->payments->map(function ($p) {
+            $inst = $p->installment;
+            $group = $inst?->groupMember?->group;
+
+            return [
+                'installment_number' => $inst?->installment_number,
+                'group' => $group?->name ?? $group?->code,
+                'amount' => $p->amount,
+            ];
+        })->filter(fn($a) => $a['installment_number'] || $a['group'])->values();
+    }
+
     public function account(): BelongsTo
     {
         return $this->belongsTo(StudentAccount::class, 'student_account_id');
@@ -46,7 +61,8 @@ class StudentAccountTransaction extends Model
 
     public function student(): BelongsTo
     {
-        return $this->belongsTo(Student::class, 'student_id', 'student_id');
+        return $this->belongsTo(Student::class, 'student_id', 'id');
+        //                                                ↑ FK        ↑ Owner Key
     }
 
     public function creator(): BelongsTo
@@ -129,7 +145,7 @@ class StudentAccountTransaction extends Model
     {
         return $this->type === TransactionType::INSTALLMENT_PAYMENT;
     }
-    
+
     /**
      * توليد مفتاح idempotency تلقائياً لو مش موجود
      */

@@ -77,6 +77,10 @@ return new class extends Migration
             // مفيد للـ reconciliation مع البنك أو الـ payment gateway
             $table->string('reference_number')->nullable();
 
+        
+            $table->string('receipt_image')->nullable();
+
+
             // ملاحظات حرة — سبب الحركة، تفاصيل إضافية، تعليق الموظف
             $table->text('notes')->nullable();
 
