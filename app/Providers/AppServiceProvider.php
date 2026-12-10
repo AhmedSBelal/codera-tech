@@ -18,7 +18,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton('icons.sprite', function () {
+            $file = public_path('icons/sprite.svg');
+            return asset('icons/sprite.svg') . '?v=' . (is_file($file) ? filemtime($file) : 0);
+        });
     }
 
     /**
