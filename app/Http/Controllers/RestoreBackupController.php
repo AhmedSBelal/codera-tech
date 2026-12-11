@@ -19,11 +19,11 @@ class RestoreBackupController extends Controller
         try {
             $this->performRestore($path);
 
-            return back()->with('success', __('backups.restored'));
+            return back()->with('success', __('dashboard.backups.controller.restored'));
         } catch (\Throwable $e) {
             report($e);
 
-            return back()->with('error', __('backups.restore_failed'));
+            return back()->with('error', __('dashboard.backups.controller.restore_failed'));
         }
     }
 

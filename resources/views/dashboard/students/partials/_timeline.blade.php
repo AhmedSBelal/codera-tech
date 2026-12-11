@@ -2,7 +2,7 @@
 {{-- الاستخدام: @include('dashboard.students.partials._timeline', ['timeline' => $timeline]) --}}
 
 @if ($timeline->isEmpty())
-    <div class="text-muted">{{ __('dashboard.students.timeline.empty') }}</div>
+    <div class="text-muted">{{ __('dashboard.students.show.empty') }}</div>
 @else
     <div class="list-group list-group-flush">
         @foreach ($timeline as $event)

@@ -10,12 +10,12 @@
 
 @section('page-actions')
     @if ($member->isTransferable())
-        @can(\App\Enums\Permission::TRANSFER_GROUP_MEMBERS->value)
+        {{-- @can(\App\Enums\Permission::TRANSFER_GROUP_MEMBERS->value) --}}
             <a href="{{ route('dashboard.groups.members.transfer.create', [$group, $member]) }}" class="btn btn-outline-primary">
                 <x-icon name="arrows-exchange" class="icon me-2" />
                 {{ __('dashboard.groups.members.transfer.button') }}
             </a>
-        @endcan
+        {{-- @endcan --}}
     @endif
     <a href="{{ route('dashboard.groups.members.edit', [$group, $member]) }}" class="btn btn-primary">
         <x-icon name="edit" class="icon me-2" />

@@ -326,7 +326,7 @@
                     </li>
                     <li class="nav-item">
                         <a href="#tab-timeline" class="nav-link" data-bs-toggle="tab">
-                            <x-icon name="clock" class="icon me-1" />{{ __('dashboard.students.timeline.tab') }}
+                            <x-icon name="clock" class="icon me-1" />{{ __('dashboard.students.show.timeline') }}
                         </a>
                     </li>
                 </ul>

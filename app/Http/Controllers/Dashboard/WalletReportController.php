@@ -103,8 +103,8 @@ class WalletReportController extends Controller
             $query->whereDate('created_at', '<=', $validated['date_to']);
         }
 
-        $perPage = (int) $request->get('per_page', 25);
-        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 25;
+        $perPage = (int) $request->get('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
 
         $transactions = $query->orderByDesc('created_at')
             ->orderByDesc('id')

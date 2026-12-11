@@ -1,4 +1,4 @@
-<!-- resources/views/dashboard/groups/members/transfer.blade.php -->
+ <!-- resources/views/dashboard/groups/members/transfer.blade.php -->
 @extends('layouts.app')
 
 @php
@@ -120,14 +120,14 @@
                                 <span class="form-check-label">{{ __($t . 'keep_price') }}</span>
                                 <span class="form-check-description">{{ __($t . 'keep_price_hint') }}</span>
                             </label>
-                            <label class="form-check">
+                            {{-- <label class="form-check">
                                 <input class="form-check-input" type="radio" name="pricing_mode" value="reprice"
                                     @checked(old('pricing_mode') === 'reprice') @disabled(! $canReprice)>
                                 <span class="form-check-label">{{ __($t . 'reprice') }}</span>
                                 <span class="form-check-description">
                                     {{ $canReprice ? __($t . 'reprice_hint') : __($t . 'reprice_no_permission') }}
                                 </span>
-                            </label>
+                            </label> --}}
                         </div>
 
                         @if ($canReprice)
@@ -257,11 +257,10 @@
     </form>
 @endsection
 
-{{-- ⚠️ غيّر اسم الـ stack لو الـ layout عندك بيستخدم اسم تاني (js مثلاً) --}}
-@push('scripts')
+
+@push('js')
     <script>
         (() => {
-            // النصوص كلها من Blade كـ JSON (مفيش @json جوه علامات تنصيص)
             const T = @json(trans('dashboard.groups.members.transfer.js'));
             const OLD_SCHEDULE = @json(old('schedule', []));
 
