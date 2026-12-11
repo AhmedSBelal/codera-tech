@@ -3,11 +3,16 @@
 namespace App\Models;
 
 use App\Enums\InstallmentStatus;
-use App\Models\InstallmentPayment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * المعادلة الثابتة للقسط:
+ *   remaining_amount = due_amount − paid_amount − transferred_amount
+ */
 class Installment extends Model
 {
     use HasFactory;
@@ -18,6 +23,8 @@ class Installment extends Model
         'due_amount',
         'paid_amount',
         'remaining_amount',
+        'transferred_amount',
+        'transferred_from_installment_id',
         'due_on_lecture_number',
         'status',
         'paid_at',
@@ -28,12 +35,27 @@ class Installment extends Model
         'due_amount' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'remaining_amount' => 'decimal:2',
+        'transferred_amount' => 'decimal:2',
         'paid_at' => 'datetime',
         'status' => InstallmentStatus::class,
         'due_date' => 'date',
     ];
 
-    // relationships
+    protected static function booted()
+    {
+        static::creating(function ($installment) {
+            if (is_null($installment->remaining_amount)) {
+                $installment->remaining_amount = max(
+                    0,
+                    (float) $installment->due_amount
+                        - (float) ($installment->paid_amount ?? 0)
+                        - (float) ($installment->transferred_amount ?? 0)
+                );
+            }
+        });
+    }
+
+    // ==================== Relationships ====================
 
     public function groupMember()
     {
@@ -45,38 +67,47 @@ class Installment extends Model
         return $this->hasMany(Payment::class, 'installment_id');
     }
 
-    public function isPaid(): bool
-    {
-        return $this->status === InstallmentStatus::PAID;
-    }
-
     public function reminders()
     {
         return $this->hasMany(Reminder::class);
     }
 
-    // public function getDueDateAttribute()
-    // {
-    //     if (!$this->due_on_lecture_number) {
-    //         return null;
-    //     }
+    /** القسط القديم اللي القسط ده اتولد منه بعد نقل */
+    public function transferredFrom(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'transferred_from_installment_id');
+    }
 
-    //     $group = $this->groupMember?->group;  // ✅ Null-safe
+    /** القسط الجديد اللي اتولد من القسط ده بعد نقل */
+    public function transferredTo(): HasOne
+    {
+        return $this->hasOne(self::class, 'transferred_from_installment_id');
+    }
 
-    //     if (!$group) {
-    //         return null;
-    //     }
+    // ==================== State helpers ====================
 
-    //     $lecture = $group->lectures()
-    //         ->where('lecture_number', $this->due_on_lecture_number)
-    //         ->first();
+    public function isPaid(): bool
+    {
+        return $this->status === InstallmentStatus::PAID;
+    }
 
-    //     return $lecture?->date;  // ✅ Null-safe
-    // }
+    public function isTransferred(): bool
+    {
+        return $this->status === InstallmentStatus::TRANSFERRED;
+    }
 
-    /**
-     * نسبة السداد (تستخدم في الـ View modal / progress bar).
-     */
+    /** عليه فلوس مطلوبة لسه؟ */
+    public function isOpen(): bool
+    {
+        return in_array($this->status?->value, InstallmentStatus::openValues(), true)
+            && (float) $this->remaining_amount > 0;
+    }
+
+    public function getGroupAttribute()
+    {
+        return $this->groupMember?->group;
+    }
+
     public function getPaymentPercentageAttribute(): float
     {
         if ((float) $this->due_amount <= 0) {
@@ -86,49 +117,45 @@ class Installment extends Model
         return round(((float) $this->paid_amount / (float) $this->due_amount) * 100, 1);
     }
 
+    // ==================== Legacy ====================
+
+    /**
+     * @deprecated استخدم PaymentService::payInstallmentFromWallet() — الدالة دي
+     * ما بتسجلش Payment ولا حركة محفظة، وبتكسر التطابق مع الـ ledger.
+     */
     public function registerPayment(float $amount): void
     {
+        if ($this->isTransferred()) {
+            throw new \DomainException(__('dashboard.groups.members.transfer.errors.installment_transferred'));
+        }
+
         $this->paid_amount = (float) $this->paid_amount + $amount;
         $this->updatePaymentStatus();
     }
 
-    protected static function booted()
-    {
-        static::creating(function ($installment) {
-            if (is_null($installment->remaining_amount)) {
-                $installment->remaining_amount = $installment->due_amount;
-            }
-        });
-    }
-
     /**
-     * تحديث حالة القسط بناءً على المبلغ المدفوع.
-     * تم توحيد القيم مع InstallmentStatus Enum (partially_paid بدل partial).
+     * @deprecated استخدم PaymentService::recalculateInstallment().
      */
     public function updatePaymentStatus(): void
     {
-        if ($this->paid_amount >= $this->due_amount) {
+        $due = (float) $this->due_amount;
+        $paid = (float) $this->paid_amount;
+        $transferred = (float) $this->transferred_amount;
+        $remaining = max(0, round($due - $paid - $transferred, 2));
+
+        $this->remaining_amount = $remaining;
+
+        if ($transferred > 0 && $remaining <= 0) {
+            $this->status = InstallmentStatus::TRANSFERRED->value;
+        } elseif ($remaining <= 0) {
             $this->status = InstallmentStatus::PAID->value;
             $this->paid_at = $this->paid_at ?? now();
-            $this->remaining_amount = 0;
-        } elseif ($this->paid_amount > 0) {
+        } elseif ($paid > 0) {
             $this->status = InstallmentStatus::PartiallyPaid->value;
-            $this->remaining_amount = $this->due_amount - $this->paid_amount;
         } else {
             $this->status = InstallmentStatus::PENDING->value;
-            $this->remaining_amount = $this->due_amount;
         }
 
         $this->save();
     }
-
-        /**
-     * الحصول على الجروب المرتبط بالقسط (عن طريق الـ GroupMember)
-     * بيسمح باستخدام $installment->group
-     */
-    public function getGroupAttribute()
-    {
-        return $this->groupMember?->group;
-    }
-
 }

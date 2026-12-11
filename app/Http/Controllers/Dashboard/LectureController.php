@@ -289,7 +289,7 @@ class LectureController extends Controller
 
                     // 1. التحقق من عدم تجاوز الحد الأقصى
                     if ($value > $maxLectures) {
-                        return $fail(__('dashboard.lectures.validation.exceeds_course_lectures_count', ['max' => $maxLectures]));
+                        return $fail(__('dashboard.lectures.controller.exceeds_course_lectures_count', ['max' => $maxLectures]));
                     }
 
                     // 2. التحقق من عدم تكرار الرقم (مع استثناء المحاضرة الحالية)
@@ -300,7 +300,7 @@ class LectureController extends Controller
                         ->first();
 
                     if ($existingLecture && $existingLecture->status !== \App\Enums\LectureStatus::Cancelled) {
-                        return $fail(__('dashboard.lectures.validation.lecture_number_already_used'));
+                        return $fail(__('dashboard.lectures.controller.lecture_number_already_used'));
                     }
                 },
             ],

@@ -17,13 +17,15 @@ use Illuminate\Support\Facades\Cache;
 
 class InstallmentController extends Controller
 {
-    public function __construct(protected PaymentService $paymentService) {}
+    public function __construct(protected PaymentService $paymentService)
+    {
+    }
 
     public static function middleware(): array
     {
         return [
-            new Middleware('can:'.Permission::VIEW_INSTALLMENTS->value, only: ['index', 'overdue', 'getOverdueInstallments']),
-            new Middleware('can:'.Permission::EDIT_INSTALLMENTS->value, only: ['addPayment', 'markAsOverdue', 'sendReminder']),
+            new Middleware('can:' . Permission::VIEW_INSTALLMENTS->value, only: ['index', 'overdue', 'getOverdueInstallments']),
+            new Middleware('can:' . Permission::EDIT_INSTALLMENTS->value, only: ['addPayment', 'markAsOverdue', 'sendReminder']),
         ];
     }
 
@@ -48,9 +50,11 @@ class InstallmentController extends Controller
                     ->on('lectures.lecture_number', '=', 'installments.due_on_lecture_number');
             })
             // ✅ Status Filter
-            ->when($request->status, function ($query, $status) {
-                return $query->where('installments.status', $status);
-            })
+            ->when(
+                $request->status,
+                fn($query, $status) => $query->where('installments.status', $status),
+                fn($query) => $query->where('installments.status', '!=', InstallmentStatus::TRANSFERRED->value)
+            )
             // ✅ Group Filter
             ->when($request->group_id, function ($query, $groupId) {
                 return $query->where('group_members.group_id', $groupId);
@@ -76,20 +80,19 @@ class InstallmentController extends Controller
         $groups = Group::all();
 
         // ═══ Stats ═══
-        $totalInstallments = Installment::count();
-        $paidCount = Installment::where('status', InstallmentStatus::PAID->value)->count();
-        $overdueCount = Installment::where('status', InstallmentStatus::OVERDUE->value)->count();
+        $base = Installment::where('status', '!=', InstallmentStatus::TRANSFERRED->value);
 
-        $paymentRate = $totalInstallments > 0
-            ? round(($paidCount / $totalInstallments) * 100, 1)
-            : 0;
+        $totalInstallments = (clone $base)->count();
+        $paidCount = (clone $base)->where('status', InstallmentStatus::PAID->value)->count();
+        $overdueCount = (clone $base)->where('status', InstallmentStatus::OVERDUE->value)->count();
 
         $stats = [
             'total' => $totalInstallments,
             'paid' => $paidCount,
             'overdue' => $overdueCount,
-            'payment_rate' => $paymentRate,
-            'total_due' => (float) Installment::sum('due_amount'),
+            'payment_rate' => $totalInstallments > 0 ? round(($paidCount / $totalInstallments) * 100, 1) : 0,
+            // due − transferred عشان القسط المنقول ما يتعدّش مرتين (مرة هنا ومرة في الجروب الجديد)
+            'total_due' => (float) Installment::sum(\DB::raw('due_amount - transferred_amount')),
             'total_collected' => (float) Installment::sum('paid_amount'),
             'total_outstanding' => (float) Installment::sum('remaining_amount'),
         ];
@@ -109,7 +112,14 @@ class InstallmentController extends Controller
             ], 422);
         }
 
-         // جلب المحفظة لعمل الـ Validation
+        if ($installment->isTransferred()) {
+            return response()->json([
+                'success' => false,
+                'message' => __('dashboard.groups.members.transfer.errors.installment_transferred'),
+            ], 422);
+        }
+
+        // جلب المحفظة لعمل الـ Validation
         $account = $installment->groupMember->student->account;
         $walletBalance = $account ? $account->balance : 0;
 
@@ -147,71 +157,80 @@ class InstallmentController extends Controller
         }
     }
 
-        public function update(Request $request, Installment $installment): JsonResponse
-        {
-            $group = $installment->group;
+    public function update(Request $request, Installment $installment): JsonResponse
+    {
+        $group = $installment->group;
 
-            // عدد محاضرات الكورس اللي بيتشرح في الجروب
-            $maxLectures = $group->course->lectures_count;
+        // عدد محاضرات الكورس اللي بيتشرح في الجروب
+        $maxLectures = $group->course->lectures_count;
 
-
-            $request->validate([
-                'due_on_lecture_number' => [
-                    'nullable',
-                    'integer',
-                    'min:1',
-                    $maxLectures > 0 ? 'max:' . $maxLectures : 'prohibited',
-                ],
-            ], [
-                'due_on_lecture_number.min'        => 'رقم المحاضرة لازم يكون 1 أو أكبر',
-                'due_on_lecture_number.max'        => "رقم المحاضرة لا يمكن أن يتجاوز عدد محاضرات الكورس ({$maxLectures})",
-                'due_on_lecture_number.prohibited' => 'لا توجد محاضرات لهذا الكورس',
-                'due_on_lecture_number.integer'    => 'رقم المحاضرة لازم يكون رقم صحيح',
-            ]);
-
-            $lectureNumber = $request->filled('due_on_lecture_number')
-                ? (int) $request->due_on_lecture_number
-                : null;
-
-            // تاريخ الاستحقاق ييجي من تاريخ المحاضرة، ولو مش موجود يبقى null
-            $dueDate = null;
-            if ($lectureNumber && $group) {
-                $lecture = $group->lectures()
-                    ->where('lecture_number', $lectureNumber)   // ← عدّل اسم العمود
-                    ->first();
-
-                $dueDate = $lecture?->date;                     // ← عدّل اسم عمود التاريخ
-            }
-
-            $installment->update([
-                'due_on_lecture_number' => $lectureNumber,
-                'due_date'              => $dueDate,
-            ]);
-
+        if ($installment->isTransferred() || !in_array($installment->status->value, InstallmentStatus::openValues(), true)) {
             return response()->json([
-                'success' => true,
-                'message' => __('dashboard.installment.controller.installment_updated_successfully'),
-            ]);
+                'success' => false,
+                'message' => __('dashboard.groups.members.transfer.errors.installment_transferred'),
+            ], 422);
         }
 
 
-        public function reversePaymentApi(Installment $installment, int $paymentId)
-{
-    try {
-        $payment = $installment->payments()->findOrFail($paymentId);
-        $this->paymentService->reversePayment($payment);
+        $request->validate([
+            'due_on_lecture_number' => [
+                'nullable',
+                'integer',
+                'min:1',
+                $maxLectures > 0 ? 'max:' . $maxLectures : 'prohibited',
+            ],
+        ], [
+            'due_on_lecture_number.min' => 'رقم المحاضرة لازم يكون 1 أو أكبر',
+            'due_on_lecture_number.max' => "رقم المحاضرة لا يمكن أن يتجاوز عدد محاضرات الكورس ({$maxLectures})",
+            'due_on_lecture_number.prohibited' => 'لا توجد محاضرات لهذا الكورس',
+            'due_on_lecture_number.integer' => 'رقم المحاضرة لازم يكون رقم صحيح',
+        ]);
+
+        $lectureNumber = $request->filled('due_on_lecture_number')
+            ? (int) $request->due_on_lecture_number
+            : null;
+
+        // تاريخ الاستحقاق ييجي من تاريخ المحاضرة، ولو مش موجود يبقى null
+        $dueDate = null;
+        if ($lectureNumber && $group) {
+            $lecture = $group->lectures()
+                ->where('lecture_number', $lectureNumber)   // ← عدّل اسم العمود
+                ->first();
+
+            $dueDate = $lecture?->date;                     // ← عدّل اسم عمود التاريخ
+        }
+
+        $installment->update([
+            'due_on_lecture_number' => $lectureNumber,
+            'due_date' => $dueDate,
+        ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'تم إلغاء الدفعة بنجاح وإرجاع المبلغ للمحفظة.'
+            'message' => __('dashboard.installment.controller.installment_updated_successfully'),
         ]);
-    } catch (\Exception $e) {
-        return response()->json([
-            'success' => false,
-            'message' => 'الدفعة غير موجودة أو تم إلغاؤها مسبقاً.'
-        ], 404);
     }
-}
+
+
+    public function reversePaymentApi(Installment $installment, int $paymentId)
+    {
+        try {
+            $payment = $installment->payments()->findOrFail($paymentId);
+            $this->paymentService->reversePayment($payment);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'تم إلغاء الدفعة بنجاح وإرجاع المبلغ للمحفظة.'
+            ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json(['success' => false, 'message' => 'الدفعة غير موجودة.'], 404);
+        } catch (\DomainException $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['success' => false, 'message' => 'حصل خطأ أثناء إلغاء الدفعة.'], 500);
+        }
+    }
 
     public function getOverdueInstallments(): JsonResponse
     {
@@ -228,8 +247,9 @@ class InstallmentController extends Controller
         $groups = Group::with('lectures')->get();
 
         foreach ($groups as $group) {
-            $currentLectureNumber = $group->lectures()->where('status', 'completed')->count();
-
+            $currentLectureNumber = (int) $group->lectures()
+                ->where('status', \App\Enums\LectureStatus::Delivered->value)
+                ->max('lecture_number');
             Installment::whereHas('groupMember', function ($query) use ($group) {
                 $query->where('group_id', $group->id);
             })

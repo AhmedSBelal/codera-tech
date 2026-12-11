@@ -145,7 +145,7 @@
     </svg>
   </a>
   <form
-    class="offcanvas offcanvas-start offcanvas-narrow"
+    class="offcanvas offcanvas-end offcanvas-narrow"
     tabindex="-1"
     id="offcanvasSettings"
     role="dialog"

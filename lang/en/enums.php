@@ -37,6 +37,7 @@ return [
         'completed' => 'Completed',
         'suspended' => 'Suspended',
         'pending' => 'Pending',
+        'transferred' => 'Transferred'
     ],
     'group-status' => [
         'active' => 'Active',
@@ -68,6 +69,7 @@ return [
         'paid' => 'مدفوع',
         'overdue' => 'متأخر',
         'partially_paid' => 'مدفوع جزئياً',
+        'transferred' => 'Transferred'
     ],
     'delivery-modes' => [
         'hybrid' => 'Hybrid',

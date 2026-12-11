@@ -9,6 +9,14 @@
 @endsection
 
 @section('page-actions')
+    @if ($member->isTransferable())
+        {{-- @can(\App\Enums\Permission::TRANSFER_GROUP_MEMBERS->value) --}}
+            <a href="{{ route('dashboard.groups.members.transfer.create', [$group, $member]) }}" class="btn btn-outline-primary">
+                <x-icon name="arrows-exchange" class="icon me-2" />
+                {{ __('dashboard.groups.members.transfer.button') }}
+            </a>
+        {{-- @endcan --}}
+    @endif
     <a href="{{ route('dashboard.groups.members.edit', [$group, $member]) }}" class="btn btn-primary">
         <x-icon name="edit" class="icon me-2" />
         {{ __('dashboard.groups.members.edit.edit') }}
@@ -23,9 +31,37 @@
 @section('content')
     <div class="row row-deck row-cards">
 
+        @if ($member->transferOut)
+            <div class="col-12">
+                <div class="alert alert-info mb-0">
+                    {{ __('dashboard.groups.members.transfer.transferred_out', [
+                        'group' => $member->transferOut->toGroup?->code,
+                        'date' => $member->transferOut->transferred_at->format('Y-m-d'),
+                        'amount' => number_format($member->transferOut->remaining_transferred, 2),
+                    ]) }}
+                    <a href="{{ route('dashboard.groups.members.show', [$member->transferOut->to_group_id, $member->transferOut->to_group_member_id]) }}"
+                        class="alert-link ms-1">{{ __('dashboard.groups.members.transfer.open_new_membership') }}</a>
+                </div>
+            </div>
+        @endif
+
+        @if ($member->transferIn)
+            <div class="col-12">
+                <div class="alert alert-info mb-0">
+                    {{ __('dashboard.groups.members.transfer.transferred_in', [
+                        'group' => $member->transferIn->fromGroup?->code,
+                        'credit' => number_format($member->carried_credit, 2),
+                        'price' => number_format($member->original_price, 2),
+                    ]) }}
+                    <a href="{{ route('dashboard.groups.members.show', [$member->transferIn->from_group_id, $member->transferIn->from_group_member_id]) }}"
+                        class="alert-link ms-1">{{ __('dashboard.groups.members.transfer.open_old_membership') }}</a>
+                </div>
+            </div>
+        @endif
+
         <!-- ─────────────────────────────────────────────
-             Summary strip
-        ───────────────────────────────────────────── -->
+                                     Summary strip
+                                ───────────────────────────────────────────── -->
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
@@ -45,6 +81,7 @@
                                         'completed' => 'bg-teal-lt text-teal',
                                         'suspended' => 'bg-warning-lt text-warning',
                                         'pending' => 'bg-primary-lt text-primary',
+                                        'transferred' => 'bg-purple-lt text-purple',
                                         'inactive' => 'bg-secondary-lt text-secondary',
                                     ];
                                     $statusValue = $member->status->value ?? $member->status;
@@ -83,8 +120,8 @@
         </div>
 
         <!-- ─────────────────────────────────────────────
-             Quick stat cards
-        ───────────────────────────────────────────── -->
+                                     Quick stat cards
+                                ───────────────────────────────────────────── -->
         <div class="col-sm-6 col-lg-3">
             <div class="card">
                 <div class="card-body">
@@ -92,8 +129,14 @@
                         <div class="flex-grow-1">
                             <div class="text-truncate text-muted small">{{ __('dashboard.groups.members.total_cost') }}
                             </div>
-                            <div class="h1 mb-0">{{ number_format($member->total_cost, 2) }} <small
+                            <div class="h1 mb-0">{{ number_format($member->effective_cost, 2) }} <small
                                     class="text-muted fs-6">EGP</small></div>
+                            @if ((float) $member->transferred_out_amount > 0)
+                                <div class="text-purple small mt-1">
+                                    {{ __('dashboard.groups.members.transfer.sum.old_remaining') }}:
+                                    {{ number_format($member->transferred_out_amount, 2) }}
+                                </div>
+                            @endif
                             @if ($member->discount_amount > 0)
                                 <div class="text-danger small mt-1">
                                     <x-icon name="discount" class="icon icon-sm me-1" />
@@ -179,8 +222,8 @@
         </div>
 
         <!-- ─────────────────────────────────────────────
-             Tabs
-        ───────────────────────────────────────────── -->
+                                     Tabs
+                                ───────────────────────────────────────────── -->
         <div class="col-12">
             <div class="card">
                 <div class="card-header">
@@ -245,7 +288,7 @@
                                         <div class="list-group-item">
                                             <div class="text-muted small">
                                                 {{ __('dashboard.groups.members.payment_method') }}</div>
-                                            {{ $member->payment_method === 'full' ? __('dashboard.groups.members.full_payment') : __('dashboard.groups.members.installments') }}
+                                            {{ $member->payment_method === \App\Enums\PaymentMethodType::FULL ? __('dashboard.groups.members.full_payment') : __('dashboard.groups.members.installments') }}
                                         </div>
                                         @if ($member->left_at)
                                             <div class="list-group-item">
@@ -302,7 +345,7 @@
                                             <div class="list-group-item">
                                                 <div class="text-muted small">
                                                     {{ __('dashboard.groups.members.instructor') }}</div>
-                                                {{ $group->assignedInstructor->name ?? '-' }}
+                                                {{ $group->instructor->name ?? '-' }}
                                             </div>
                                         @endif
                                     </div>
@@ -325,7 +368,11 @@
                                 @foreach ($member->installments as $installment)
                                     @php
                                         $isOverdue =
-                                            $installment->status->value !== 'paid' &&
+                                            in_array(
+                                                $installment->status->value,
+                                                \App\Enums\InstallmentStatus::openValues(),
+                                                true,
+                                            ) &&
                                             $installment->due_date &&
                                             $installment->due_date->isPast();
                                         $statusColors = [
@@ -333,12 +380,14 @@
                                             'pending' => 'bg-warning-lt text-warning',
                                             'overdue' => 'bg-danger-lt text-danger',
                                             'partially_paid' => 'bg-info-lt text-info',
+                                            'transferred' => 'bg-purple-lt text-purple',
                                         ];
                                         $statusIcons = [
                                             'paid' => 'check',
                                             'pending' => 'clock',
                                             'overdue' => 'alert-triangle',
                                             'partially_paid' => 'progress',
+                                            'transferred' => 'arrows-exchange',
                                         ];
                                         $instStatus = $installment->status->value;
                                         $displayStatus = $isOverdue ? 'overdue' : $instStatus;
@@ -391,9 +440,16 @@
                                 </x-slot:emptyAction>
 
                                 @foreach ($member->payments as $payment)
-                                    <tr>
+                                    <tr @class(['text-muted' => $payment->status === 'reversed'])>
                                         <td>{{ \Carbon\Carbon::parse($payment->payment_date)->format('Y-m-d') }}</td>
-                                        <td class="text-success fw-bold">{{ number_format($payment->amount, 2) }}</td>
+                                        <td
+                                            class="{{ $payment->status === 'reversed' ? 'text-decoration-line-through' : 'text-success fw-bold' }}">
+                                            {{ number_format($payment->amount, 2) }}
+                                            @if ($payment->status === 'reversed')
+                                                <span
+                                                    class="badge bg-secondary-lt text-secondary ms-1">{{ __('dashboard.students.timeline.reversed') }}</span>
+                                            @endif
+                                        </td>
                                         <td>
                                             @php
                                                 $paymentMethodLabels = [
@@ -590,7 +646,7 @@
                                         'mode',
                                         $group->delivery_mode,
                                     );
-                                    $basePrice = $deliveryMode->price ?? 0;
+                                    $basePrice = (float) ($member->base_price ?? ($deliveryMode->price ?? 0));
                                     $discountPercentage =
                                         $basePrice > 0 ? round(($member->discount_amount / $basePrice) * 100, 1) : 0;
                                 @endphp
@@ -613,7 +669,7 @@
                                                 <div class="text-muted small">
                                                     {{ __('dashboard.groups.members.edit.final_price') }}</div>
                                                 <div class="fw-bold text-primary">
-                                                    {{ number_format($member->total_cost, 2) }} EGP
+                                                    {{ number_format($member->effective_cost, 2) }} EGP
                                                 </div>
                                             </div>
                                         </div>

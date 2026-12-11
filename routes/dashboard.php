@@ -9,6 +9,7 @@ use App\Http\Controllers\Dashboard\EmailTemplateController;
 use App\Http\Controllers\Dashboard\ExpenseController;
 use App\Http\Controllers\Dashboard\GroupController;
 use App\Http\Controllers\Dashboard\GroupMemberController;
+use App\Http\Controllers\Dashboard\GroupMemberTransferController;
 use App\Http\Controllers\Dashboard\GroupScheduleController;
 use App\Http\Controllers\Dashboard\InstallmentController;
 use App\Http\Controllers\Dashboard\InstructorEvaluationController;
@@ -178,6 +179,12 @@ Route::prefix('dashboard')
             Route::resource('members', GroupMemberController::class);
             Route::post('members/{member}/toggle-status', [GroupMemberController::class, 'toggleStatus'])
                 ->name('members.toggle-status');
+            Route::get('members/{member}/transfer', [GroupMemberTransferController::class, 'create'])
+                ->name('members.transfer.create');
+            Route::post('members/{member}/transfer/preview', [GroupMemberTransferController::class, 'preview'])
+                ->name('members.transfer.preview');
+            Route::post('members/{member}/transfer', [GroupMemberTransferController::class, 'store'])
+                ->name('members.transfer.store');
         });
 
         // SUGGESTION: Moved API route here for better organization.
@@ -345,13 +352,13 @@ Route::prefix('dashboard')
         //     Route::post('/{entity}/import', [ImportExportController::class, 'import'])->name('import');
         //     Route::get('/{entity}/template', [ImportExportController::class, 'template'])->name('template');
         // });
-
+    
         // temp
         Route::prefix('reports')->name('reports.')->group(function () {
             Route::get('wallet', [WalletReportController::class, 'index'])->name('wallet.index');
             Route::post('wallet/deposit', [WalletReportController::class, 'quickDeposit'])->name('wallet.deposit');
         });
-    
+
     });
 
 // برّه أي middleware group بتاع auth
