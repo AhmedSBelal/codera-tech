@@ -324,6 +324,11 @@
                             {{ __('dashboard.students.show.lectures') }}
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="#tab-timeline" class="nav-link" data-bs-toggle="tab">
+                            <x-icon name="clock" class="icon me-1" />{{ __('dashboard.students.timeline.tab') }}
+                        </a>
+                    </li>
                 </ul>
             </div>
             <div class="card-body">
@@ -746,6 +751,12 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+
+                    <!-- ── Tab 4: TimeLine ────────────────────────── -->
+                    <div class="tab-pane" id="tab-timeline">
+                        @include('dashboard.students.partials._timeline', ['timeline' => $timeline])
                     </div>
 
                 </div>

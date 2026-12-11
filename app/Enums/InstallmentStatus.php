@@ -8,31 +8,26 @@ enum InstallmentStatus: string
     case PAID = 'paid';
     case OVERDUE = 'overdue';
     case PartiallyPaid = 'partially_paid';
+    case TRANSFERRED = 'transferred';
 
-    /**
-     * جميع القيم كـ array
-     */
     public static function values(): array
     {
         return array_column(self::cases(), 'value');
     }
 
     /**
-     * الترجمة لكل حالة
+     * الحالات اللي القسط فيها لسه عليه فلوس مطلوبة.
      */
-    public function label(): string
+    public static function openValues(): array
     {
-        return match ($this) {
-            self::PENDING => __('enums.installment-statuses.pending'),
-            self::PAID => __('enums.installment-statuses.paid'),
-            self::OVERDUE => __('enums.installment-statuses.overdue'),
-            self::PartiallyPaid => __('enums.installment-statuses.partially_paid'),
-        };
+        return [self::PENDING->value, self::OVERDUE->value, self::PartiallyPaid->value];
     }
 
-    /**
-     * اللون لكل حالة
-     */
+    public function label(): string
+    {
+        return __('enums.installment-statuses.' . $this->value);
+    }
+
     public function color(): string
     {
         return match ($this) {
@@ -40,12 +35,10 @@ enum InstallmentStatus: string
             self::PAID => 'success',
             self::OVERDUE => 'danger',
             self::PartiallyPaid => 'info',
+            self::TRANSFERRED => 'purple',
         };
     }
 
-    /**
-     * الأيقونة لكل حالة
-     */
     public function icon(): string
     {
         return match ($this) {
@@ -53,17 +46,15 @@ enum InstallmentStatus: string
             self::PAID => 'check',
             self::OVERDUE => 'alert-triangle',
             self::PartiallyPaid => 'progress',
+            self::TRANSFERRED => 'arrows-exchange',
         };
     }
 
-    /**
-     * Badge HTML جاهز للاستخدام في الـ Blade
-     */
     public function badge(): string
     {
-        return '<span class="badge bg-'.$this->color().'-lt text-'.$this->color().'">'.
-               '<i class="ti ti-'.$this->icon().' me-1"></i>'.
-               $this->label().
-               '</span>';
+        return '<span class="badge bg-' . $this->color() . '-lt text-' . $this->color() . '">' .
+            '<i class="ti ti-' . $this->icon() . ' me-1"></i>' .
+            e($this->label()) .
+            '</span>';
     }
 }

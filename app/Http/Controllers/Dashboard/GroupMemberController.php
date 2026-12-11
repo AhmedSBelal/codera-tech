@@ -14,6 +14,7 @@ use App\Models\GroupMember;
 use App\Models\Installment;
 use App\Models\Payment;
 use App\Services\EnrollmentPricingService;
+use App\Services\GroupFinancialStatsService;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\Middleware;
@@ -25,6 +26,7 @@ class GroupMemberController extends Controller
     public function __construct(
         protected PaymentService $paymentService,
         protected EnrollmentPricingService $pricingService,
+        protected GroupFinancialStatsService $statsService,
     ) {
     }
 
@@ -70,28 +72,16 @@ class GroupMemberController extends Controller
         // (SUM(payments) وليس total_paid) عشان الفلتر والإحصائيات دايمًا
         // متفقين مع بعض.
         if ($request->filled('payment_status')) {
-            switch ($request->payment_status) {
-                case 'paid':
-                    $query->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)');
-                    break;
-                case 'partial':
-                    $query->whereRaw('total_cost > (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
-                        ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id) > 0');
-                    break;
-                case 'unpaid':
-                    $query->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id) = 0');
-                    break;
+            if ($request->filled('payment_status')) {
+                $query->wherePaymentStatus($request->payment_status);
             }
         }
 
         if ($request->filled('has_overdue') && $request->has_overdue === '1') {
-            $query->whereExists(function ($subquery) {
-                $subquery->select(DB::raw(1))
-                    ->from('installments')
-                    ->whereColumn('installments.group_member_id', 'group_members.id')
-                    ->where('installments.status', '!=', 'paid')
-                    ->where('installments.due_date', '<', now());
-            });
+            $query->whereHas('installments', fn($q) => $q
+                ->whereIn('status', \App\Enums\InstallmentStatus::openValues())
+                ->where('remaining_amount', '>', 0)
+                ->whereDate('due_date', '<', today()));
         }
 
         if ($request->filled('search')) {
@@ -122,7 +112,7 @@ class GroupMemberController extends Controller
         $members = $query->paginate($request->get('per_page', 10))
             ->withQueryString();
 
-        $stats = $this->calculateFinancialStats($group);
+        $stats = $this->statsService->forGroup($group);
 
         if ($request->expectsJson() || $request->wantsJson()) {
             return response()->json([
@@ -143,59 +133,59 @@ class GroupMemberController extends Controller
      * حساب الإحصائيات المالية للجروب - كل الأرقام هنا مبنية على
      * SUM(payments) مباشرة، مفيش أي اعتماد على total_paid.
      */
-    private function calculateFinancialStats(Group $group): array
-    {
-        $totalExpected = GroupMember::where('group_id', $group->id)
-            ->where('status', 'active')
-            ->sum('total_cost');
+    // private function calculateFinancialStats(Group $group): array
+    // {
+    //     $totalExpected = GroupMember::where('group_id', $group->id)
+    //         ->where('status', 'active')
+    //         ->sum('total_cost');
 
-        $totalPaid = Payment::whereHas('groupMember', function ($q) use ($group) {
-            $q->where('group_id', $group->id);
-        })->sum('amount');
+    //     $totalPaid = Payment::whereHas('groupMember', function ($q) use ($group) {
+    //         $q->where('group_id', $group->id);
+    //     })->sum('amount');
 
-        $totalRemaining = max(0, $totalExpected - $totalPaid);
+    //     $totalRemaining = max(0, $totalExpected - $totalPaid);
 
-        $overdueAmount = Installment::whereHas('groupMember', function ($q) use ($group) {
-            $q->where('group_id', $group->id);
-        })
-            ->where('status', '!=', 'paid')
-            ->where('due_date', '<', now())
-            ->sum(DB::raw('due_amount - COALESCE(paid_amount, 0)'));
+    //     $overdueAmount = Installment::whereHas('groupMember', function ($q) use ($group) {
+    //         $q->where('group_id', $group->id);
+    //     })
+    //         ->where('status', '!=', 'paid')
+    //         ->where('due_date', '<', now())
+    //         ->sum(DB::raw('due_amount - COALESCE(paid_amount, 0)'));
 
-        $overdueInstallmentsCount = Installment::whereHas('groupMember', function ($q) use ($group) {
-            $q->where('group_id', $group->id);
-        })
-            ->where('status', '!=', 'paid')
-            ->where('due_date', '<', now())
-            ->count();
+    //     $overdueInstallmentsCount = Installment::whereHas('groupMember', function ($q) use ($group) {
+    //         $q->where('group_id', $group->id);
+    //     })
+    //         ->where('status', '!=', 'paid')
+    //         ->where('due_date', '<', now())
+    //         ->count();
 
-        $activeMembersCount = GroupMember::where('group_id', $group->id)
-            ->where('status', 'active')
-            ->count();
+    //     $activeMembersCount = GroupMember::where('group_id', $group->id)
+    //         ->where('status', 'active')
+    //         ->count();
 
-        $fullyPaidCount = GroupMember::where('group_id', $group->id)
-            ->where('status', 'active')
-            ->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
-            ->count();
+    //     $fullyPaidCount = GroupMember::where('group_id', $group->id)
+    //         ->where('status', 'active')
+    //         ->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
+    //         ->count();
 
-        $withBalanceCount = $activeMembersCount - $fullyPaidCount;
+    //     $withBalanceCount = $activeMembersCount - $fullyPaidCount;
 
-        $collectionRate = $totalExpected > 0
-            ? round(($totalPaid / $totalExpected) * 100, 1)
-            : 0;
+    //     $collectionRate = $totalExpected > 0
+    //         ? round(($totalPaid / $totalExpected) * 100, 1)
+    //         : 0;
 
-        return [
-            'total_expected' => (float) $totalExpected,
-            'total_paid' => (float) $totalPaid,
-            'total_remaining' => (float) $totalRemaining,
-            'overdue_amount' => (float) $overdueAmount,
-            'overdue_installments_count' => $overdueInstallmentsCount,
-            'active_members_count' => $activeMembersCount,
-            'fully_paid_count' => $fullyPaidCount,
-            'with_balance_count' => $withBalanceCount,
-            'collection_rate' => $collectionRate,
-        ];
-    }
+    //     return [
+    //         'total_expected' => (float) $totalExpected,
+    //         'total_paid' => (float) $totalPaid,
+    //         'total_remaining' => (float) $totalRemaining,
+    //         'overdue_amount' => (float) $overdueAmount,
+    //         'overdue_installments_count' => $overdueInstallmentsCount,
+    //         'active_members_count' => $activeMembersCount,
+    //         'fully_paid_count' => $fullyPaidCount,
+    //         'with_balance_count' => $withBalanceCount,
+    //         'collection_rate' => $collectionRate,
+    //     ];
+    // }
 
     /**
      * Show the form for creating a new member (enrollment)
@@ -207,7 +197,7 @@ class GroupMemberController extends Controller
         $students = \App\Models\Student::where('is_active', true)
             ->whereDoesntHave(
                 'groupMembers',
-                fn($q) => $q->where('group_id', $group->id)->where('status', 'active')
+                fn($q) => $q->where('group_id', $group->id)->occupying()
             )
             ->orderBy('name')
             ->get();
@@ -246,8 +236,10 @@ class GroupMemberController extends Controller
             return back()->with('error', __('dashboard.groups.members.group_is_full'));
         }
 
+        // العضويات التاريخية (left/completed/transferred) مش بتمنع إن الطالب يرجع
         $exists = GroupMember::where('group_id', $group->id)
             ->where('student_id', $validated['student_id'])
+            ->occupying()
             ->exists();
 
         if ($exists) {
@@ -380,6 +372,8 @@ class GroupMemberController extends Controller
             'installments' => fn($q) => $q->orderBy('installment_number'),
             'payments' => fn($q) => $q->latest('payment_date'),
             'attendances.lecture',
+            'transferOut.toGroup',
+            'transferIn.fromGroup',
         ]);
 
         $group->load([
@@ -399,10 +393,11 @@ class GroupMemberController extends Controller
         ];
 
         // ✅ دايمًا من payments مباشرة - مش من total_paid
-        $paidAmount = $member->payments->sum('amount');
-        $remainingAmount = max(0, $member->total_cost - $paidAmount);
-        $paidPercentage = $member->total_cost > 0
-            ? min(100, round(($paidAmount / $member->total_cost) * 100))
+        // من غير المعكوس، وعلى التكلفة الفعلية (بعد طرح اللي اتنقل)
+        $paidAmount = $member->paid_amount;
+        $remainingAmount = $member->remaining_amount;
+        $paidPercentage = $member->effective_cost > 0
+            ? min(100, round(($paidAmount / $member->effective_cost) * 100))
             : 100;
 
         return view('dashboard.groups.members.show', compact(
@@ -427,7 +422,7 @@ class GroupMemberController extends Controller
         $member->load(['student', 'installments' => fn($q) => $q->orderBy('installment_number')]);
 
         // ✅ نفس الإصلاح: من payments مباشرة
-        $paidAmount = $member->payments()->sum('amount');
+        $paidAmount = $member->paid_amount;
 
         return view('dashboard.groups.members.edit', compact('group', 'member', 'paidAmount'));
     }
@@ -444,6 +439,10 @@ class GroupMemberController extends Controller
     {
         abort_unless($member->group_id === $group->id, 404);
 
+        if ($member->isTransferred()) {
+            return back()->with('error', __('dashboard.groups.members.transfer.errors.member_transferred'));
+        }
+
         // ⚠️ التسعير مقفول مؤقتاً: مفيش discount_amount ولا base_price هنا.
         // validate() بيرجّع الحقول المعرّفة بس، فأي قيمة مالية تتبعت تتجاهل.
         $validated = $request->validate([
@@ -453,9 +452,12 @@ class GroupMemberController extends Controller
         ]);
 
         try {
+            $ended = in_array($validated['status'], ['left', 'completed'], true);
+
             $member->update([
                 'joined_at' => $validated['joined_at'],
                 'status' => $validated['status'],
+                'left_at' => $ended ? ($member->left_at ?? now()) : null,
                 'notes' => $validated['notes'] ?? null,
             ]);
 
@@ -481,18 +483,16 @@ class GroupMemberController extends Controller
         }
 
         if ($member->status === GroupMemberStatus::Active) {
-            $member->update([
-                'status' => GroupMemberStatus::Suspended,
-                'left_at' => now(),
-            ]);
+            $member->update(['status' => GroupMemberStatus::Suspended, 'left_at' => now()]);
             $message = __('dashboard.groups.members.member_suspended');
-        } else {
-            $member->update([
-                'status' => GroupMemberStatus::Active,
-                'left_at' => null,
-            ]);
+        } elseif ($member->status === GroupMemberStatus::Suspended) {
+            $member->update(['status' => GroupMemberStatus::Active, 'left_at' => null]);
             $message = __('dashboard.groups.members.member_activated');
+        } else {
+            return back()->with('error', __('dashboard.groups.members.transfer.errors.member_transferred'));
         }
+
+        return back()->with('success', $message);
 
         return back()->with('success', $message);
     }
@@ -504,6 +504,10 @@ class GroupMemberController extends Controller
     {
         if ($member->group_id !== $group->id) {
             abort(404);
+        }
+
+        if (!$member->isTransferable()) {
+            return back()->with('error', __('dashboard.groups.members.transfer.errors.member_transferred'));
         }
 
         $member->update([

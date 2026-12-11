@@ -158,6 +158,10 @@ enum Permission: string
     // Student Balance Deposit
     case DEPOSIT_STUDENT_BALANCE = 'deposit-student-balance';
 
+    case TRANSFER_GROUP_MEMBERS = 'transfer_group_members';
+    case TRANSFER_WITH_REPRICE = 'transfer_group_members_with_reprice';
+    case TRANSFER_OVER_CAPACITY = 'transfer_group_members_over_capacity';
+
     /**
      * Get permission value
      */

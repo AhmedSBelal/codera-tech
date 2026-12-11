@@ -2,34 +2,47 @@
 
 namespace App\Services;
 
+use App\Enums\GroupMemberStatus;
 use App\Enums\InstallmentStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\TransactionType;
 use App\Models\GroupMember;
 use App\Models\Installment;
 use App\Models\Payment;
 use App\Models\StudentAccountTransaction;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 
 class PaymentService
 {
+    /**
+     * عكس دفعة: الحركة في المحفظة بتتعكس بقيد Reversal، والدفعة بتتعلم reversed،
+     * والقسط والعضو بيتعاد حسابهم.
+     *
+     * ممنوع على عضوية اتنقلت: المدفوع فيها اتحسب carried_credit في العضوية
+     * الجديدة، وعكسه هنا هيخلي الأرقام هناك غلط. التصحيح يتعمل على العضوية الجديدة.
+     */
     public function reversePayment(Payment $payment): void
     {
         DB::transaction(function () use ($payment) {
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
             if ($payment->status === 'reversed') {
-                throw new \Exception('هذه الدفعة ملغية بالفعل.');
+                throw new DomainException('هذه الدفعة ملغية بالفعل.');
             }
 
-            // ✅ الإصلاح الجذري: نستخدم الرابط المباشر لعكس حركة المحفظة بدقة متناهية
+            if ($payment->groupMember?->status === GroupMemberStatus::Transferred) {
+                throw new DomainException(__('dashboard.groups.members.transfer.errors.reverse_on_transferred'));
+            }
+
             if ($payment->account_transaction_id) {
                 $transaction = StudentAccountTransaction::find($payment->account_transaction_id);
 
-                if ($transaction && $transaction->status !== 'reversed') {
-                    // دالة reverseTransaction الموجودة في Model StudentAccount 
-                    // ستقوم بخصم/إضافة الرصيد وإنشاء قيد عكسي (Reversal) تلقائياً وبأمان
+                if ($transaction && $this->enumValue($transaction->status) !== 'reversed') {
                     $payment->groupMember->student->account->reverseTransaction($transaction);
                 }
             }
 
-            // تحديث حالة الدفعة نفسها
             $payment->update([
                 'status' => 'reversed',
                 'reversed_by' => auth()->id(),
@@ -44,17 +57,25 @@ class PaymentService
         });
     }
 
+    /**
+     * remaining = due − paid − transferred
+     *
+     * - القسط اللي اتنقل جزء منه وخلص: TRANSFERRED (مش PAID ومش PENDING).
+     * - القسط المتأخر اللي ما اتدفعش منه حاجة بيفضل OVERDUE
+     *   (قبل كده كان بيرجع PENDING بعد أي recalculate).
+     */
     public function recalculateInstallment(Installment $installment): void
     {
-        // ✅ التعديل: بنجمع بس الدفعات اللي حالتها مش reversed
         $paid = round((float) $installment->payments()->where('status', '!=', 'reversed')->sum('amount'), 2);
         $due = round((float) $installment->due_amount, 2);
-        $remaining = max(0, round($due - $paid, 2));
+        $transferred = round((float) $installment->transferred_amount, 2);
+        $remaining = max(0, round($due - $paid - $transferred, 2));
 
         $status = match (true) {
-            $due <= 0 => InstallmentStatus::PAID,
-            $remaining <= 0 => InstallmentStatus::PAID,
+            $transferred > 0 && $remaining <= 0 => InstallmentStatus::TRANSFERRED,
+            $due <= 0, $remaining <= 0 => InstallmentStatus::PAID,
             $paid > 0 => InstallmentStatus::PartiallyPaid,
+            $installment->status === InstallmentStatus::OVERDUE => InstallmentStatus::OVERDUE,
             default => InstallmentStatus::PENDING,
         };
 
@@ -70,68 +91,42 @@ class PaymentService
 
     public function recalculateMember(GroupMember $member): void
     {
-        foreach ($member->installments as $installment) {
+        foreach ($member->installments()->get() as $installment) {
             $this->recalculateInstallment($installment);
         }
 
-        // ✅ التعديل: بنجمع بس الدفعات اللي حالتها مش reversed
-        $totalPaid = round((float) $member->payments()->where('status', '!=', 'reversed')->sum('amount'), 2);
-        $lastPaymentAt = $member->payments()->where('status', '!=', 'reversed')->max('payment_date');
+        $active = $member->payments()->where('status', '!=', 'reversed');
 
         $member->forceFill([
-            'total_paid' => $totalPaid,
-            'last_payment_at' => $lastPaymentAt,
+            'total_paid' => round((float) (clone $active)->sum('amount'), 2),
+            'last_payment_at' => (clone $active)->max('payment_date'),
         ])->save();
     }
 
+    /**
+     * @deprecated استخدم generateInstallmentsFromSchedule().
+     */
     public function generateInstallments(GroupMember $member, float $totalCost, int $installmentsCount): void
     {
         $totalCost = round($totalCost, 2);
 
         if ($totalCost <= 0) {
-            Installment::create([
-                'group_member_id' => $member->id,
-                'installment_number' => 1,
-                'due_amount' => 0,
-                'paid_amount' => 0,
-                'remaining_amount' => 0,
-                'due_date' => now(),
-                'status' => InstallmentStatus::PAID->value,
-                'paid_at' => now(),
-            ]);
+            $this->createFreeInstallment($member, 1);
+
             return;
         }
 
-        if ($installmentsCount > 1) {
-            $installmentAmount = round($totalCost / $installmentsCount, 2);
-            $lastInstallmentAmount = round($totalCost - ($installmentAmount * ($installmentsCount - 1)), 2);
+        $schedule = [];
+        $base = round($totalCost / max(1, $installmentsCount), 2);
 
-            for ($i = 1; $i <= $installmentsCount; $i++) {
-                $amount = $i === $installmentsCount ? $lastInstallmentAmount : $installmentAmount;
-                $lectureNumber = 1 + ($i - 1) * 5;
-
-                Installment::create([
-                    'group_member_id' => $member->id,
-                    'installment_number' => $i,
-                    'due_amount' => $amount,
-                    'paid_amount' => 0,
-                    'remaining_amount' => $amount,
-                    'due_on_lecture_number' => $lectureNumber,
-                    'status' => InstallmentStatus::PENDING->value,
-                ]);
-            }
-            return;
+        for ($i = 1; $i <= max(1, $installmentsCount); $i++) {
+            $schedule[] = [
+                'amount' => $i === $installmentsCount ? round($totalCost - $base * ($installmentsCount - 1), 2) : $base,
+                'due_on_lecture_number' => 1 + ($i - 1) * 5,
+            ];
         }
 
-        Installment::create([
-            'group_member_id' => $member->id,
-            'installment_number' => 1,
-            'due_amount' => $totalCost,
-            'paid_amount' => 0,
-            'remaining_amount' => $totalCost,
-            'due_on_lecture_number' => 1,
-            'status' => InstallmentStatus::PENDING->value,
-        ]);
+        $this->generateInstallmentsFromSchedule($member, $totalCost, $schedule);
     }
 
     public function generateInstallmentsFromSchedule(GroupMember $member, float $totalCost, array $schedule): void
@@ -139,16 +134,8 @@ class PaymentService
         $totalCost = round($totalCost, 2);
 
         if ($totalCost <= 0) {
-            Installment::create([
-                'group_member_id' => $member->id,
-                'installment_number' => 1,
-                'due_amount' => 0,
-                'paid_amount' => 0,
-                'remaining_amount' => 0,
-                'due_on_lecture_number' => (int) ($schedule[0]['due_on_lecture_number'] ?? 1),
-                'status' => InstallmentStatus::PAID->value,
-                'paid_at' => now(),
-            ]);
+            $this->createFreeInstallment($member, (int) ($schedule[0]['due_on_lecture_number'] ?? 1));
+
             return;
         }
 
@@ -156,8 +143,12 @@ class PaymentService
             throw new \RuntimeException('Cannot create installments: schedule is empty.');
         }
 
-        foreach ($schedule as $index => $row) {
-            $number = $index + 1;
+        $sum = round(array_sum(array_map(fn ($r) => (float) ($r['amount'] ?? 0), $schedule)), 2);
+        if (abs($sum - $totalCost) > 0.01) {
+            throw new \RuntimeException("Installments sum ({$sum}) does not match total cost ({$totalCost}).");
+        }
+
+        foreach (array_values($schedule) as $index => $row) {
             $amount = round((float) ($row['amount'] ?? 0), 2);
             $lectureNumber = (int) ($row['due_on_lecture_number'] ?? 0);
 
@@ -167,10 +158,11 @@ class PaymentService
 
             Installment::create([
                 'group_member_id' => $member->id,
-                'installment_number' => $number,
+                'installment_number' => $index + 1,
                 'due_amount' => $amount,
                 'paid_amount' => 0,
                 'remaining_amount' => $amount,
+                'transferred_amount' => 0,
                 'due_on_lecture_number' => $lectureNumber,
                 'status' => InstallmentStatus::PENDING->value,
             ]);
@@ -182,22 +174,33 @@ class PaymentService
         $amount = round($amount, 2);
 
         return DB::transaction(function () use ($installment, $amount, $data) {
-            $installment = Installment::whereKey($installment->id)->lockForUpdate()->first();
+            $installment = Installment::whereKey($installment->id)->lockForUpdate()->firstOrFail();
             $member = $installment->groupMember;
-            $student = $member->student;
-            $account = $student->account()->lockForUpdate()->firstOrCreate([], ['balance' => 0]);
 
-            // 2. استخدام دالة debit الموحدة والآمنة من الـ Model
-            // هذه الدالة تقوم تلقائياً بـ:
-            // أ) التحقق من كفاية الرصيد (ترمي Exception لو الرصيد غير كافٍ)
-            // ب) إنشاء حركة الخصم (Transaction Record)
-            // ج) خصم المبلغ من الرصيد (Decrement Balance)
+            // الحماية هنا مش في الـ controller بس، لأن فيه أكتر من مدخل
+            // (InstallmentController::addPayment و PaymentController::store).
+            if ($member->status === GroupMemberStatus::Transferred || $installment->isTransferred()) {
+                throw new DomainException(__('dashboard.groups.members.transfer.errors.installment_transferred'));
+            }
+
+            if ($amount <= 0) {
+                throw new DomainException(__('dashboard.installment.controller.invalid_amount'));
+            }
+
+            if ($amount - (float) $installment->remaining_amount > 0.001) {
+                throw new DomainException(__('dashboard.installment.controller.amount_exceeds_limit', [
+                    'max' => number_format((float) $installment->remaining_amount, 2),
+                ]));
+            }
+
+            $account = $member->student->account()->lockForUpdate()->firstOrCreate([], ['balance' => 0]);
+
             $transaction = $account->debit($amount, [
-                'type'           => \App\Enums\TransactionType::InstallmentPayment->value,
-                'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
-                'notes'          => $data['notes'] ?? 'سداد قسط من المحفظة',
-                'created_by'     => auth()->id(),
-                'posted_at'      => $data['payment_date'] ?? now(),
+                'type' => TransactionType::InstallmentPayment->value,
+                'payment_method' => PaymentMethod::StudentWallet->value,
+                'notes' => $data['notes'] ?? 'سداد قسط من المحفظة',
+                'created_by' => auth()->id(),
+                'posted_at' => $data['payment_date'] ?? now(),
             ]);
 
             $payment = Payment::create([
@@ -206,7 +209,7 @@ class PaymentService
                 'account_transaction_id' => $transaction->id,
                 'amount' => $amount,
                 'payment_date' => $data['payment_date'] ?? now(),
-                'payment_method' => \App\Enums\PaymentMethod::StudentWallet->value,
+                'payment_method' => PaymentMethod::StudentWallet->value,
                 'notes' => $data['notes'] ?? null,
                 'received_by' => auth()->id(),
                 'status' => 'completed',
@@ -217,5 +220,25 @@ class PaymentService
 
             return $payment;
         });
+    }
+
+    private function createFreeInstallment(GroupMember $member, int $lectureNumber): void
+    {
+        Installment::create([
+            'group_member_id' => $member->id,
+            'installment_number' => 1,
+            'due_amount' => 0,
+            'paid_amount' => 0,
+            'remaining_amount' => 0,
+            'transferred_amount' => 0,
+            'due_on_lecture_number' => max(1, $lectureNumber),
+            'status' => InstallmentStatus::PAID->value,
+            'paid_at' => now(),
+        ]);
+    }
+
+    private function enumValue(mixed $value): mixed
+    {
+        return $value instanceof \BackedEnum ? $value->value : $value;
     }
 }

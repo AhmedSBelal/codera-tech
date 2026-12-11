@@ -140,7 +140,7 @@ class Group extends Model
         });
 
         // Fallback للغة العربية إذا لم توجد ترجمة للغة الحالية
-        if (! $translation && $language !== 'ar') {
+        if (!$translation && $language !== 'ar') {
             $translation = $translationsCollection->firstWhere(function ($t) use ($field) {
                 return $t->field_name === $field && $t->language === 'ar';
             });
@@ -181,7 +181,7 @@ class Group extends Model
 
     public function getDurationInDaysAttribute()
     {
-        if (! $this->end_date) {
+        if (!$this->end_date) {
             return null;
         }
 
@@ -190,24 +190,12 @@ class Group extends Model
 
     public function getDeliveryModeLabelAttribute()
     {
-        return match ($this->delivery_mode) {
-            self::DELIVERY_ONLINE => __('groups.delivery_modes.online'),
-            self::DELIVERY_OFFLINE => __('groups.delivery_modes.offline'),
-            self::DELIVERY_HYBRID => __('groups.delivery_modes.hybrid'),
-            default => $this->delivery_mode,
-        };
+        return $this->delivery_mode?->label() ?? '';
     }
 
     public function getStatusLabelAttribute()
     {
-        return match ($this->status) {
-            self::STATUS_PLANNED => __('enums.group-status.planned'),
-            self::STATUS_ACTIVE => __('enums.group-status.active'),
-            self::STATUS_COMPLETED => __('enums.group-status.completed'),
-            self::STATUS_CANCELLED => __('enums.group-status.cancelled'),
-            self::STATUS_POSTPONED => __('enums.group-status.postponed'),
-            default => $this->status,
-        };
+        return $this->status ? __('enums.group-status.' . $this->status->value) : '';
     }
 
     // Scopes
@@ -260,17 +248,16 @@ class Group extends Model
     public function canEnrollStudent($studentId): bool
     {
         // Check if student is already a member
-        if ($this->members()->where('student_id', $studentId)->exists()) {
+        if ($this->members()->where('student_id', $studentId)->occupying()->exists()) {
             return false;
         }
-
         // Check if group is full
         if ($this->is_full) {
             return false;
         }
 
         // Check if group is active
-        if (! in_array($this->status, [self::STATUS_PLANNED, self::STATUS_ACTIVE])) {
+        if (!in_array($this->status, [GroupStatus::Planned, GroupStatus::Active], true)) {
             return false;
         }
 
@@ -285,7 +272,7 @@ class Group extends Model
 
     public function enrollStudent($studentId, $status = GroupMember::STATUS_ACTIVE): GroupMember
     {
-        if (! $this->canEnrollStudent($studentId)) {
+        if (!$this->canEnrollStudent($studentId)) {
             throw new \Exception('Cannot enroll student in this group');
         }
 
@@ -300,12 +287,12 @@ class Group extends Model
     {
         $member = $this->members()->where('student_id', $studentId)->first();
 
-        if (! $member) {
+        if (!$member) {
             return false;
         }
 
         $member->update([
-            'status' => GroupMember::STATUS_LEFT,
+            'status' => GroupMemberStatus::Left,
             'left_at' => now(),
         ]);
 

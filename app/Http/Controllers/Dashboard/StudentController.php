@@ -152,6 +152,8 @@ class StudentController extends Controller
             }
         ]);
 
+        $timeline = app(\App\Services\StudentTimelineService::class)->for($student);
+
         // ✅ جلب كل الخصومات مرة واحدة (مع حماية ضد المجموعات الفارغة)
         $courseIds = $student->allGroups->pluck('course_id')->unique()->filter();
         $groupIds = $student->allGroups->pluck('id')->unique()->filter();
@@ -164,7 +166,7 @@ class StudentController extends Controller
             ? \App\Models\GroupDiscount::whereIn('group_id', $groupIds)->where('is_active', true)->get() 
             : collect();
 
-        return view('dashboard.students.show', compact('student', 'allCourseDiscounts', 'allGroupDiscounts'));
+        return view('dashboard.students.show', compact('student', 'allCourseDiscounts', 'allGroupDiscounts', 'timeline'));
     }
 
     public function edit(Student $student)

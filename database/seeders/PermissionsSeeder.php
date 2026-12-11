@@ -169,7 +169,34 @@ class PermissionsSeeder extends Seeder
             ['name' => Str::slug('Delete Lead Sources'), 'module' => 'lead_sources', 'label' => 'Delete Lead Sources', 'description' => 'Allows deleting lead source records', 'is_active' => true, 'guard_name' => 'web'],
 
             // Student Balance Deposit
-            ['name' => Str::slug('Deposit Student Balance'), 'module' => 'student_balance', 'label' => 'Deposit Student Balance', 'description' => 'Allows depositing funds into student accounts', 'is_active' => true, 'guard_name' => 'web']
+            ['name' => Str::slug('Deposit Student Balance'), 'module' => 'student_balance', 'label' => 'Deposit Student Balance', 'description' => 'Allows depositing funds into student accounts', 'is_active' => true, 'guard_name' => 'web'],
+
+
+            [
+                'name' => Str::slug('Transfer Group Members'),
+                'module' => 'transfers', // يمكنك تغييرها إلى 'group_members' ليتوافق مع تسمية الوحدات الأخرى في نظامك
+                'label' => 'Transfer Group Members',
+                'description' => 'Allows transferring a student from one group to another within the same course',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Transfer With Reprice'),
+                'module' => 'transfers',
+                'label' => 'Transfer With Reprice',
+                'description' => 'Allows recalculating the price and applying new discounts when transferring a student to a new group',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ],
+            [
+                'name' => Str::slug('Transfer Over Capacity'),
+                'module' => 'transfers',
+                'label' => 'Transfer Over Capacity',
+                'description' => 'Allows transferring a student to a group even if it has reached its maximum capacity (override)',
+                'is_active' => true,
+                'guard_name' => 'web',
+            ]
+
 
         ];
 
@@ -213,6 +240,6 @@ class PermissionsSeeder extends Seeder
         }
 
         $this->command->info('✅ Permissions validated and created successfully!');
-        $this->command->info('📊 Total Permissions: '.Permission::count());
+        $this->command->info('📊 Total Permissions: ' . Permission::count());
     }
 }

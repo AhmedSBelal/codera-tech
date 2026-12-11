@@ -23,19 +23,19 @@ class GroupController extends Controller
     public static function middleware(): array
     {
         return [
-            new Middleware('can:'.Permission::VIEW_GROUPS->value, only: ['index', 'show', 'trashed', 'members', 'getNextSchedule', 'getGroupStudents']),
-            new Middleware('can:'.Permission::CREATE_GROUPS->value, only: ['create', 'store']),
-            new Middleware('can:'.Permission::EDIT_GROUPS->value, only: ['edit', 'update']),
-            new Middleware('can:'.Permission::DELETE_GROUPS->value, only: ['destroy']),
-            new Middleware('can:'.Permission::TOGGLE_GROUP_STATUS->value, only: ['toggleStatus']),
-            new Middleware('can:'.Permission::RESTORE_GROUPS->value, only: ['restore']),
-            new Middleware('can:'.Permission::FORCE_DELETE_GROUPS->value, only: ['forceDelete']),
-            new Middleware('can:'.Permission::EMPTY_GROUP_TRASH->value, only: ['emptyTrash']),
-            new Middleware('can:'.Permission::ENROLL_STUDENTS_IN_GROUPS->value, only: ['enrollStudent']),
-            new Middleware('can:'.Permission::REMOVE_STUDENTS_FROM_GROUPS->value, only: ['removeStudent']),
-            new Middleware('can:'.Permission::BULK_RESTORE_GROUPS->value, only: ['bulkRestore']),
-            new Middleware('can:'.Permission::BULK_DELETE_GROUPS->value, only: ['bulkDelete']),
-            new Middleware('can:'.Permission::VIEW_GROUP_SCHEDULES->value, only: ['schedules']),
+            new Middleware('can:' . Permission::VIEW_GROUPS->value, only: ['index', 'show', 'trashed', 'members', 'getNextSchedule', 'getGroupStudents']),
+            new Middleware('can:' . Permission::CREATE_GROUPS->value, only: ['create', 'store']),
+            new Middleware('can:' . Permission::EDIT_GROUPS->value, only: ['edit', 'update']),
+            new Middleware('can:' . Permission::DELETE_GROUPS->value, only: ['destroy']),
+            new Middleware('can:' . Permission::TOGGLE_GROUP_STATUS->value, only: ['toggleStatus']),
+            new Middleware('can:' . Permission::RESTORE_GROUPS->value, only: ['restore']),
+            new Middleware('can:' . Permission::FORCE_DELETE_GROUPS->value, only: ['forceDelete']),
+            new Middleware('can:' . Permission::EMPTY_GROUP_TRASH->value, only: ['emptyTrash']),
+            new Middleware('can:' . Permission::ENROLL_STUDENTS_IN_GROUPS->value, only: ['enrollStudent']),
+            new Middleware('can:' . Permission::REMOVE_STUDENTS_FROM_GROUPS->value, only: ['removeStudent']),
+            new Middleware('can:' . Permission::BULK_RESTORE_GROUPS->value, only: ['bulkRestore']),
+            new Middleware('can:' . Permission::BULK_DELETE_GROUPS->value, only: ['bulkDelete']),
+            new Middleware('can:' . Permission::VIEW_GROUP_SCHEDULES->value, only: ['schedules']),
         ];
     }
 
@@ -146,11 +146,13 @@ class GroupController extends Controller
 
         // ── Reference data for filter dropdowns ────────────────────────
         $branches = \App\Models\Branch::select('id', 'slug', 'is_active')
-            ->with(['translations' => function ($q) use ($languagesToFetch) {
-                $q->whereIn('language', $languagesToFetch);
-            }])
+            ->with([
+                'translations' => function ($q) use ($languagesToFetch) {
+                    $q->whereIn('language', $languagesToFetch);
+                }
+            ])
             ->get()
-            ->sortBy(fn ($branch) => $branch->name);
+            ->sortBy(fn($branch) => $branch->name);
         $instructors = \App\Models\User::select('id', 'name', 'avatar')
             ->whereHas('roles', function ($q) {
                 $q->where('name', 'instructor');
@@ -158,11 +160,13 @@ class GroupController extends Controller
             ->orderBy('name')
             ->get();
         $courses = \App\Models\Course::select('id', 'slug', 'is_active')
-            ->with(['translations' => function ($q) use ($languagesToFetch) {
-                $q->whereIn('language', $languagesToFetch);
-            }])
+            ->with([
+                'translations' => function ($q) use ($languagesToFetch) {
+                    $q->whereIn('language', $languagesToFetch);
+                }
+            ])
             ->get()
-            ->sortBy(fn ($course) => $course->title); // يستخدم الـ Accessor المحسن
+            ->sortBy(fn($course) => $course->title); // يستخدم الـ Accessor المحسن
 
         // ── JSON for API requests ──────────────────────────────────────
         if ($request->expectsJson() || $request->wantsJson()) {
@@ -270,7 +274,7 @@ class GroupController extends Controller
             }
 
             // ✅ حفظ الخصومات
-            if (! empty($validated['discounts'])) {
+            if (!empty($validated['discounts'])) {
                 foreach ($validated['discounts'] as $discount) {
                     $group->discounts()->create([
                         'type' => $discount['type'],
@@ -384,7 +388,7 @@ class GroupController extends Controller
                     if ($value) {
                         $user = \App\Models\User::find($value);
                         // ✅ التحقق إن المستخدم عنده دور instructor
-                        if (! $user || ! $user->hasRole('instructor')) {
+                        if (!$user || !$user->hasRole('instructor')) {
                             $fail(__('dashboard.groups.controller.user_must_be_instructor'));
                         }
                     }
@@ -473,7 +477,7 @@ class GroupController extends Controller
             if ($request->has('discounts')) {
                 $incomingDiscountIds = [];
 
-                if (! empty($validated['discounts'])) {
+                if (!empty($validated['discounts'])) {
                     foreach ($validated['discounts'] as $discount) {
                         $discountData = [
                             'type' => $discount['type'],
@@ -485,7 +489,7 @@ class GroupController extends Controller
                             'updated_by' => Auth::id(),
                         ];
 
-                        if (! empty($discount['id'])) {
+                        if (!empty($discount['id'])) {
                             // ✅ تحديث خصم موجود (مع التأكد إنه تابع لنفس المجموعة)
                             $groupDiscount = GroupDiscount::where('id', $discount['id'])
                                 ->where('group_id', $group->id)
@@ -602,8 +606,8 @@ class GroupController extends Controller
         $query = GroupMember::where('group_id', $group->id)
             ->with([
                 'student',
-                'payments' => fn ($q) => $q->latest('payment_date'),
-                'installments' => fn ($q) => $q->orderBy('installment_number'),
+                'payments' => fn($q) => $q->latest('payment_date'),
+                'installments' => fn($q) => $q->orderBy('installment_number'),
             ])
             ->withCount(['payments', 'installments']);
 
@@ -623,32 +627,15 @@ class GroupController extends Controller
 
         // فلتر حالة الدفع (paid, partial, unpaid)
         if ($request->filled('payment_status')) {
-            switch ($request->payment_status) {
-                case 'paid':
-                    // الطلاب الذين دفعوا بالكامل
-                    $query->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)');
-                    break;
-                case 'partial':
-                    // الطلاب الذين دفعوا جزء
-                    $query->whereRaw('total_cost > (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
-                        ->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id) > 0');
-                    break;
-                case 'unpaid':
-                    // الطلاب الذين لم يدفعوا شيئاً
-                    $query->whereRaw('(SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id) = 0');
-                    break;
-            }
+            $query->wherePaymentStatus($request->payment_status);
         }
 
         // فلتر المتأخرات
         if ($request->filled('has_overdue') && $request->has_overdue === '1') {
-            $query->whereExists(function ($subquery) {
-                $subquery->select(DB::raw(1))
-                    ->from('installments')
-                    ->whereColumn('installments.group_member_id', 'group_members.id')
-                    ->where('installments.status', '!=', 'paid')
-                    ->where('installments.due_date', '<', now());
-            });
+            $query->whereHas('installments', fn($q) => $q
+                ->whereIn('status', \App\Enums\InstallmentStatus::openValues())
+                ->where('remaining_amount', '>', 0)
+                ->whereDate('due_date', '<', today()));
         }
 
         // فلتر البحث بالاسم أو الإيميل
@@ -666,7 +653,7 @@ class GroupController extends Controller
         $sortOrder = $request->get('sort_order', 'desc');
 
         $allowedSorts = ['joined_at', 'total_cost', 'status', 'student_name'];
-        if (! in_array($sortBy, $allowedSorts)) {
+        if (!in_array($sortBy, $allowedSorts)) {
             $sortBy = 'joined_at';
         }
 
@@ -685,7 +672,7 @@ class GroupController extends Controller
         // ═══════════════════════════════════════════════════
         // حساب الإحصائيات المالية
         // ═══════════════════════════════════════════════════
-        $stats = $this->calculateFinancialStats($group);
+        $stats = app(\App\Services\GroupFinancialStatsService::class)->forGroup($group);
 
         // ═══════════════════════════════════════════════════
         // إرجاع النتيجة
@@ -708,66 +695,66 @@ class GroupController extends Controller
     /**
      * حساب الإحصائيات المالية للجروب
      */
-    private function calculateFinancialStats(Group $group): array
-    {
-        // إجمالي المتوقع (من الأعضاء النشطين فقط)
-        $totalExpected = GroupMember::where('group_id', $group->id)
-            ->where('status', 'active')
-            ->sum('total_cost');
+    // private function calculateFinancialStats(Group $group): array
+    // {
+    //     // إجمالي المتوقع (من الأعضاء النشطين فقط)
+    //     $totalExpected = GroupMember::where('group_id', $group->id)
+    //         ->where('status', 'active')
+    //         ->sum('total_cost');
 
-        // إجمالي المحصل
-        $totalPaid = Payment::whereHas('groupMember', function ($q) use ($group) {
-            $q->where('group_id', $group->id);
-        })->sum('amount');
+    //     // إجمالي المحصل
+    //     $totalPaid = Payment::whereHas('groupMember', function ($q) use ($group) {
+    //         $q->where('group_id', $group->id);
+    //     })->sum('amount');
 
-        // المتبقي
-        $totalRemaining = max(0, $totalExpected - $totalPaid);
+    //     // المتبقي
+    //     $totalRemaining = max(0, $totalExpected - $totalPaid);
 
-        // المبلغ المتأخر
-        $overdueAmount = Installment::whereHas('groupMember', function ($q) use ($group) {
-            $q->where('group_id', $group->id);
-        })
-            ->where('status', '!=', 'paid')
-            ->where('due_date', '<', now())
-            ->sum(DB::raw('due_amount - COALESCE(paid_amount, 0)'));
+    //     // المبلغ المتأخر
+    //     $overdueAmount = Installment::whereHas('groupMember', function ($q) use ($group) {
+    //         $q->where('group_id', $group->id);
+    //     })
+    //         ->where('status', '!=', 'paid')
+    //         ->where('due_date', '<', now())
+    //         ->sum(DB::raw('due_amount - COALESCE(paid_amount, 0)'));
 
-        // عدد الأقساط المتأخرة
-        $overdueInstallmentsCount = Installment::whereHas('groupMember', function ($q) use ($group) {
-            $q->where('group_id', $group->id);
-        })
-            ->where('status', '!=', 'paid')
-            ->where('due_date', '<', now())
-            ->count();
+    //     // عدد الأقساط المتأخرة
+    //     $overdueInstallmentsCount = Installment::whereHas('groupMember', function ($q) use ($group) {
+    //         $q->where('group_id', $group->id);
+    //     })
+    //         ->where('status', '!=', 'paid')
+    //         ->where('due_date', '<', now())
+    //         ->count();
 
-        // إحصائيات إضافية
-        $activeMembersCount = GroupMember::where('group_id', $group->id)
-            ->where('status', 'active')
-            ->count();
+    //     // إحصائيات إضافية
+    //     $activeMembersCount = GroupMember::where('group_id', $group->id)
+    //         ->where('status', 'active')
+    //         ->count();
 
-        $fullyPaidCount = GroupMember::where('group_id', $group->id)
-            ->where('status', 'active')
-            ->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
-            ->count();
+    //     $fullyPaidCount = GroupMember::where('group_id', $group->id)
+    //         ->where('status', 'active')
+    //         ->whereRaw('total_cost <= (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.group_member_id = group_members.id)')
+    //         ->count();
 
-        $withBalanceCount = $activeMembersCount - $fullyPaidCount;
+    //     $withBalanceCount = $activeMembersCount - $fullyPaidCount;
 
-        // نسبة التحصيل
-        $collectionRate = $totalExpected > 0
-            ? round(($totalPaid / $totalExpected) * 100, 1)
-            : 0;
+    //     // نسبة التحصيل
+    //     $collectionRate = $totalExpected > 0
+    //         ? round(($totalPaid / $totalExpected) * 100, 1)
+    //         : 0;
 
-        return [
-            'total_expected' => (float) $totalExpected,
-            'total_paid' => (float) $totalPaid,
-            'total_remaining' => (float) $totalRemaining,
-            'overdue_amount' => (float) $overdueAmount,
-            'overdue_installments_count' => $overdueInstallmentsCount,
-            'active_members_count' => $activeMembersCount,
-            'fully_paid_count' => $fullyPaidCount,
-            'with_balance_count' => $withBalanceCount,
-            'collection_rate' => $collectionRate,
-        ];
-    }
+    //     return [
+    //         'total_expected' => (float) $totalExpected,
+    //         'total_paid' => (float) $totalPaid,
+    //         'total_remaining' => (float) $totalRemaining,
+    //         'overdue_amount' => (float) $overdueAmount,
+    //         'overdue_installments_count' => $overdueInstallmentsCount,
+    //         'active_members_count' => $activeMembersCount,
+    //         'fully_paid_count' => $fullyPaidCount,
+    //         'with_balance_count' => $withBalanceCount,
+    //         'collection_rate' => $collectionRate,
+    //     ];
+    // }
 
     /**
      * Display group schedules.
@@ -793,98 +780,108 @@ class GroupController extends Controller
     /**
      * Enroll a student in the group.
      */
+    // public function enrollStudent(Request $request, string $id)
+    // {
+    //     $group = Group::findOrFail($id);
+
+    //     $validated = $request->validate([
+    //         'student_id' => 'required|exists:students,id',
+    //         'status' => ['nullable', Rule::in(['active', 'suspended'])],
+    //     ]);
+
+    //     try {
+    //         $member = $group->enrollStudent(
+    //             $validated['student_id'],
+    //             $validated['status'] ?? GroupMemberStatus::Active->value
+    //         );
+
+    //         $response = [
+    //             'success' => true,
+    //             'data' => $member,
+    //             'message' => __('dashboard.groups.controller.student_enrolled_successfully'),
+    //         ];
+
+    //         // Return JSON for API requests, redirect for web requests
+    //         if ($request->expectsJson() || $request->wantsJson()) {
+    //             return response()->json($response);
+    //         }
+
+    //         return redirect()
+    //             ->back()
+    //             ->with('success', $response['message']);
+
+    //     } catch (\Exception $e) {
+
+    //         Log::error($e->getMessage());
+
+    //         $response = [
+    //             'success' => false,
+    //             'message' => $e->getMessage(),
+    //         ];
+
+    //         if ($request->expectsJson() || $request->wantsJson()) {
+    //             return response()->json($response, 400);
+    //         }
+
+    //         return redirect()
+    //             ->back()
+    //             ->with('error', $response['message']);
+    //     }
+    // }
+
+
     public function enrollStudent(Request $request, string $id)
     {
-        $group = Group::findOrFail($id);
-
-        $validated = $request->validate([
-            'student_id' => 'required|exists:students,id',
-            'status' => ['nullable', Rule::in(['active', 'suspended'])],
-        ]);
-
-        try {
-            $member = $group->enrollStudent(
-                $validated['student_id'],
-                $validated['status'] ?? GroupMemberStatus::Active->value
-            );
-
-            $response = [
-                'success' => true,
-                'data' => $member,
-                'message' => __('dashboard.groups.controller.student_enrolled_successfully'),
-            ];
-
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
-            }
-
-            return redirect()
-                ->back()
-                ->with('success', $response['message']);
-
-        } catch (\Exception $e) {
-
-            Log::error($e->getMessage());
-
-            $response = [
-                'success' => false,
-                'message' => $e->getMessage(),
-            ];
-
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 400);
-            }
-
-            return redirect()
-                ->back()
-                ->with('error', $response['message']);
-        }
+        abort(410, 'Use dashboard.groups.members.create');
     }
+
+    //     5.3 enrollStudent() و removeStudent()
+
+    // الاتنين بيستخدموا GroupMember::STATUS_* اللي اتمسحت، فهما بيرموا Fatal Error دلوقتي. وحتى لو اشتغلوا، enrollStudent بيعمل عضوية من غير total_cost ولا أقساط ولا تسعير. الحل: شيل الـ routes بتاعتهم، أو خليهم يرجعوا 410:
 
     /**
      * Remove a student from the group.
      */
-    public function removeStudent(Request $request, string $id, string $studentId)
-    {
-        $group = Group::findOrFail($id);
+    // public function removeStudent(Request $request, string $id, string $studentId)
+    // {
+    //     $group = Group::findOrFail($id);
 
-        try {
-            $success = $group->removeStudent($studentId);
+    //     try {
+    //         $success = $group->removeStudent($studentId);
 
-            if (! $success) {
-                throw new \Exception(__('dashboard.groups.controller.student_not_found_in_group'));
-            }
+    //         if (!$success) {
+    //             throw new \Exception(__('dashboard.groups.controller.student_not_found_in_group'));
+    //         }
 
-            $response = [
-                'success' => true,
-                'message' => __('dashboard.groups.controller.student_removed_successfully'),
-            ];
+    //         $response = [
+    //             'success' => true,
+    //             'message' => __('dashboard.groups.controller.student_removed_successfully'),
+    //         ];
 
-            // Return JSON for API requests, redirect for web requests
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response);
-            }
+    //         // Return JSON for API requests, redirect for web requests
+    //         if ($request->expectsJson() || $request->wantsJson()) {
+    //             return response()->json($response);
+    //         }
 
-            return redirect()
-                ->back()
-                ->with('success', $response['message']);
+    //         return redirect()
+    //             ->back()
+    //             ->with('success', $response['message']);
 
-        } catch (\Exception $e) {
-            $response = [
-                'success' => false,
-                'message' => $e->getMessage(),
-            ];
+    //     } catch (\Exception $e) {
+    //         $response = [
+    //             'success' => false,
+    //             'message' => $e->getMessage(),
+    //         ];
 
-            if ($request->expectsJson() || $request->wantsJson()) {
-                return response()->json($response, 400);
-            }
+    //         if ($request->expectsJson() || $request->wantsJson()) {
+    //             return response()->json($response, 400);
+    //         }
 
-            return redirect()
-                ->back()
-                ->with('error', $response['message']);
-        }
-    }
+    //         return redirect()
+    //             ->back()
+    //             ->with('error', $response['message']);
+    //     }
+    // }
 
     /**
      * Toggle group status.
@@ -894,8 +891,8 @@ class GroupController extends Controller
         $group = Group::findOrFail($id);
 
         try {
-            $newStatus = $group->status === Group::STATUS_ACTIVE
-                ? GroupStatus::Planned->value
+            $newStatus = $group->status === GroupStatus::Active
+                ? GroupStatus::Planned
                 : GroupStatus::Active;
 
             $group->update([
@@ -944,7 +941,7 @@ class GroupController extends Controller
 
         $nextSchedule = $group->getNextSchedule();
 
-        if (! $nextSchedule) {
+        if (!$nextSchedule) {
             return response()->json([
                 'success' => false,
                 'message' => __('dashboard.groups.controller.no_upcoming_schedule'),

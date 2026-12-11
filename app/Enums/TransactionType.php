@@ -10,7 +10,7 @@ enum TransactionType: string
     case Refund = 'refund';
     case Adjustment = 'adjustment';
     case Reversal = 'reversal';
-
+    case TransferRefund = 'transfer_refund';
 
     public function label(): string
     {
@@ -21,6 +21,7 @@ enum TransactionType: string
             self::Refund => 'استرداد',
             self::Adjustment => 'تسوية مالية',
             self::Reversal => 'عكس عملية',
+            self::TransferRefund => 'استرداد فرق نقل',
         };
     }
 
@@ -33,6 +34,7 @@ enum TransactionType: string
             self::Refund => 'arrow-back-up',
             self::Adjustment => 'settings',
             self::Reversal => 'arrow-back',
+            self::TransferRefund => 'arrows-exchange',
         };
     }
 
@@ -45,6 +47,7 @@ enum TransactionType: string
             self::Refund => 'warning',
             self::Adjustment => 'info',
             self::Reversal => 'danger',
+            self::TransferRefund => 'purple',
         };
     }
 
@@ -59,6 +62,7 @@ enum TransactionType: string
         foreach (self::cases() as $case) {
             $labels[$case->value] = $case->label();
         }
+
         return $labels;
     }
 }
